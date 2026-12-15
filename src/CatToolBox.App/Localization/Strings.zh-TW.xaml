@@ -338,9 +338,8 @@
     <sys:String x:Key="Terminal.HostKey.Title">要信任這台主機嗎？</sys:String>
     <sys:String x:Key="Terminal.HostKey.Message">第一次連線到 {0}:{1}。&#10;&#10;主機金鑰指紋：&#10;{2}&#10;&#10;要信任並繼續嗎？</sys:String>
     <sys:String x:Key="Nav.TextConsole">文字主控台</sys:String>
-    <sys:String x:Key="Terminal.Console.InputWatermark">輸入指令，按 Enter 送出</sys:String>
-    <sys:String x:Key="Terminal.Console.CtrlC">Ctrl+C</sys:String>
-    <sys:String x:Key="Terminal.Console.CtrlCTip">送出 Ctrl+C（0x03）中斷執行中的指令</sys:String>
+    <sys:String x:Key="Terminal.Console.Hint">點一下這裡就能直接打字：每個按鍵都會直接送到裝置。</sys:String>
+    <sys:String x:Key="Terminal.Console.NewLineTip">按 Enter 時送給序列埠、TCP 或 UDP 裝置的換行（SSH 一律送出歸位字元）。</sys:String>
     <sys:String x:Key="Terminal.Ssh.Password">密碼</sys:String>
     <sys:String x:Key="Terminal.Ssh.Passphrase">金鑰密語</sys:String>
     <sys:String x:Key="Terminal.Ssh.Remember">記住密碼</sys:String>

@@ -91,6 +91,9 @@ public sealed class TransportSession : ObservableObject, IAsyncDisposable
     /// <summary>Raised for each new row, in order.</summary>
     public event Action<TerminalRow>? Chunk;
 
+    /// <summary>Raised on <see cref="Flush"/> for every received packet, as received (the text console draws from this, not from rows).</summary>
+    public event Action<byte[]>? Data;
+
     public async Task ConnectAsync(TransportOptions options, SshCredentials? credentials)
     {
         await DropTransportAsync().ConfigureAwait(false);
@@ -147,6 +150,7 @@ public sealed class TransportSession : ObservableObject, IAsyncDisposable
                 continue;
             }
 
+            Data?.Invoke(packet.Data);
             foreach (var line in _lines.Append(packet.Data))
                 AddRow(new TerminalRow(packet.Time, RowDirection.Rx, line.Text, line.Raw));
         }

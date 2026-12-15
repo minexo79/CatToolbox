@@ -64,4 +64,43 @@ public sealed class AnsiParserTests
         Assert.Equal("a", Assert.Single(parser.Feed("a\e")).Text);
         Assert.Empty(parser.Feed(""));
     }
+
+    [Fact]
+    public void Tokenize_separates_text_control_characters_and_non_colour_sequences()
+    {
+        var tokens = new AnsiParser().Tokenize("ab\r\ncd\e[K\e[2D\e[31mX");
+
+        Assert.Collection(tokens,
+            t => Assert.Equal(new AnsiText("ab", AnsiStyle.Default), t),
+            t => Assert.Equal(new AnsiControl('\r'), t),
+            t => Assert.Equal(new AnsiControl('\n'), t),
+            t => Assert.Equal(new AnsiText("cd", AnsiStyle.Default), t),
+            t => { var c = Assert.IsType<AnsiCsi>(t); Assert.Equal('K', c.Final); Assert.Empty(c.Args); },
+            t => { var c = Assert.IsType<AnsiCsi>(t); Assert.Equal('D', c.Final); Assert.Equal(new[] { 2 }, c.Args); },
+            t => Assert.Equal(new AnsiText("X", new AnsiStyle(1, null, false)), t));
+    }
+
+    [Fact]
+    public void Tokenize_swallows_charset_selection_and_window_title_sequences()
+    {
+        var tokens = new AnsiParser().Tokenize("\e(Bhi\e]0;title\ax");
+        Assert.Equal("hix", Assert.Single(tokens.OfType<AnsiText>()).Text);
+    }
+
+    [Fact]
+    public void Tokenize_keeps_a_cut_sequence_for_the_next_call()
+    {
+        var parser = new AnsiParser();
+        Assert.Empty(parser.Tokenize("\e[1"));
+        var csi = Assert.IsType<AnsiCsi>(Assert.Single(parser.Tokenize("0C")));
+        Assert.Equal('C', csi.Final);
+        Assert.Equal(new[] { 10 }, csi.Args);
+    }
+
+    [Fact]
+    public void Feed_still_keeps_control_characters_as_text()
+    {
+        var run = Assert.Single(new AnsiParser().Feed("a\tb"));
+        Assert.Equal("a\tb", run.Text);
+    }
 }

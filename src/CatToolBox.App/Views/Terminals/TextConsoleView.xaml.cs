@@ -74,16 +74,39 @@ public partial class TextConsoleView : UserControl
         });
     }
 
-    private void ScrollToEnd()
+    private void ScrollToEnd() => Scroller.ScrollToEnd();
+
+    private void OnScreenMouseDown(object sender, MouseButtonEventArgs e) => Screen.Focus();
+
+    // Terminal keys (Enter, arrows, Ctrl+C …) go to the device as their codes; plain characters arrive through the text input event.
+    private async void OnScreenKeyDown(object sender, KeyEventArgs e)
     {
-        if (Output.Items.Count > 0) Output.ScrollIntoView(Output.Items[^1]);
+        if (Model is not { } model) return;
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        var modifiers = Keyboard.Modifiers;
+
+        if (key == Key.V && modifiers == ModifierKeys.Control || key == Key.V && modifiers == (ModifierKeys.Control | ModifierKeys.Shift)
+            || key == Key.Insert && modifiers == ModifierKeys.Shift)
+        {
+            e.Handled = true;
+            if (Clipboard.ContainsText()) await model.PasteAsync(Clipboard.GetText());
+            return;
+        }
+
+        if (key == Key.C && modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+        {
+            e.Handled = true;
+            Clipboard.SetText(model.ScreenText());
+            return;
+        }
+
+        if (await model.SendKeyAsync(key, modifiers)) e.Handled = true;
     }
 
-    // Ctrl+C with text selected copies it; with nothing selected it is the interrupt key.
-    private void OnInputKeyDown(object sender, KeyEventArgs e)
+    private async void OnScreenTextInput(object sender, TextCompositionEventArgs e)
     {
-        if (e.Key != Key.C || Keyboard.Modifiers != ModifierKeys.Control || Input.SelectionLength > 0 || Model is not { } model) return;
-        if (model.SendCtrlCCommand.CanExecute(null)) model.SendCtrlCCommand.Execute(null);
+        if (Model is not { } model) return;
         e.Handled = true;
+        await model.SendTextAsync(e.Text);
     }
 }

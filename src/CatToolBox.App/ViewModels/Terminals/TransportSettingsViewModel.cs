@@ -42,7 +42,7 @@ public sealed partial class TransportSettingsViewModel : ObservableObject
     public ObservableCollection<string> Ports { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSerial), nameof(IsTcp), nameof(IsUdp), nameof(IsSsh), nameof(Options))]
+    [NotifyPropertyChangedFor(nameof(IsSerial), nameof(IsTcp), nameof(IsUdp), nameof(IsSsh), nameof(IsNotSsh), nameof(Options))]
     private TransportKind _kind;
 
     partial void OnKindChanged(TransportKind value) => _kindChanged(value);
@@ -51,6 +51,7 @@ public sealed partial class TransportSettingsViewModel : ObservableObject
     public bool IsTcp => Kind == TransportKind.Tcp;
     public bool IsUdp => Kind == TransportKind.Udp;
     public bool IsSsh => Kind == TransportKind.Ssh;
+    public bool IsNotSsh => Kind != TransportKind.Ssh;
 
     /// <summary>What the form describes for the selected transport.</summary>
     public TransportOptions Options => Kind switch

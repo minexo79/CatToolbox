@@ -338,9 +338,8 @@
     <sys:String x:Key="Terminal.HostKey.Title">Trust this host?</sys:String>
     <sys:String x:Key="Terminal.HostKey.Message">First connection to {0}:{1}.&#10;&#10;Host key fingerprint:&#10;{2}&#10;&#10;Trust it and continue?</sys:String>
     <sys:String x:Key="Nav.TextConsole">Text console</sys:String>
-    <sys:String x:Key="Terminal.Console.InputWatermark">Type a command, Enter to send</sys:String>
-    <sys:String x:Key="Terminal.Console.CtrlC">Ctrl+C</sys:String>
-    <sys:String x:Key="Terminal.Console.CtrlCTip">Send Ctrl+C (0x03) to interrupt the running command</sys:String>
+    <sys:String x:Key="Terminal.Console.Hint">Click here and type: every key goes straight to the device.</sys:String>
+    <sys:String x:Key="Terminal.Console.NewLineTip">What Enter sends to a serial, TCP or UDP device (an SSH shell always gets a carriage return).</sys:String>
     <sys:String x:Key="Terminal.Ssh.Password">Password</sys:String>
     <sys:String x:Key="Terminal.Ssh.Passphrase">Key passphrase</sys:String>
     <sys:String x:Key="Terminal.Ssh.Remember">Remember password</sys:String>

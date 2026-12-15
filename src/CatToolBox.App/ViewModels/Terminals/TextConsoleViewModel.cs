@@ -1,3 +1,5 @@
+using System.Text;
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CatToolBox.App.Localization;
@@ -5,25 +7,24 @@ using CatToolBox.App.Services;
 using CatToolBox.App.Terminals;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Terminals;
-using System.Text;
 
 namespace CatToolBox.App.ViewModels.Terminals;
 
 /// <summary>
-/// The text console page: type a command, read the answer, over Serial, TCP, UDP or SSH.
-/// It shows what the device sends (colours included) and does not echo; Enter sends the line plus the chosen line ending.
+/// The text console page, which works like a terminal: the screen is the only place to type. Every key goes straight to the
+/// device (Enter, Backspace, arrows, Ctrl+C … as the codes a terminal sends) and what the device sends back, including its own
+/// echo and colours, is drawn on the screen. There is no separate input line, and the console does not echo by itself.
+/// Not a full-screen terminal: programs such as vim or htop that move the cursor around are not supported.
 ///
 /// SSH secrets: the password / key passphrase typed here live only in memory. They are stored (encrypted, by
 /// <see cref="ISshSecretStore"/>) only while "remember" is on, and never in settings.json or the log.
 /// </summary>
 public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus, IAsyncDisposable
 {
-    private const int MaxHistory = 200;
-
     private readonly ISettingsService _settings;
     private readonly ISshSecretStore _secrets;
-    private readonly List<string> _history = [];
-    private int _historyIndex;   // == _history.Count while the user is typing a new line
+    private readonly Decoder _decoder = new UTF8Encoding(false).GetDecoder();
+    private TransportKind _connectedKind;
 
     public TextConsoleViewModel(TransportSession session, ISettingsService settings, ISerialPortCatalog catalog, ISshSecretStore secrets, IUiDispatcher ui)
     {
@@ -32,9 +33,11 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
         _secrets = secrets;
         Settings = new TransportSettingsViewModel(settings, catalog, allowSsh: true, settings.Current.Terminals.ConsoleKind,
             kind => Edit(t => t with { ConsoleKind = kind }));
+        _connectedKind = Settings.Kind;
         Document.MaxLines = settings.Current.Terminals.BufferLines;
         session.MaxRows = settings.Current.Terminals.BufferLines;
 
+        session.Data += OnData;
         session.Chunk += OnRow;
         session.PropertyChanged += (_, e) => ui.Post(() => OnSessionChanged(e.PropertyName));
         Settings.PropertyChanged += (_, _) => Prefill();
@@ -49,15 +52,11 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
 
     public ConsoleDocument Document { get; } = new();
 
-    [ObservableProperty] private string _inputText = "";
-
     /// <summary>The SSH password; memory only.</summary>
     [ObservableProperty] private string _password = "";
 
     /// <summary>The passphrase of the key file; memory only.</summary>
     [ObservableProperty] private string _passphrase = "";
-
-    public int HistoryCount => _history.Count;
 
     public bool RememberPassword
     {
@@ -69,6 +68,7 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
         }
     }
 
+    /// <summary>The line ending Enter sends on serial, TCP and UDP links (an SSH shell always gets a carriage return).</summary>
     public NewLineMode NewLine
     {
         get => _settings.Current.Terminals.NewLine;
@@ -83,8 +83,6 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
 
     private bool CanDisconnect() => Session.State is TransportState.Connected or TransportState.Connecting;
 
-    private bool CanSend() => Session.IsConnected;
-
     [RelayCommand(CanExecute = nameof(CanConnect))]
     private async Task ConnectAsync()
     {
@@ -95,47 +93,12 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
             if (RememberPassword) RememberSecret();
         }
 
+        _connectedKind = Settings.Kind;
         await Session.ConnectAsync(Settings.Options, credentials);
     }
 
     [RelayCommand(CanExecute = nameof(CanDisconnect))]
     private Task DisconnectAsync() => Session.DisconnectAsync();
-
-    [RelayCommand(CanExecute = nameof(CanSend))]
-    private async Task SubmitAsync()
-    {
-        var line = InputText;
-        if (line.Length > 0 && (_history.Count == 0 || _history[^1] != line))
-        {
-            _history.Add(line);
-            if (_history.Count > MaxHistory) _history.RemoveAt(0);
-            OnPropertyChanged(nameof(HistoryCount));
-        }
-
-        _historyIndex = _history.Count;
-        InputText = "";
-        await Session.SendAsync([.. Encoding.UTF8.GetBytes(line), .. NewLine.Bytes()]);
-    }
-
-    /// <summary>Ctrl+C: the interrupt character (0x03), not a copy.</summary>
-    [RelayCommand(CanExecute = nameof(CanSend))]
-    private Task SendCtrlCAsync() => Session.SendAsync([0x03]);
-
-    [RelayCommand]
-    private void HistoryUp()
-    {
-        if (_history.Count == 0) return;
-        _historyIndex = Math.Max(0, _historyIndex - 1);
-        InputText = _history[_historyIndex];
-    }
-
-    [RelayCommand]
-    private void HistoryDown()
-    {
-        if (_history.Count == 0 || _historyIndex >= _history.Count) return;
-        _historyIndex++;
-        InputText = _historyIndex < _history.Count ? _history[_historyIndex] : "";
-    }
 
     [RelayCommand]
     private void Clear()
@@ -144,29 +107,64 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
         Document.Clear();
     }
 
+    /// <summary>
+    /// Sends the code for a key press. Returns true when the key is a terminal key (so the page should swallow it),
+    /// false when it is ordinary text that the text input event will deliver.
+    /// </summary>
+    public async Task<bool> SendKeyAsync(Key key, ModifierKeys modifiers)
+    {
+        var bytes = KeyEncoder.Encode(key, modifiers, _connectedKind == TransportKind.Ssh, NewLine);
+        if (bytes is null) return false;
+        if (bytes.Length > 0 && Session.IsConnected) await Session.SendAsync(bytes);
+        return true;
+    }
+
+    /// <summary>Sends typed text (from the keyboard or an input method).</summary>
+    public Task SendTextAsync(string text) =>
+        text.Length > 0 && Session.IsConnected ? Session.SendAsync(Encoding.UTF8.GetBytes(text)) : Task.CompletedTask;
+
+    /// <summary>Sends pasted text in one piece; each line break becomes what Enter sends.</summary>
+    public Task PasteAsync(string text)
+    {
+        if (text.Length == 0 || !Session.IsConnected) return Task.CompletedTask;
+
+        var enter = KeyEncoder.EnterBytes(_connectedKind == TransportKind.Ssh, NewLine);
+        var bytes = new List<byte>();
+        foreach (var line in text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n').Select((part, i) => (part, i)))
+        {
+            if (line.i > 0) bytes.AddRange(enter);
+            bytes.AddRange(Encoding.UTF8.GetBytes(line.part));
+        }
+
+        return Session.SendAsync([.. bytes]);
+    }
+
+    /// <summary>Everything on the screen as plain text (for copying).</summary>
+    public string ScreenText() => string.Join(Environment.NewLine, Document.Lines.Select(l => l.Text));
+
+    // What the device sent, exactly as it came; the decoder rejoins a character cut between two packets.
+    private void OnData(byte[] data)
+    {
+        var chars = new char[Encoding.UTF8.GetMaxCharCount(data.Length)];
+        var count = _decoder.GetChars(data, 0, data.Length, chars, 0);
+        if (count > 0) Document.Append(RowDirection.Rx, new string(chars, 0, count));
+    }
+
     private void OnRow(TerminalRow row)
     {
-        switch (row.Direction)
-        {
-            case RowDirection.Rx:
-                Document.Append(RowDirection.Rx, row.Partial ? row.Text : row.Text + "\n");
-                break;
-            case RowDirection.Info:
-                Document.Append(RowDirection.Info, Translator.Instance.Get(row.Text));
-                break;
-        }
+        if (row.Direction == RowDirection.Info)
+            Document.Append(RowDirection.Info, Translator.Instance.Get(row.Text));
     }
 
     private void OnSessionChanged(string? property)
     {
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(HasError));
+        Document.CursorVisible = Session.IsConnected;
         if (property is nameof(TransportSession.State) or nameof(TransportSession.IsConnected) or null or "")
         {
             ConnectCommand.NotifyCanExecuteChanged();
             DisconnectCommand.NotifyCanExecuteChanged();
-            SubmitCommand.NotifyCanExecuteChanged();
-            SendCtrlCCommand.NotifyCanExecuteChanged();
         }
     }
 

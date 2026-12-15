@@ -11,28 +11,40 @@ public sealed record AnsiStyle(int? Foreground, int? Background, bool Bold)
 
 public sealed record AnsiRun(string Text, AnsiStyle Style);
 
+/// <summary>One piece of a terminal stream. Colour codes are not tokens: they change the style of the text that follows.</summary>
+public abstract record AnsiToken;
+
+/// <summary>Printable text in one style.</summary>
+public sealed record AnsiText(string Text, AnsiStyle Style) : AnsiToken;
+
+/// <summary>A control character such as CR, LF, BS or TAB.</summary>
+public sealed record AnsiControl(char Char) : AnsiToken;
+
+/// <summary>A non-colour control sequence (<c>ESC [ … final</c>), e.g. erase line (K) or cursor left (D). A missing number reads as 0.</summary>
+public sealed record AnsiCsi(char Final, IReadOnlyList<int> Args) : AnsiToken;
+
 /// <summary>
-/// Reads text with ANSI escapes and returns styled runs. Only SGR colours and bold are honoured;
-/// every other escape sequence (cursor moves, clear screen, …) is swallowed so it never shows as junk.
-/// Style and a half-received escape sequence are kept between <see cref="Feed"/> calls.
+/// Reads a terminal stream. <see cref="Tokenize"/> returns text, control characters and control sequences in order, so a
+/// screen can act on them; <see cref="Feed"/> returns just the styled text (every sequence swallowed).
+/// Style and a half-received escape sequence are kept between calls.
 /// </summary>
 public sealed class AnsiParser
 {
-    private enum Mode { Text, Escape, Csi, Other }
+    private enum Mode { Text, Escape, Csi, StringSequence, Charset }
 
     private AnsiStyle _style = AnsiStyle.Default;
     private Mode _mode = Mode.Text;
     private readonly StringBuilder _params = new();
 
-    public IReadOnlyList<AnsiRun> Feed(string text)
+    public IReadOnlyList<AnsiToken> Tokenize(string text)
     {
-        var runs = new List<AnsiRun>();
+        var tokens = new List<AnsiToken>();
         var run = new StringBuilder();
 
         void EndRun()
         {
             if (run.Length == 0) return;
-            runs.Add(new AnsiRun(run.ToString(), _style));
+            tokens.Add(new AnsiText(run.ToString(), _style));
             run.Clear();
         }
 
@@ -42,46 +54,73 @@ public sealed class AnsiParser
             {
                 case Mode.Text:
                     if (c == '\e') _mode = Mode.Escape;
+                    else if (c < ' ' || c == '\x7F')
+                    {
+                        EndRun();
+                        tokens.Add(new AnsiControl(c));
+                    }
                     else run.Append(c);
                     break;
                 case Mode.Escape:
                     if (c == '[') { _mode = Mode.Csi; _params.Clear(); }
-                    else if (c == ']' || c == 'P') _mode = Mode.Other; // string sequences: skip to terminator
-                    else _mode = Mode.Text;                            // two-character escape such as ESC c
+                    else if (c is ']' or 'P') _mode = Mode.StringSequence; // window title and the like: skip to the terminator
+                    else if (c is '(' or ')') _mode = Mode.Charset;        // ESC ( B: one more character belongs to it
+                    else _mode = Mode.Text;                                // two-character escape such as ESC c
                     break;
                 case Mode.Csi:
                     if (c is >= '@' and <= '~')
                     {
-                        if (c == 'm')
-                        {
-                            EndRun();
-                            _style = ApplySgr(_style, _params.ToString());
-                        }
-
+                        EndRun();
+                        var args = ParseArgs(_params.ToString());
+                        if (c == 'm') _style = ApplySgr(_style, args);
+                        else tokens.Add(new AnsiCsi(c, _params.Length == 0 ? [] : args));
                         _mode = Mode.Text;
                     }
-                    else
-                    {
-                        _params.Append(c);
-                    }
-
+                    else _params.Append(c);
                     break;
-                case Mode.Other:
+                case Mode.StringSequence:
                     if (c is '\a' or '\\') _mode = Mode.Text;
+                    break;
+                case Mode.Charset:
+                    _mode = Mode.Text;
                     break;
             }
         }
 
         EndRun();
+        return tokens;
+    }
+
+    public IReadOnlyList<AnsiRun> Feed(string text)
+    {
+        var runs = new List<AnsiRun>();
+
+        void Add(string piece, AnsiStyle style)
+        {
+            if (runs.Count > 0 && runs[^1].Style == style) runs[^1] = runs[^1] with { Text = runs[^1].Text + piece };
+            else runs.Add(new AnsiRun(piece, style));
+        }
+
+        foreach (var token in Tokenize(text))
+        {
+            switch (token)
+            {
+                case AnsiText t: Add(t.Text, t.Style); break;
+                case AnsiControl c: Add(c.Char.ToString(), _style); break;
+            }
+        }
+
         return runs;
     }
 
-    private static AnsiStyle ApplySgr(AnsiStyle style, string parameters)
-    {
-        var codes = parameters.Length == 0
-            ? [0]
-            : parameters.Split(';').Select(p => int.TryParse(p, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0).ToArray();
+    private static int[] ParseArgs(string parameters) =>
+        parameters.TrimStart('?', '>', '=').Split(';')
+            .Select(p => int.TryParse(p, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : 0)
+            .ToArray();
 
+    private static AnsiStyle ApplySgr(AnsiStyle style, int[] given)
+    {
+        var codes = given.Length == 0 ? [0] : given;
         for (var i = 0; i < codes.Length; i++)
         {
             var code = codes[i];

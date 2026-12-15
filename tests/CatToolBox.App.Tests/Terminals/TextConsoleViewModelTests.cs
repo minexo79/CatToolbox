@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Windows.Input;
 using CatToolBox.App.Localization;
 using CatToolBox.App.Terminals;
 using CatToolBox.App.ViewModels.Terminals;
@@ -57,99 +58,78 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
         Assert.Equal(new[] { TransportKind.Serial, TransportKind.Tcp, TransportKind.Udp, TransportKind.Ssh }, _sut.Settings.Kinds.Select(k => k.Value));
 
     [Fact]
-    public async Task Submit_sends_text_plus_newline_and_clears_input()
+    public async Task Typing_sends_the_text_at_once()
     {
         var t = await ConnectAsync();
-        _sut.InputText = "ls -l";
-        await _sut.SubmitCommand.ExecuteAsync(null);
-
-        Assert.Equal(B("ls -l\r\n"), Assert.Single(t.Sent));
-        Assert.Equal("", _sut.InputText);
+        await _sut.SendTextAsync("ls");
+        Assert.Equal(B("ls"), Assert.Single(t.Sent));
     }
 
     [Fact]
-    public async Task Submit_with_empty_input_still_sends_the_newline()
+    public async Task A_key_press_is_encoded_and_sent()
     {
         var t = await ConnectAsync();
-        await _sut.SubmitCommand.ExecuteAsync(null);
-        Assert.Equal(B("\r\n"), Assert.Single(t.Sent));
+        await _sut.SendKeyAsync(Key.Enter, ModifierKeys.None);
+        await _sut.SendKeyAsync(Key.C, ModifierKeys.Control);
+        Assert.Equal(new[] { B("\r\n"), new byte[] { 3 } }, t.Sent);
     }
 
     [Fact]
-    public async Task The_newline_follows_the_setting()
+    public async Task Enter_over_ssh_sends_only_a_carriage_return()
+    {
+        UseSsh();
+        var t = await ConnectAsync();
+        await _sut.SendKeyAsync(Key.Enter, ModifierKeys.None);
+        Assert.Equal(B("\r"), Assert.Single(t.Sent));
+    }
+
+    [Fact]
+    public async Task A_key_that_is_not_a_control_key_sends_nothing_and_is_not_handled()
     {
         var t = await ConnectAsync();
-        _sut.NewLine = NewLineMode.Lf;
-        _sut.InputText = "x";
-        await _sut.SubmitCommand.ExecuteAsync(null);
-        Assert.Equal(B("x\n"), Assert.Single(t.Sent));
+        Assert.False(await _sut.SendKeyAsync(Key.A, ModifierKeys.None));
+        Assert.Empty(t.Sent);
+        Assert.True(await _sut.SendKeyAsync(Key.Back, ModifierKeys.None));
     }
 
     [Fact]
-    public async Task Submit_is_disabled_when_not_connected()
-    {
-        Assert.False(_sut.SubmitCommand.CanExecute(null));
-        await ConnectAsync();
-        Assert.True(_sut.SubmitCommand.CanExecute(null));
-    }
-
-    [Fact]
-    public async Task History_up_down_walks_previous_commands_and_stops_at_the_ends()
-    {
-        await ConnectAsync();
-        foreach (var cmd in new[] { "one", "two", "three" })
-        {
-            _sut.InputText = cmd;
-            await _sut.SubmitCommand.ExecuteAsync(null);
-        }
-
-        _sut.HistoryUpCommand.Execute(null);
-        Assert.Equal("three", _sut.InputText);
-        _sut.HistoryUpCommand.Execute(null);
-        _sut.HistoryUpCommand.Execute(null);
-        _sut.HistoryUpCommand.Execute(null); // stops at the oldest
-        Assert.Equal("one", _sut.InputText);
-        _sut.HistoryDownCommand.Execute(null);
-        Assert.Equal("two", _sut.InputText);
-        _sut.HistoryDownCommand.Execute(null);
-        _sut.HistoryDownCommand.Execute(null); // past the newest: empty line again
-        Assert.Equal("", _sut.InputText);
-        _sut.HistoryDownCommand.Execute(null);
-        Assert.Equal("", _sut.InputText);
-    }
-
-    [Fact]
-    public async Task History_keeps_at_most_200_entries()
-    {
-        await ConnectAsync();
-        for (var i = 0; i < 250; i++)
-        {
-            _sut.InputText = $"cmd{i}";
-            await _sut.SubmitCommand.ExecuteAsync(null);
-        }
-
-        Assert.Equal(200, _sut.HistoryCount);
-        for (var i = 0; i < 300; i++) _sut.HistoryUpCommand.Execute(null);
-        Assert.Equal("cmd50", _sut.InputText);
-    }
-
-    [Fact]
-    public async Task Ctrl_c_sends_0x03()
+    public async Task Paste_turns_line_breaks_into_Enter()
     {
         var t = await ConnectAsync();
-        await _sut.SendCtrlCCommand.ExecuteAsync(null);
-        Assert.Equal(new byte[] { 3 }, Assert.Single(t.Sent));
+        await _sut.PasteAsync("a\r\nb\nc");
+        Assert.Equal(B("a\r\nb\r\nc"), Assert.Single(t.Sent));
     }
 
     [Fact]
-    public async Task Received_text_reaches_the_document_and_prompts_are_kept()
+    public async Task Nothing_is_sent_while_not_connected()
+    {
+        await _sut.SendTextAsync("x");
+        await _sut.SendKeyAsync(Key.Enter, ModifierKeys.None);
+        await _sut.PasteAsync("y");
+        Assert.Empty(_h.Factory.Created);
+    }
+
+    [Fact]
+    public async Task Received_bytes_reach_the_screen_at_once_and_a_split_character_is_rejoined()
     {
         var t = await ConnectAsync();
-        t.Raise(B("hello\npi$ "));
+        var cat = B("貓");
+        t.Raise(B("hello\r\npi$ "));
+        t.Raise(cat[..1]);
+        t.Raise(cat[1..]);
         _sut.Session.Flush();
-        _sut.Session.Flush(); // a quiet tick turns the unfinished line into a row
 
-        Assert.Equal(new[] { "hello", "pi$ " }, _sut.Document.Lines.Select(l => string.Concat(l.Runs.Select(r => r.Text))));
+        Assert.Equal(new[] { "hello", "pi$ 貓" }, _sut.Document.Lines.Select(l => l.Text));
+    }
+
+    [Fact]
+    public async Task Echo_from_the_remote_shell_edits_the_line_like_a_terminal()
+    {
+        var t = await ConnectAsync();
+        t.Raise(B("pi$ ls"));
+        t.Raise(B("\b\e[K"));
+        _sut.Session.Flush();
+        Assert.Equal("pi$ l", Assert.Single(_sut.Document.Lines).Text);
     }
 
     [Fact]
@@ -158,6 +138,16 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
         var t = await ConnectAsync();
         t.Raise(TransportState.Failed, "Terminal.Error.Closed");
         Assert.True(_sut.Document.Lines[^1].IsInfo);
+    }
+
+    [Fact]
+    public async Task The_cursor_shows_only_while_connected()
+    {
+        Assert.False(_sut.Document.CursorVisible);
+        var t = await ConnectAsync();
+        Assert.True(_sut.Document.CursorVisible);
+        t.Raise(TransportState.Disconnected, null);
+        Assert.False(_sut.Document.CursorVisible);
     }
 
     private void UseSsh(SshAuth auth = SshAuth.Password)
@@ -236,6 +226,6 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
         t.Raise(B("a\n"));
         _sut.Session.Flush();
         _sut.ClearCommand.Execute(null);
-        Assert.Empty(_sut.Document.Lines);
+        Assert.DoesNotContain(_sut.Document.Lines, l => l.Text.Length > 0);
     }
 }

@@ -189,6 +189,21 @@ public sealed class TransportSessionTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Raw_packets_are_raised_in_order_on_Flush()
+    {
+        var packets = new List<byte[]>();
+        _sut.Data += packets.Add;
+        var t = await ConnectAsync();
+        t.Raise(B("ab"));
+        t.Raise(B("c\n"));
+        Assert.Empty(packets);
+
+        _sut.Flush();
+
+        Assert.Equal(new[] { B("ab"), B("c\n") }, packets);
+    }
+
+    [Fact]
     public async Task Chunk_is_raised_for_every_new_row()
     {
         var seen = new List<TerminalRow>();
