@@ -115,6 +115,10 @@ public sealed class TransportSession : ObservableObject, IAsyncDisposable
         await transport.DisconnectAsync().ConfigureAwait(false);
     }
 
+    /// <summary>Tells the device the screen size changed. Does nothing while not connected.</summary>
+    public Task ResizeAsync(int columns, int rows) =>
+        _transport is { } transport && IsConnected ? transport.ResizeAsync(columns, rows) : Task.CompletedTask;
+
     /// <summary>Sends bytes and records them as a Tx row. Does nothing while not connected.</summary>
     public async Task SendAsync(byte[] data)
     {

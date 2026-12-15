@@ -10,7 +10,9 @@ using CatToolBox.App.Apify;
 using CatToolBox.App.Localization;
 using CatToolBox.App.Messages;
 using CatToolBox.App.ViewModels;
+using CatToolBox.App.Terminals;
 using CatToolBox.App.ViewModels.Apify;
+using CatToolBox.App.ViewModels.Terminals;
 using CatToolBox.App.Views;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Apify;
@@ -150,6 +152,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         {
             vm.CurrentPage = page;
             await SnapshotAsync(page.ToString().ToLowerInvariant(), page);
+            if (page == AppPage.TextConsole) await CheckFullScreenConsoleAsync(SnapshotAsync);
             if (page != AppPage.Settings || Find<System.Windows.Controls.ScrollViewer>(Find<SettingsView>(window)!) is not { } scroller)
                 continue;
             // The settings page is long: open every expandable card and picture it screen by screen.
@@ -420,6 +423,29 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         Record(painted > 20000 && colours.Count > 500 && rim == "#FF0000" && field.Hex == expected && category.EditColor == expected,
             "TC-SMOKE-13", $"wheel painted {painted} px in {colours.Count} colours; right rim={rim}; top rim={field.Hex} (expected {expected}); bound EditColor={category.EditColor}");
+    }
+
+    // 16 ------------------------------------------------------------------------------------------
+    // A full-screen program (a whiptail dialog as raspi-config draws it) must come out as a lined-up grid with a box and a highlighted row.
+    private async Task CheckFullScreenConsoleAsync(Func<string, AppPage, Task> snapshot)
+    {
+        var console = services.GetRequiredService<TextConsoleViewModel>();
+        await Task.Delay(400);   // the view fits the grid to its size after a short pause
+        await Idle();
+
+        var document = console.Document;
+        document.Append(RowDirection.Rx,
+            "\e[?1049h\e[H\e[2J\e[44;37m\e[1;1H Raspberry Pi Software Configuration Tool (raspi-config) \e[0m"
+            + "\e(0\e[3;5Hlqqqqqqqqqqqqqqqqqqqqqqqqqqk\e[4;5Hx\e(B\e[41;37m 1 System Options          \e[0m\e(0x"
+            + "\e[5;5Hx\e(B 2 Display Options         \e(0x\e[6;5Hmqqqqqqqqqqqqqqqqqqqqqqqqqqj\e(B\e[?25l");
+        await snapshot("textconsole-fullscreen", AppPage.TextConsole);
+
+        var lines = document.Lines.Select(l => l.Text).ToArray();
+        var ok = document.IsFullScreen && lines.Length == document.ScreenRows
+                 && lines[2].StartsWith("    ┌") && lines[3].Contains("│ 1 System Options") && lines[5].StartsWith("    └");
+        Record(ok, "TC-SMOKE-16", $"grid {document.ScreenColumns}x{document.ScreenRows}, {lines.Length} rows, box drawn={lines[2].StartsWith("    ┌")}");
+
+        document.Append(RowDirection.Rx, "\e[?25h\e[?1049l");
     }
 
     // 15 ------------------------------------------------------------------------------------------

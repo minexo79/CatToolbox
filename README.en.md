@@ -2,24 +2,60 @@
 
 > 中文：[README.md](README.md)
 
-A personal toolbox that lives in the Windows tray.
+A small toolbox that sits in the Windows tray. It started because customer messages were
+scattered everywhere, social posts had to be checked by hand, and the dev board on the desk
+needed yet another terminal program. One window instead of three.
 
-- **Todos**: note customer messages and work items by hand, with categories, customer sources, priority and due date.
-- **Post alerts**: reads Apify run results on a schedule and shows a top-right notification when a post matches your keywords.
+All data stays on your machine (`Documents\CatToolBox\`). The interface switches live between Traditional Chinese and English.
 
-- **Serial monitor / Text console**: talk to a device over serial, TCP or UDP (monitor), or serial or SSH (console). The console works like a terminal: click and type. Home has quick-launch cards for both.
+## Key Features
 
-All data stays on your machine (`Documents\CatToolBox\`). The interface is Traditional Chinese or English, switched live.
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/home.png" alt="Home"><br>
+      <strong>Home</strong><br>Open todos, caught posts and what is next, at a glance, plus a cat who shows the joy, anger, sadness and delight for you.
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/todos.png" alt="Todos"><br>
+      <strong>Todos</strong><br>Customer messages and work items with category, source, priority and due date.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/apify.png" alt="Post alerts"><br>
+      <strong>Post alerts (Apify)</strong><br>Plug in your own Apify and get a Windows toast when a post matches.
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/riserbot.png" alt="RiserBot"><br>
+      <strong>RiserBot</strong><br>Connects to a Pi, reports this PC and runs volume, brightness and power commands.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/serial-monitor.png" alt="Serial monitor"><br>
+      <strong>Serial monitor</strong><br>Serial, TCP and UDP with timestamps, HEX, filter and save.
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/text-console.png" alt="Text console"><br>
+      <strong>Text console</strong><br>A terminal you click and type in, over serial or SSH.
+    </td>
+  </tr>
+</table>
+
+> Screenshots come from the `--smoke` end-to-end check (see [VERIFY.md](VERIFY.md)), so lists and screens are empty or hold test data.
 
 ## Stack
 
-| Item | Choice |
-|---|---|
-| Platform | .NET 10, WPF, MVVM (CommunityToolkit.Mvvm) |
-| UI | AdonisUI 1.17.1, FontAwesome.Sharp, Microsoft JhengHei |
-| Notifications / tray | native Windows toast (WinRT), Hardcodet.NotifyIcon.Wpf |
-| Data | EF Core + SQLite; Apify settings and posts as JSON; token encrypted with DPAPI |
-| Log | Serilog (daily, 30 days) |
+| Item | Technology | NuGet packages |
+|---|---|---|
+| Platform | .NET 10, WPF, MVVM | CommunityToolkit.Mvvm 8.4.2, Microsoft.Extensions.Hosting 10.0.14 |
+| UI | Dark theme, icons, Microsoft JhengHei | AdonisUI 1.17.1, AdonisUI.ClassicTheme 1.17.1, FontAwesome.Sharp 6.6.0 |
+| Notifications / tray | Native Windows toast (WinRT) | Hardcodet.NotifyIcon.Wpf 2.0.1 |
+| Data | EF Core + SQLite; Apify settings and posts as JSON; token encrypted with DPAPI | Microsoft.EntityFrameworkCore.Sqlite 10.0.14, System.Security.Cryptography.ProtectedData 10.0.14 |
+| Serial / SSH | Serial, TCP, UDP and SSH links | System.IO.Ports 10.0.14, SSH.NET 2026.0.1 |
+| RiserBot | PC stats, volume and brightness control | LibreHardwareMonitorLib 0.9.6, NAudio.Wasapi 2.2.1 |
+| Log | Daily rolling, 30 days | Serilog.Extensions.Hosting 10.0.0, Serilog.Sinks.File 7.0.0 |
 
 ## Build and run
 

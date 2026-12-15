@@ -40,8 +40,11 @@ public static class AnsiInlines
         foreach (var run in runs)
         {
             var inline = new Run(run.Text);
-            if (run.Style.Foreground is { } fg and >= 0 and < 16) inline.Foreground = Palette[fg];
-            if (run.Style.Background is { } bg and >= 0 and < 16) inline.Background = Palette[bg];
+            // reverse video swaps the two colours; the terminal defaults count as light grey text on the dark surface
+            var foreground = run.Style.Reverse ? run.Style.Background ?? 0 : run.Style.Foreground;
+            var background = run.Style.Reverse ? run.Style.Foreground ?? 7 : run.Style.Background;
+            if (foreground is { } fg and >= 0 and < 16) inline.Foreground = Palette[fg];
+            if (background is { } bg and >= 0 and < 16) inline.Background = Palette[bg];
             if (run.Style.Bold) inline.FontWeight = FontWeights.Bold;
             block.Inlines.Add(inline);
         }

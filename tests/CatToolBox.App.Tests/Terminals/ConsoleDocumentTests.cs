@@ -183,4 +183,167 @@ public sealed class ConsoleDocumentTests
         Rx("c\n");
         Assert.Equal(new[] { "c", "" }, Texts());
     }
+
+    // ---- full-screen mode (programs such as raspi-config, htop, vim) ----
+
+    private void Enter(int columns = 10, int rows = 4)
+    {
+        _sut.Resize(columns, rows);
+        Rx("\e[?1049h");
+    }
+
+    [Fact]
+    public void The_alternate_screen_is_a_blank_grid_and_leaving_it_restores_the_shell()
+    {
+        Rx("$ ls\n");
+        Enter();
+
+        Assert.True(_sut.IsFullScreen);
+        Assert.Equal(new[] { "", "", "", "" }, Texts());
+
+        Rx("\e[?1049l");
+
+        Assert.False(_sut.IsFullScreen);
+        Assert.Equal(new[] { "$ ls", "" }, Texts());
+    }
+
+    [Fact]
+    public void Absolute_positions_write_at_the_given_row_and_column()
+    {
+        Enter();
+        Rx("\e[2;3HAB");
+        Assert.Equal("  AB", _sut.Lines[1].Text);
+        Rx("\e[H\e[1;1HX");
+        Assert.Equal("X", _sut.Lines[0].Text);
+    }
+
+    [Fact]
+    public void Cursor_up_down_left_right_move_within_the_grid()
+    {
+        Enter();
+        Rx("\e[3;1Hx\e[2Ay\e[1Bz\e[1D\e[1D\e[1Cw");
+        Assert.Equal(" y", _sut.Lines[0].Text);
+        Assert.Equal("  w", _sut.Lines[1].Text);
+        Assert.Equal("x", _sut.Lines[2].Text);
+    }
+
+    [Fact]
+    public void Erase_in_display_and_line()
+    {
+        Enter();
+        Rx("\e[1;1Habcdef\e[1;4H\e[K");
+        Assert.Equal("abc", _sut.Lines[0].Text);
+
+        Rx("\e[2;1Hdef\e[2J");
+        Assert.All(_sut.Lines, l => Assert.Equal("", l.Text));
+        Assert.Equal(4, _sut.Lines.Count);
+    }
+
+    [Fact]
+    public void Erase_characters_blanks_them_without_moving_the_rest()
+    {
+        Enter();
+        Rx("\e[1;1Habcdef\e[1;2H\e[2X");
+        Assert.Equal("a  def", _sut.Lines[0].Text);
+    }
+
+    [Fact]
+    public void Text_wraps_at_the_last_column()
+    {
+        Enter(5, 3);
+        Rx("abcdefg");
+        Assert.Equal("abcde", _sut.Lines[0].Text);
+        Assert.Equal("fg", _sut.Lines[1].Text);
+    }
+
+    [Fact]
+    public void A_line_feed_on_the_bottom_row_scrolls_the_grid_up()
+    {
+        Enter(5, 3);
+        Rx("1\r\n2\r\n3\r\n4");
+        Assert.Equal(new[] { "2", "3", "4" }, Texts());
+    }
+
+    [Fact]
+    public void A_scroll_region_leaves_the_rows_outside_it_alone()
+    {
+        Enter(5, 4);
+        Rx("\e[1;1Htop\e[2;1Ha\e[3;1Hb\e[4;1Hbot\e[2;3r\e[3;1H\n");
+        Assert.Equal(new[] { "top", "b", "", "bot" }, Texts());
+    }
+
+    [Fact]
+    public void Insert_and_delete_lines()
+    {
+        Enter(5, 4);
+        Rx("\e[1;1H1\e[2;1H2\e[3;1H3\e[4;1H4\e[2;1H\e[L");
+        Assert.Equal(new[] { "1", "", "2", "3" }, Texts());
+        Rx("\e[M");
+        Assert.Equal(new[] { "1", "2", "3", "" }, Texts());
+    }
+
+    [Fact]
+    public void Reverse_index_on_the_top_row_scrolls_down()
+    {
+        Enter(5, 3);
+        Rx("a\e[1;1H\eM");
+        Assert.Equal(new[] { "", "a", "" }, Texts());
+    }
+
+    [Fact]
+    public void Save_and_restore_cursor()
+    {
+        Enter();
+        Rx("\e[2;3H\e7\e[1;1H\e8X");
+        Assert.Equal("  X", _sut.Lines[1].Text);
+    }
+
+    [Fact]
+    public void Reverse_video_is_kept_in_the_style()
+    {
+        Rx("\e[7mx");
+        Assert.True(_sut.Lines[0].Runs[0].Style.Reverse);
+    }
+
+    [Fact]
+    public void The_application_can_hide_and_show_the_cursor()
+    {
+        _sut.CursorVisible = true;
+        Rx("\e[?25l");
+        Assert.DoesNotContain(_sut.Lines, l => l.CursorColumn is not null);
+        Rx("\e[?25h");
+        Assert.Contains(_sut.Lines, l => l.CursorColumn is not null);
+    }
+
+    [Fact]
+    public void Application_cursor_key_mode_is_tracked()
+    {
+        Assert.False(_sut.ApplicationCursorKeys);
+        Rx("\e[?1h");
+        Assert.True(_sut.ApplicationCursorKeys);
+        Rx("\e[?1l");
+        Assert.False(_sut.ApplicationCursorKeys);
+    }
+
+    [Fact]
+    public void An_info_message_leaves_the_alternate_screen_first()
+    {
+        Rx("$ ");
+        Enter();
+        _sut.Append(RowDirection.Info, "connection lost");
+        Assert.False(_sut.IsFullScreen);
+        Assert.Equal("connection lost", _sut.Lines[^1].Text);
+    }
+
+    [Fact]
+    public void Resizing_in_full_screen_reshapes_the_grid()
+    {
+        Enter(10, 4);
+        Rx("\e[1;1Ha");
+        _sut.Resize(10, 6);
+        Assert.Equal(6, _sut.Lines.Count);
+        Assert.Equal("a", _sut.Lines[0].Text);
+        _sut.Resize(10, 2);
+        Assert.Equal(2, _sut.Lines.Count);
+    }
 }

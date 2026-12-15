@@ -9,6 +9,13 @@ public sealed class FakeTransport : ITransport
     public List<byte[]> Sent { get; } = [];
     public bool Disposed { get; private set; }
     public bool FailConnect { get; set; }
+    public List<(int Columns, int Rows)> Resized { get; } = [];
+
+    public Task ResizeAsync(int columns, int rows)
+    {
+        Resized.Add((columns, rows));
+        return Task.CompletedTask;
+    }
 
     public event Action<ReadOnlyMemory<byte>>? DataReceived;
     public event Action<TransportStateChange>? StateChanged;

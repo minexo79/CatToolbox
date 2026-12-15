@@ -103,4 +103,27 @@ public sealed class AnsiParserTests
         var run = Assert.Single(new AnsiParser().Feed("a\tb"));
         Assert.Equal("a\tb", run.Text);
     }
+
+    [Fact]
+    public void Reverse_video_is_part_of_the_style()
+    {
+        var texts = new AnsiParser().Tokenize("\e[7mhi\e[27mx").OfType<AnsiText>().ToArray();
+        Assert.True(texts[0].Style.Reverse);
+        Assert.False(texts[1].Style.Reverse);
+    }
+
+    [Fact]
+    public void Tokenize_reports_save_restore_and_reverse_index_escapes()
+    {
+        var tokens = new AnsiParser().Tokenize("\e7a\e8\eM");
+        Assert.Equal(new[] { '7', '8', 'M' }, tokens.OfType<AnsiEscape>().Select(t => t.Final));
+        Assert.Equal("a", Assert.Single(tokens.OfType<AnsiText>()).Text);
+    }
+
+    [Fact]
+    public void Line_drawing_charset_turns_letters_into_box_characters_until_switched_back()
+    {
+        var text = new AnsiParser().Tokenize("\e(0lqqk\e(B lqk").OfType<AnsiText>().Select(t => t.Text);
+        Assert.Equal("┌──┐ lqk", string.Concat(text));
+    }
 }

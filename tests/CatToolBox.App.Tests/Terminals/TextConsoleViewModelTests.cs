@@ -208,4 +208,35 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
         _sut.ClearCommand.Execute(null);
         Assert.DoesNotContain(_sut.Document.Lines, l => l.Text.Length > 0);
     }
+
+    [Fact]
+    public async Task Resizing_the_screen_tells_the_device_and_the_document()
+    {
+        var t = await ConnectAsync();
+        await _sut.ResizeScreenAsync(100, 40);
+        Assert.Equal(new[] { (100, 40) }, t.Resized);
+        Assert.Equal(100, _sut.Document.ScreenColumns);
+        Assert.Equal(40, _sut.Document.ScreenRows);
+    }
+
+    [Fact]
+    public async Task An_ssh_connection_starts_with_the_size_of_the_screen()
+    {
+        UseSsh();
+        await _sut.ResizeScreenAsync(100, 40);
+        await ConnectAsync();
+        var options = Assert.IsType<SshOptions>(_h.Factory.Requests[0].Options);
+        Assert.Equal((100, 40), (options.Columns, options.Rows));
+    }
+
+    [Fact]
+    public async Task Arrow_keys_follow_the_application_cursor_mode_the_device_asked_for()
+    {
+        var t = await ConnectAsync();
+        await _sut.SendKeyAsync(Key.Up, ModifierKeys.None);
+        t.Raise(B("\e[?1h"));
+        _sut.Session.Flush();
+        await _sut.SendKeyAsync(Key.Up, ModifierKeys.None);
+        Assert.Equal(new[] { B("\e[A"), B("\eOA") }, t.Sent);
+    }
 }
