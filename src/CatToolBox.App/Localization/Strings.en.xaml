@@ -21,7 +21,6 @@
 
     <!-- Field labels -->
     <sys:String x:Key="Field.Title">Title</sys:String>
-    <sys:String x:Key="Field.TodoTitle">Todo title</sys:String>
     <sys:String x:Key="Field.Description">Description</sys:String>
     <sys:String x:Key="Field.Priority">Priority</sys:String>
     <sys:String x:Key="Field.Status">Status</sys:String>
@@ -31,8 +30,6 @@
     <sys:String x:Key="Field.Customer">Customer</sys:String>
 
     <!-- Todo list -->
-    <sys:String x:Key="Todos.MoreFieldsTip">More fields (priority, category, customer, source)</sys:String>
-    <sys:String x:Key="Todos.CustomerTip">Customer name</sys:String>
     <sys:String x:Key="Todos.QuickAddPlaceholder">Add a todo and press Enter</sys:String>
     <sys:String x:Key="Todos.SearchTip">Search title, description, customer</sys:String>
     <sys:String x:Key="Todos.UndoDelete">Undo delete</sys:String>
@@ -52,7 +49,6 @@
     <!-- Customer sources -->
     <sys:String x:Key="Src.AddTitle">New customer source</sys:String>
     <sys:String x:Key="Src.EditTitle">Edit customer source</sys:String>
-    <sys:String x:Key="Src.NameTip">Name</sys:String>
     <sys:String x:Key="Cat.Brightness">Brightness</sys:String>
 
     <!-- Settings -->
@@ -73,7 +69,6 @@
     <sys:String x:Key="Cat.Black">Black cat</sys:String>
     <sys:String x:Key="Settings.ToastSecondsTitle">Notification duration</sys:String>
     <sys:String x:Key="Settings.ToastSecondsDesc">Seconds the notification stays before it closes by itself (2–60)</sys:String>
-    <sys:String x:Key="Settings.SecondsUnit">sec</sys:String>
     <sys:String x:Key="Settings.TrayTitle">Minimise to the tray on close</sys:String>
     <sys:String x:Key="Settings.TrayDesc">Keep running in the background after the window is closed; exit from the tray menu</sys:String>
     <sys:String x:Key="Common.On">On</sys:String>

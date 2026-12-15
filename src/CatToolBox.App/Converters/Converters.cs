@@ -67,16 +67,3 @@ public sealed class ShortDateConverter : IValueConverter
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }
-
-/// <summary>
-/// "#RRGGBB" text ↔ <see cref="System.Windows.Media.Color"/> for the colour wheel. While the user types a half-finished hex
-/// value the wheel simply keeps its last colour (<see cref="Binding.DoNothing"/>) instead of flickering.
-/// </summary>
-public sealed class HexColorConverter : IValueConverter
-{
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
-        CatToolBox.App.Colors.ColorMath.TryParseHex(value as string, out var color) ? color : Binding.DoNothing;
-
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
-        value is Color color ? CatToolBox.App.Colors.ColorMath.ToHex(color) : Binding.DoNothing;
-}

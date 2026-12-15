@@ -4,6 +4,13 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-15 — Trim unused code, single migration
+
+- Treated as a new project: the `InitialCreate`, `CustomerSources` and `RemoveMail` migrations are replaced by one regenerated `InitialCreate`; the old-database upgrade tests (`MailRemovalMigrationTests`, `TC_INF_SRC_06`) are gone. The pre-migration backup stays for future upgrades
+- Removed the unused `HexColorConverter` (and its two tests) and five unused strings (`Field.TodoTitle`, `Todos.MoreFieldsTip`, `Todos.CustomerTip`, `Src.NameTip`, `Settings.SecondsUnit`)
+- Fixed doc comments in `Abstractions.cs` that sat on the wrong type
+
+
 ## 2026-12-15 — More cats
 
 - Six cat breeds (orange, calico, white, tabby, tuxedo, black), each with happy / blank / sad pictures in `Assets/Cat/{breed}-{mood}.png` (transparent, 600 px high, with a toolbox beside the cat)

@@ -1,6 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Logging.Abstractions;
 using CatToolBox.Core.Entities;
 using CatToolBox.Core.Enums;
@@ -88,35 +86,5 @@ public sealed class CustomerSourceTests
 
         await service.UpdateAsync(new TodoItem { Id = item.Id, Title = "x", CustomerSourceId = null });
         Assert.Null((await service.ListAsync(new(View: TodoView.All))).Single().CustomerSourceId);
-    }
-
-    [Fact]
-    public async Task TC_INF_SRC_06_Upgrade_converts_the_old_fixed_labels_into_sources()
-    {
-        using var root = new TempRoot();
-        var init = InitializerFor(root, out var options);
-        const string initial = "20261110022942_InitialCreate";
-        root.Paths.EnsureCreated();
-
-        // A database made by the previous build: fixed SourceLabel column, no CustomerSources table.
-        await using (var old = new CatToolBoxDbContext(options))
-        {
-            await old.GetService<IMigrator>().MigrateAsync(initial);
-            await old.Database.ExecuteSqlRawAsync(
-                "INSERT INTO Todos (Id, Title, Priority, Status, IsDeleted, Origin, SourceLabel, CreatedAt, UpdatedAt) VALUES " +
-                "('aaaaaaaa-0000-0000-0000-000000000001', 'via line', 1, 'Todo', 0, 'Manual', 'Line', 0, 0), " +
-                "('aaaaaaaa-0000-0000-0000-000000000002', 'via phone', 1, 'Todo', 0, 'Manual', 'Phone', 0, 0), " +
-                "('aaaaaaaa-0000-0000-0000-000000000003', 'no label', 1, 'Todo', 0, 'Manual', NULL, 0, 0)");
-        }
-
-        await init.InitializeAsync("zh-TW");
-
-        await using var ctx = new CatToolBoxDbContext(options);
-        var todos = await ctx.Todos.Include(t => t.CustomerSource).ToListAsync();
-        Assert.Equal(3, todos.Count);
-        Assert.Equal(DefaultCustomerSources.LineId, todos.Single(t => t.Title == "via line").CustomerSourceId);
-        Assert.Equal("Phone", todos.Single(t => t.Title == "via phone").CustomerSource?.Name);
-        Assert.Null(todos.Single(t => t.Title == "no label").CustomerSourceId);
-        Assert.Equal(4, await ctx.CustomerSources.CountAsync()); // the four defaults, not duplicated by seeding
     }
 }

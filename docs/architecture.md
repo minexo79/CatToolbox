@@ -90,7 +90,7 @@ sequenceDiagram
 
 讀舊檔：不認得的欄位忽略；解不開的 Token 視為未填（檔案保留）；讀不懂的 JSON 先另存 `.corrupt-*`，無法另存時不覆寫。
 
-Migration `RemoveMail` 移除 `InboxMessages`、`SourceAccounts`、`SyncStates` 與待辦的 `InboxMessageId`、`Origin`；待辦本身保留。
+Migration 只有一個 `InitialCreate`；視為全新專案，不處理舊資料庫的升級。
 
 ## 6. 資料庫關聯圖
 

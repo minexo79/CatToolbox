@@ -44,7 +44,6 @@ public interface ICustomerSourceRepository
     Task DeleteAsync(Guid id, CancellationToken ct = default);
 }
 
-/// <summary>User preferences persisted in settings.json.</summary>
 /// <summary>The two UI languages the app ships with.</summary>
 public static class AppLanguages
 {
@@ -58,7 +57,6 @@ public static class AppLanguages
         System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? TraditionalChinese : English;
 }
 
-/// <summary>How the todo list is shown.</summary>
 /// <summary>Which cat the home page shows. Each breed has a happy, blank and sad picture (Assets/Cat/{breed}-{mood}.png).</summary>
 public enum CatBreed
 {
@@ -70,12 +68,14 @@ public enum CatBreed
     Black,
 }
 
+/// <summary>How the todo list is shown.</summary>
 public enum TodoLayout
 {
     Cards,
     Table,
 }
 
+/// <summary>User preferences persisted in settings.json.</summary>
 public sealed record AppSettings
 {
     /// <summary>Todo list as cards or as a table.</summary>

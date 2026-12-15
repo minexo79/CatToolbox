@@ -4,6 +4,13 @@
 
 格式：日期（新到舊）。每次里程碑或重大決策變更都要在此新增一筆（同時更新英文版）。
 
+## 2026-12-15 — 精簡未使用的程式碼、單一 Migration
+
+- 視為全新專案：`InitialCreate`、`CustomerSources`、`RemoveMail` 三個 Migration 合併成重新產生的單一 `InitialCreate`；舊資料庫升級的測試（`MailRemovalMigrationTests`、`TC_INF_SRC_06`）一併移除。Migration 前備份保留，供日後升級使用
+- 移除未使用的 `HexColorConverter`（含 2 個測試）與 5 個未使用字串（`Field.TodoTitle`、`Todos.MoreFieldsTip`、`Todos.CustomerTip`、`Src.NameTip`、`Settings.SecondsUnit`）
+- 修正 `Abstractions.cs` 中放錯型別的註解
+
+
 ## 2026-12-15 — 更多貓
 
 - 六種貓（橘貓、三花貓、白貓、虎斑貓、賓士貓、黑貓），每種有喜/無/哀三張圖：`Assets/Cat/{breed}-{mood}.png`（透明背景、高 600 像素，貓旁有工具箱）

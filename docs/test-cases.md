@@ -122,7 +122,6 @@
 | TC-APP-COLOR-01 | APP | `ColorMath`：HSV ↔ RGB | 往返誤差 ≤ 1／255；純紅／綠／藍／白／黑等已知值正確 |
 | TC-APP-COLOR-02 | APP | `ColorMath`：色輪座標 ↔ 色相／飽和度 | 圓心 = 飽和度 0；邊緣 = 飽和度 1；角度對應色相；超出圓外被限制在圓周；往返一致 |
 | TC-APP-COLOR-03 | APP | `#RRGGBB` 解析與格式化 | 大小寫皆可、輸出一律大寫；無效字串（`red`、`#12345`）解析失敗並退回原色，不拋例外 |
-| TC-APP-COLOR-04 | APP | `HexColorConverter`（字串 ↔ `Color`） | 雙向一致；無效字串轉成預設灰色；轉回時輸出 `#RRGGBB` |
 
 手動新增：
 

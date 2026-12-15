@@ -125,28 +125,4 @@ public sealed class ColorTests
         Assert.Equal("#5B8DEF", ColorMath.ToHex(Color.FromArgb(10, 0x5B, 0x8D, 0xEF)));
         Assert.Equal("#00000A", ColorMath.ToHex(Color.FromRgb(0, 0, 10)));
     }
-
-    // ---- converter -----------------------------------------------------------------------------------
-
-    [Fact]
-    public void TC_APP_COLOR_04_Converter_is_two_way_consistent()
-    {
-        var converter = new HexColorConverter();
-
-        var color = converter.Convert("#5b8def", typeof(Color), null!, CultureInfo.InvariantCulture);
-        var text = converter.ConvertBack(color, typeof(string), null!, CultureInfo.InvariantCulture);
-
-        Assert.Equal(Color.FromRgb(0x5B, 0x8D, 0xEF), color);
-        Assert.Equal("#5B8DEF", text);
-    }
-
-    [Fact]
-    public void TC_APP_COLOR_04_Half_typed_hex_leaves_the_wheel_where_it_is()
-    {
-        var converter = new HexColorConverter();
-
-        Assert.Same(Binding.DoNothing, converter.Convert("#5B8", typeof(Color), null!, CultureInfo.InvariantCulture));
-        Assert.Same(Binding.DoNothing, converter.Convert(null!, typeof(Color), null!, CultureInfo.InvariantCulture));
-        Assert.Same(Binding.DoNothing, converter.ConvertBack("not a colour", typeof(string), null!, CultureInfo.InvariantCulture));
-    }
 }

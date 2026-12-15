@@ -90,7 +90,7 @@ Root `Documents\CatToolBox\` (`CATTOOLBOX_ROOT` overrides it, for tests only).
 
 Reading old files: unknown fields are ignored; a token that cannot be decrypted counts as not set (the file is kept); unreadable JSON is copied to `.corrupt-*` first and is never overwritten if it cannot be copied.
 
-Migration `RemoveMail` drops `InboxMessages`, `SourceAccounts`, `SyncStates` and the todo columns `InboxMessageId`, `Origin`; todos are kept.
+There is a single migration, `InitialCreate`; this is treated as a new project with no older databases to upgrade.
 
 ## 6. ER diagram
 

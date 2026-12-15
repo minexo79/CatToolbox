@@ -21,7 +21,6 @@
 
     <!-- Field labels -->
     <sys:String x:Key="Field.Title">標題</sys:String>
-    <sys:String x:Key="Field.TodoTitle">待辦標題</sys:String>
     <sys:String x:Key="Field.Description">描述</sys:String>
     <sys:String x:Key="Field.Priority">優先權</sys:String>
     <sys:String x:Key="Field.Status">狀態</sys:String>
@@ -31,8 +30,6 @@
     <sys:String x:Key="Field.Customer">客戶</sys:String>
 
     <!-- Todo list -->
-    <sys:String x:Key="Todos.MoreFieldsTip">更多欄位（優先權、分類、客戶、來源）</sys:String>
-    <sys:String x:Key="Todos.CustomerTip">客戶名稱</sys:String>
     <sys:String x:Key="Todos.QuickAddPlaceholder">新增待辦，按 Enter</sys:String>
     <sys:String x:Key="Todos.SearchTip">搜尋標題、描述、客戶</sys:String>
     <sys:String x:Key="Todos.UndoDelete">復原刪除</sys:String>
@@ -52,7 +49,6 @@
     <!-- 客戶來源 -->
     <sys:String x:Key="Src.AddTitle">新增客戶來源</sys:String>
     <sys:String x:Key="Src.EditTitle">修改客戶來源</sys:String>
-    <sys:String x:Key="Src.NameTip">名稱</sys:String>
     <sys:String x:Key="Cat.Brightness">明度</sys:String>
 
     <!-- Settings -->
@@ -73,7 +69,6 @@
     <sys:String x:Key="Cat.Black">黑貓</sys:String>
     <sys:String x:Key="Settings.ToastSecondsTitle">提醒顯示時間</sys:String>
     <sys:String x:Key="Settings.ToastSecondsDesc">提醒視窗自動關閉前顯示的秒數（2–60）</sys:String>
-    <sys:String x:Key="Settings.SecondsUnit">秒</sys:String>
     <sys:String x:Key="Settings.TrayTitle">關閉視窗時縮到系統匣</sys:String>
     <sys:String x:Key="Settings.TrayDesc">關閉主視窗後仍在背景執行；要結束請用系統匣選單的「結束」</sys:String>
     <sys:String x:Key="Common.On">開</sys:String>

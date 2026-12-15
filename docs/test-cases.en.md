@@ -122,7 +122,6 @@ Planned **before** implementation. The UI framework changes from WPFDarkTheme to
 | TC-APP-COLOR-01 | APP | `ColorMath`: HSV ↔ RGB | Round trip within 1/255; known values (pure red / green / blue / white / black) are right |
 | TC-APP-COLOR-02 | APP | `ColorMath`: wheel position ↔ hue / saturation | Centre = saturation 0; rim = saturation 1; angle maps to hue; points outside the circle are clamped to the rim; round trip is consistent |
 | TC-APP-COLOR-03 | APP | `#RRGGBB` parsing and formatting | Either case is accepted, output is always upper case; invalid strings (`red`, `#12345`) fail to parse and fall back to the previous colour without throwing |
-| TC-APP-COLOR-04 | APP | `HexColorConverter` (string ↔ `Color`) | Two-way consistent; an invalid string becomes the default grey; converting back yields `#RRGGBB` |
 
 New manual items:
 
