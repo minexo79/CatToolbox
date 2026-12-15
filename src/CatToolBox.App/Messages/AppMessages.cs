@@ -7,6 +7,7 @@ namespace CatToolBox.App.Messages;
 
 public enum AppPage
 {
+    Home,
     Todos,
     Categories,
     Apify,

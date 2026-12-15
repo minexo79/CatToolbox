@@ -14,10 +14,11 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     private readonly IUiDispatcher _ui;
 
     public MainViewModel(
-        TodoListViewModel todos, CategoriesViewModel categories, CustomerSourcesViewModel sources,
+        HomeViewModel home, TodoListViewModel todos, CategoriesViewModel categories, CustomerSourcesViewModel sources,
         SettingsViewModel settings,
         MatchesViewModel alerts, ApifySettingsViewModel alertSettings, LogViewModel log, CategoryCatalog catalog, CustomerSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
     {
+        Home = home;
         Todos = todos;
         Categories = categories;
         Sources = sources;
@@ -32,6 +33,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         messenger.Register(this);
     }
 
+    public HomeViewModel Home { get; }
     public TodoListViewModel Todos { get; }
     public CategoriesViewModel Categories { get; }
     public CustomerSourcesViewModel Sources { get; }
@@ -43,15 +45,16 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentViewModel))]
-    private AppPage _currentPage = AppPage.Todos;
+    private AppPage _currentPage = AppPage.Home;
 
     public object CurrentViewModel => CurrentPage switch
     {
+        AppPage.Todos => Todos,
         AppPage.Categories => Classification,
         AppPage.Settings => SettingsPage,
         AppPage.Apify => Alerts,
         AppPage.Log => Log,
-        _ => Todos,
+        _ => Home,
     };
 
     public void Receive(NavigateRequest message) => _ui.Post(() => CurrentPage = message.Page);
@@ -62,6 +65,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         await _catalog.ReloadAsync();
         await _sourceCatalog.ReloadAsync();
         await Todos.ReloadAsync();
+        await Home.ReloadAsync();
         Settings.Load();
     }
 }

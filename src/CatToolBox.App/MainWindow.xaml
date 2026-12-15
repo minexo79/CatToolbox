@@ -16,6 +16,7 @@
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <!-- One DataTemplate per page: the view model decides which view shows. -->
+        <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:TodoListViewModel}"><views:TodoListView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ClassificationViewModel}"><views:ClassificationView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsPageViewModel}"><views:SettingsView/></DataTemplate>
@@ -28,6 +29,7 @@
                        IsBackButtonVisible="Collapsed" IsSettingsVisible="True" IsPaneOpen="False"
                        SelectionChanged="OnNavSelectionChanged">
         <ui:NavigationView.MenuItems>
+            <ui:NavigationViewItem Tag="{x:Static msg:AppPage.Home}" Content="{l:Tr Nav.Home}" Icon="{c:FaIcon House}"/>
             <ui:NavigationViewItem Tag="{x:Static msg:AppPage.Todos}" Content="{l:Tr Nav.Todos}" Icon="{c:FaIcon ListCheck}"/>
 
             <ui:NavigationViewItem Tag="{x:Static msg:AppPage.Categories}" Content="{l:Tr Nav.Categories}" Icon="{c:FaIcon Tags}"/>

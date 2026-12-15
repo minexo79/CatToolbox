@@ -47,6 +47,7 @@ public sealed class ApifyNotifier(IToastService toast, IUrlOpener urls, IApifySe
         toast.Show(
             NotificationTemplate.Render(title, title, owner, post),
             NotificationTemplate.Render(body, body, owner, post),
-            () => urls.Open(url));
+            () => urls.Open(url),
+            post.ImageUrl);
     }
 }

@@ -6,6 +6,7 @@
     <sys:String x:Key="App.Title">CatToolBox</sys:String>
 
     <!-- Sidebar -->
+    <sys:String x:Key="Nav.Home">Home</sys:String>
     <sys:String x:Key="Nav.Todos">Todos</sys:String>
     <sys:String x:Key="Nav.Categories">Categories &amp; sources</sys:String>
     <sys:String x:Key="Nav.Settings">Settings</sys:String>
@@ -193,4 +194,14 @@
     <sys:String x:Key="Apify.Settings.Template">Notification text</sys:String>
     <sys:String x:Key="Apify.Settings.TemplateDesc">Title, body and test of the post-alert notification</sys:String>
     <sys:String x:Key="Apify.Button.Reset">Reset</sys:String>
+
+    <!-- Home -->
+    <sys:String x:Key="Home.Title">Home</sys:String>
+    <sys:String x:Key="Home.OpenTodos">Open todos</sys:String>
+    <sys:String x:Key="Home.Alerts">Caught alerts</sys:String>
+    <sys:String x:Key="Home.Upcoming">Up next</sys:String>
+    <sys:String x:Key="Home.NoTodos">Nothing to do. Time for a nap.</sys:String>
+    <sys:String x:Key="Home.Mood.Happy">Purr~ so few todos, the cat is happy.</sys:String>
+    <sys:String x:Key="Home.Mood.Blank">Meh. The todos are piling up.</sys:String>
+    <sys:String x:Key="Home.Mood.Sad">So many todos... the cat is crying.</sys:String>
 </ResourceDictionary>

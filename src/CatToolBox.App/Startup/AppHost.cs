@@ -85,20 +85,20 @@ public static class AppHost
         s.AddSingleton<ApifySettingsViewModel>();
         s.AddSingleton<LogViewModel>();
 
+        s.AddSingleton<HomeViewModel>();
         s.AddSingleton<MainViewModel>();
 
         s.AddSingleton<AppExit>();
         s.AddSingleton<MainWindowController>();
         s.AddSingleton<MainWindow>();
         s.AddSingleton<TrayService>();
-        s.AddSingleton(new Notifications.Wpf.Core.NotificationManager());
-        s.AddSingleton<IToastService, NotificationsToast>();
+        s.AddSingleton<IToastService, WindowsToast>();
 
         if (smoke)
         {
             // The last registration wins: no network, and the notifications are counted.
             s.AddSingleton<IApifyClient, FakeApifyClient>();
-            s.AddSingleton<NotificationsToast>();
+            s.AddSingleton<WindowsToast>();
             s.AddSingleton<RecordingToast>();
             s.AddSingleton<IToastService>(sp => sp.GetRequiredService<RecordingToast>());
         }
@@ -109,6 +109,7 @@ public static class AppHost
     public static async Task PrepareAsync(IHost host, bool withTray)
     {
         var sp = host.Services;
+        ToastIdentity.Register();   // before the first notification
         var language = sp.GetRequiredService<ISettingsService>().Current.Language;
         Translator.Instance.SetLanguage(language);   // before any window exists, so no text is ever shown untranslated
         await sp.GetRequiredService<DatabaseInitializer>().InitializeAsync(language);

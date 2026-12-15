@@ -63,7 +63,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
         _f = await AppFixture.CreateAsync();
         var settings = new SettingsViewModel(
             new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance));
-        _sut = new MainViewModel(_f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui);
+        _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui);
     }
 
     public async Task DisposeAsync()
@@ -96,6 +96,9 @@ public sealed class MainViewModelTests : IAsyncLifetime
     [Fact]
     public void TC_APP_MAIN_01_Navigation_switches_the_current_view_model()
     {
+        Assert.Same(_sut.Home, _sut.CurrentViewModel);
+
+        _sut.CurrentPage = AppPage.Todos;
         Assert.Same(_f.List, _sut.CurrentViewModel);
 
         _sut.CurrentPage = AppPage.Categories;

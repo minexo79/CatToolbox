@@ -6,6 +6,7 @@
     <sys:String x:Key="App.Title">貓貓工具箱</sys:String>
 
     <!-- Sidebar -->
+    <sys:String x:Key="Nav.Home">首頁</sys:String>
     <sys:String x:Key="Nav.Todos">待辦</sys:String>
     <sys:String x:Key="Nav.Categories">分類與客戶來源</sys:String>
     <sys:String x:Key="Nav.Settings">設定</sys:String>
@@ -193,4 +194,14 @@
     <sys:String x:Key="Apify.Settings.Template">通知內容</sys:String>
     <sys:String x:Key="Apify.Settings.TemplateDesc">貼文提醒通知的標題、內文與測試</sys:String>
     <sys:String x:Key="Apify.Button.Reset">重置</sys:String>
+
+    <!-- Home -->
+    <sys:String x:Key="Home.Title">首頁</sys:String>
+    <sys:String x:Key="Home.OpenTodos">待辦事項</sys:String>
+    <sys:String x:Key="Home.Alerts">Catch 到的通知</sys:String>
+    <sys:String x:Key="Home.Upcoming">接下來要做</sys:String>
+    <sys:String x:Key="Home.NoTodos">沒有待辦，可以睡午覺了。</sys:String>
+    <sys:String x:Key="Home.Mood.Happy">喵~ 待辦很少，貓貓很開心。</sys:String>
+    <sys:String x:Key="Home.Mood.Blank">嗯……待辦越來越多了。</sys:String>
+    <sys:String x:Key="Home.Mood.Sad">待辦太多了……貓貓哭哭。</sys:String>
 </ResourceDictionary>

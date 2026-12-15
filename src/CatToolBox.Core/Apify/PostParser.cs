@@ -36,8 +36,32 @@ public static class PostParser
             Owner = FirstString(item, "ownerUsername", "username", "ownerFullName") ?? "",
             Caption = caption,
             Url = url,
+            ImageUrl = FirstImage(item),
             PostedAt = FirstTime(item, "timestamp", "takenAt", "taken_at"),
         };
+    }
+
+    // The photo: a plain field first, then the first entry of an images list (plain strings or objects holding a url).
+    private static string? FirstImage(JsonElement item)
+    {
+        var direct = FirstString(item, "displayUrl", "imageUrl", "thumbnailUrl", "image");
+        if (direct is not null)
+            return direct;
+        if (item.TryGetProperty("images", out var images) && images.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var entry in images.EnumerateArray())
+            {
+                var url = entry.ValueKind switch
+                {
+                    JsonValueKind.String => entry.GetString(),
+                    JsonValueKind.Object => FirstString(entry, "url", "displayUrl"),
+                    _ => null,
+                };
+                if (!string.IsNullOrWhiteSpace(url))
+                    return url;
+            }
+        }
+        return null;
     }
 
     private static string? FirstString(JsonElement item, params string[] names)

@@ -1,6 +1,6 @@
 # agent.md
 
-CatToolBox: a Windows tray app in C# / .NET 10 + WPF (MVVM) with two independent tools: todos and Apify post alerts. EF Core + SQLite, ModernWpfUI, Notifications.Wpf.Core, FontAwesome.
+CatToolBox: a Windows tray app in C# / .NET 10 + WPF (MVVM) with two independent tools: todos and Apify post alerts. EF Core + SQLite, ModernWpfUI, native Windows toasts, FontAwesome.
 These rules apply to every contributor, human or AI. (This file and [VERIFY.md](VERIFY.md) are English only; the other docs are bilingual.)
 
 ## Read first

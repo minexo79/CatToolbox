@@ -255,8 +255,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         var expectations = new Dictionary<string, (string[] Sidebar, string SettingsText)>
         {
-            [AppLanguages.English] = (["Todos", "Categories & sources", "Post alerts", "Log", "Settings"], "Display language"),
-            [AppLanguages.TraditionalChinese] = (["待辦", "分類與客戶來源", "貼文提醒", "紀錄", "設定"], "顯示語言"),
+            [AppLanguages.English] = (["Home", "Todos", "Categories & sources", "Post alerts", "Log", "Settings"], "Display language"),
+            [AppLanguages.TraditionalChinese] = (["首頁", "待辦", "分類與客戶來源", "貼文提醒", "紀錄", "設定"], "顯示語言"),
         };
 
         var problems = new List<string>();
@@ -277,7 +277,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             }
         }
 
-        vm.CurrentPage = AppPage.Todos;
+        vm.CurrentPage = AppPage.Home;
         translator.SetLanguage(original);
         Record(problems.Count == 0, "TC-SMOKE-09", problems.Count == 0 ? "sidebar and settings follow en <-> zh-TW, no raw keys" : string.Join("; ", problems));
         // 10: no icon in the title bar, no app mark in the sidebar.
@@ -341,8 +341,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
                 problems.Add($"selecting the {page} item left CurrentPage={vm.CurrentPage}");
         }
 
-        vm.CurrentPage = AppPage.Todos;
-        Record(problems.Count == 0 && items.Count == 4, "TC-SMOKE-11",
+        vm.CurrentPage = AppPage.Home;
+        Record(problems.Count == 0 && items.Count == 5, "TC-SMOKE-11",
             problems.Count == 0 ? $"{items.Count} menu items + built-in Settings item stay in sync with CurrentPage" : string.Join("; ", problems));
     }
 
@@ -422,19 +422,17 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             toast.Show("smoke", state, () => { });
             await Task.Delay(1500);
 
-            var onScreen = Application.Current.Windows.OfType<Window>()
-                .Where(w => w != window)
-                .Select(w => new System.Windows.Interop.WindowInteropHelper(w).Handle)
-                .Any(h => h != 0 && IsWindowVisible(h) && !IsIconic(h));
-            ok &= onScreen;
-            results.Add($"{state}={onScreen}");
+            // A native Windows toast is not a WPF window: it must not depend on (or add to) the app's own windows.
+            var noExtraWindow = Application.Current.Windows.OfType<Window>().All(before.Contains);
+            ok &= noExtraWindow;
+            results.Add($"{state}={noExtraWindow}");
         }
 
         window.Show();
         window.WindowState = WindowState.Normal;
         // The detached notification window must not keep the process alive after the main window really closes.
         var endsWithMain = Application.Current.ShutdownMode == ShutdownMode.OnMainWindowClose && Application.Current.MainWindow == window;
-        Record(ok && endsWithMain, "TC-SMOKE-15", $"notification on screen: {string.Join(", ", results)}; app ends with the main window={endsWithMain}");
+        Record(ok && endsWithMain, "TC-SMOKE-15", $"native notification opens no WPF window: {string.Join(", ", results)}; app ends with the main window={endsWithMain}");
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]

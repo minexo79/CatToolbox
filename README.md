@@ -15,7 +15,7 @@
 |---|---|
 | 平台 | .NET 10、WPF、MVVM（CommunityToolkit.Mvvm） |
 | UI | ModernWpfUI 1.0.0-rc.1、FontAwesome.Sharp、微軟正黑體 |
-| 通知／系統匣 | Notifications.Wpf.Core、Hardcodet.NotifyIcon.Wpf |
+| 通知／系統匣 | Windows 原生通知（WinRT）、Hardcodet.NotifyIcon.Wpf |
 | 資料 | EF Core + SQLite；Apify 設定與紀錄為 JSON；Token 以 DPAPI 加密 |
 | Log | Serilog（每日滾動，保留 30 天） |
 
@@ -70,3 +70,7 @@ dotnet run --project src/CatToolBox.App
 ## 文件
 
 [docs/README.md](docs/README.md) 為文件地圖；貢獻規則 [agent.md](agent.md)、驗證 [VERIFY.md](VERIFY.md)（英文）。
+
+## 貢獻者
+
+- Paris @ Muse

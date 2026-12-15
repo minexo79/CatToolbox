@@ -24,6 +24,16 @@ public sealed class ApifyParsingTests
         Assert.Equal(expected, matcher.FindMatch(text));
     }
 
+    [Theory]
+    [InlineData("""{"shortCode":"a","displayUrl":"https://x/p.jpg"}""", "https://x/p.jpg")]
+    [InlineData("""{"shortCode":"a","images":["https://x/1.jpg","https://x/2.jpg"]}""", "https://x/1.jpg")]
+    [InlineData("""{"shortCode":"a","images":[{"url":"https://x/o.jpg"}]}""", "https://x/o.jpg")]
+    [InlineData("""{"shortCode":"a"}""", null)]
+    public void Apify_post_photo_is_read_from_the_common_fields(string json, string? expected)
+    {
+        Assert.Equal(expected, Parse(json)!.ImageUrl);
+    }
+
     [Fact]
     public void Apify_short_code_is_the_id_and_builds_the_url()
     {

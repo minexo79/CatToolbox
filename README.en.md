@@ -15,7 +15,7 @@ All data stays on your machine (`Documents\CatToolBox\`). The interface is Tradi
 |---|---|
 | Platform | .NET 10, WPF, MVVM (CommunityToolkit.Mvvm) |
 | UI | ModernWpfUI 1.0.0-rc.1, FontAwesome.Sharp, Microsoft JhengHei |
-| Notifications / tray | Notifications.Wpf.Core, Hardcodet.NotifyIcon.Wpf |
+| Notifications / tray | native Windows toast (WinRT), Hardcodet.NotifyIcon.Wpf |
 | Data | EF Core + SQLite; Apify settings and posts as JSON; token encrypted with DPAPI |
 | Log | Serilog (daily, 30 days) |
 
@@ -70,3 +70,7 @@ The first launch over an old database backs it up to `data\backups\` and then dr
 ## Documentation
 
 [docs/README.en.md](docs/README.en.md) is the map; contributor rules are in [agent.md](agent.md), verification in [VERIFY.md](VERIFY.md).
+
+## Contributors
+
+- Paris @ Muse

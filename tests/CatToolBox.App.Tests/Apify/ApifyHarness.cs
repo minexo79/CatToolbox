@@ -41,7 +41,12 @@ internal sealed class ApifyHarness : IDisposable
     public sealed class FakeToast : IToastService
     {
         public List<(string Title, string Message, Action Click)> Shown { get; } = [];
-        public void Show(string title, string message, Action onClick) => Shown.Add((title, message, onClick));
+        public List<string?> Images { get; } = [];
+        public void Show(string title, string message, Action onClick, string? imageUrl = null)
+        {
+            Shown.Add((title, message, onClick));
+            Images.Add(imageUrl);
+        }
     }
 
     public sealed class CapturingLogger<T> : ILogger<T>
@@ -95,6 +100,9 @@ internal sealed class ApifyHarness : IDisposable
 
     public ApifySettingsViewModel CreateAlertSettings() =>
         new(Settings, Store, Notifier, Log, new CatToolBox.App.Apify.FolderOpener(), Paths);
+
+    public HomeViewModel CreateHome(CatToolBox.Core.Services.TodoService todos, CommunityToolkit.Mvvm.Messaging.IMessenger messenger) =>
+        new(todos, Store, Coordinator, messenger, new ImmediateDispatcher());
 
     public LogViewModel CreateLogPage() =>
         new(new LogFeed(), new ImmediateDispatcher(), new CatToolBox.App.Apify.FolderOpener(), Paths);

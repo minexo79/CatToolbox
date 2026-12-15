@@ -16,6 +16,9 @@ public sealed record ApifyPost
     public string Owner { get; init; } = "";
     public string Caption { get; init; } = "";
     public string? Url { get; init; }
+
+    /// <summary>The post photo (first picture), when the actor returns one; shown inside the notification.</summary>
+    public string? ImageUrl { get; init; }
     public DateTimeOffset? PostedAt { get; init; }
     public string? MatchedKeyword { get; init; }
 

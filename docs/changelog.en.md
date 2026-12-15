@@ -4,6 +4,11 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-15 — Home page
+
+- New first page "Home" (now the start page): open-todo count, the first 5 open todos, and the number of caught post alerts
+- A cat drawn in XAML whose face follows the open count (`CatMoodRule` in Core): 0-2 happy, 3-7 blank, 8+ sad
+
 ## 2026-12-15 — GitHub Actions
 
 - New `.github/workflows/ci.yml` (same shape as TodoMe's): tests with a coverage gate, smoke, packaging; pushing a tag `vX.Y.Z` publishes a GitHub release

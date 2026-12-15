@@ -11,7 +11,6 @@
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
     <PackageReference Include="ModernWpfUI" Version="1.0.0-rc.1" />
-    <PackageReference Include="Notifications.Wpf.Core" Version="2.0.1" />
     <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
     <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
   </ItemGroup>
@@ -19,11 +18,12 @@
   <ItemGroup>
     <!-- The app icon (a cat on a toolbox; source drawing: Assets/app.svg): the exe (taskbar) and the tray use it. -->
     <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\Cat\*.png" />
   </ItemGroup>
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
