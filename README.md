@@ -2,23 +2,59 @@
 
 > English: [README.en.md](README.en.md)
 
-放在 Windows 系統匣的個人小工具箱。
+常駐在 Windows 系統匣的小工具箱。起因很單純：客戶訊息散在各處、社團貼文要自己刷、
+手邊的開發板又要另開終端機軟體。與其開三個程式，不如收進一個視窗。
 
-- **待辦**：手動記下客戶訊息與工作事項，可分類、標客戶來源、設優先權與截止日。
-- **貼文提醒**：定時讀取 Apify 的執行結果，貼文含關鍵字時跳右上角通知。
-- **序列埠監看／文字主控台**：以序列埠、TCP、UDP（監看）或序列埠、SSH（主控台）和裝置對話；主控台像終端機一樣，點一下就能打字。主頁有兩頁的快速前往卡片。
+資料都存在自己的電腦（`Documents\CatToolBox\`），不上雲。介面可即時切換繁體中文／英文。
 
-資料都存在自己的電腦（`Documents\CatToolBox\`）。介面為繁體中文／英文，可即時切換。
+## 主要特點
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/home.png" alt="首頁"><br>
+      <strong>首頁總覽</strong><br>未完成待辦、抓到的貼文與接下來要做的事，一眼看完，還有隻貓貓替你表達喜怒哀樂。
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/todos.png" alt="待辦事項"><br>
+      <strong>待辦事項</strong><br>記客戶訊息與工作事項，可分類、標來源、設優先權與截止日。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/apify.png" alt="貼文提醒"><br>
+      <strong>貼文提醒（Apify）</strong><br>接自己的 Apify，貼文含關鍵字就跳 Windows 通知。
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/riserbot.png" alt="RiserBot"><br>
+      <strong>RiserBot</strong><br>連到 Pi，回報這台電腦狀態並接受音量、亮度、電源等指令。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/serial-monitor.png" alt="序列埠監看"><br>
+      <strong>序列埠監看</strong><br>序列埠、TCP、UDP 收發，有時間戳記、HEX、過濾與存檔。
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/text-console.png" alt="文字主控台"><br>
+      <strong>文字主控台</strong><br>點一下就能打字的終端機，支援序列埠與 SSH。
+    </td>
+  </tr>
+</table>
+
+> 截圖來自 `--smoke` 端到端檢查（見 [VERIFY.md](VERIFY.md)），所以清單與畫面是空的或測試資料。
 
 ## 技術概要
 
-| 項目 | 選擇 |
-|---|---|
-| 平台 | .NET 10、WPF、MVVM（CommunityToolkit.Mvvm） |
-| UI | AdonisUI 1.17.1、FontAwesome.Sharp、微軟正黑體 |
-| 通知／系統匣 | Windows 原生通知（WinRT）、Hardcodet.NotifyIcon.Wpf |
-| 資料 | EF Core + SQLite；Apify 設定與紀錄為 JSON；Token 以 DPAPI 加密 |
-| Log | Serilog（每日滾動，保留 30 天） |
+| 項目 | 技術 | NuGet 套件 |
+|---|---|---|
+| 平台 | .NET 10、WPF、MVVM | CommunityToolkit.Mvvm 8.4.2、Microsoft.Extensions.Hosting 10.0.14 |
+| 介面 | 深色主題、圖示、微軟正黑體 | AdonisUI 1.17.1、AdonisUI.ClassicTheme 1.17.1、FontAwesome.Sharp 6.6.0 |
+| 通知／系統匣 | Windows 原生通知（WinRT） | Hardcodet.NotifyIcon.Wpf 2.0.1 |
+| 資料 | EF Core + SQLite；Apify 設定與紀錄為 JSON；Token 以 DPAPI 加密 | Microsoft.EntityFrameworkCore.Sqlite 10.0.14、System.Security.Cryptography.ProtectedData 10.0.14 |
+| 序列埠／SSH | 序列埠、TCP、UDP、SSH 連線 | System.IO.Ports 10.0.14、SSH.NET 2026.0.1 |
+| RiserBot | 電腦狀態與音量、亮度控制 | LibreHardwareMonitorLib 0.9.6、NAudio.Wasapi 2.2.1 |
+| Log | 每日滾動，保留 30 天 | Serilog.Extensions.Hosting 10.0.0、Serilog.Sinks.File 7.0.0 |
 
 ## 建置與執行
 
