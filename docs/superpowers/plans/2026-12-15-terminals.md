@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 新增「序列埠監看」與「文字主控台」兩個頁面，透過 Serial／TCP／UDP（主控台另有 SSH）收發資料，並在主頁加入可直接跳轉的快速前往卡片。
+**Goal:** 新增「序列埠監看」與「文字主控台」兩個頁面，透過 Serial／TCP／UDP（主控台另有 SSH）收發資料，並在主頁統計卡片右方加入可直接跳轉的快速前往按鈕。
 
 **Architecture:** `Core` 定義 `ITransport` 與純邏輯（斷行、HEX、過濾、ANSI、主機金鑰判斷、設定）；`Infrastructure` 實作四種傳輸與秘密／指紋儲存；`App` 的 `TransportSession` 管收發緩衝與統計，兩個 ViewModel 各自決定顯示方式。主頁跳轉沿用現有 `NavigateRequest` 訊息。
 
@@ -265,7 +265,7 @@
 
 ---
 
-### Task 9: 主頁快速前往卡片
+### Task 9: 主頁快速前往（統計卡片右方）
 
 **Files:**
 - Modify: `src/CatToolBox.App/ViewModels/HomeViewModel.cs`、`src/CatToolBox.App/Views/HomeView.xaml`、`Strings.*.xaml`
@@ -273,13 +273,13 @@
 
 **Interfaces:**
 - Consumes: `NavigateRequest(AppPage)`、`IMessenger`（`HomeViewModel` 已持有；不改建構子，所以 `ApifyHarness.CreateHome` 不用動）。
-- Produces: `HomeViewModel.OpenPageCommand`（`[RelayCommand] void OpenPage(AppPage page)`，送出 `NavigateRequest(page)`）。字串 key：`Home.Go.Title`、`Home.Go.Todos`、`Home.Go.TodosHint`、`Home.Go.Apify`、`Home.Go.ApifyHint`、`Home.Go.SerialMonitor`、`Home.Go.SerialMonitorHint`、`Home.Go.TextConsole`、`Home.Go.TextConsoleHint`。
+- Produces: `HomeViewModel.OpenPageCommand`（`[RelayCommand] void OpenPage(AppPage page)`，送出 `NavigateRequest(page)`）。字串 key：`Home.Go.Todos`、`Home.Go.TodosHint`、`Home.Go.Apify`、`Home.Go.ApifyHint`、`Home.Go.SerialMonitor`、`Home.Go.SerialMonitorHint`、`Home.Go.TextConsole`、`Home.Go.TextConsoleHint`。
 
 - [ ] **Step 1: 寫失敗的測試**（加在 `HomeViewModelTests`）
   - `OpenPage_sends_a_NavigateRequest_for_that_page`：對 `Todos`、`Apify`、`SerialMonitor`、`TextConsole` 各執行 `OpenPageCommand`，`_f.Messenger` 的接收者收到對應 `Page`。
   - `Navigate_request_changes_the_current_page`（`SettingsAndMainTests` 已有 `MainViewModel` 範例的就沿用，補上 `SerialMonitor`、`TextConsole` 兩頁，且 `CurrentViewModel` 回對應 ViewModel）。
 - [ ] **Step 2: 執行確認失敗**：`dotnet test tests/CatToolBox.App.Tests --filter "FullyQualifiedName~Home|FullyQualifiedName~SettingsAndMain"`。
-- [ ] **Step 3: 實作。** `HomeView.xaml` 在統計卡片的 `UniformGrid` 下方加標題與一個 `UniformGrid Columns="4"`，每格是 `Button`（`Style` 沿用 `StatCard` 的圓角底色、`HorizontalContentAlignment="Stretch"`、`Command="{Binding OpenPageCommand}"`、`CommandParameter="{x:Static msg:AppPage.X}"`），內容為圖示（`c:FaIcon`）＋名稱＋說明兩行；需要在 `HomeView.xaml` 補 `xmlns:msg` 與 `xmlns:ui`（若用 ModernWpf 樣式）。Tab 可聚焦、Enter 觸發為 `Button` 預設行為。視窗最小寬 820 時四欄不可擠壞：每格 `MinWidth="150"`，必要時 `UniformGrid` 改 `WrapPanel`。
+- [ ] **Step 3: 實作。** `HomeView.xaml` 把現有統計卡片的 `UniformGrid` 包進一個兩欄 `Grid`（左 `3*` 放兩張統計卡片，右 `2*` 放快速前往，兩欄間距 16）；右欄是 `UniformGrid Columns="2" Rows="2"`，每格是 `Button`（圓角底色沿用 `StatCard` 的 `SystemControlBackgroundListLowBrush`、`HorizontalContentAlignment="Stretch"`、`Margin="4"`、`Command="{Binding OpenPageCommand}"`、`CommandParameter="{x:Static msg:AppPage.X}"`、`ToolTip="{l:Tr Home.Go.XHint}"`），內容為圖示（`c:FaIcon`）加名稱（`Home.Go.X`）；補 `xmlns:msg`。不另加標題，所以 `Home.Go.Title` 不需要。Tab 可聚焦、Enter 觸發為 `Button` 預設行為。視窗最小寬 820 時文字用 `TextTrimming="CharacterEllipsis"`，不可擠壞版面（冒煙截圖確認）。
 - [ ] **Step 4: 執行同一指令加 `dotnet build CatToolBox.slnx`**，PASS 且 0 警告。
 - [ ] **Step 5: Commit**：`feat(app): quick-launch cards on the home page`
 
@@ -295,7 +295,7 @@
 - Consumes: 前九項任務完成後的整個 App。
 - Produces: 冒煙與文件，無新介面。
 
-- [ ] **Step 1: 改冒煙測試。** `CheckLanguageSwitchAsync` 的 `expectations` 側邊欄清單加入「Serial monitor／Text console」與「序列埠監看／文字主控台」（順序＝側邊欄順序：Home、Todos、Categories & sources、Post alerts、Serial monitor、Text console、Log、Settings）；導覽同步檢查（TC-SMOKE-11）項目數由 4 改 6；新增一段：在主頁依序點四張快速前往卡片，每次斷言 `MainViewModel.CurrentPage` 為對應頁並把側邊欄選取同步，最後回到 Home。
+- [ ] **Step 1: 改冒煙測試。** `CheckLanguageSwitchAsync` 的 `expectations` 側邊欄清單加入「Serial monitor／Text console」與「序列埠監看／文字主控台」（順序＝側邊欄順序：Home、Todos、Categories & sources、Post alerts、Serial monitor、Text console、Log、Settings）；導覽同步檢查（TC-SMOKE-11）項目數由 4 改 6；新增一段：在主頁依序點四顆快速前往按鈕，每次斷言 `MainViewModel.CurrentPage` 為對應頁並把側邊欄選取同步，最後回到 Home。
 - [ ] **Step 2: 執行冒煙**：`dotnet run --project src/CatToolBox.App -- --smoke`（沿用 `VERIFY.md` 的指令與輸出資料夾），預期結束碼 0，所有 TC-SMOKE 項目通過，截圖含兩個新頁；TC-SMOKE-08（字型）通過代表輸出區的 `Consolas, Microsoft JhengHei` 沒被誤判。
 - [ ] **Step 3: 更新文件（中英同步）。**
   - `architecture`：新類別表（`ITransport`、四個傳輸、`TransportSession`、兩個 ViewModel、儲存類別）、資料位置表加 `terminals\known-hosts.json`、`secrets\ssh-*`、`settings.json` 的 `Terminals` 區段，並加一張傳輸層的 mermaid 圖。
