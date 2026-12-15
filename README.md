@@ -73,4 +73,4 @@ dotnet run --project src/CatToolBox.App
 
 ## 貢獻者
 
-- Paris @ Muse
+- 貓咪形象：Paris @ Muse

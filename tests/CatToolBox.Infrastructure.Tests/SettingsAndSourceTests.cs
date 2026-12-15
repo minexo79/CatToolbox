@@ -73,7 +73,7 @@ public sealed class SettingsTests : IDisposable
         service.Update(new AppSettings { Language = "en", TodoLayout = TodoLayout.Table, ToastSeconds = 9, CloseToTray = false });
 
         var json = File.ReadAllText(_root.Paths.SettingsPath);
-        foreach (var field in new[] { "Language", "TodoLayout", "ToastSeconds", "CloseToTray" })
+        foreach (var field in new[] { "Language", "TodoLayout", "CatBreed", "ToastSeconds", "CloseToTray" })
             Assert.Contains(field, json);
         Assert.False(File.Exists(_root.Paths.SettingsPath + ".tmp"));
     }

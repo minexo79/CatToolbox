@@ -23,23 +23,27 @@ public sealed partial class HomeViewModel : ObservableObject, IRecipient<TodoCha
     private readonly TodoService _todos;
     private readonly IPostStore _posts;
     private readonly IUiDispatcher _ui;
+    private readonly ISettingsService _settings;
     private int _version;
     private Task _pending = Task.CompletedTask;
 
-    public HomeViewModel(TodoService todos, IPostStore posts, ApifyCoordinator coordinator, IMessenger messenger, IUiDispatcher ui)
+    public HomeViewModel(
+        TodoService todos, IPostStore posts, ApifyCoordinator coordinator, ISettingsService settings, IMessenger messenger, IUiDispatcher ui)
     {
         _todos = todos;
         _posts = posts;
         _ui = ui;
+        _settings = settings;
         messenger.Register(this);
         coordinator.Changed += (_, _) => ui.Post(RefreshAlerts);
+        settings.Changed += (_, _) => ui.Post(() => OnPropertyChanged(nameof(CatImage)));
         Translator.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(MoodText));
     }
 
     public ObservableCollection<TodoItem> Preview { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Mood), nameof(MoodText), nameof(HasOpenTodos))]
+    [NotifyPropertyChangedFor(nameof(Mood), nameof(MoodText), nameof(CatImage), nameof(HasOpenTodos))]
     private int _openCount;
 
     [ObservableProperty]
@@ -47,6 +51,8 @@ public sealed partial class HomeViewModel : ObservableObject, IRecipient<TodoCha
 
     public bool HasOpenTodos => OpenCount > 0;
     public CatMood Mood => CatMoodRule.FromOpenTodos(OpenCount);
+    /// <summary>Pack URI of the picture for the chosen breed (Settings) and the current mood.</summary>
+    public string CatImage => $"/Assets/Cat/{_settings.Current.CatBreed.ToString().ToLowerInvariant()}-{Mood.ToString().ToLowerInvariant()}.png";
     public string MoodText => Translator.Instance.Get($"Home.Mood.{Mood}");
 
     /// <summary>Completes when the latest reload has finished (used by tests).</summary>

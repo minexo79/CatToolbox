@@ -4,6 +4,10 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-15 — Log page font
+
+- The Log page uses Consolas (Microsoft JhengHei fills in the Chinese characters) with tighter row spacing
+
 ## 2026-12-15 — Home page
 
 - New first page "Home" (now the start page): open-todo count, the first 5 open todos, and the number of caught post alerts

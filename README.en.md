@@ -73,4 +73,4 @@ The first launch over an old database backs it up to `data\backups\` and then dr
 
 ## Contributors
 
-- Paris @ Muse
+- Cats Vivid：Paris @ Muse

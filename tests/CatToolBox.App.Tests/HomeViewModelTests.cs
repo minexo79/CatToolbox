@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.Messaging;
+using System.IO;
 using CatToolBox.App.Messages;
 using CatToolBox.App.Tests.Apify;
 using CatToolBox.App.ViewModels;
@@ -61,6 +62,38 @@ public sealed class HomeViewModelTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Caught_alerts_do_not_change_the_cat_mood()
+    {
+        for (var i = 0; i < 20; i++)
+            _apify.Store.AddMatch(new ApifyPost { Id = $"p{i}", Owner = "o", Caption = "c" });
+
+        await _sut.ReloadAsync();
+
+        Assert.Equal(20, _sut.AlertCount);
+        Assert.Equal(CatMood.Happy, _sut.Mood);   // no open todos, so still happy however many alerts
+    }
+
+    [Fact]
+    public async Task The_picture_follows_the_cat_breed_setting_and_the_mood()
+    {
+        using var root = new CatToolBox.TestSupport.TempRoot();
+        var settings = new CatToolBox.Infrastructure.Settings.JsonSettingsService(
+            root.Paths, TimeProvider.System, Microsoft.Extensions.Logging.Abstractions.NullLogger<CatToolBox.Infrastructure.Settings.JsonSettingsService>.Instance);
+        var sut = _apify.CreateHome(_f.Todos, _f.Messenger, settings);
+        await sut.ReloadAsync();
+
+        Assert.Equal("/Assets/Cat/orange-happy.png", sut.CatImage);   // default breed
+
+        settings.Update(settings.Current with { CatBreed = Core.Abstractions.CatBreed.Tuxedo });
+        Assert.Equal("/Assets/Cat/tuxedo-happy.png", sut.CatImage);
+
+        for (var i = 0; i < 8; i++)
+            await _f.Todos.CreateAsync(new(Title: $"t{i}"));
+        await sut.ReloadAsync();
+        Assert.Equal("/Assets/Cat/tuxedo-sad.png", sut.CatImage);
+    }
+
+    [Fact]
     public async Task Alert_count_is_the_number_of_caught_matches()
     {
         _apify.Store.AddMatch(new ApifyPost { Id = "a", Owner = "o", Caption = "c" });
@@ -69,5 +102,17 @@ public sealed class HomeViewModelTests : IAsyncLifetime
         await _sut.ReloadAsync();
 
         Assert.Equal(2, _sut.AlertCount);
+    }
+}
+
+public sealed class CatPicturesTests
+{
+    [Fact]
+    public void Every_breed_has_a_picture_for_every_mood()
+    {
+        var folder = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "CatToolBox.App", "Assets", "Cat"));
+        foreach (var breed in Enum.GetValues<Core.Abstractions.CatBreed>())
+            foreach (var mood in Enum.GetValues<CatMood>())
+                Assert.True(File.Exists(Path.Combine(folder, $"{breed}-{mood}.png".ToLowerInvariant())), $"missing {breed}-{mood}");
     }
 }

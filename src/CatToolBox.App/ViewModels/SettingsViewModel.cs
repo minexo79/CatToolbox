@@ -20,6 +20,7 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
 
     [ObservableProperty] private string _language = AppLanguages.Default;
     [ObservableProperty] private TodoLayout _todoLayout = TodoLayout.Cards;
+    [ObservableProperty] private CatBreed _catBreed = CatBreed.Orange;
     [ObservableProperty] private int _toastSeconds = 6;
     [ObservableProperty] private bool _closeToTray = true;
 
@@ -38,6 +39,7 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
     }
 
     partial void OnTodoLayoutChanged(TodoLayout value) => Persist();
+    partial void OnCatBreedChanged(CatBreed value) => Persist();
     partial void OnToastSecondsChanged(int value) => Persist();
     partial void OnCloseToTrayChanged(bool value) => Persist();
 
@@ -51,6 +53,7 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
         {
             Language = Language,
             TodoLayout = TodoLayout,
+            CatBreed = CatBreed,
             ToastSeconds = ToastSeconds,
             CloseToTray = CloseToTray,
         });
@@ -64,6 +67,7 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
         {
             Language = s.Language;
             TodoLayout = s.TodoLayout;
+            CatBreed = s.CatBreed;
             ToastSeconds = s.ToastSeconds;
             CloseToTray = s.CloseToTray;
         }

@@ -38,6 +38,10 @@
                 <ComboBox Width="200" ItemsSource="{x:Static msg:Choices.Layouts}" DisplayMemberPath="Name"
                           SelectedValuePath="Value" SelectedValue="{Binding General.TodoLayout}"/>
             </c:SettingCard>
+            <c:SettingCard Icon="Cat" Title="{l:Tr Settings.CatTitle}" Description="{l:Tr Settings.CatDesc}">
+                <ComboBox Width="200" ItemsSource="{x:Static msg:Choices.CatBreeds}" DisplayMemberPath="Name"
+                          SelectedValuePath="Value" SelectedValue="{Binding General.CatBreed}"/>
+            </c:SettingCard>
             <c:SettingCard Icon="WindowMinimize" Title="{l:Tr Settings.TrayTitle}" Description="{l:Tr Settings.TrayDesc}">
                 <ui:ToggleSwitch Style="{StaticResource Toggle}" IsOn="{Binding General.CloseToTray}"
                                  OnContent="{l:Tr Common.On}" OffContent="{l:Tr Common.Off}"/>

@@ -101,8 +101,12 @@ internal sealed class ApifyHarness : IDisposable
     public ApifySettingsViewModel CreateAlertSettings() =>
         new(Settings, Store, Notifier, Log, new CatToolBox.App.Apify.FolderOpener(), Paths);
 
-    public HomeViewModel CreateHome(CatToolBox.Core.Services.TodoService todos, CommunityToolkit.Mvvm.Messaging.IMessenger messenger) =>
-        new(todos, Store, Coordinator, messenger, new ImmediateDispatcher());
+    public HomeViewModel CreateHome(
+        CatToolBox.Core.Services.TodoService todos, CommunityToolkit.Mvvm.Messaging.IMessenger messenger,
+        CatToolBox.Core.Abstractions.ISettingsService? settings = null) =>
+        new(todos, Store, Coordinator,
+            settings ?? new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance),
+            messenger, new ImmediateDispatcher());
 
     public LogViewModel CreateLogPage() =>
         new(new LogFeed(), new ImmediateDispatcher(), new CatToolBox.App.Apify.FolderOpener(), Paths);

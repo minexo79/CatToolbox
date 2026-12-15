@@ -59,6 +59,17 @@ public static class AppLanguages
 }
 
 /// <summary>How the todo list is shown.</summary>
+/// <summary>Which cat the home page shows. Each breed has a happy, blank and sad picture (Assets/Cat/{breed}-{mood}.png).</summary>
+public enum CatBreed
+{
+    Orange,
+    Calico,
+    White,
+    Tabby,
+    Tuxedo,
+    Black,
+}
+
 public enum TodoLayout
 {
     Cards,
@@ -73,6 +84,9 @@ public sealed record AppSettings
     /// <summary>One of <see cref="AppLanguages.Supported"/>.</summary>
     public string Language { get; init; } = AppLanguages.Default;
 
+    /// <summary>The cat on the home page.</summary>
+    public CatBreed CatBreed { get; init; } = CatBreed.Orange;
+
     public int ToastSeconds { get; init; } = 6;
     public bool CloseToTray { get; init; } = true;
 
@@ -84,6 +98,7 @@ public sealed record AppSettings
     {
         Language = AppLanguages.Supported.Contains(Language) ? Language : AppLanguages.Default,
         TodoLayout = Enum.IsDefined(TodoLayout) ? TodoLayout : TodoLayout.Cards,
+        CatBreed = Enum.IsDefined(CatBreed) ? CatBreed : CatBreed.Orange,
         ToastSeconds = Math.Clamp(ToastSeconds, 2, 60),
         Apify = (Apify ?? new()).Normalize(),
     };

@@ -82,6 +82,16 @@ public static class Choices
         new(AppLanguages.English, "Lang.En"),
     ];
 
+    public static IReadOnlyList<Option<CatBreed>> CatBreeds { get; } =
+    [
+        new(CatBreed.Orange, "Cat.Orange"),
+        new(CatBreed.Calico, "Cat.Calico"),
+        new(CatBreed.White, "Cat.White"),
+        new(CatBreed.Tabby, "Cat.Tabby"),
+        new(CatBreed.Tuxedo, "Cat.Tuxedo"),
+        new(CatBreed.Black, "Cat.Black"),
+    ];
+
     public static IReadOnlyList<Option<TodoLayout>> Layouts { get; } =
     [
         new(TodoLayout.Cards, "Layout.Cards"),
@@ -97,5 +107,6 @@ public static class Choices
         .Concat(Statuses.Select(o => o.NameKey))
         .Concat(Languages.Select(o => o.NameKey))
         .Concat(Layouts.Select(o => o.NameKey))
+        .Concat(CatBreeds.Select(o => o.NameKey))
         .Distinct();
 }

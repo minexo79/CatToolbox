@@ -28,7 +28,7 @@ These rules apply to every contributor, human or AI. (This file and [VERIFY.md](
 - Data lives in `Documents\CatToolBox\`, paths come only from `IAppPaths`. Tests and smoke runs use a temp folder or `CATTOOLBOX_ROOT`, never the real one.
 - Secrets are DPAPI-encrypted in `secrets\`. The token and post text never appear in logs or settings.
 - Code must build with 0 warnings. Comment the steps and failure behaviour of coordinating classes.
-- Font is Microsoft JhengHei everywhere; icon glyphs keep their icon font (smoke TC-SMOKE-08).
+- Font is Microsoft JhengHei everywhere, except the Log page (Consolas, falling back to JhengHei for Chinese); icon glyphs keep their icon font (smoke TC-SMOKE-08).
 - Switching language must not reload lists.
 - Update the matching docs in both languages in the same change.
 - Deleting user data, publishing, pushing or installing global tools needs the owner's explicit say-so.

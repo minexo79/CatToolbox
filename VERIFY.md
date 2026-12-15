@@ -19,7 +19,7 @@ Expect 0 warnings and every test passing. Judge by the totals per project, not o
 
 ```powershell
 $work = Join-Path $env:TEMP "cattoolbox-verify"; New-Item -ItemType Directory -Force $work | Out-Null
-$p = Start-Process "src\CatToolBox.App\bin\Debug\net10.0-windows\CatToolBox.App.exe" -ArgumentList "--smoke","$work\smoke.txt" -PassThru
+$p = Start-Process "src\CatToolBox.App\bin\Debug\net10.0-windows10.0.19041.0\CatToolBox.App.exe" -ArgumentList "--smoke","$work\smoke.txt" -PassThru
 if (-not $p.WaitForExit(90000)) { $p.Kill(); "TIMEOUT" }
 Get-Content "$work\smoke.txt"
 ```

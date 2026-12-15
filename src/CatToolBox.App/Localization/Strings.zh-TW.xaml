@@ -63,6 +63,14 @@
     <sys:String x:Key="Settings.LayoutDesc">選擇待辦清單以卡片或表格顯示，選了立即生效</sys:String>
     <sys:String x:Key="Layout.Cards">卡片</sys:String>
     <sys:String x:Key="Layout.Table">表格</sys:String>
+    <sys:String x:Key="Settings.CatTitle">首頁的貓</sys:String>
+    <sys:String x:Key="Settings.CatDesc">選擇首頁出現的貓，選了立即生效</sys:String>
+    <sys:String x:Key="Cat.Orange">橘貓</sys:String>
+    <sys:String x:Key="Cat.Calico">三花貓</sys:String>
+    <sys:String x:Key="Cat.White">白貓</sys:String>
+    <sys:String x:Key="Cat.Tabby">虎斑貓</sys:String>
+    <sys:String x:Key="Cat.Tuxedo">賓士貓</sys:String>
+    <sys:String x:Key="Cat.Black">黑貓</sys:String>
     <sys:String x:Key="Settings.ToastSecondsTitle">提醒顯示時間</sys:String>
     <sys:String x:Key="Settings.ToastSecondsDesc">提醒視窗自動關閉前顯示的秒數（2–60）</sys:String>
     <sys:String x:Key="Settings.SecondsUnit">秒</sys:String>

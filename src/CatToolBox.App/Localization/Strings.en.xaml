@@ -63,6 +63,14 @@
     <sys:String x:Key="Settings.LayoutDesc">Show the todo list as cards or as a table; it applies at once</sys:String>
     <sys:String x:Key="Layout.Cards">Cards</sys:String>
     <sys:String x:Key="Layout.Table">Table</sys:String>
+    <sys:String x:Key="Settings.CatTitle">Home cat</sys:String>
+    <sys:String x:Key="Settings.CatDesc">Which cat appears on the home page; it applies at once</sys:String>
+    <sys:String x:Key="Cat.Orange">Orange cat</sys:String>
+    <sys:String x:Key="Cat.Calico">Calico cat</sys:String>
+    <sys:String x:Key="Cat.White">White cat</sys:String>
+    <sys:String x:Key="Cat.Tabby">Tabby cat</sys:String>
+    <sys:String x:Key="Cat.Tuxedo">Tuxedo cat</sys:String>
+    <sys:String x:Key="Cat.Black">Black cat</sys:String>
     <sys:String x:Key="Settings.ToastSecondsTitle">Notification duration</sys:String>
     <sys:String x:Key="Settings.ToastSecondsDesc">Seconds the notification stays before it closes by itself (2–60)</sys:String>
     <sys:String x:Key="Settings.SecondsUnit">sec</sys:String>

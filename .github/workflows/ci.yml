@@ -113,7 +113,7 @@ jobs:
         shell: pwsh
         run: |
           $work = Join-Path $env:RUNNER_TEMP "smoke"; New-Item -ItemType Directory -Force $work | Out-Null
-          $exe = "src\CatToolBox.App\bin\Release\net10.0-windows\CatToolBox.App.exe"
+          $exe = "src\CatToolBox.App\bin\Release\net10.0-windows10.0.19041.0\CatToolBox.App.exe"
           $p = Start-Process $exe -ArgumentList "--smoke","$work\smoke.txt" -PassThru
           if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "Smoke TIMEOUT" }
           if (-not (Test-Path "$work\smoke.txt")) { throw "No smoke result file (app exited early, exit $($p.ExitCode))" }
