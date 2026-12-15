@@ -195,6 +195,26 @@
 - `TC_APP_NUMBER_BOX_01_Commit_takes_clamps_or_restores_the_typed_text`
 - `TC_APP_NUMBER_BOX_02_Arrows_start_from_the_typed_text_and_stop_at_the_limits`
 
+
+## 終端機（TC-TERM）
+
+| ID | 檢查 | 測試 |
+|---|---|---|
+| TC-TERM-01 | 斷行：LF／CRLF／CR、CRLF 或多位元組字元被封包切開、1 MB 沒有換行 | `LineBufferTests`, `TransportSessionTests.Large_burst_without_newline_arrives_as_bounded_rows` |
+| TC-TERM-02 | HEX 傾印與 HEX 輸入解析（不合法的輸入會被拒絕） | `HexFormatterTests`, `SerialMonitorViewModelTests.Send_as_hex_*` |
+| TC-TERM-03 | 關鍵字過濾隱藏列，歷史仍保留 | `LogFilterTests`, `SerialMonitorViewModelTests.Filter_hides_*` |
+| TC-TERM-04 | ANSI 分詞：顏色、被切開的序列、控制與視窗標題序列 | `AnsiParserTests` |
+| TC-TERM-05 | 主控台畫面：CR／LF／BS／TAB、清除、游標移動、換行、緩衝上限、游標 | `ConsoleDocumentTests` |
+| TC-TERM-06 | 按鍵轉成終端機代碼；SSH 的 Enter 是 CR；文字鍵交給文字輸入 | `KeyEncoderTests`, `TextConsoleViewModelTests` |
+| TC-TERM-07 | 貼上時換行變成 Enter；未連線時什麼都不送 | `TextConsoleViewModelTests.Paste_*`, `Nothing_is_sent_*` |
+| TC-TERM-08 | Session：Flush 後才有列、修剪、歷史、失敗、重新連線、釋放、儲存 | `TransportSessionTests` |
+| TC-TERM-09 | TCP／UDP：收發、伺服器關閉、被拒、逾時、取消、埠被占用 | `TcpTransportTests`, `UdpTransportTests` |
+| TC-TERM-10 | 序列埠：不存在的埠乾淨地失敗、埠依自然順序排列 | `SerialTransportTests` |
+| TC-TERM-11 | SSH 主機金鑰：相同則接受、改變則直接拒絕不詢問、未知則詢問 | `SshHostKeyTests`, `HostKeyPolicyTests`, `KnownHostsStoreTests` |
+| TC-TERM-12 | SSH 秘密：磁碟上加密、不在設定檔、不在紀錄、關閉「記住」即清除 | `SshSecretStoreTests`, `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
+| TC-TERM-13 | 設定：每個欄位立即儲存、值被正規化 | `TransportSettingsViewModelTests`, `TerminalSettingsTests` |
+| TC-TERM-14 | 主頁快速前往開啟對應頁面 | `HomeViewModelTests`, TC-SMOKE-11 |
+
 ## Smoke（`--smoke`）
 
 | ID | 檢查 |
@@ -209,7 +229,7 @@
 | TC-SMOKE-08 | 字型皆為微軟正黑體，圖示字元用圖示字型 |
 | TC-SMOKE-09 | 中英切換，沒有未翻譯的 key |
 | TC-SMOKE-10 | 標題列與側邊欄沒有圖示 |
-| TC-SMOKE-11 | 側邊欄 6 項（含設定）與頁面雙向同步，取消選取會自動選回目前頁面 |
+| TC-SMOKE-11 | 側邊欄 11 項與頁面雙向同步，取消選取會自動選回目前頁面；主頁兩張快速前往卡片能開啟對應頁面 |
 | TC-SMOKE-12 | 設定變更立即寫入 `settings.json` |
 | TC-SMOKE-13 | 色輪算繪與取色 |
 | TC-SMOKE-14 | 整個過程沒有任何錯誤紀錄 |

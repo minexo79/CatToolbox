@@ -85,6 +85,8 @@ Root `Documents\CatToolBox\` (`CATTOOLBOX_ROOT` overrides it, for tests only).
 | `settings.json` | every setting: language, notification seconds, close to tray, todo layout; the `Apify` section holds post alerts |
 | `data\cattoolbox.db`, `data\backups\` | todo database; automatic backup before migrations (10 kept) |
 | `apify\store.json` | seen and matched posts |
+| `terminals\known-hosts.json` | SSH host fingerprints the user confirmed |
+| `secrets\ssh-*` | SSH password / key passphrase, DPAPI, only when "Remember" is on |
 | `secrets\apify-token` | token encrypted with DPAPI (CurrentUser) |
 | `logs\` | app log (no token, no post text) |
 
@@ -141,3 +143,30 @@ The migrations and `CatToolBoxDbContextModelSnapshot` are authoritative.
 ## 8. RiserBot
 
 `CatToolBox.Riserbot` (no WPF) holds `AgentClient` (WebSocket, handshake, backoff 0.5/1/2/5 s), `AgentController` (Pi commands, levels, launcher catalog), `RiserbotService` (lifecycle; settings change → close, then reopen), `TrafficFeed` (messages for the Log page) and the Windows implementation (`WinSystemSampler`, `WinPcControl`, `WinAppLauncher`). The App only has view models, views and wiring. Protocol: `riserbot-desktop\external\contracts\agent.schema.json` v1.
+
+## 9. Terminals (serial monitor and text console)
+
+```mermaid
+flowchart LR
+    P1[SerialMonitorViewModel] --> S1[TransportSession]
+    P2[TextConsoleViewModel] --> S2[TransportSession]
+    S1 & S2 --> F[ITransportFactory]
+    F --> T1[SerialTransport]
+    F --> T2[TcpTransport]
+    F --> T3[UdpTransport]
+    F --> T4[SshTransport]
+    T4 --> K[(known-hosts.json)]
+    T4 --> X[(secrets\\ssh-*)]
+```
+
+| Class | Layer | Job |
+|---|---|---|
+| `ITransport`, `TransportOptions`, `TerminalSettings` | Core | the contract (events on a background thread, failures become `StateChanged` with a `Terminal.Error.*` key), options and normalised settings |
+| `LineBuffer`, `HexFormatter`, `LogFilter`, `AnsiParser`, `HostKeyPolicy` | Core | pure helpers: UTF-8 line splitting across packets, HEX dump and parsing, filter, ANSI tokenising, host key decision |
+| `SerialTransport`, `TcpTransport`, `UdpTransport`, `SshTransport`, `TransportFactory` | Infrastructure | the four links; the serial one also has a watchdog for unplugging |
+| `KnownHostsStore`, `SshSecretStore` | Infrastructure | `terminals\known-hosts.json`; DPAPI secrets `secrets\ssh-*` |
+| `TransportSession`, `SessionPump` | App | one per page: queues bytes, a 50 ms pump moves them to the UI (`Rows`, `History`, raw `Data`) |
+| `SerialMonitorViewModel`, `TextConsoleViewModel`, `TransportSettingsViewModel` | App | the pages and the shared transport form (read and write `Terminals` in settings at once) |
+| `KeyEncoder`, `ConsoleDocument` | App | keys → terminal codes; the console screen (lines, cursor, ANSI colours, erase / cursor codes) |
+
+Data: `settings.json` → `Terminals` section (transports, line ending, buffer size); `terminals\known-hosts.json` (`"host:port": "SHA256:…"`); `secrets\ssh-*` (password or passphrase, only when "Remember" is on). Both pages feed the status bar through `IPageStatus`.

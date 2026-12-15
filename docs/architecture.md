@@ -85,6 +85,8 @@ sequenceDiagram
 | `settings.json` | 所有設定：語言、通知秒數、關閉到系統匣、待辦顯示方式；`Apify` 區段是貼文提醒 |
 | `data\cattoolbox.db`、`data\backups\` | 待辦資料庫；Migration 前自動備份（保留 10 份） |
 | `apify\store.json` | 看過與符合的貼文 |
+| `terminals\known-hosts.json` | 使用者確認過的 SSH 主機指紋 |
+| `secrets\ssh-*` | SSH 密碼／金鑰密語，DPAPI 加密，僅在「記住」開啟時 |
 | `secrets\apify-token` | DPAPI（CurrentUser）加密的 Token |
 | `logs\` | App 紀錄（不含 Token 與貼文內容） |
 
@@ -141,3 +143,30 @@ erDiagram
 ## 8. RiserBot
 
 `CatToolBox.Riserbot`（不依賴 WPF）有 `AgentClient`（WebSocket、握手、退避 0.5/1/2/5 秒）、`AgentController`（Pi 指令、levels、快速啟動清單）、`RiserbotService`（生命週期；設定變更先關閉再重連）、`TrafficFeed`（紀錄頁的訊息）與 Windows 實作（`WinSystemSampler`、`WinPcControl`、`WinAppLauncher`）。App 只有 view model、view 與組裝。協定：`riserbot-desktop\external\contracts\agent.schema.json` v1。
+
+## 9. 終端機（序列埠監看與文字主控台）
+
+```mermaid
+flowchart LR
+    P1[SerialMonitorViewModel] --> S1[TransportSession]
+    P2[TextConsoleViewModel] --> S2[TransportSession]
+    S1 & S2 --> F[ITransportFactory]
+    F --> T1[SerialTransport]
+    F --> T2[TcpTransport]
+    F --> T3[UdpTransport]
+    F --> T4[SshTransport]
+    T4 --> K[(known-hosts.json)]
+    T4 --> X[(secrets\\ssh-*)]
+```
+
+| 類別 | 層 | 職責 |
+|---|---|---|
+| `ITransport`、`TransportOptions`、`TerminalSettings` | Core | 契約（事件在背景執行緒，失敗以帶 `Terminal.Error.*` key 的 `StateChanged` 表示）、選項與正規化後的設定 |
+| `LineBuffer`、`HexFormatter`、`LogFilter`、`AnsiParser`、`HostKeyPolicy` | Core | 純函式：跨封包的 UTF-8 斷行、HEX 傾印與解析、過濾、ANSI 分詞、主機金鑰判斷 |
+| `SerialTransport`、`TcpTransport`、`UdpTransport`、`SshTransport`、`TransportFactory` | Infrastructure | 四種連線；序列埠另有監看拔除的看門狗 |
+| `KnownHostsStore`、`SshSecretStore` | Infrastructure | `terminals\known-hosts.json`；DPAPI 秘密 `secrets\ssh-*` |
+| `TransportSession`、`SessionPump` | App | 每頁一個：背景位元組先排隊，每 50 毫秒搬到 UI（`Rows`、`History`、原始 `Data`） |
+| `SerialMonitorViewModel`、`TextConsoleViewModel`、`TransportSettingsViewModel` | App | 兩個頁面與共用的傳輸表單（即時讀寫設定的 `Terminals`） |
+| `KeyEncoder`、`ConsoleDocument` | App | 按鍵 → 終端機代碼；主控台畫面（行、游標、ANSI 顏色、清除／游標代碼） |
+
+資料：`settings.json` 的 `Terminals` 區段（傳輸、換行、緩衝大小）；`terminals\known-hosts.json`（`"host:port": "SHA256:…"`）；`secrets\ssh-*`（密碼或密語，僅在「記住」開啟時）。兩頁都經 `IPageStatus` 更新狀態列。

@@ -195,6 +195,26 @@ Each test name describes its case:
 - `TC_APP_NUMBER_BOX_01_Commit_takes_clamps_or_restores_the_typed_text`
 - `TC_APP_NUMBER_BOX_02_Arrows_start_from_the_typed_text_and_stop_at_the_limits`
 
+
+## Terminals (TC-TERM)
+
+| ID | Check | Tests |
+|---|---|---|
+| TC-TERM-01 | Line splitting: LF / CRLF / CR, CRLF or a multi-byte character cut between packets, 1 MB without a newline | `LineBufferTests`, `TransportSessionTests.Large_burst_without_newline_arrives_as_bounded_rows` |
+| TC-TERM-02 | HEX dump and HEX input parsing (invalid input is refused) | `HexFormatterTests`, `SerialMonitorViewModelTests.Send_as_hex_*` |
+| TC-TERM-03 | Keyword filter hides rows, history keeps them | `LogFilterTests`, `SerialMonitorViewModelTests.Filter_hides_*` |
+| TC-TERM-04 | ANSI tokenising: colours, cut sequences, control and window-title sequences | `AnsiParserTests` |
+| TC-TERM-05 | Console screen: CR / LF / BS / TAB, erase, cursor moves, wrapping, buffer limit, cursor | `ConsoleDocumentTests` |
+| TC-TERM-06 | Keys become terminal codes; Enter over SSH is CR; text keys are left to text input | `KeyEncoderTests`, `TextConsoleViewModelTests` |
+| TC-TERM-07 | Paste turns line breaks into Enter; nothing is sent while disconnected | `TextConsoleViewModelTests.Paste_*`, `Nothing_is_sent_*` |
+| TC-TERM-08 | Session: rows only after Flush, trimming, history, failure, reconnect, dispose, save | `TransportSessionTests` |
+| TC-TERM-09 | TCP / UDP: send, receive, server close, refused, timeout, cancel, port in use | `TcpTransportTests`, `UdpTransportTests` |
+| TC-TERM-10 | Serial: missing port fails cleanly, natural port order | `SerialTransportTests` |
+| TC-TERM-11 | SSH host key: same accepted, changed refused without asking, unknown asks | `SshHostKeyTests`, `HostKeyPolicyTests`, `KnownHostsStoreTests` |
+| TC-TERM-12 | SSH secrets: encrypted on disk, not in settings, not in the log, forgotten when "Remember" is turned off | `SshSecretStoreTests`, `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
+| TC-TERM-13 | Settings: every field saved at once, values normalised | `TransportSettingsViewModelTests`, `TerminalSettingsTests` |
+| TC-TERM-14 | Home quick-launch opens the page | `HomeViewModelTests`, TC-SMOKE-11 |
+
 ## Smoke (`--smoke`)
 
 | ID | Check |
@@ -209,7 +229,7 @@ Each test name describes its case:
 | TC-SMOKE-08 | All text in Microsoft JhengHei, icon glyphs in an icon font |
 | TC-SMOKE-09 | zh/en switch, no raw keys |
 | TC-SMOKE-10 | No icon in title bar or sidebar |
-| TC-SMOKE-11 | 6 sidebar items (Settings included) stay in sync with the page; deselecting selects the current page again |
+| TC-SMOKE-11 | 11 sidebar items stay in sync with the page; deselecting selects the current page again; the two Home quick-launch cards open their pages |
 | TC-SMOKE-12 | A settings change is in `settings.json` at once |
 | TC-SMOKE-13 | Colour wheel renders and picks |
 | TC-SMOKE-14 | Nothing is logged as an error |
