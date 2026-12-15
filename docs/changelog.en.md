@@ -4,6 +4,12 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-15 — More cats
+
+- Six cat breeds (orange, calico, white, tabby, tuxedo, black), each with happy / blank / sad pictures in `Assets/Cat/{breed}-{mood}.png` (transparent, 600 px high, with a toolbox beside the cat)
+- New setting "Home cat" (`AppSettings.CatBreed`, default orange) in Settings; the home page follows it at once
+- The sad backdrop is now deep grey instead of deep blue
+
 ## 2026-12-15 — Log page font
 
 - The Log page uses Consolas (Microsoft JhengHei fills in the Chinese characters) with tighter row spacing
