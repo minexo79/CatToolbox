@@ -137,3 +137,7 @@ erDiagram
 - 設定頁仿 Windows 設定：區段標題＋卡片；長內容（關鍵字、通知範本）收在可展開的卡片。新增一頁要加 `AppPage`、ViewModel、View、`DataTemplate`、`NavItem`。
 - 介面用 AdonisUI 深色主題。它沒有的小控制項在 `Controls/`：`NavItem`（側邊欄項目）、`CommandButton`（工具列按鈕）、`NumberBox`，外觀在 `Controls/AppStyles.xaml`。側邊欄是 `ListBox`，`SelectedValue` 直接綁 `MainViewModel.CurrentPage`。
 - 系統匣：開啟、立即檢查貼文、結束。關閉視窗預設縮到系統匣，排程繼續。
+
+## 8. RiserBot
+
+`CatToolBox.Riserbot`（不依賴 WPF）有 `AgentClient`（WebSocket、握手、退避 0.5/1/2/5 秒）、`AgentController`（Pi 指令、levels、快速啟動清單）、`RiserbotService`（生命週期；設定變更先關閉再重連）、`TrafficFeed`（紀錄頁的訊息）與 Windows 實作（`WinSystemSampler`、`WinPcControl`、`WinAppLauncher`）。App 只有 view model、view 與組裝。協定：`riserbot-desktop\external\contracts\agent.schema.json` v1。

@@ -5,6 +5,7 @@ using CatToolBox.App.Apify;
 using CatToolBox.App.Localization;
 using CatToolBox.App.Messages;
 using CatToolBox.App.Services;
+using CatToolBox.App.ViewModels.Riserbot;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Apify;
 using CatToolBox.Core.Entities;
@@ -28,8 +29,9 @@ public sealed partial class HomeViewModel : ObservableObject, IRecipient<TodoCha
     private Task _pending = Task.CompletedTask;
 
     public HomeViewModel(
-        TodoService todos, IPostStore posts, ApifyCoordinator coordinator, ISettingsService settings, IMessenger messenger, IUiDispatcher ui)
+        TodoService todos, IPostStore posts, ApifyCoordinator coordinator, ISettingsService settings, RiserbotViewModel riserbot, IMessenger messenger, IUiDispatcher ui)
     {
+        Riserbot = riserbot;
         _todos = todos;
         _posts = posts;
         _ui = ui;
@@ -39,6 +41,9 @@ public sealed partial class HomeViewModel : ObservableObject, IRecipient<TodoCha
         settings.Changed += (_, _) => ui.Post(() => OnPropertyChanged(nameof(CatImage)));
         Translator.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(MoodText));
     }
+
+    /// <summary>The connection state shown on the third card.</summary>
+    public RiserbotViewModel Riserbot { get; }
 
     public ObservableCollection<TodoItem> Preview { get; } = [];
 

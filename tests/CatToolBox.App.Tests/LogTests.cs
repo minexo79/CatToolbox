@@ -26,7 +26,8 @@ public sealed class LogTests : IDisposable
         public void Open(string folder) => folders.Add(folder);
     }
 
-    private LogViewModel Vm() => new(_feed, new ImmediateDispatcher(), new RecordingFolders(_folders), _root.Paths);
+    private LogViewModel Vm() => new(_feed, new ImmediateDispatcher(), new RecordingFolders(_folders), _root.Paths,
+        new CatToolBox.App.ViewModels.Riserbot.TrafficViewModel(new CatToolBox.Riserbot.TrafficFeed(), new ImmediateDispatcher()));
 
     [Fact]
     public void Log_page_shows_earlier_and_new_lines_of_the_whole_app_newest_first()

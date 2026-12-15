@@ -11,6 +11,9 @@ using CatToolBox.App.Logging;
 using CatToolBox.App.Services;
 using CatToolBox.App.ViewModels;
 using CatToolBox.App.ViewModels.Apify;
+using CatToolBox.App.ViewModels.Riserbot;
+using CatToolBox.Riserbot;
+using CatToolBox.Riserbot.Windows;
 using CatToolBox.App.Views;
 using CatToolBox.App.Messages;
 using CatToolBox.Core.Abstractions;
@@ -85,6 +88,19 @@ public static class AppHost
         s.AddSingleton<ApifySettingsViewModel>();
         s.AddSingleton<LogViewModel>();
 
+        // RiserBot (the connection stays off until the user turns it on)
+        s.AddSingleton<TrafficFeed>();
+        s.AddSingleton<ISystemSampler, WinSystemSampler>();
+        s.AddSingleton<IPcControl, WinPcControl>();
+        s.AddSingleton<IAppLauncher, WinAppLauncher>();
+        s.AddSingleton(_ => new AgentClient(version: typeof(AppHost).Assembly.GetName().Version?.ToString(3) ?? ""));
+        s.AddSingleton<AgentController>();
+        s.AddSingleton<RiserbotService>();
+        s.AddSingleton<RiserbotViewModel>();
+        s.AddSingleton<RiserbotSettingsViewModel>();
+        s.AddSingleton<LauncherViewModel>();
+        s.AddSingleton<TrafficViewModel>();
+
         s.AddSingleton<HomeViewModel>();
         s.AddSingleton<MainViewModel>();
 
@@ -117,6 +133,8 @@ public static class AppHost
         // Create (but do not show) the main window now. WPF ends the app when the LAST window closes; if a toast
         // were the only window, closing it would quit the app.
         sp.GetRequiredService<MainWindow>();
+        sp.GetRequiredService<AgentController>();
+        sp.GetRequiredService<RiserbotService>().Start();   // connects only when the user enabled it
         if (withTray)
             sp.GetRequiredService<TrayService>();
     }

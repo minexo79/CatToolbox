@@ -15,4 +15,11 @@ public partial class SettingsView : UserControl
             viewModel.Alerts.SaveToken(TokenBox.Password);
         TokenBox.Clear();
     }
+
+    private void OnRiserbotTokenLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is SettingsPageViewModel viewModel)
+            viewModel.Riserbot.SaveToken(RiserbotTokenBox.Password);
+        RiserbotTokenBox.Clear();
+    }
 }

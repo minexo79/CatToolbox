@@ -39,7 +39,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <fa:IconBlock Icon="{TemplateBinding Icon}" FontSize="18" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            <fa:IconBlock Icon="{TemplateBinding Icon}" FontSize="18" Width="24" TextAlignment="Center" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
                                 <TextBlock Text="{TemplateBinding Title}" Style="{StaticResource SettingText}"/>
                                 <TextBlock Text="{Binding Description, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue=''}"
@@ -88,7 +88,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <fa:IconBlock Icon="{Binding Icon}" FontSize="18" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                    <fa:IconBlock Icon="{Binding Icon}" FontSize="18" Width="24" TextAlignment="Center" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
                                         <TextBlock Text="{Binding Title}" Style="{StaticResource SettingText}"/>
                                         <TextBlock Text="{Binding Description, TargetNullValue=''}" Style="{StaticResource SettingDescription}"/>

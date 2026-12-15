@@ -1,0 +1,69 @@
+<UserControl x:Class="CatToolBox.App.Views.Riserbot.RiserbotView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization">
+    <UserControl.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Padding" Value="20,14"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+            <Setter Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}"/>
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Opacity" Value="0.7"/>
+            <Setter Property="Margin" Value="0,2,16,2"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,20,32,24" MaxWidth="960">
+            <TextBlock Text="{l:Tr Nav.Riserbot}" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:Tr Riserbot.Button.Settings}" Command="{Binding OpenSettingsCommand}"/>
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Riserbot.Connection}" Style="{StaticResource Label}"/>
+                        <TextBlock Text="{Binding StatusText}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="{l:Tr Riserbot.ThisPc}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="{l:Tr Riserbot.Pc.Name}" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding PcName}" Margin="0,2" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Row="1" Text="CPU" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PcCpu}" Margin="0,2" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Row="2" Text="GPU" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PcGpu}" Margin="0,2" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Row="3" Text="{l:Tr Riserbot.Pc.Os}" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PcOs}" Margin="0,2" TextWrapping="Wrap"/>
+                </Grid>
+            </Border>
+
+            <TextBlock Text="{l:Tr Riserbot.Now}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="CPU" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CpuText}" Margin="0,2"/>
+                    <TextBlock Grid.Row="1" Text="GPU" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding GpuText}" Margin="0,2"/>
+                    <TextBlock Grid.Row="2" Text="RAM" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RamText}" Margin="0,2"/>
+                    <TextBlock Grid.Row="3" Text="{l:Tr Riserbot.Disk}" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding DiskText}" Margin="0,2"/>
+                    <TextBlock Grid.Row="4" Text="{l:Tr Riserbot.Down}" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DownText}" Margin="0,2"/>
+                    <TextBlock Grid.Row="5" Text="{l:Tr Riserbot.Up}" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding UpText}" Margin="0,2"/>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

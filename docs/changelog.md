@@ -4,6 +4,14 @@
 
 格式：日期（新到舊）。每次里程碑或重大決策變更都要在此新增一筆（同時更新英文版）。
 
+## 2026-12-16 — RiserBot 併入 CatToolBox
+
+- CatToolBox 現在做 `riserbot-desktop`（C++/Qt）做的事：連到 Pi（`ws://主機:8000/ws/agent`，協定 v1）、每秒回報這台電腦、執行 Pi 的指令（音量、麥克風、亮度、組合鍵、電源、快速啟動）
+- 新專案 `CatToolBox.Riserbot`（客戶端、指令處理、Windows 實作；不依賴 WPF）。規則與設定在 Core（`Core/Riserbot`），權杖（DPAPI，`secrets\riserbot-token`）與 `riserbot\launcher.json` 在 Infrastructure
+- 電腦狀態用 NuGet 套件 **LibreHardwareMonitorLib**（CPU／GPU 使用率、RAM、網路、溫度）；溫度需要系統管理員權限，否則送 `null`。音量與麥克風用 NAudio，亮度用 DDC/CI
+- 頁面：「RiserBot」（連線狀態、這台電腦、即時數值）與子頁「快速啟動」（清單、測試、匯入舊版 `launcher.json`）；設定頁的 RiserBot 區段；紀錄頁的「RiserBot 訊息」分頁（可篩選、token 遮蔽、不寫進 log 檔）；首頁第三張狀態卡
+- 連線**預設關閉**：通道未加密，且能遠端關機。Pi 一次只接受一個桌面端，舊的 Qt 版不能同時開著
+
 ## 2026-12-15 — 精簡未使用的程式碼、單一 Migration
 
 - 視為全新專案：`InitialCreate`、`CustomerSources`、`RemoveMail` 三個 Migration 合併成重新產生的單一 `InitialCreate`；舊資料庫升級的測試（`MailRemovalMigrationTests`、`TC_INF_SRC_06`）一併移除。Migration 前備份保留，供日後升級使用

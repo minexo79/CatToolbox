@@ -16,6 +16,9 @@ public interface IAppPaths
     /// <summary>Settings and post history of the Apify post-alert tool.</summary>
     string ApifyDirectory { get; }
 
+    /// <summary>The RiserBot quick-launch list.</summary>
+    string RiserbotDirectory { get; }
+
     string DatabasePath { get; }
     string SettingsPath { get; }
 

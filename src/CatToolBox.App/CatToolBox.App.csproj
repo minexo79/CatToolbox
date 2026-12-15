@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CatToolBox.Core\CatToolBox.Core.csproj" />
     <ProjectReference Include="..\CatToolBox.Infrastructure\CatToolBox.Infrastructure.csproj" />
+    <ProjectReference Include="..\CatToolBox.Riserbot\CatToolBox.Riserbot.csproj" />
   </ItemGroup>
 
   <ItemGroup>

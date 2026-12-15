@@ -1,0 +1,113 @@
+<UserControl x:Class="CatToolBox.App.Views.Riserbot.LauncherView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
+             xmlns:c="clr-namespace:CatToolBox.App.Controls"
+             xmlns:cv="clr-namespace:CatToolBox.App.Converters"
+             xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization">
+    <UserControl.Resources>
+        <cv:LauncherIconConverter x:Key="LauncherIcon"/>
+    </UserControl.Resources>
+    <DockPanel Margin="32,20,32,24">
+        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Launcher}" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,4"/>
+        <!-- Tool bar, same as the todo page: the commands on the right, the hint on the left. -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,8,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4">
+                <c:CommandButton Label="{l:Tr Riserbot.Launcher.New}" Icon="Plus" Command="{Binding NewCommand}"/>
+                <c:CommandButton Label="{l:Tr Riserbot.Launcher.Import}" Icon="FileImport" Command="{Binding ImportCommand}"/>
+            </StackPanel>
+            <TextBlock Text="{l:Tr Riserbot.Launcher.Hint}" Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+        <!-- The form for the selected card (or a new one) sits under the cards. -->
+        <Border DockPanel.Dock="Bottom" Margin="0,16,0,0" Padding="16,12" CornerRadius="8"
+                Background="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="160"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="{l:Tr Riserbot.Launcher.Name}"/>
+                        <TextBox Margin="0,4,0,10" MaxLength="24" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                        <TextBlock Text="{l:Tr Riserbot.Launcher.Id}"/>
+                        <TextBox Margin="0,4,0,10" MaxLength="32" Text="{Binding Id, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{l:Tr Riserbot.Launcher.Icon}"/>
+                        <ComboBox Margin="0,4,0,10" ItemsSource="{Binding IconChoices}" SelectedItem="{Binding Icon}"/>
+                    </StackPanel>
+                </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="{l:Tr Riserbot.Launcher.Path}"/>
+                        <TextBox Margin="0,4,0,10" Text="{Binding Path, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{l:Tr Riserbot.Launcher.Args}"/>
+                        <TextBox Margin="0,4,0,10" Text="{Binding ArgsText, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </Grid>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="{l:Tr Riserbot.Launcher.Save}" Command="{Binding SaveCommand}" Margin="0,0,8,0"/>
+                    <Button Content="{l:Tr Riserbot.Launcher.Test}" Command="{Binding TestCommand}" Margin="0,0,8,0"/>
+                    <Button Content="{l:Tr Riserbot.Launcher.Delete}" Command="{Binding DeleteCommand}" Margin="0,0,24,0"/>
+                    <Button Content="↑" Command="{Binding MoveUpCommand}" Margin="0,0,8,0" MinWidth="36"/>
+                    <Button Content="↓" Command="{Binding MoveDownCommand}" MinWidth="36"/>
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- One card per program, five to a row. -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" BorderThickness="0" Background="Transparent"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="5" VerticalAlignment="Top"/></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Margin" Value="0,0,10,10"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Card" ClipToBounds="True" MinHeight="84" Padding="14,10" CornerRadius="8" BorderThickness="2" BorderBrush="Transparent"
+                                            Background="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Card" Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1HighlightBrush}}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource {x:Static adonisUi:Brushes.AccentIntenseHighlightBrush}}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <!-- The icon sits faintly behind the text, bottom right. -->
+                        <Grid TextElement.Foreground="White">
+                            <fa:IconBlock Icon="{Binding Icon, Converter={StaticResource LauncherIcon}}" FontSize="54" Opacity="0.14" Foreground="White"
+                                          HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-6,-8" IsHitTestVisible="False"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Path}" Opacity="0.75" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding Icon}" Opacity="0.55" FontSize="11" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

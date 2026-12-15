@@ -35,6 +35,8 @@ public static class DependencyInjection
             new HttpClient { BaseAddress = new Uri("https://api.apify.com/v2/"), Timeout = TimeSpan.FromSeconds(60) }));
         services.AddSingleton<IApifySettingsStore, ApifySettingsStore>();
         services.AddSingleton<IPostStore, PostStore>();
+        services.AddSingleton<CatToolBox.Core.Riserbot.IRiserbotSettingsStore, Riserbot.RiserbotSettingsStore>();
+        services.AddSingleton<CatToolBox.Core.Riserbot.ILauncherStore, Riserbot.LauncherStore>();
         services.AddSingleton<ApifyCheckService>();
         return services;
     }

@@ -1,0 +1,242 @@
+using System.Net.WebSockets;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading.Channels;
+
+namespace CatToolBox.Riserbot;
+
+public enum AgentState { Idle, Connecting, Online }
+
+/// <summary>Timeouts in protocol values; tests shorten them.</summary>
+public sealed record AgentTiming(
+    TimeSpan HelloTimeout, TimeSpan PingInterval, TimeSpan PongTimeout, int BackoffScalePercent = 100)
+{
+    public static AgentTiming Default { get; } = new(TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10));
+}
+
+/// <summary>
+/// WebSocket client of riserbotd (agent.schema.json v1).
+///   Open → connect → hello (≤ 5 s to hello.ack) → Online (info sent once) → status/levels/… until the link drops
+///   → retry after 0.5, 1, 2, 5 s (then 5 s).
+/// auth_failed and proto_mismatch (and bad_args / too_large before hello.ack) stop the retries: State is Idle and Error says why,
+/// until the next Open. Every attempt uses a new socket; a failure of one attempt is handled once. Events come from background threads.
+/// </summary>
+public sealed class AgentClient : IDisposable
+{
+    private static readonly int[] BackoffMs = [500, 1000, 2000, 5000];
+
+    private readonly AgentTiming _timing;
+    private readonly string _version;
+    private readonly Lock _gate = new();
+    private CancellationTokenSource? _session;
+    private Channel<string>? _outbox;
+    private PcInfo? _info;
+    private string _token = "";
+
+    public AgentClient(AgentTiming? timing = null, string version = "")
+    {
+        _timing = timing ?? AgentTiming.Default;
+        _version = version;
+    }
+
+    public AgentState State { get; private set; }
+    /// <summary>The protocol error code, or unreachable / timeout / closed; null when there is none.</summary>
+    public string? Error { get; private set; }
+
+    public event EventHandler? StateChanged;
+    /// <summary>Control commands (anything except the handshake and errors) received while Online.</summary>
+    public event Action<JsonObject>? MessageReceived;
+    /// <summary>Every text message sent (true) or received (false), with the token masked. No ping/pong.</summary>
+    public event Action<bool, string>? Traffic;
+
+    public void SetPcInfo(PcInfo info) => _info = info;
+
+    /// <summary>Starts (or restarts) the connection. The previous one is closed first.</summary>
+    public void Open(Uri url, string token)
+    {
+        CancellationTokenSource cts;
+        lock (_gate)
+        {
+            _session?.Cancel();
+            _token = token;
+            cts = _session = new CancellationTokenSource();
+            Error = null;
+        }
+        SetState(AgentState.Connecting, null);
+        _ = Task.Run(() => RunAsync(url, token, cts));
+    }
+
+    /// <summary>Closes the connection, stops retrying and clears the error.</summary>
+    public void Close()
+    {
+        lock (_gate)
+        {
+            _session?.Cancel();
+            _session = null;
+            _outbox = null;
+        }
+        SetState(AgentState.Idle, null);
+    }
+
+    /// <summary>Queues a message; false (dropped) when not Online or longer than 4096 bytes.</summary>
+    public bool Send(JsonObject message)
+    {
+        var text = message.ToJsonString();
+        Channel<string>? box;
+        lock (_gate)
+            box = State == AgentState.Online ? _outbox : null;
+        return box is not null && Encoding.UTF8.GetByteCount(text) <= AgentMessages.MaxBytes && box.Writer.TryWrite(text);
+    }
+
+    public void Dispose() => Close();
+
+    private async Task RunAsync(Uri url, string token, CancellationTokenSource cts)
+    {
+        var attempt = 0;
+        try
+        {
+            while (!cts.IsCancellationRequested)
+            {
+                var (error, stop, wasOnline) = await AttemptAsync(url, token, cts);
+                if (cts.IsCancellationRequested)
+                    return;
+                if (stop)
+                {
+                    Finish(cts, AgentState.Idle, error);
+                    return;
+                }
+                if (wasOnline)
+                    attempt = 0;
+                Finish(cts, AgentState.Connecting, error);
+                var delay = BackoffMs[Math.Min(attempt++, BackoffMs.Length - 1)] * _timing.BackoffScalePercent / 100;
+                await Task.Delay(delay, cts.Token);
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private async Task<(string Error, bool Stop, bool WasOnline)> AttemptAsync(Uri url, string token, CancellationTokenSource cts)
+    {
+        using var ws = new ClientWebSocket();
+        ws.Options.KeepAliveInterval = _timing.PingInterval;
+        ws.Options.KeepAliveTimeout = _timing.PongTimeout;
+        var online = false;
+        var box = Channel.CreateUnbounded<string>();
+        using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token);
+        using var helloTimer = new CancellationTokenSource(_timing.HelloTimeout);
+        try
+        {
+            using (helloTimer.Token.Register(() => attemptCts.Cancel()))
+            {
+                await ws.ConnectAsync(url, attemptCts.Token);
+                await WriteAsync(ws, AgentMessages.Hello(token, _version).ToJsonString(), attemptCts.Token);
+                var buffer = new byte[8192];
+                while (true)
+                {
+                    var text = await ReadAsync(ws, buffer, attemptCts.Token);
+                    if (text is null)
+                        return (online ? "closed" : "unreachable", false, online);
+                    Traffic?.Invoke(false, Mask(text));
+                    if (JsonNode.Parse(text) is not JsonObject msg)
+                        continue;
+                    switch ((string?)msg["type"])
+                    {
+                        case "hello.ack" when !online:
+                            if ((int?)msg["proto"] != 1)
+                                return ("proto_mismatch", true, false);
+                            online = true;
+                            helloTimer.CancelAfter(Timeout.Infinite);
+                            lock (_gate)
+                            {
+                                if (cts.IsCancellationRequested)
+                                    return ("closed", false, true);
+                                _outbox = box;
+                            }
+                            _ = Task.Run(() => PumpAsync(ws, box, attemptCts));
+                            SetState(AgentState.Online, null);
+                            if (_info is { } info)
+                                Send(AgentMessages.Info(info));
+                            break;
+                        case "error":
+                            var code = (string?)msg["code"] ?? "";
+                            if (code is "auth_failed" or "proto_mismatch" || (!online && code is "bad_args" or "too_large"))
+                                return (code, true, online);
+                            break;
+                        default:
+                            if (online && msg["type"] is not null)
+                                MessageReceived?.Invoke(msg);
+                            break;
+                    }
+                }
+            }
+        }
+        catch (OperationCanceledException) when (helloTimer.IsCancellationRequested && !cts.IsCancellationRequested)
+        {
+            return ("timeout", false, online);
+        }
+        catch (Exception ex) when (ex is WebSocketException or IOException or JsonException or HttpRequestException)
+        {
+            return (online ? "closed" : "unreachable", false, online);
+        }
+        finally
+        {
+            attemptCts.Cancel();
+            lock (_gate)
+                if (ReferenceEquals(_outbox, box))
+                    _outbox = null;
+            box.Writer.TryComplete();
+        }
+    }
+
+    /// <summary>Sends the queued messages in order; a failure ends the attempt (the read loop sees the closed socket).</summary>
+    private async Task PumpAsync(ClientWebSocket ws, Channel<string> box, CancellationTokenSource attemptCts)
+    {
+        try
+        {
+            await foreach (var text in box.Reader.ReadAllAsync(attemptCts.Token))
+                await WriteAsync(ws, text, attemptCts.Token);
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or WebSocketException or ObjectDisposedException)
+        {
+            attemptCts.Cancel();
+        }
+    }
+
+    private async Task WriteAsync(ClientWebSocket ws, string text, CancellationToken ct)
+    {
+        Traffic?.Invoke(true, Mask(text));
+        await ws.SendAsync(Encoding.UTF8.GetBytes(text), WebSocketMessageType.Text, true, ct);
+    }
+
+    private static async Task<string?> ReadAsync(ClientWebSocket ws, byte[] buffer, CancellationToken ct)
+    {
+        using var all = new MemoryStream();
+        WebSocketReceiveResult r;
+        do
+        {
+            r = await ws.ReceiveAsync(buffer, ct);
+            if (r.MessageType == WebSocketMessageType.Close)
+                return null;
+            all.Write(buffer, 0, r.Count);
+        } while (!r.EndOfMessage && all.Length < 65536);
+        return Encoding.UTF8.GetString(all.ToArray());
+    }
+
+    private string Mask(string text) => _token.Length == 0 ? text : text.Replace(_token, "***");
+
+    private void Finish(CancellationTokenSource cts, AgentState state, string? error)
+    {
+        lock (_gate)
+            if (!ReferenceEquals(_session, cts))
+                return;
+        SetState(state, error);
+    }
+
+    private void SetState(AgentState state, string? error)
+    {
+        State = state;
+        Error = error;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+}

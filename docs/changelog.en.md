@@ -4,6 +4,14 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-16 — RiserBot joins CatToolBox
+
+- CatToolBox now does what `riserbot-desktop` (C++/Qt) did: it connects to the Pi (`ws://host:8000/ws/agent`, protocol v1), reports this PC every second, and carries out the Pi's commands (volume, microphone, brightness, key combinations, power, quick launch)
+- New project `CatToolBox.Riserbot` (client, command handling, Windows implementation; no WPF). Rules and settings in Core (`Core/Riserbot`), token (DPAPI, `secrets\riserbot-token`) and `riserbot\launcher.json` in Infrastructure
+- PC state comes from the NuGet package **LibreHardwareMonitorLib** (CPU/GPU load, RAM, network, temperatures); temperatures need administrator rights, otherwise they are sent as `null`. Volume and microphone use NAudio, brightness DDC/CI
+- Pages: "RiserBot" (state, this PC, live values) with the sub-page "Quick launch" (list, test, import of the old `launcher.json`); a RiserBot section in Settings; a "RiserBot messages" tab on the Log page (filterable, token masked, never written to the log file); a third status card on Home
+- The connection is **off by default**: the channel is not encrypted and can shut the PC down. The Pi accepts one desktop at a time, so the old Qt app must not run at the same time
+
 ## 2026-12-15 — Trim unused code, single migration
 
 - Treated as a new project: the `InitialCreate`, `CustomerSources` and `RemoveMail` migrations are replaced by one regenerated `InitialCreate`; the old-database upgrade tests (`MailRemovalMigrationTests`, `TC_INF_SRC_06`) are gone. The pre-migration backup stays for future upgrades

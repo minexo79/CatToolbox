@@ -57,6 +57,14 @@
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}"/>
         </Style>
+
+        <!-- The RiserBot card: green while connected to the Pi, red otherwise. -->
+        <Style x:Key="ConnectionCard" TargetType="Border" BasedOn="{StaticResource StatCard}">
+            <Setter Property="Background" Value="#B3261E"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsOnline}" Value="True"><Setter Property="Background" Value="#2E7D32"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -74,17 +82,24 @@
                 </Grid>
             </Border>
 
-            <UniformGrid Columns="2">
+            <UniformGrid Columns="3">
                 <Border Style="{StaticResource StatCard}" Margin="0,0,8,0">
                     <StackPanel>
                         <TextBlock Text="{l:Tr Home.OpenTodos}" Opacity="0.7"/>
                         <TextBlock Text="{Binding OpenCount}" FontSize="40" FontWeight="SemiBold"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource StatCard}" Margin="8,0,0,0">
+                <Border Style="{StaticResource StatCard}" Margin="8,0,8,0">
                     <StackPanel>
                         <TextBlock Text="{l:Tr Home.Alerts}" Opacity="0.7"/>
                         <TextBlock Text="{Binding AlertCount}" FontSize="40" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <!-- The connection to the Pi, in words. -->
+                <Border Style="{StaticResource ConnectionCard}" Margin="8,0,0,0" DataContext="{Binding Riserbot}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Nav.Riserbot}" Opacity="0.85" Foreground="White"/>
+                        <TextBlock Text="{Binding StatusText}" FontSize="18" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" MinHeight="48" VerticalAlignment="Center" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
             </UniformGrid>

@@ -107,6 +107,27 @@
                 <TextBox Height="120" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Text="{Binding Alerts.ExcludeKeywordsText}"/>
             </c:SettingExpander>
 
+            <!-- RiserBot -->
+            <TextBlock Text="{l:Tr Nav.Riserbot}" Style="{StaticResource Section}"/>
+            <c:SettingCard Icon="Plug" Title="{l:Tr Riserbot.Settings.Enabled}" Description="{l:Tr Riserbot.Settings.EnabledHint}">
+                <ToggleButton Style="{StaticResource Toggle}" IsChecked="{Binding Riserbot.Enabled}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="Server" Title="{l:Tr Riserbot.Settings.Host}">
+                <TextBox Width="260" Text="{Binding Riserbot.Host}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="Hashtag" Title="{l:Tr Riserbot.Settings.Port}">
+                <c:NumberBox Width="140" Minimum="1" Maximum="65535" Value="{Binding Riserbot.Port}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="Key" Title="{l:Tr Riserbot.Settings.Token}" Description="{l:Tr Riserbot.Settings.TokenHint}">
+                <StackPanel Width="260">
+                    <PasswordBox x:Name="RiserbotTokenBox" LostFocus="OnRiserbotTokenLostFocus"/>
+                    <TextBlock Text="{l:Tr Apify.Settings.TokenSet}" Style="{StaticResource Note}"
+                               Visibility="{Binding Riserbot.HasToken, Converter={StaticResource BoolToVisibility}}"/>
+                </StackPanel>
+            </c:SettingCard>
+            <TextBlock Text="{Binding Riserbot.Error}" Foreground="IndianRed" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            <TextBlock Text="{l:Tr Riserbot.Settings.Warning}" Style="{StaticResource Note}"/>
+
             <!-- Post alerts: stored data -->
             <TextBlock Text="{l:Tr Apify.Settings.SectionData}" Style="{StaticResource Section}"/>
             <c:SettingCard Icon="FolderOpen" Title="{l:Tr Apify.Settings.DataFolder}">

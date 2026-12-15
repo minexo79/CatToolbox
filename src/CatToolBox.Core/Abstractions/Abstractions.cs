@@ -93,6 +93,9 @@ public sealed record AppSettings
     /// <summary>The post-alert tool. The token is not here; it is stored encrypted on its own.</summary>
     public ApifySettings Apify { get; init; } = new();
 
+    /// <summary>The RiserBot desktop agent. The token is stored encrypted on its own.</summary>
+    public CatToolBox.Core.Riserbot.RiserbotSettings Riserbot { get; init; } = new();
+
     /// <summary>Returns a copy with every value forced into its allowed range.</summary>
     public AppSettings Normalize() => this with
     {
@@ -101,6 +104,7 @@ public sealed record AppSettings
         CatBreed = Enum.IsDefined(CatBreed) ? CatBreed : CatBreed.Orange,
         ToastSeconds = Math.Clamp(ToastSeconds, 2, 60),
         Apify = (Apify ?? new()).Normalize(),
+        Riserbot = (Riserbot ?? new()).Normalize(),
     };
 }
 

@@ -13,13 +13,17 @@ public sealed partial class LogViewModel
     private readonly IFolderOpener _folders;
     private readonly IAppPaths _paths;
 
-    public LogViewModel(LogFeed feed, IUiDispatcher ui, IFolderOpener folders, IAppPaths paths)
+    public LogViewModel(LogFeed feed, IUiDispatcher ui, IFolderOpener folders, IAppPaths paths, Riserbot.TrafficViewModel traffic)
     {
+        Traffic = traffic;
         _folders = folders;
         _paths = paths;
         foreach (var line in feed.Follow(line => ui.Post(() => Add(line))))
             Add(line);
     }
+
+    /// <summary>The messages exchanged with the Pi (second tab).</summary>
+    public Riserbot.TrafficViewModel Traffic { get; }
 
     /// <summary>Newest first.</summary>
     public ObservableCollection<string> Lines { get; } = [];

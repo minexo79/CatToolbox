@@ -16,6 +16,12 @@ public sealed class NavItem : ListBoxItem
     public static readonly DependencyProperty PageProperty =
         DependencyProperty.Register(nameof(Page), typeof(AppPage), typeof(NavItem));
 
+    public static readonly DependencyProperty IsChildProperty =
+        DependencyProperty.Register(nameof(IsChild), typeof(bool), typeof(NavItem));
+
+    /// <summary>A sub-page of the entry above it: a shorter row (the sidebar is only as wide as an icon, so there is no indent).</summary>
+    public bool IsChild { get => (bool)GetValue(IsChildProperty); set => SetValue(IsChildProperty, value); }
+
     public IconChar Icon { get => (IconChar)GetValue(IconProperty); set => SetValue(IconProperty, value); }
     public AppPage Page { get => (AppPage)GetValue(PageProperty); set => SetValue(PageProperty, value); }
 }

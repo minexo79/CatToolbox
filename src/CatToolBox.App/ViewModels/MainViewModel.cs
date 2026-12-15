@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using CatToolBox.App.Messages;
 using CatToolBox.App.Services;
 using CatToolBox.App.ViewModels.Apify;
+using CatToolBox.App.ViewModels.Riserbot;
 
 namespace CatToolBox.App.ViewModels;
 
@@ -16,7 +17,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public MainViewModel(
         HomeViewModel home, TodoListViewModel todos, CategoriesViewModel categories, CustomerSourcesViewModel sources,
         SettingsViewModel settings,
-        MatchesViewModel alerts, ApifySettingsViewModel alertSettings, LogViewModel log, CategoryCatalog catalog, CustomerSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
+        MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotViewModel riserbot, LauncherViewModel launcher,
+        RiserbotSettingsViewModel riserbotSettings, LogViewModel log, CategoryCatalog catalog, CustomerSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
     {
         Home = home;
         Todos = todos;
@@ -24,9 +26,12 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         Sources = sources;
         Classification = new ClassificationViewModel(categories, sources);
         Settings = settings;
-        SettingsPage = new SettingsPageViewModel(settings, alertSettings);
+        SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings);
+        Riserbot = riserbot;
+        Launcher = launcher;
         Alerts = alerts;
         Log = log;
+        About = new AboutViewModel();
         StatusBar = new StatusBarViewModel(alerts, todos, categories, sources);
         _catalog = catalog;
         _sourceCatalog = sourceCatalog;
@@ -42,7 +47,10 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public SettingsViewModel Settings { get; }
     public SettingsPageViewModel SettingsPage { get; }
     public MatchesViewModel Alerts { get; }
+    public RiserbotViewModel Riserbot { get; }
+    public LauncherViewModel Launcher { get; }
     public LogViewModel Log { get; }
+    public AboutViewModel About { get; }
     public StatusBarViewModel StatusBar { get; }
 
     partial void OnCurrentPageChanged(AppPage value) => StatusBar.SetPage(value);
@@ -57,7 +65,10 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         AppPage.Categories => Classification,
         AppPage.Settings => SettingsPage,
         AppPage.Apify => Alerts,
+        AppPage.Riserbot => Riserbot,
+        AppPage.Launcher => Launcher,
         AppPage.Log => Log,
+        AppPage.About => About,
         _ => Home,
     };
 

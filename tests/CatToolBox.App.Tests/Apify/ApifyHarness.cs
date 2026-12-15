@@ -93,7 +93,10 @@ internal sealed class ApifyHarness : IDisposable
         Notifier = new ApifyNotifier(Toast, new RecordingOpener(Opened), Settings, () => PageShown++);
         Coordinator = new ApifyCoordinator(new ApifyCheckService(Client, Settings, Store, Clock), Settings, Notifier, Log, Clock);
         Scheduler = new ApifyScheduler(Coordinator, Settings, Clock);
+        Riserbot = new RiserbotHarness(_root.Paths);
     }
+
+    public RiserbotHarness Riserbot { get; }
 
     public MatchesViewModel CreateMatches() =>
         new(Store, Coordinator, Scheduler, new RecordingOpener(Opened), Log, new ImmediateDispatcher());
@@ -106,10 +109,10 @@ internal sealed class ApifyHarness : IDisposable
         CatToolBox.Core.Abstractions.ISettingsService? settings = null) =>
         new(todos, Store, Coordinator,
             settings ?? new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance),
-            messenger, new ImmediateDispatcher());
+            Riserbot.CreateStatus(messenger), messenger, new ImmediateDispatcher());
 
     public LogViewModel CreateLogPage() =>
-        new(new LogFeed(), new ImmediateDispatcher(), new CatToolBox.App.Apify.FolderOpener(), Paths);
+        new(new LogFeed(), new ImmediateDispatcher(), new CatToolBox.App.Apify.FolderOpener(), Paths, Riserbot.CreateTraffic());
 
     public void AddPost(string id, string owner = "club", string caption = "photo wanted SECRETCAPTION") =>
         Client.Items.Add($$"""{"id":"{{id}}","ownerUsername":"{{owner}}","caption":"{{caption}}","url":"https://example.com/{{id}}"}""");

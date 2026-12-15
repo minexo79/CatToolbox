@@ -11,8 +11,11 @@ public enum AppPage
     Todos,
     Categories,
     Apify,
+    Riserbot,
+    Launcher,
     Log,
     Settings,
+    About,
 }
 
 /// <summary>Sent whenever a todo was created, changed, deleted or restored, so lists reload.</summary>
