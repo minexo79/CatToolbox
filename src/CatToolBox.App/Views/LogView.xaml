@@ -11,7 +11,7 @@
         <!-- Long lines wrap instead of scrolling sideways. -->
         <!-- Monospaced log: Consolas for Latin text, JhengHei picks up the Chinese characters Consolas cannot draw.
              Tight rows: the default list item is tall, so its minimum height and padding are reduced. -->
-        <ListBox ItemsSource="{Binding Lines}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox Background="{StaticResource DataSurfaceBrush}" ItemsSource="{Binding Lines}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemContainerStyle>
                 <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                     <Setter Property="MinHeight" Value="0"/>

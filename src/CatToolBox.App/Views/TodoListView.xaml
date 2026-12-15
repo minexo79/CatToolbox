@@ -84,51 +84,12 @@
                   Visibility="{Binding IsTableLayout, Converter={StaticResource BoolToVisibility}}"
                   AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
                   SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                  BorderThickness="0" Background="Transparent" RowBackground="Transparent" AlternatingRowBackground="Transparent"
+                  BorderThickness="0" Background="{StaticResource DataSurfaceBrush}" RowBackground="Transparent" AlternatingRowBackground="Transparent"
+                  CellStyle="{StaticResource AppGridCell}" ColumnHeaderStyle="{StaticResource AppGridHeader}"
                   HorizontalGridLinesBrush="#26FFFFFF" RowHeight="44" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <DataGrid.CellStyle>
-                <Style TargetType="DataGridCell">
-                    <Setter Property="BorderThickness" Value="0"/>
-                    <Setter Property="Padding" Value="8,0"/>
-                    <Setter Property="Focusable" Value="False"/>
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="DataGridCell">
-                                <Border Background="Transparent" Padding="{TemplateBinding Padding}">
-                                    <ContentPresenter VerticalAlignment="Center"/>
-                                </Border>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
-            </DataGrid.CellStyle>
-            <DataGrid.ColumnHeaderStyle>
-                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
-                    <Setter Property="Padding" Value="8,0"/>
-                    <Setter Property="Height" Value="36"/>
-                </Style>
-            </DataGrid.ColumnHeaderStyle>
             <DataGrid.RowStyle>
-                <Style TargetType="DataGridRow">
+                <Style TargetType="DataGridRow" BasedOn="{StaticResource AppGridRow}">
                     <Setter Property="ContextMenu" Value="{StaticResource RowMenu}"/>
-                    <Setter Property="Background" Value="Transparent"/>
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="DataGridRow">
-                                <Border x:Name="RowBorder" Background="{TemplateBinding Background}" BorderThickness="0,0,0,1" BorderBrush="#1AFFFFFF">
-                                    <DataGridCellsPresenter VerticalAlignment="Center"/>
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}"/>
-                                    </Trigger>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="RowBorder" Property="Background" Value="#335B8DEF"/>
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding Status}" Value="Done">
                             <Setter Property="Opacity" Value="0.55"/>
@@ -247,7 +208,7 @@
                         <Setter.Value>
                             <ControlTemplate TargetType="ListBoxItem">
                                 <Border x:Name="Card" CornerRadius="8" BorderThickness="1" Padding="12,10"
-                                        Background="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}" BorderBrush="{DynamicResource {x:Static adonisUi:Brushes.Layer1BorderBrush}}">
+                                        Background="{StaticResource DataSurfaceBrush}" BorderBrush="{DynamicResource {x:Static adonisUi:Brushes.Layer1BorderBrush}}">
                                     <ContentPresenter/>
                                 </Border>
                                 <ControlTemplate.Triggers>

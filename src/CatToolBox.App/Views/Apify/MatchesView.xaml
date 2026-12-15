@@ -1,31 +1,33 @@
 <UserControl x:Class="CatToolBox.App.Views.Apify.MatchesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:CatToolBox.App.Controls"
              xmlns:l="clr-namespace:CatToolBox.App.Localization">
     <UserControl.Resources>
         <!-- AdonisUI's cells have no padding and do not centre their text. -->
         <Style x:Key="CellText" TargetType="TextBlock">
             <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="6,0"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
     </UserControl.Resources>
     <DockPanel Margin="32,20,32,24">
-        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Apify}" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,16"/>
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Apify}" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,8"/>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
             <StackPanel Orientation="Horizontal">
-                <Button Content="{l:Tr Apify.Button.CheckNow}" Command="{Binding CheckNowCommand}" Margin="0,0,8,0"/>
-                <Button Content="{Binding PollingButtonText}" Command="{Binding TogglePollingCommand}" Margin="0,0,8,0"/>
-                <Button Content="{l:Tr Apify.Button.ClearList}" Command="{Binding ClearCommand}"/>
+                <c:CommandButton Label="{l:Tr Apify.Button.CheckNow}" Icon="ArrowsRotate" Command="{Binding CheckNowCommand}"/>
+                <c:CommandButton Label="{Binding PollingButtonText}" Icon="Play" Command="{Binding TogglePollingCommand}"/>
+                <c:CommandButton Label="{l:Tr Apify.Button.ClearList}" Icon="Trash" Command="{Binding ClearCommand}"/>
             </StackPanel>
         </DockPanel>
 
         <DataGrid x:Name="Grid" ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True"
                   CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single" HeadersVisibility="Column"
-                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#26FFFFFF" RowHeight="40"
-                  Background="Transparent" RowBackground="Transparent">
+                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#26FFFFFF" RowHeight="44"
+                  SelectionUnit="FullRow" BorderThickness="0" Background="{StaticResource DataSurfaceBrush}" RowBackground="Transparent"
+                  AlternatingRowBackground="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  CellStyle="{StaticResource AppGridCell}" ColumnHeaderStyle="{StaticResource AppGridHeader}">
             <DataGrid.RowStyle>
-                <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                <Style TargetType="DataGridRow" BasedOn="{StaticResource AppGridRow}">
                     <EventSetter Event="MouseDoubleClick" Handler="OnRowDoubleClick"/>
                 </Style>
             </DataGrid.RowStyle>
@@ -43,7 +45,7 @@
                     <DataGridTemplateColumn.Header><TextBlock Text="{l:Tr Apify.Column.Content}"/></DataGridTemplateColumn.Header>
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding CaptionPreview}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="6,0">
+                            <TextBlock Text="{Binding CaptionPreview}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
                                 <TextBlock.ToolTip>
                                     <ToolTip MaxWidth="480">
                                         <TextBlock Text="{Binding Caption}" TextWrapping="Wrap"/>
@@ -56,7 +58,7 @@
                 <DataGridTemplateColumn Width="Auto">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Button Content="{l:Tr Apify.Button.Open}" Margin="4,2" Padding="10,2"
+                            <Button Content="{l:Tr Apify.Button.Open}" Padding="10,2"
                                     Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                     CommandParameter="{Binding}"/>
                         </DataTemplate>
