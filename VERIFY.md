@@ -36,7 +36,7 @@ Set `CATTOOLBOX_ROOT` to a temp folder, start the exe, confirm it stays alive an
 - [ ] Unplug the device while connected: the page shows the error, nothing hangs, reconnecting works
 - [ ] Real SSH host: the first connection asks to confirm the fingerprint; after that it connects without asking
 - [ ] Change the host key (or edit `terminals\known-hosts.json`): the connection is refused, with no way to accept it from the dialog
-- [ ] The SSH password / passphrase is not in the log (`logs\`) and not in `settings.json`; with "Remember" off nothing is under `secrets\ssh-*`
+- [ ] The SSH password / passphrase is not in the log (`logs\`) and not in `settings.json`; the password is asked for on every connect and nothing is written under `secrets\`
 - [ ] Text console: type, Backspace, arrows, Tab completion and Ctrl+C behave as in a normal shell; paste with Ctrl+V
 
 ## V4: Manual

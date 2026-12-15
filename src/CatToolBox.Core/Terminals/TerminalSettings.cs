@@ -77,7 +77,7 @@ public sealed record TerminalSettings
                 Rows = Math.Clamp(ssh.Rows, 5, 200),
             },
             MonitorKind = Enum.IsDefined(MonitorKind) && MonitorKind != TransportKind.Ssh ? MonitorKind : TransportKind.Serial,
-            ConsoleKind = Enum.IsDefined(ConsoleKind) ? ConsoleKind : TransportKind.Serial,
+            ConsoleKind = ConsoleKind is TransportKind.Serial or TransportKind.Ssh ? ConsoleKind : TransportKind.Serial,   // the console talks over serial or SSH only
             NewLine = Enum.IsDefined(NewLine) ? NewLine : NewLineMode.CrLf,
             BufferLines = Math.Clamp(BufferLines, 1_000, 100_000),
         };

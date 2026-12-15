@@ -211,7 +211,7 @@
 | TC-TERM-09 | TCP／UDP：收發、伺服器關閉、被拒、逾時、取消、埠被占用 | `TcpTransportTests`, `UdpTransportTests` |
 | TC-TERM-10 | 序列埠：不存在的埠乾淨地失敗、埠依自然順序排列 | `SerialTransportTests` |
 | TC-TERM-11 | SSH 主機金鑰：相同則接受、改變則直接拒絕不詢問、未知則詢問 | `SshHostKeyTests`, `HostKeyPolicyTests`, `KnownHostsStoreTests` |
-| TC-TERM-12 | SSH 秘密：磁碟上加密、不在設定檔、不在紀錄、關閉「記住」即清除 | `SshSecretStoreTests`, `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
+| TC-TERM-12 | SSH 密碼：每次連線都詢問、取消就不連線、不在設定檔也不在紀錄 | `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
 | TC-TERM-13 | 設定：每個欄位立即儲存、值被正規化 | `TransportSettingsViewModelTests`, `TerminalSettingsTests` |
 | TC-TERM-14 | 主頁快速前往開啟對應頁面 | `HomeViewModelTests`, TC-SMOKE-11 |
 

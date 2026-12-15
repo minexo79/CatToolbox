@@ -16,21 +16,21 @@ namespace CatToolBox.App.ViewModels.Terminals;
 /// echo and colours, is drawn on the screen. There is no separate input line, and the console does not echo by itself.
 /// Not a full-screen terminal: programs such as vim or htop that move the cursor around are not supported.
 ///
-/// SSH secrets: the password / key passphrase typed here live only in memory. They are stored (encrypted, by
-/// <see cref="ISshSecretStore"/>) only while "remember" is on, and never in settings.json or the log.
+/// SSH secrets: the password / key passphrase is asked for on every connection (<see cref="ISshLoginPrompt"/>), used once and
+/// never kept: not in settings.json, not on disk, not in the log.
 /// </summary>
 public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus, IAsyncDisposable
 {
     private readonly ISettingsService _settings;
-    private readonly ISshSecretStore _secrets;
+    private readonly ISshLoginPrompt _login;
     private readonly Decoder _decoder = new UTF8Encoding(false).GetDecoder();
     private TransportKind _connectedKind;
 
-    public TextConsoleViewModel(TransportSession session, ISettingsService settings, ISerialPortCatalog catalog, ISshSecretStore secrets, IUiDispatcher ui)
+    public TextConsoleViewModel(TransportSession session, ISettingsService settings, ISerialPortCatalog catalog, ISshLoginPrompt login, IUiDispatcher ui)
     {
         Session = session;
         _settings = settings;
-        _secrets = secrets;
+        _login = login;
         Settings = new TransportSettingsViewModel(settings, catalog, allowSsh: true, settings.Current.Terminals.ConsoleKind,
             kind => Edit(t => t with { ConsoleKind = kind }));
         _connectedKind = Settings.Kind;
@@ -40,10 +40,8 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
         session.Data += OnData;
         session.Chunk += OnRow;
         session.PropertyChanged += (_, e) => ui.Post(() => OnSessionChanged(e.PropertyName));
-        Settings.PropertyChanged += (_, _) => Prefill();
         settings.Changed += (_, _) => ui.Post(() => OnPropertyChanged(string.Empty));
         Translator.Instance.LanguageChanged += (_, _) => ui.Post(() => OnPropertyChanged(nameof(StatusText)));
-        Prefill();
     }
 
     public TransportSession Session { get; }
@@ -51,22 +49,6 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
     public TransportSettingsViewModel Settings { get; }
 
     public ConsoleDocument Document { get; } = new();
-
-    /// <summary>The SSH password; memory only.</summary>
-    [ObservableProperty] private string _password = "";
-
-    /// <summary>The passphrase of the key file; memory only.</summary>
-    [ObservableProperty] private string _passphrase = "";
-
-    public bool RememberPassword
-    {
-        get => _settings.Current.Terminals.RememberSshPassword;
-        set
-        {
-            Edit(t => t with { RememberSshPassword = value });
-            if (!value) ForgetSecret();
-        }
-    }
 
     /// <summary>The line ending Enter sends on serial, TCP and UDP links (an SSH shell always gets a carriage return).</summary>
     public NewLineMode NewLine
@@ -89,8 +71,10 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
         SshCredentials? credentials = null;
         if (Settings.Kind == TransportKind.Ssh)
         {
-            credentials = new SshCredentials(Password, Passphrase);
-            if (RememberPassword) RememberSecret();
+            var keyLogin = Settings.SshAuthMode == SshAuth.KeyFile;
+            var secret = await _login.AskAsync(Settings.SshHost, Settings.SshPort, Settings.SshUser, keyLogin);
+            if (secret is null) return;   // cancelled: nothing is connected and nothing is kept
+            credentials = keyLogin ? new SshCredentials("", secret) : new SshCredentials(secret, "");
         }
 
         _connectedKind = Settings.Kind;
@@ -166,31 +150,6 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
             ConnectCommand.NotifyCanExecuteChanged();
             DisconnectCommand.NotifyCanExecuteChanged();
         }
-    }
-
-    private SshOptions Ssh => _settings.Current.Terminals.Ssh;
-
-    /// <summary>Fills in the remembered secret for the current host, port and user (only when "remember" is on and nothing is typed yet).</summary>
-    private void Prefill()
-    {
-        if (!RememberPassword || Ssh.Host.Length == 0 || Ssh.User.Length == 0) return;
-        var keyLogin = Ssh.Auth == SshAuth.KeyFile;
-        if ((keyLogin ? Passphrase : Password).Length > 0) return;   // already typed: nothing to fill, and no need to decrypt anything
-        if (_secrets.Get(Ssh.Host, Ssh.Port, Ssh.User) is not { } secret) return;
-
-        if (keyLogin) Passphrase = secret;
-        else Password = secret;
-    }
-
-    private void RememberSecret()
-    {
-        var secret = Ssh.Auth == SshAuth.KeyFile ? Passphrase : Password;
-        if (secret.Length > 0) _secrets.Set(Ssh.Host, Ssh.Port, Ssh.User, secret);
-    }
-
-    private void ForgetSecret()
-    {
-        if (Ssh.Host.Length > 0 && Ssh.User.Length > 0) _secrets.Remove(Ssh.Host, Ssh.Port, Ssh.User);
     }
 
     private void Edit(Func<TerminalSettings, TerminalSettings> change) =>

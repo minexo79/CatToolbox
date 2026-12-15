@@ -1,0 +1,20 @@
+<adonisControls:AdonisWindow x:Class="CatToolBox.App.Views.Terminals.SshLoginDialog"
+                             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                             xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
+                             xmlns:adonisControls="clr-namespace:AdonisUI.Controls;assembly=AdonisUI"
+                             xmlns:l="clr-namespace:CatToolBox.App.Localization"
+                             FontFamily="{DynamicResource AppFontFamily}" IconVisibility="Collapsed"
+                             SizeToContent="WidthAndHeight" ResizeMode="NoResize" ShowInTaskbar="False"
+                             WindowStartupLocation="CenterOwner">
+    <!-- Asked on every SSH connection; the answer is used once and never stored. Enter connects, Esc cancels. -->
+    <StackPanel Width="340" Margin="20,12,20,20">
+        <TextBlock x:Name="Prompt" TextWrapping="Wrap"/>
+        <PasswordBox x:Name="SecretBox" Margin="0,8,0,0" Padding="8,4" Height="32"/>
+        <UniformGrid Columns="2" Margin="0,20,0,0">
+            <Button Content="{l:Tr Terminal.Button.Connect}" IsDefault="True" Margin="0,0,4,0" Click="OnConnect"
+                    Style="{StaticResource {x:Static adonisUi:Styles.AccentButton}}"/>
+            <Button Content="{l:Tr Common.Cancel}" IsCancel="True" Margin="4,0,0,0"/>
+        </UniformGrid>
+    </StackPanel>
+</adonisControls:AdonisWindow>

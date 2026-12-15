@@ -86,7 +86,6 @@ sequenceDiagram
 | `data\cattoolbox.db`、`data\backups\` | 待辦資料庫；Migration 前自動備份（保留 10 份） |
 | `apify\store.json` | 看過與符合的貼文 |
 | `terminals\known-hosts.json` | 使用者確認過的 SSH 主機指紋 |
-| `secrets\ssh-*` | SSH 密碼／金鑰密語，DPAPI 加密，僅在「記住」開啟時 |
 | `secrets\apify-token` | DPAPI（CurrentUser）加密的 Token |
 | `logs\` | App 紀錄（不含 Token 與貼文內容） |
 
@@ -169,4 +168,4 @@ flowchart LR
 | `SerialMonitorViewModel`、`TextConsoleViewModel`、`TransportSettingsViewModel` | App | 兩個頁面與共用的傳輸表單（即時讀寫設定的 `Terminals`） |
 | `KeyEncoder`、`ConsoleDocument` | App | 按鍵 → 終端機代碼；主控台畫面（行、游標、ANSI 顏色、清除／游標代碼） |
 
-資料：`settings.json` 的 `Terminals` 區段（傳輸、換行、緩衝大小）；`terminals\known-hosts.json`（`"host:port": "SHA256:…"`）；`secrets\ssh-*`（密碼或密語，僅在「記住」開啟時）。兩頁都經 `IPageStatus` 更新狀態列。
+資料：`settings.json` 的 `Terminals` 區段（傳輸、換行、緩衝大小）；`terminals\known-hosts.json`（`"host:port": "SHA256:…"`）。SSH 密碼／密語每次連線都由彈出視窗（`ISshLoginPrompt`）詢問，不會儲存。兩頁都經 `IPageStatus` 更新狀態列。

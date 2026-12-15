@@ -27,7 +27,7 @@
             <tv:TransportSettingsBar DataContext="{Binding Settings}"/>
         </DockPanel>
 
-        <!-- Tool bar 2: SSH secrets (only for SSH) on the left, clear on the right. The boxes are filled by code-behind (a PasswordBox cannot be bound). -->
+        <!-- Tool bar 2: the line ending Enter sends (not for SSH) and clear, on the right. The SSH password is asked for in a popup on every connect. -->
         <DockPanel Grid.Row="2" Margin="0,0,0,8">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4">
                 <ComboBox Width="150" Height="32" Margin="0,0,8,0" VerticalAlignment="Center" ItemsSource="{x:Static msg:Choices.NewLines}"
@@ -35,19 +35,6 @@
                           Visibility="{Binding Settings.IsNotSsh, Converter={StaticResource BoolToVisibility}}"/>
                 <c:CommandButton Label="{l:Tr Terminal.Button.Clear}" Icon="Eraser" Command="{Binding ClearCommand}"/>
             </StackPanel>
-            <WrapPanel VerticalAlignment="Center">
-                <PasswordBox x:Name="PasswordInput" Width="200" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
-                             adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Ssh.Password}" ToolTip="{l:Tr Terminal.Ssh.Password}"
-                             PasswordChanged="OnPasswordChanged"
-                             Visibility="{Binding Settings.IsSshPassword, Converter={StaticResource BoolToVisibility}}"/>
-                <PasswordBox x:Name="PassphraseInput" Width="200" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
-                             adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Ssh.Passphrase}" ToolTip="{l:Tr Terminal.Ssh.Passphrase}"
-                             PasswordChanged="OnPassphraseChanged"
-                             Visibility="{Binding Settings.IsSshKey, Converter={StaticResource BoolToVisibility}}"/>
-                <CheckBox Margin="0,4,12,4" VerticalAlignment="Center" Content="{l:Tr Terminal.Ssh.Remember}" ToolTip="{l:Tr Terminal.Ssh.RememberTip}"
-                          IsChecked="{Binding RememberPassword}"
-                          Visibility="{Binding Settings.IsSsh, Converter={StaticResource BoolToVisibility}}"/>
-            </WrapPanel>
         </DockPanel>
 
         <!-- The terminal screen: click it and type. Every key goes straight to the device; what the device sends back is drawn here

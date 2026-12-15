@@ -114,7 +114,7 @@ public static class Choices
 
     public static IReadOnlyList<Option<TransportKind>> ConsoleKinds { get; } =
     [
-        .. MonitorKinds.Select(o => new Option<TransportKind>(o.Value, o.NameKey)),
+        new(TransportKind.Serial, "Terminal.Kind.Serial"),
         new(TransportKind.Ssh, "Terminal.Kind.Ssh"),
     ];
 

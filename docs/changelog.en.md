@@ -4,6 +4,12 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-16 — Console: serial and SSH only, password asked every time
+
+- The Text console now offers **Serial and SSH** only (TCP / UDP stay in the Serial monitor); an old TCP / UDP choice in `settings.json` falls back to Serial
+- The SSH password (or key passphrase) is **asked in a popup on every connection**, used once and never kept. The password boxes and "Remember password" are gone from the page; the encrypted secret store is no longer used by the app
+- The finer serial settings (data bits, parity, stop bits, flow control) moved behind a "…" button next to the baud rate
+
 ## 2026-12-16 — Serial monitor and text console
 
 - Two new sidebar pages and a way in from Home. **Serial monitor** (serial / TCP / UDP) shows what is received and sent, with timestamps, a HEX view, a keyword filter, send as text or HEX, and save to a file. **Text console** (serial / TCP / UDP / SSH) works like a terminal: click the screen and type, every key goes straight to the device (Enter, Backspace, arrows, Ctrl+C … as terminal codes), and what the device sends back, including its own echo and ANSI colours, is drawn with a cursor. There is no separate input line. It is not a full-screen terminal (no vim / htop)

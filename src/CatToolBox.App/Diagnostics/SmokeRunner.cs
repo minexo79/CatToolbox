@@ -358,6 +358,10 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
                 problems.Add($"quick-launch {page}: CurrentPage={vm.CurrentPage}, sidebar in sync={ReferenceEquals(nav.SelectedItem, ItemFor(page))}");
         }
 
+        // The SSH password popup loads and names the account it asks about (it is only shown when connecting over SSH).
+        var login = new CatToolBox.App.Views.Terminals.SshLoginDialog("pi.local", 22, "pi", false);
+        if (!login.Prompt.Text.Contains("pi@pi.local:22")) problems.Add($"SSH login popup text: '{login.Prompt.Text}'");
+
         vm.CurrentPage = AppPage.Home;
         Record(problems.Count == 0 && items.Count == Enum.GetValues<AppPage>().Length, "TC-SMOKE-11",
             problems.Count == 0 ? $"{items.Count} sidebar entries stay in sync with CurrentPage, and the home quick-launch cards open their pages" : string.Join("; ", problems));

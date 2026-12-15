@@ -106,13 +106,14 @@ public static class AppHost
 
         // Serial monitor and text console: one session (connection + rows) per page, drained by one 50 ms pump
         s.AddSingleton<IHostKeyPrompt, MessageBoxHostKeyPrompt>();
+        s.AddSingleton<ISshLoginPrompt, WindowSshLoginPrompt>();
         s.AddSingleton<SessionPump>();
         s.AddSingleton<SerialMonitorViewModel>(sp => new SerialMonitorViewModel(
             NewSession(sp), sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ISerialPortCatalog>(), sp.GetRequiredService<IUiDispatcher>()));
 
         s.AddSingleton<TextConsoleViewModel>(sp => new TextConsoleViewModel(
             NewSession(sp), sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ISerialPortCatalog>(),
-            sp.GetRequiredService<ISshSecretStore>(), sp.GetRequiredService<IUiDispatcher>()));
+            sp.GetRequiredService<ISshLoginPrompt>(), sp.GetRequiredService<IUiDispatcher>()));
 
         s.AddSingleton<HomeViewModel>();
         s.AddSingleton<MainViewModel>();

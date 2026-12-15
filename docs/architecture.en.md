@@ -86,7 +86,6 @@ Root `Documents\CatToolBox\` (`CATTOOLBOX_ROOT` overrides it, for tests only).
 | `data\cattoolbox.db`, `data\backups\` | todo database; automatic backup before migrations (10 kept) |
 | `apify\store.json` | seen and matched posts |
 | `terminals\known-hosts.json` | SSH host fingerprints the user confirmed |
-| `secrets\ssh-*` | SSH password / key passphrase, DPAPI, only when "Remember" is on |
 | `secrets\apify-token` | token encrypted with DPAPI (CurrentUser) |
 | `logs\` | app log (no token, no post text) |
 
@@ -169,4 +168,4 @@ flowchart LR
 | `SerialMonitorViewModel`, `TextConsoleViewModel`, `TransportSettingsViewModel` | App | the pages and the shared transport form (read and write `Terminals` in settings at once) |
 | `KeyEncoder`, `ConsoleDocument` | App | keys → terminal codes; the console screen (lines, cursor, ANSI colours, erase / cursor codes) |
 
-Data: `settings.json` → `Terminals` section (transports, line ending, buffer size); `terminals\known-hosts.json` (`"host:port": "SHA256:…"`); `secrets\ssh-*` (password or passphrase, only when "Remember" is on). Both pages feed the status bar through `IPageStatus`.
+Data: `settings.json` → `Terminals` section (transports, line ending, buffer size); `terminals\known-hosts.json` (`"host:port": "SHA256:…"`). The SSH password / passphrase is asked for in a popup (`ISshLoginPrompt`) on every connect and is never stored. Both pages feed the status bar through `IPageStatus`.
