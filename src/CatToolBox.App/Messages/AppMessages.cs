@@ -1,0 +1,100 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CatToolBox.App.Localization;
+using CatToolBox.Core.Abstractions;
+using CatToolBox.Core.Enums;
+
+namespace CatToolBox.App.Messages;
+
+public enum AppPage
+{
+    Todos,
+    Categories,
+    Apify,
+    Log,
+    Settings,
+}
+
+/// <summary>Sent whenever a todo was created, changed, deleted or restored, so lists reload.</summary>
+public sealed record TodoChanged;
+
+/// <summary>Asks the main window to show a page (e.g. clicking the toast opens a page).</summary>
+public sealed record NavigateRequest(AppPage Page);
+
+/// <summary>
+/// One entry of a ComboBox: a value plus the key of its label. <see cref="Name"/> is looked up in the current language
+/// and raises a change notification when the language switches, so open dropdowns relabel themselves.
+/// 下拉選單的一個選項；Name 隨語言切換即時更新。
+/// </summary>
+public sealed class Option<T> : ObservableObject
+{
+    public Option(T value, string nameKey)
+    {
+        Value = value;
+        NameKey = nameKey;
+        Translator.Instance.PropertyChanged += (_, _) => OnPropertyChanged(nameof(Name));
+    }
+
+    public T Value { get; }
+    public string NameKey { get; }
+    public string Name => Translator.Instance.Get(NameKey);
+}
+
+/// <summary>The fixed choice lists shown in the UI. Labels come from the language dictionaries (see <see cref="Translator"/>).</summary>
+public static class Choices
+{
+    public static IReadOnlyList<Option<Priority>> Priorities { get; } =
+    [
+        new(Priority.Urgent, "Priority.Urgent"),
+        new(Priority.High, "Priority.High"),
+        new(Priority.Normal, "Priority.Normal"),
+        new(Priority.Low, "Priority.Low"),
+    ];
+
+    /// <summary>Same as <see cref="Priorities"/> plus a leading "all" entry (null) for the list filter.</summary>
+    public static IReadOnlyList<Option<Priority?>> PriorityFilters { get; } =
+    [
+        new(null, "Priority.All"),
+        .. Priorities.Select(p => new Option<Priority?>(p.Value, p.NameKey)),
+    ];
+
+    public static IReadOnlyList<Option<TodoView>> Views { get; } =
+    [
+        new(TodoView.Open, "View.Open"),
+        new(TodoView.Done, "View.Done"),
+        new(TodoView.All, "View.All"),
+        new(TodoView.Trash, "View.Trash"),
+    ];
+
+    public static IReadOnlyList<Option<TodoStatus>> Statuses { get; } =
+    [
+        new(TodoStatus.Todo, "Status.Todo"),
+        new(TodoStatus.InProgress, "Status.InProgress"),
+        new(TodoStatus.Done, "Status.Done"),
+        new(TodoStatus.Archived, "Status.Archived"),
+    ];
+
+
+    /// <summary>The language picker. Its labels are the same in every language (each language in its own name).</summary>
+    public static IReadOnlyList<Option<string>> Languages { get; } =
+    [
+        new(AppLanguages.TraditionalChinese, "Lang.ZhTw"),
+        new(AppLanguages.English, "Lang.En"),
+    ];
+
+    public static IReadOnlyList<Option<TodoLayout>> Layouts { get; } =
+    [
+        new(TodoLayout.Cards, "Layout.Cards"),
+        new(TodoLayout.Table, "Layout.Table"),
+    ];
+
+    public static string Name(Priority priority) => Translator.Instance.Get($"Priority.{priority}");
+
+    /// <summary>Every dictionary key this class can ask for (a test checks that each one is translated).</summary>
+    public static IEnumerable<string> AllKeys() => Priorities.Select(o => o.NameKey)
+        .Concat(PriorityFilters.Select(o => o.NameKey))
+        .Concat(Views.Select(o => o.NameKey))
+        .Concat(Statuses.Select(o => o.NameKey))
+        .Concat(Languages.Select(o => o.NameKey))
+        .Concat(Layouts.Select(o => o.NameKey))
+        .Distinct();
+}

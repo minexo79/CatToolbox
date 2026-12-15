@@ -1,0 +1,23 @@
+﻿<UserControl x:Class="CatToolBox.App.Controls.ColorField"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:CatToolBox.App.Controls"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization">
+    <StackPanel Orientation="Horizontal">
+        <!-- A colour swatch that opens the wheel in a popup. (ModernWpf's DropDownButton is not used here: with a
+             Rectangle as content it keeps the UI thread busy, so the page stops repainting after a selection.) -->
+        <Button x:Name="Opener" ToolTip="{l:Tr Cat.ColorTip}" Padding="10,6" Click="OnOpenerClick">
+            <Rectangle x:Name="Swatch" Width="22" Height="22" RadiusX="4" RadiusY="4"/>
+        </Button>
+        <Popup x:Name="WheelPopup" PlacementTarget="{Binding ElementName=Opener}" Placement="Bottom" StaysOpen="False">
+            <Border Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="6">
+                <c:ColorWheel x:Name="Wheel"/>
+            </Border>
+        </Popup>
+
+        <!-- The same colour as text; typing a valid #RRGGBB moves the wheel. -->
+        <TextBox Width="110" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="{l:Tr Cat.ColorTip}"
+                 Text="{Binding Hex, RelativeSource={RelativeSource AncestorType=UserControl}, UpdateSourceTrigger=PropertyChanged}"/>
+    </StackPanel>
+</UserControl>

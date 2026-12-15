@@ -1,0 +1,128 @@
+using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.Extensions.Logging.Abstractions;
+using CatToolBox.App.Messages;
+using CatToolBox.App.Tests.Apify;
+using CatToolBox.App.ViewModels;
+using CatToolBox.Core.Abstractions;
+using CatToolBox.Infrastructure.Settings;
+using CatToolBox.TestSupport;
+
+namespace CatToolBox.App.Tests;
+
+[Collection("Translator")]
+public sealed class SettingsViewModelTests : IAsyncLifetime
+{
+    private AppFixture _f = null!;
+    private readonly TempRoot _root = new();
+    private JsonSettingsService _settings = null!;
+    private SettingsViewModel _sut = null!;
+
+    public async Task InitializeAsync()
+    {
+        _f = await AppFixture.CreateAsync();
+        _settings = new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance);
+        _sut = new SettingsViewModel(_settings);
+        _sut.Load();
+    }
+
+    public async Task DisposeAsync()
+    {
+        await _f.DisposeAsync();
+        _root.Dispose();
+    }
+
+    [Fact]
+    public void TC_APP_SET_01_Every_change_is_saved_at_once_and_out_of_range_values_are_corrected()
+    {
+        _sut.ToastSeconds = 9999;
+
+        Assert.Equal(60, _settings.Current.ToastSeconds);
+        Assert.Equal(60, _sut.ToastSeconds);
+    }
+
+    [Fact]
+    public void Apify_settings_survive_a_change_to_a_general_setting()
+    {
+        _settings.Update(_settings.Current with { Apify = _settings.Current.Apify with { SourceId = "keep-me" } });
+
+        _sut.ToastSeconds = 9;
+
+        Assert.Equal("keep-me", _settings.Current.Apify.SourceId);
+    }
+}
+
+public sealed class MainViewModelTests : IAsyncLifetime
+{
+    private readonly ApifyHarness _apify = new(complete: false);
+    private AppFixture _f = null!;
+    private readonly TempRoot _root = new();
+    private MainViewModel _sut = null!;
+
+    public async Task InitializeAsync()
+    {
+        _f = await AppFixture.CreateAsync();
+        var settings = new SettingsViewModel(
+            new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance));
+        _sut = new MainViewModel(_f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui);
+    }
+
+    public async Task DisposeAsync()
+    {
+        await _f.DisposeAsync();
+        _root.Dispose();
+        _apify.Dispose();
+    }
+
+    [Fact]
+    public void Apify_alerts_and_the_log_have_their_own_pages()
+    {
+        _sut.CurrentPage = AppPage.Apify;
+        Assert.Same(_sut.Alerts, _sut.CurrentViewModel);
+
+        _sut.CurrentPage = AppPage.Log;
+        Assert.Same(_sut.Log, _sut.CurrentViewModel);
+    }
+
+    [Fact]
+    public void Apify_settings_are_part_of_the_settings_page()
+    {
+        _sut.CurrentPage = AppPage.Settings;
+
+        var page = Assert.IsType<SettingsPageViewModel>(_sut.CurrentViewModel);
+        Assert.Same(_sut.Settings, page.General);
+        Assert.NotNull(page.Alerts);
+    }
+
+    [Fact]
+    public void TC_APP_MAIN_01_Navigation_switches_the_current_view_model()
+    {
+        Assert.Same(_f.List, _sut.CurrentViewModel);
+
+        _sut.CurrentPage = AppPage.Categories;
+        var page = Assert.IsType<CatToolBox.App.ViewModels.ClassificationViewModel>(_sut.CurrentViewModel);
+        Assert.Same(_f.CategoriesVm, page.Categories);
+        Assert.Same(_f.SourcesVm, page.Sources);
+
+        _sut.CurrentPage = AppPage.Settings;
+        Assert.Same(_sut.SettingsPage, _sut.CurrentViewModel);
+    }
+
+    [Fact]
+    public void TC_APP_MAIN_02_NavigateRequest_switches_to_the_requested_page()
+    {
+        _f.Messenger.Send(new NavigateRequest(AppPage.Settings));
+
+        Assert.Equal(AppPage.Settings, _sut.CurrentPage);
+    }
+
+    [Fact]
+    public async Task Initialize_loads_categories_todos_and_settings()
+    {
+        await _f.Todos.CreateAsync(new(Title: "t"));
+
+        await _sut.InitializeAsync();
+
+        Assert.NotEmpty(_f.Catalog.Items);
+        Assert.Single(_f.List.Items);
+    }
+}

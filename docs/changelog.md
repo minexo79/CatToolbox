@@ -1,0 +1,127 @@
+﻿# 變更歷史
+
+> English: [changelog.en.md](changelog.en.md)
+
+格式：日期（新到舊）。每次里程碑或重大決策變更都要在此新增一筆（同時更新英文版）。
+
+## 2026-12-15 — GitHub Actions
+
+- 新增 `.github/workflows/ci.yml`（沿用 TodoMe 的架構）：測試與覆蓋率門檻、smoke、打包；推 `vX.Y.Z` 標籤時發布 GitHub Release
+
+## 2026-12-15 — 安裝檔腳本
+
+- 新增 `installer\`：`build-installer.ps1` 發佈 App 並用 NSIS 打包成安裝檔
+- 安裝只限目前使用者（不需管理員權限）；解除安裝只刪自己裝的檔案，保留 `Documents\CatToolBox\`
+
+## 2026-12-15 — TodoMe 與 ApifyAlert 合併為貓貓工具箱
+
+- 由 TodoMe 複製改名為 CatToolBox；移除收件匣與信箱同步（Migration `RemoveMail`，套用前自動備份，待辦保留）
+- 貼文提醒的設定併入 `settings.json`（`Apify` 區段）
+- ApifyAlert 以「貼文提醒」併入：檢查邏輯移到 Core，儲存與 HTTP 在 Infrastructure；Token 移到 `secrets\`
+- 紀錄獨立成側邊欄的「紀錄」頁，顯示整個 App 的 log（含貼文提醒）
+- 設定合併為一頁，版面仿 Windows 設定（卡片與可展開卡片）
+- 修正沿用自 TodoMe 的問題：`NumberBox` 上下箭頭顯示成方框；通知顯示失敗時沒有接住例外
+- 修正：主視窗最小化時通知看不到（通知視窗不再掛在主視窗下，App 改為隨主視窗結束）
+- 不做 AOT：WPF 不支援（`NETSDK1168`）
+
+> 以下是合併前 TodoMe 的歷史，名稱已隨改名調整。
+
+## 2026-11-10 — 文件整理與圖表補齊
+
+- 逐一比對文件與程式碼，修正過時的描述：側邊欄為 `NavigationView`、設定頁無儲存按鈕也無卡片、`SmokeRunner` 為 13 項、`SourceLabel` 已不存在（改為 `CustomerSource`）。架構、領域知識、測試案例、`agent.md`、`VERIFY.md`、`plan.md` 與 README 皆已同步修正（中英文）
+- 補記：`CustomerSources` Migration（`20261110035244`）先前未寫入變更歷史。它新增 `CustomerSources` 表與 `Todos.CustomerSourceId`，把舊的 `SourceLabel` 值搬進固定 Id 的預設來源，之後移除 `SourceLabel` 欄位
+- 新增 Mermaid 圖：App 內部元件（`architecture` §1.1）、手動輸入流程（§5.1）、收件匣與待辦狀態圖（§5.2）、資料庫 ER 圖（§6.1）；`plan.md` §4 的文字流程圖改為 Mermaid，原草圖保留供對照
+- 測試數以 `dotnet test CatToolBox.slnx` 重新計數：Core 55、Infrastructure 48、App 96，全數通過、0 skipped、輸出無警告／錯誤；`VERIFY.md` 與測試案例狀態表已更新（SMOKE 13 項、MAN 17 項）
+- 已被取代的舊測試案例（TC-APP-SET-01／04、MAN-08／11）改為標註「已由 §9.2／MAN-14／MAN-16 取代」，不刪除
+- 未處理：SMOKE 未重跑（需要桌面）；MAN 清單仍待人工確認；`Hardcodet.NotifyIcon.Wpf` 的授權尚未確認並記錄於 README
+
+## 2026-11-10 — 分類與客戶來源合併成一頁
+
+- 已將待辦篩選列的「復原刪除」命令與搜尋及篩選控制項對齊
+- 側邊欄的兩個項目合併為 **分類與客戶來源**（`ClassificationView` / `ClassificationViewModel`，只是把原本兩個 ViewModel 放在一起；`AppPage.Sources` 已移除）。每個清單上方改用 `CommandBar`（新增／編輯／刪除），取代右側的編輯面板
+- 新增、編輯、以及 **在項目上按兩下** 都會開啟小型的 `ItemEditDialog`（ModernWpf `ContentDialog`：名稱，分類另有顏色）。儲存被拒絕（例如名稱重複）時，視窗不會關閉並在裡面顯示錯誤
+- **修正：分類頁的高亮不會跟著選取移動**。原因是 ModernWpf 的 `DropDownButton` 內容放 `Rectangle` 時會讓 UI 執行緒持續 100% 忙碌，頁面停止重繪（高亮、色塊都是舊的）。`ColorField` 改用一般 `Button` + `Popup`
+- 待辦的分類下拉最前面新增「（無）」項目（`CategoryCatalog.Options`），和客戶來源一致；沒有分類的待辦不再讓前一個高亮留在原處
+- 已知、非本次造成：SMOKE-09 回報設定頁文字「Display language」找不到，因為它是 `ControlHelper.Header`，而該檢查只讀 `TextBlock`
+
+## 2026-11-10 — UI 改用 ModernWpf、提醒改用 Notifications.Wpf
+
+- UI 框架改為 **ModernWpf 0.9.6**（NuGet `ModernWpfUI`）；原本的 WPFDarkTheme 原始碼（`Themes/`）已移除
+- 自製側邊欄 → 內建 `NavigationView`（「設定」是它自己的項目；`MainWindow` 負責與 `CurrentPage` 同步，並在切換語言時重新命名）。待辦篩選列 → 內建 `CommandBar`（搜尋框、三個下拉選單、復原刪除）。設定頁 → `ToggleSwitch`、`NumberBox`、`ControlHelper.Header`、內建文字樣式，沒有儲存按鈕
+- ModernWpf 沒有 ColorPicker，所以分類顏色用自製的 `ColorWheel` + `ColorField`（色相／飽和度色輪、明度滑桿、十六進位輸入框；演算在 `ColorMath`）。`FaIcon` 標記讓 ModernWpf 的 `Icon` 屬性可以使用 FontAwesome 字元
+- **設定檔沒有被儲存**：原因是只有語言會自動存檔，其他值要按儲存按鈕，而且第一次變更前 `settings.json` 根本不存在。現在每次變更立即存檔（暫存檔原子取代），且第一次啟動就建立檔案 (SMOKE-12)
+- 字型：ModernWpf 文字樣式固定用 Segoe UI；`App.xaml` 重新套用 `TextBlock` 樣式，設定頁具名樣式的 TextBlock 在本地設定字型（SMOKE-08 再次通過）
+- 提醒彈窗改用 **Notifications.Wpf.Core**（`NotificationsToast` 實作 `IToastWindow`）；移除 `ToastWindow`、`ToastPlacement` 與它們的 3 項單元測試；SMOKE-05 改為檢查「確實顯示了提醒」
+- 測試：Core 47、Infrastructure 42、App 90；smoke 執行 SMOKE PASS (01-13)
+
+## 2026-11-10 — 移除 App 內的示範功能
+
+- 依需求**把 App 內的「示範收件匣」功能全部清除**：`DemoMessageSource`、`MessageSourceType.Demo`、種子的示範來源帳號、設定頁的示範來源開關（`SettingsViewModel` 不再依賴帳號 Repository）、相關字串與 smoke 的假信來源
+- 產品目前**沒有任何郵件來源**（M4 才接公司信箱），背景同步每輪都安靜地回報 0 封；收件匣在那之前不會有新信
+- `DatabaseInitializer` 會清掉舊資料庫殘留的示範帳號與假信（用假信建立的待辦保留）
+- 測試用的假來源只留在 Test 專案（`ScriptedSource`、`TestDb.AddSourceAccountAsync`）；smoke 改為把一封信直接寫入收件匣再驗證分流與提醒
+
+## 2026-11-10 — 語系、側邊欄、App 圖示
+
+- **後續調整（驗收回饋）**：標題欄不再顯示圖示；側邊欄頂端的 App 標誌移除（圖示仍用於 exe/工作列與系統匣）；**設定頁改為卡片式**（比照 Windows 設定：分區標題、圓角卡片、左側標題與說明、右側下拉/開關/數字輸入）；**Demo 示範來源預設停用**（不再產生假信與提醒；測試與 smoke 明確啟用）
+- **中英文語系**：字串放在 WPF 內建的 XAML `ResourceDictionary`（`Localization/Strings.zh-TW.xaml`、`Strings.en.xaml`）；XAML 以 `{l:Tr Key}` 取字串，`Translator` 負責切換並通知所有綁定，**不需重開即時生效**。程式端的文字（驗證錯誤、同步狀態、系統匣、提醒、下拉選單）也走同一套
+- Core 的驗證例外改帶穩定的 `Key` 與參數（英文訊息作備援），由 UI 翻成目前語言
+- `AppSettings.Language`（`zh-TW`/`en`，預設依 Windows 語言）；設定頁新增**語言切換**（選了立刻套用並存檔）；資料庫預設分類與 Demo 來源名稱依首次啟動的語言播種
+- **設定頁的同步功能先隱藏**（間隔、示範來源、立即同步）：`SettingsViewModel.ShowSyncSection = false`，背景同步本身不變，要重新顯示只需改成 true
+- **側邊欄改為窄圖示欄**：上方 App 標誌，圖示在上、文字在下，選取項目有左側色條與淡底，收件匣有未處理數量徽章，設定固定在最下方
+- **App 圖示**改用 FontAwesome 的 clipboard-check：exe、視窗標題列、系統匣共用 `Assets/app.ico`，由 `build/MakeAppIcon.cs` 產生（可重跑）
+- 測試：Core 47、Infrastructure 41、App 62、smoke 10 項（新增語言切換、圖示與同步區隱藏檢查）
+- 發現並修正：切換語言曾觸發待辦清單重新載入，導致正在編輯的內容被丟棄（`TC-APP-LOC-05`）
+- 發現並修正：`ToImageSource` 需先有 `Application` 才能載入字型；小尺寸 PNG 壓縮的 ICO 在 `System.Drawing.Icon` 載入失敗，改為小尺寸用 BMP、256 用 PNG
+
+## 2026-11-10 — M1–M3
+
+### M1 待辦核心 ✅
+- Core：`TodoItem`／`Category` 等實體與列舉；`TodoService`（驗證、時間戳、完成、軟刪除）、`CategoryService`（唯一名稱、`#RRGGBB`）
+- Infrastructure：`CatToolBoxDbContext`（UTC ticks、Enum 字串、軟刪除 filter）、`InitialCreate` Migration、Repository、`DatabaseInitializer`（Migration 前備份、WAL、播種預設分類）、`JsonSettingsService`
+- App：待辦清單（搜尋／視圖／優先權／分類篩選、排序）、快速新增列（可標註 LINE 等來源與客戶）、編輯面板、垃圾桶與復原刪除、分類管理
+- 資料庫查詢排序：未完成優先 → 優先權 → 截止日 → 建立時間
+
+### M2 收件匣與分流 ✅
+- `InboxMessage`（唯一索引去重）、`InboxService`（分流／忽略，同一筆交易，已處理不可再處理）
+- 收件匣畫面：優先權必選、分類／標題／截止日；`DemoMessageSource` 作為假來源
+
+### M3 同步與提醒 ✅
+- `SyncOrchestrator`（逐帳號、冪等寫入、成功才推進 cursor、失敗退避、單輪閘門）
+- `SyncCoordinator` + `SyncBackgroundService`（啟動延遲 3 秒 → 每 N 分鐘）
+- 右上角提醒（`ToastWindow`／`ToastPresenter`／`ToastNotifier`／`ToastPlacement`）、系統匣、關閉縮到系統匣、設定頁
+- `--smoke` 端到端檢查（8 項）、`CATTOOLBOX_ROOT` 隔離
+- 全軟體字體統一為**微軟正黑體**（`AppFont`；主題 `Controls.xaml` 4 處 `FontFamily` 指向共用資源）
+
+### 測試
+- 先規劃測試案例（[test-cases.md](test-cases.md)）再實作：Core 38、Infrastructure 36、App 44、smoke 8，全數通過
+- 共用 `CatToolBox.TestSupport`（in-memory SQLite + 真實 Migration）
+- 改用 xUnit 內建斷言 + NSubstitute（FluentAssertions 8 起為商業授權）
+
+### 發現並修正的問題
+- 提醒視窗若是唯一的視窗，關閉後 WPF 結束整個程式 → 啟動時先建立（不顯示）主視窗（smoke 抓到）
+- `OverrideMetadata` 改 `FontFamily` 預設值會在啟動時丟 `ArgumentException` → 改用資源 + 視窗繼承
+- EF Core 的 SQL 記錄刷爆 log → 壓到 Warning 以上
+- 審查後精簡：移除未使用的 `ICategoryRepository.GetAsync`、抽出 `DateInput`、`WpfDispatcher` 關閉後不再 NRE
+
+### 規劃變更
+- `Priority` 以整數儲存（排序需要），其餘 Enum 為字串
+- 文件改為中英雙語；`agent.md`、`VERIFY.md` 僅英文
+- App 端原則：一個類別只做一件事
+
+## 2026-11-10 — M0 與規劃
+
+### M0 專案骨架 ✅
+- `CatToolBox.slnx`、`CatToolBox.Core`／`Infrastructure`／`App`（WPF, net10.0-windows）、`Infrastructure.Tests`
+- 引入 WPFDarkTheme 原始碼（MIT）、`IAppPaths`／`AppPaths`、Generic Host + DI、Serilog、全域 UI 例外處理
+
+### 規劃決策
+- 補上測試策略（plan.md §11）
+- 郵件來源由 Microsoft Graph 改為 **IMAP（MailKit）**：公司信箱為非 M365 的其他網域帳號
+- **移除 LINE 整合**，改為手動輸入；新增 `Origin`、`SourceLabel`、`CustomerName`
+- 里程碑調整：M4 為公司信箱（IMAP），M5 為打磨與發佈
+- 初版 plan.md：技術選型、分層架構、資料模型、流程、儲存位置、里程碑與風險
+
+## 後續
+M4 公司信箱（IMAP）→ M5 打磨與發佈（單一執行個體、開機啟動、安裝包）。詳見 [../plan.md](../plan.md) §12。
+

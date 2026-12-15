@@ -1,0 +1,72 @@
+# CatToolBox (貓貓工具箱)
+
+> 中文：[README.md](README.md)
+
+A personal toolbox that lives in the Windows tray.
+
+- **Todos**: note customer messages and work items by hand, with categories, customer sources, priority and due date.
+- **Post alerts**: reads Apify run results on a schedule and shows a top-right notification when a post matches your keywords.
+
+All data stays on your machine (`Documents\CatToolBox\`). The interface is Traditional Chinese or English, switched live.
+
+## Stack
+
+| Item | Choice |
+|---|---|
+| Platform | .NET 10, WPF, MVVM (CommunityToolkit.Mvvm) |
+| UI | ModernWpfUI 1.0.0-rc.1, FontAwesome.Sharp, Microsoft JhengHei |
+| Notifications / tray | Notifications.Wpf.Core, Hardcodet.NotifyIcon.Wpf |
+| Data | EF Core + SQLite; Apify settings and posts as JSON; token encrypted with DPAPI |
+| Log | Serilog (daily, 30 days) |
+
+## Build and run
+
+Needs Windows 10/11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```powershell
+dotnet build CatToolBox.slnx
+```
+
+```powershell
+dotnet test CatToolBox.slnx
+```
+
+```powershell
+dotnet run --project src/CatToolBox.App
+```
+
+The end-to-end check (throw-away folder, fake Apify, no network, Documents untouched) is in [VERIFY.md](VERIFY.md).
+
+## Building the installer
+
+Also needs [NSIS 3](https://nsis.sourceforge.io/).
+
+```powershell
+.\installer\build-installer.ps1
+```
+
+This writes `publish\installer\CatToolBox-Setup-<version>.exe`. The version comes from `Directory.Build.props`; override it with `-Version x.y.z`. The .NET runtime is bundled by default; `-FrameworkDependent` makes a smaller installer, but the PC then needs the .NET 10 Desktop Runtime.
+
+It installs to `%LOCALAPPDATA%\Programs\CatToolBox` without administrator rights. To upgrade, run the newer installer. Uninstalling leaves the data in `Documents\CatToolBox\` alone.
+
+## CI and releases
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml): a push to `main` / `master` or a pull request runs the tests (warnings are errors, line coverage at least 65%) and the smoke test, and keeps the installer as a build artifact.
+
+To release, push a tag `vX.Y.Z`. The version comes from the tag, and the GitHub release gets the installer, a portable zip and `SHA256SUMS.txt`.
+
+## Using post alerts
+
+1. Open Settings, go to the post-alert sections and fill in the Apify token, the Task or Actor ID and at least one keyword. Changes are saved at once.
+2. On the Post alerts page press "Check now". The first check shows a single summary notification.
+3. With "start checking automatically" on, later launches check on the configured interval. The tray menu also has "Check posts now".
+
+A notification disappears after a few seconds; missed posts stay in the list (up to 500).
+
+## Upgrading from the old apps
+
+The first launch over an old database backs it up to `data\backups\` and then drops the inbox and mail tables. See [docs/architecture.en.md](docs/architecture.en.md) §5.
+
+## Documentation
+
+[docs/README.en.md](docs/README.en.md) is the map; contributor rules are in [agent.md](agent.md), verification in [VERIFY.md](VERIFY.md).

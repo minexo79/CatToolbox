@@ -1,0 +1,41 @@
+﻿<Window x:Class="CatToolBox.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.modernwpf.com/2019"
+        xmlns:c="clr-namespace:CatToolBox.App.Controls"
+        xmlns:l="clr-namespace:CatToolBox.App.Localization"
+        xmlns:msg="clr-namespace:CatToolBox.App.Messages"
+        xmlns:vm="clr-namespace:CatToolBox.App.ViewModels"
+        xmlns:views="clr-namespace:CatToolBox.App.Views"
+        xmlns:apifyVm="clr-namespace:CatToolBox.App.ViewModels.Apify"
+        xmlns:apifyViews="clr-namespace:CatToolBox.App.Views.Apify"
+        ui:WindowHelper.UseModernWindowStyle="True"
+        ui:WindowTitleBar.IsIconVisible="False"
+        FontFamily="{DynamicResource AppFontFamily}"
+        Title="{l:Tr App.Title}" Height="680" Width="1120" MinHeight="480" MinWidth="820"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <!-- One DataTemplate per page: the view model decides which view shows. -->
+        <DataTemplate DataType="{x:Type vm:TodoListViewModel}"><views:TodoListView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ClassificationViewModel}"><views:ClassificationView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsPageViewModel}"><views:SettingsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LogViewModel}"><views:LogView/></DataTemplate>
+        <DataTemplate DataType="{x:Type apifyVm:MatchesViewModel}"><apifyViews:MatchesView/></DataTemplate>
+    </Window.Resources>
+
+    <!-- ModernWpf's built-in navigation: the pages on top, its own Settings item at the bottom. -->
+    <ui:NavigationView x:Name="Nav" PaneDisplayMode="Left" OpenPaneLength="220"
+                       IsBackButtonVisible="Collapsed" IsSettingsVisible="True" IsPaneOpen="False"
+                       SelectionChanged="OnNavSelectionChanged">
+        <ui:NavigationView.MenuItems>
+            <ui:NavigationViewItem Tag="{x:Static msg:AppPage.Todos}" Content="{l:Tr Nav.Todos}" Icon="{c:FaIcon ListCheck}"/>
+
+            <ui:NavigationViewItem Tag="{x:Static msg:AppPage.Categories}" Content="{l:Tr Nav.Categories}" Icon="{c:FaIcon Tags}"/>
+            <ui:NavigationViewItem Tag="{x:Static msg:AppPage.Apify}" Content="{l:Tr Nav.Apify}" Icon="{c:FaIcon Bullhorn}"/>
+            <ui:NavigationViewItem Tag="{x:Static msg:AppPage.Log}" Content="{l:Tr Nav.Log}" Icon="{c:FaIcon FileLines}"/>
+        </ui:NavigationView.MenuItems>
+
+        <ContentControl Content="{Binding CurrentViewModel}"/>
+    </ui:NavigationView>
+</Window>
+

@@ -1,0 +1,472 @@
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Microsoft.Extensions.DependencyInjection;
+using CatToolBox.App.Apify;
+using CatToolBox.App.Localization;
+using CatToolBox.App.Messages;
+using CatToolBox.App.ViewModels;
+using CatToolBox.App.ViewModels.Apify;
+using CatToolBox.App.Views;
+using CatToolBox.Core.Abstractions;
+using CatToolBox.Core.Apify;
+using CatToolBox.Core.Entities;
+using CatToolBox.Core.Enums;
+using CatToolBox.Core.Services;
+using CatToolBox.Infrastructure;
+
+namespace CatToolBox.App.Diagnostics;
+
+/// <summary>
+/// End-to-end check of the real app wiring, run with <c>CatToolBox.App.exe --smoke result.txt</c>.
+///
+/// It runs in a throw-away folder (never the user's Documents) and walks the product's main path:
+///   01 database + seed   02 todo lifecycle   03 a check lists one post and notifies   04 a second check finds nothing new
+///   05 the token is stored encrypted   06 every page renders (PNG per page)   07 the log holds no token or post text
+///   08 one font everywhere   09 language switch relabels every page, no raw keys   10 no title-bar icon / sidebar mark
+///   11 NavigationView <-> CurrentPage stay in sync   12 settings.json exists and every change is saved at once
+///   13 the colour wheel renders and picking a point yields the right #RRGGBB   14 nothing was logged as an error
+///   15 a notification is on screen while the main window is hidden (tray) or minimised
+/// Result: one "PASS/FAIL TC-SMOKE-nn" line per step, then "SMOKE PASS" or "SMOKE FAIL", written to the given file;
+/// the process exit code is 0 only when everything passed. Apify is replaced by <see cref="FakeApifyClient"/>.
+/// 以真實的組裝跑完整條主流程（拋棄式資料夾），結果寫入檔案並以結束碼表示。
+/// </summary>
+public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
+{
+    private const string Token = "smoke-token-8c1f";
+
+    private readonly StringBuilder _report = new();
+    private bool _failed;
+
+    public static string? ParseArgs(string[] args)
+    {
+        var i = Array.IndexOf(args, "--smoke");
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    }
+
+    public static AppPaths CreateIsolatedPaths() =>
+        new(Path.Combine(Path.GetTempPath(), "cattoolbox-smoke-" + Guid.NewGuid().ToString("N")));
+
+    public async Task<bool> RunAsync(string resultFile)
+    {
+        try
+        {
+            await CheckDatabaseAsync();
+            await CheckTodoLifecycleAsync();
+            services.GetRequiredService<MainWindow>().Show();   // as at real startup: a notification needs a shown window
+            await CheckPostAlertsAsync();
+            await CheckPagesRenderAsync(resultFile);
+            await CheckLanguageSwitchAsync();
+            await CheckNavigationAsync();
+            CheckSettingsFile();
+            CheckColorWheel();
+            await CheckNotificationWhileAwayAsync();
+            CheckLog();
+        }
+        catch (Exception ex)
+        {
+            Record(false, "EXCEPTION", ex.ToString());
+        }
+
+        _report.AppendLine(_failed ? "SMOKE FAIL" : "SMOKE PASS");
+        await File.WriteAllTextAsync(resultFile, _report.ToString());
+        return !_failed;
+    }
+
+    // 01 ------------------------------------------------------------------------------------------
+    private async Task CheckDatabaseAsync()
+    {
+        var categories = await services.GetRequiredService<CategoryService>().ListAsync();
+        Record(File.Exists(paths.DatabasePath) && categories.Count == 5,
+            "TC-SMOKE-01", $"db exists, {categories.Count} categories");
+    }
+
+    // 02 ------------------------------------------------------------------------------------------
+    private async Task CheckTodoLifecycleAsync()
+    {
+        var todos = services.GetRequiredService<TodoService>();
+        var item = await todos.CreateAsync(new NewTodo("smoke todo", Priority: Priority.High, CustomerSourceId: DefaultCustomerSources.LineId));
+        var open = (await todos.ListAsync(new TodoFilter(View: TodoView.Open))).Any(t => t.Id == item.Id);
+
+        await todos.SetStatusAsync(item.Id, TodoStatus.Done);
+        var done = (await todos.ListAsync(new TodoFilter(View: TodoView.Done))).Any(t => t.Id == item.Id);
+
+        await todos.DeleteAsync(item.Id);
+        var trashed = (await todos.ListAsync(new TodoFilter(View: TodoView.Trash))).Any(t => t.Id == item.Id);
+
+        await todos.RestoreAsync(item.Id);
+        var back = (await todos.ListAsync(new TodoFilter(View: TodoView.All))).Any(t => t.Id == item.Id);
+
+        Record(open && done && trashed && back, "TC-SMOKE-02", $"create={open} done={done} trash={trashed} restore={back}");
+    }
+
+    // 03 + 04 + 05 --------------------------------------------------------------------------------
+    // Through the view models, like a user: type the settings, press "check now" twice.
+    private async Task CheckPostAlertsAsync()
+    {
+        var settings = services.GetRequiredService<ApifySettingsViewModel>();
+        var matches = services.GetRequiredService<MatchesViewModel>();
+        var toast = services.GetRequiredService<RecordingToast>();
+        settings.SaveToken(Token);
+        settings.SourceId = "smoke-task";
+        settings.KeywordsText = "photo";
+
+        await matches.CheckNowCommand.ExecuteAsync(null);
+        await Idle();
+        var listed = matches.Items.Count == 1 && matches.Items[0].OwnerDisplay == "@smoke_club";
+        Record(listed && toast.Count == 1, "TC-SMOKE-03",
+            $"matches={matches.Items.Count}, notifications={toast.Count}, status='{matches.StatusText}'");
+
+        await matches.CheckNowCommand.ExecuteAsync(null);
+        await Idle();
+        var newOnSecond = Translator.Instance.Get("Apify.Status.NoNew");
+        Record(matches.Items.Count == 1 && toast.Count == 1 && matches.StatusText == newOnSecond, "TC-SMOKE-04",
+            $"matches={matches.Items.Count}, notifications={toast.Count}, status='{matches.StatusText}'");
+
+        var tokenFile = Path.Combine(paths.SecretsDirectory, "apify-token");
+        var plain = Directory.GetFiles(paths.ApifyDirectory, "*.json").Append(paths.SettingsPath).Where(f => File.ReadAllText(f).Contains(Token)).ToList();
+        var encrypted = File.Exists(tokenFile) && !File.ReadAllText(tokenFile).Contains(Token);
+        Record(encrypted && plain.Count == 0, "TC-SMOKE-05",
+            $"encrypted token file={encrypted}, apify json files holding the token={plain.Count}");
+    }
+
+    private static async Task Idle() =>
+        await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+
+    // 06 ------------------------------------------------------------------------------------------
+    private async Task CheckPagesRenderAsync(string resultFile)
+    {
+        var window = services.GetRequiredService<MainWindow>();
+        var vm = services.GetRequiredService<MainViewModel>();
+        window.Show();
+
+        var written = new List<string>();
+        var fontOffenders = new HashSet<string>();
+        foreach (var page in Enum.GetValues<AppPage>())
+        {
+            vm.CurrentPage = page;
+            await SnapshotAsync(page.ToString().ToLowerInvariant(), page);
+            if (page != AppPage.Settings || Find<System.Windows.Controls.ScrollViewer>(Find<SettingsView>(window)!) is not { } scroller)
+                continue;
+            // The settings page is long: open every expandable card and picture it screen by screen.
+            foreach (var card in FindAll<Controls.SettingExpander>(window))
+                card.IsExpanded = true;
+            await Idle();
+            window.UpdateLayout();
+            var step = scroller.ViewportHeight * 0.9;
+            for (var part = 1; part * step < scroller.ExtentHeight; part++)
+            {
+                scroller.ScrollToVerticalOffset(part * step);
+                await SnapshotAsync($"settings-{part}", page);
+            }
+            scroller.ScrollToTop();
+            foreach (var card in FindAll<Controls.SettingExpander>(window))
+                card.IsExpanded = false;
+        }
+
+        async Task SnapshotAsync(string name, AppPage page)
+        {
+            await Idle();
+            window.UpdateLayout();
+            CollectFontOffenders(window, page, fontOffenders);
+
+            var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(window);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            var file = $"{resultFile}.{name}.png";
+            await using (var stream = File.Create(file))
+                encoder.Save(stream);
+            written.Add(Path.GetFileName(file));
+        }
+
+        Record(written.All(f => new FileInfo(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(resultFile))!, f)).Length > 1000),
+            "TC-SMOKE-06", string.Join(", ", written));
+
+        // 08: every visible text element uses Microsoft JhengHei (FontAwesome icons are the only exception).
+        Record(fontOffenders.Count == 0, "TC-SMOKE-08",
+            fontOffenders.Count == 0 ? "all text uses Microsoft JhengHei" : "other fonts: " + string.Join("; ", fontOffenders));
+    }
+
+    private static T? Find<T>(DependencyObject node) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+        {
+            var child = VisualTreeHelper.GetChild(node, i);
+            if ((child as T ?? Find<T>(child)) is { } found)
+                return found;
+        }
+        return null;
+    }
+
+    private static IEnumerable<T> FindAll<T>(DependencyObject node) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+        {
+            var child = VisualTreeHelper.GetChild(node, i);
+            if (child is T found)
+                yield return found;
+            foreach (var deeper in FindAll<T>(child))
+                yield return deeper;
+        }
+    }
+
+    private static void CollectFontOffenders(DependencyObject node, AppPage page, HashSet<string> offenders)
+    {
+        var family = node switch
+        {
+            FontAwesome.Sharp.IconBlock => null,   // icon font on purpose
+            System.Windows.Controls.TextBlock { Text.Length: > 0 } t => t.FontFamily,   // empty text shows nothing (e.g. the hamburger button's content slot)
+            System.Windows.Controls.Control c => c.FontFamily,
+            _ => null,
+        };
+        // Icon fonts are exempt: FontAwesome, and the Segoe MDL2 / Fluent glyph fonts ModernWpf uses for chevrons, the
+        // search glyph and the built-in Settings gear.
+        var isIconFont = family is not null &&
+            (family.Source.Contains("MDL2", StringComparison.OrdinalIgnoreCase) ||
+             family.Source.Contains("Fluent", StringComparison.OrdinalIgnoreCase) ||
+             family.Source.Contains("Awesome", StringComparison.OrdinalIgnoreCase));
+        if (family is not null && !isIconFont && !family.Source.Contains("JhengHei", StringComparison.OrdinalIgnoreCase))
+            offenders.Add($"{page}:{node.GetType().Name}[{(node as System.Windows.Controls.TextBlock)?.Text}]={family.Source}");
+
+        // The reverse mistake: an icon glyph (private-use character) drawn with a text font shows as an empty box.
+        if (node is System.Windows.Controls.TextBlock { Text.Length: > 0 } glyph && family is not null && !isIconFont &&
+            glyph.Text.FirstOrDefault(ch => ch is >= '\uE000' and <= '\uF8FF') is var code and not default(char))
+            offenders.Add($"{page}: icon U+{(int)code:X4} drawn with {family?.Source}");
+
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+            CollectFontOffenders(VisualTreeHelper.GetChild(node, i), page, offenders);
+    }
+
+    // 09 + 10 -----------------------------------------------------------------------------------
+    // Switch to English and back, read the text that is really visible on each page and compare it with literal expectations
+    // (an independent oracle: not the dictionaries themselves). A visible text that still looks like a key means a missing translation.
+    private async Task CheckLanguageSwitchAsync()
+    {
+        var window = services.GetRequiredService<MainWindow>();
+        var vm = services.GetRequiredService<MainViewModel>();
+        var translator = Translator.Instance;
+        var original = translator.Language;
+        var rawKey = new Regex(@"^[A-Z][A-Za-z]+\.[A-Za-z0-9.]+$");   // "Nav.Todos" is an untranslated key; "Todos" is not
+
+        var expectations = new Dictionary<string, (string[] Sidebar, string SettingsText)>
+        {
+            [AppLanguages.English] = (["Todos", "Categories & sources", "Post alerts", "Log", "Settings"], "Display language"),
+            [AppLanguages.TraditionalChinese] = (["待辦", "分類與客戶來源", "貼文提醒", "紀錄", "設定"], "顯示語言"),
+        };
+
+        var problems = new List<string>();
+        foreach (var (language, expected) in expectations)
+        {
+            translator.SetLanguage(language);
+            foreach (var page in Enum.GetValues<AppPage>())
+            {
+                vm.CurrentPage = page;
+                await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                window.UpdateLayout();
+                var texts = VisibleTexts(window);
+
+                problems.AddRange(texts.Where(t => rawKey.IsMatch(t)).Select(t => $"{language}/{page}: raw key '{t}'"));
+                problems.AddRange(expected.Sidebar.Where(s => !texts.Contains(s)).Select(s => $"{language}/{page}: sidebar text '{s}' missing"));
+                if (page == AppPage.Settings && !texts.Contains(expected.SettingsText))
+                    problems.Add($"{language}: settings text '{expected.SettingsText}' missing");
+            }
+        }
+
+        vm.CurrentPage = AppPage.Todos;
+        translator.SetLanguage(original);
+        Record(problems.Count == 0, "TC-SMOKE-09", problems.Count == 0 ? "sidebar and settings follow en <-> zh-TW, no raw keys" : string.Join("; ", problems));
+        // 10: no icon in the title bar, no app mark in the sidebar.
+        var appMark = HasIcon(window, FontAwesome.Sharp.IconChar.ClipboardCheck);
+        var titleBarIcon = ModernWpf.Controls.WindowTitleBar.GetIsIconVisible(window);
+        Record(!titleBarIcon && window.Icon is null && !appMark, "TC-SMOKE-10",
+            $"title-bar icon={titleBarIcon}, sidebar app mark={appMark}");
+    }
+
+    private static bool HasIcon(DependencyObject node, FontAwesome.Sharp.IconChar icon)
+    {
+        if (node is FontAwesome.Sharp.IconBlock block && block.Icon == icon)
+            return true;
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+            if (HasIcon(VisualTreeHelper.GetChild(node, i), icon))
+                return true;
+        return false;
+    }
+
+    private static HashSet<string> VisibleTexts(DependencyObject root)
+    {
+        var texts = new HashSet<string>();
+        void Walk(DependencyObject node)
+        {
+            if (node is System.Windows.Controls.TextBlock { IsVisible: true, Text.Length: > 0 } t)
+                texts.Add(t.Text);
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+                Walk(VisualTreeHelper.GetChild(node, i));
+        }
+        Walk(root);
+        return texts;
+    }
+
+    // 11 ------------------------------------------------------------------------------------------
+    // ModernWpf's NavigationView and MainViewModel.CurrentPage must agree in both directions, including the built-in Settings item.
+    private async Task CheckNavigationAsync()
+    {
+        var window = services.GetRequiredService<MainWindow>();
+        var vm = services.GetRequiredService<MainViewModel>();
+        var nav = window.Nav;
+        var items = nav.MenuItems.OfType<ModernWpf.Controls.NavigationViewItem>().ToList();
+        var problems = new List<string>();
+
+        object? ItemFor(AppPage page) => page == AppPage.Settings ? nav.SettingsItem : items.FirstOrDefault(i => i.Tag is AppPage p && p == page);
+
+        // code → UI: setting CurrentPage selects the matching item
+        foreach (var page in Enum.GetValues<AppPage>())
+        {
+            vm.CurrentPage = page;
+            await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            if (!ReferenceEquals(nav.SelectedItem, ItemFor(page)))
+                problems.Add($"CurrentPage={page} did not select its item");
+        }
+
+        // UI → code: selecting an item (like a click) changes CurrentPage
+        foreach (var page in Enum.GetValues<AppPage>().Reverse())
+        {
+            nav.SelectedItem = ItemFor(page);
+            await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            if (vm.CurrentPage != page)
+                problems.Add($"selecting the {page} item left CurrentPage={vm.CurrentPage}");
+        }
+
+        vm.CurrentPage = AppPage.Todos;
+        Record(problems.Count == 0 && items.Count == 4, "TC-SMOKE-11",
+            problems.Count == 0 ? $"{items.Count} menu items + built-in Settings item stay in sync with CurrentPage" : string.Join("; ", problems));
+    }
+
+    // 12 ------------------------------------------------------------------------------------------
+    // The settings file must exist after startup, and a change made through the settings view model must be on disk at once.
+    private void CheckSettingsFile()
+    {
+        var existed = File.Exists(paths.SettingsPath);
+        var settings = services.GetRequiredService<SettingsViewModel>();
+        var wanted = settings.ToastSeconds == 9 ? 10 : 9;
+
+        settings.ToastSeconds = wanted;
+
+        using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(paths.SettingsPath));
+        var stored = json.RootElement.GetProperty("ToastSeconds").GetInt32();
+        Record(existed && stored == wanted, "TC-SMOKE-12", $"settings.json existed at startup={existed}; changed ToastSeconds to {wanted}, file now holds {stored}");
+    }
+
+    // 13 ------------------------------------------------------------------------------------------
+    // The wheel must really draw, and picking a point must give the colour the maths says (red at the right rim, etc.).
+    private void CheckColorWheel()
+    {
+        var wheel = new CatToolBox.App.Controls.ColorWheel();
+        wheel.Measure(new Size(400, 400));
+        wheel.Arrange(new Rect(wheel.DesiredSize));
+        wheel.UpdateLayout();
+
+        var width = (int)Math.Ceiling(wheel.DesiredSize.Width);
+        var height = (int)Math.Ceiling(wheel.DesiredSize.Height);
+        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(wheel);
+        var pixels = new byte[width * height * 4];
+        bitmap.CopyPixels(pixels, width * 4, 0);
+        var colours = new HashSet<int>();
+        var painted = 0;
+        for (var i = 0; i < pixels.Length; i += 4)
+            if (pixels[i + 3] > 0)
+            {
+                painted++;
+                colours.Add((pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]);
+            }
+
+        var radius = CatToolBox.App.Controls.ColorWheel.Diameter / 2;
+        wheel.PickAt(new Point(radius * 2, radius));                       // the right rim: hue 0, saturation 1
+        var rim = CatToolBox.App.Colors.ColorMath.ToHex(wheel.Color);
+
+        var field = new CatToolBox.App.Controls.ColorField { Hex = "#00FF00" };
+        var category = services.GetRequiredService<CategoriesViewModel>();
+        System.Windows.Data.BindingOperations.SetBinding(field, CatToolBox.App.Controls.ColorField.HexProperty,
+            new System.Windows.Data.Binding(nameof(CategoriesViewModel.EditColor)) { Source = category, Mode = System.Windows.Data.BindingMode.TwoWay });
+        field.Hex = "#00FF00";                                             // full brightness (the bound EditColor started darker)
+        field.WheelControl.PickAt(new Point(radius, 0));                 // the top rim: hue 90, saturation 1
+        var expected = CatToolBox.App.Colors.ColorMath.ToHex(CatToolBox.App.Colors.ColorMath.FromHsv(90, 1, 1));
+
+        Record(painted > 20000 && colours.Count > 500 && rim == "#FF0000" && field.Hex == expected && category.EditColor == expected,
+            "TC-SMOKE-13", $"wheel painted {painted} px in {colours.Count} colours; right rim={rim}; top rim={field.Hex} (expected {expected}); bound EditColor={category.EditColor}");
+    }
+
+    // 15 ------------------------------------------------------------------------------------------
+    // The app usually sits in the tray, so a notification must be visible with the main window hidden or minimised.
+    private async Task CheckNotificationWhileAwayAsync()
+    {
+        var window = services.GetRequiredService<MainWindow>();
+        var toast = services.GetRequiredService<Services.IToastService>();
+        var results = new List<string>();
+        var ok = true;
+        foreach (var state in new[] { "hidden", "minimised" })
+        {
+            var before = Application.Current.Windows.OfType<Window>().ToHashSet();
+            if (state == "hidden")
+                window.Hide();
+            else
+            {
+                window.Show();
+                window.WindowState = WindowState.Minimized;
+            }
+            toast.Show("smoke", state, () => { });
+            await Task.Delay(1500);
+
+            var onScreen = Application.Current.Windows.OfType<Window>()
+                .Where(w => w != window)
+                .Select(w => new System.Windows.Interop.WindowInteropHelper(w).Handle)
+                .Any(h => h != 0 && IsWindowVisible(h) && !IsIconic(h));
+            ok &= onScreen;
+            results.Add($"{state}={onScreen}");
+        }
+
+        window.Show();
+        window.WindowState = WindowState.Normal;
+        // The detached notification window must not keep the process alive after the main window really closes.
+        var endsWithMain = Application.Current.ShutdownMode == ShutdownMode.OnMainWindowClose && Application.Current.MainWindow == window;
+        Record(ok && endsWithMain, "TC-SMOKE-15", $"notification on screen: {string.Join(", ", results)}; app ends with the main window={endsWithMain}");
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(nint window);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool IsIconic(nint window);
+
+    // 07 ------------------------------------------------------------------------------------------
+    private void CheckLog()
+    {
+        var logFile = Directory.GetFiles(paths.LogDirectory, "cattoolbox-*.log").FirstOrDefault();
+        if (logFile is null)
+        {
+            Record(false, "TC-SMOKE-07", "no log file");
+            return;
+        }
+
+        string text;
+        using (var stream = new FileStream(logFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        using (var reader = new StreamReader(stream))
+            text = reader.ReadToEnd();
+
+        var leaks = text.Contains(Token) || text.Contains("SMOKECAPTION");
+        Record(text.Length > 0 && !leaks, "TC-SMOKE-07", $"log {text.Length} bytes, holds token or post text={leaks}");
+        var errors = text.Split('\n').Where(l => l.Contains("[ERR]")).Select(l => l.Trim()).ToList();
+        Record(errors.Count == 0, "TC-SMOKE-14", errors.Count == 0 ? "no errors logged" : string.Join("; ", errors));
+    }
+
+    private void Record(bool ok, string id, string detail)
+    {
+        _failed |= !ok;
+        _report.AppendLine($"{(ok ? "PASS" : "FAIL")} {id}: {detail}");
+    }
+}

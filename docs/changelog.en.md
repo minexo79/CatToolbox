@@ -1,0 +1,127 @@
+﻿# Change History
+
+> 繁體中文：[changelog.md](changelog.md)
+
+Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
+
+## 2026-12-15 — GitHub Actions
+
+- New `.github/workflows/ci.yml` (same shape as TodoMe's): tests with a coverage gate, smoke, packaging; pushing a tag `vX.Y.Z` publishes a GitHub release
+
+## 2026-12-15 — Installer script
+
+- New `installer\`: `build-installer.ps1` publishes the app and packs it into a setup exe with NSIS
+- Per-user install (no administrator rights); uninstalling removes only the installed files and keeps `Documents\CatToolBox\`
+
+## 2026-12-15 — TodoMe and ApifyAlert merged into CatToolBox
+
+- Copied and renamed from TodoMe; inbox and mail sync removed (migration `RemoveMail`, backed up first, todos kept)
+- Post-alert settings live in `settings.json` (`Apify` section)
+- ApifyAlert joins as "Post alerts": check logic in Core, storage and HTTP in Infrastructure, token moved to `secrets\`
+- The log is its own sidebar page showing the whole app's log, post alerts included
+- One settings page, laid out like Windows Settings (cards and expandable cards)
+- Fixed two problems inherited from TodoMe: `NumberBox` arrows drawn as boxes; a failed notification raised an unhandled exception
+- Fixed: a notification was invisible while the main window was minimised (its window is no longer owned by the main window; the app now ends with the main window)
+- No AOT: WPF does not support it (`NETSDK1168`)
+
+> What follows is TodoMe's history from before the merge, with names updated by the rename.
+
+## 2026-11-10 — Document review and diagrams
+
+- Compared the docs with the code and corrected what was out of date: the sidebar is a `NavigationView`, the settings page has no Save button and no cards, `SmokeRunner` runs 13 checks, and `SourceLabel` no longer exists (it is `CustomerSource`). Architecture, domain knowledge, test cases, `agent.md`, `VERIFY.md`, `plan.md` and the READMEs are updated in both languages
+- Recorded late: the `CustomerSources` migration (`20261110035244`) was missing from the change history. It adds the `CustomerSources` table and `Todos.CustomerSourceId`, moves the old `SourceLabel` values into the default sources (fixed ids), and then drops the `SourceLabel` column
+- New Mermaid diagrams: the App's internal components (`architecture` §1.1), the manual entry flow (§5.1), the Inbox and todo state diagrams (§5.2), and the database ER diagram (§6.1). The text flow diagram in `plan.md` §4 is now Mermaid; the original sketch is kept for comparison
+- Test counts re-run with `dotnet test CatToolBox.slnx`: Core 55, Infrastructure 48, App 96, all passed, 0 skipped, no warning or error lines in the output. `VERIFY.md` and the test-case status table are updated (SMOKE 13 checks, MAN 17 items)
+- Superseded test cases (TC-APP-SET-01 / 04, MAN-08 / 11) are now marked "superseded by §9.2 / MAN-14 / MAN-16" rather than deleted
+- Not done: SMOKE was not re-run (needs a desktop); the MAN checklist is still to be confirmed by hand; the licence of `Hardcodet.NotifyIcon.Wpf` is not yet confirmed or recorded in the READMEs
+
+## 2026-11-10 — Categories and customer sources on one page
+
+- Aligned the Todo filter bar's Undo delete command with its search and filter controls
+- The two sidebar items are now one, **Categories & sources** (`ClassificationView` / `ClassificationViewModel`, which just holds the two existing view models; `AppPage.Sources` is gone). Each list has a `CommandBar` (Add / Edit / Delete) instead of the edit panel on the right
+- Add, Edit and a **double click on a row** open a small `ItemEditDialog` (ModernWpf `ContentDialog`: name, plus colour for categories). A rejected save (e.g. duplicate name) keeps the popup open and shows the error in it
+- **Bug fixed — the highlight did not follow the selection on the category page**: ModernWpf's `DropDownButton` with a `Rectangle` as content kept the UI thread at 100% CPU, so the page stopped repainting (stale highlight, stale swatch). `ColorField` now uses a plain `Button` + `Popup`
+- The todo ComboBoxes for category now start with a "(none)" entry (`CategoryCatalog.Options`), like customer sources, so a todo without a category no longer leaves the previous highlight in place
+- Known, not caused by this change: SMOKE-09 reports the settings text "Display language" missing, because it is a `ControlHelper.Header` and the check only reads `TextBlock`s
+
+## 2026-11-10 — UI switched to ModernWpf, toast via Notifications.Wpf
+
+- The UI framework is now **ModernWpf 0.9.6** (NuGet `ModernWpfUI`); the vendored WPFDarkTheme sources (`Themes/`) are gone
+- Custom sidebar → built-in `NavigationView` (Settings is its own item; `MainWindow` keeps it in sync with `CurrentPage` and relabels it on language change). Todo filter bar → built-in `CommandBar` (search box, three ComboBoxes, Undo delete). Settings page → `ToggleSwitch`, `NumberBox`, `ControlHelper.Header`, stock text styles; no Save button
+- ModernWpf has no ColorPicker, so category colours use our own `ColorWheel` + `ColorField` (hue/saturation wheel, brightness slider, hex box; maths in `ColorMath`). `FaIcon` markup gives ModernWpf `Icon` properties a FontAwesome glyph
+- **Settings were not saved**: only the language auto-saved, the other values needed a Save button, and `settings.json` did not exist until the first change. Now every change is saved at once (atomic temp-file replace) and the file is created at first start (SMOKE-12)
+- Font: ModernWpf text styles fixed Segoe UI; `App.xaml` re-styles `TextBlock` and the named-style TextBlocks in the settings page set the font locally (SMOKE-08 passes again)
+- The toast popup now uses **Notifications.Wpf.Core** (`NotificationsToast` behind `IToastWindow`); `ToastWindow`, `ToastPlacement` and their 3 unit tests are removed; SMOKE-05 checks that a toast was shown
+- Tests: Core 47, Infrastructure 42, App 90; smoke run SMOKE PASS (01-13)
+
+## 2026-11-10 — Demo features removed from the app
+
+- As requested, **everything of the "demo Inbox" is removed from the app**: `DemoMessageSource`, `MessageSourceType.Demo`, the seeded demo source account, the Demo switch on the settings page (`SettingsViewModel` no longer depends on the account repository), the related strings, and the smoke run's fake-mail source
+- The product now has **no mail source at all** (the company mailbox arrives in M4); each background sync round quietly reports 0 mails, so the Inbox gets nothing until then
+- `DatabaseInitializer` deletes the demo account and fake mail left in old databases (todos made from them are kept)
+- Fake sources for tests remain only in the Test projects (`ScriptedSource`, `TestDb.AddSourceAccountAsync`); the smoke run now writes one mail straight into the Inbox and then verifies triage and the notification
+
+## 2026-11-10 — Language, sidebar, app icon
+
+- **Follow-up (acceptance feedback)**: no icon in the title bar any more; the app mark at the top of the sidebar is gone (the icon still serves the exe / taskbar and the tray); **the settings page is now card based** (like Windows Settings: section titles, rounded cards, title and description on the left, dropdown / switch / number box on the right); **the Demo source is disabled by default** (no fake mail or notification; tests and smoke enable it explicitly)
+- **Chinese / English UI**: texts live in WPF's built-in XAML `ResourceDictionary` files (`Localization/Strings.zh-TW.xaml`, `Strings.en.xaml`); XAML reads them with `{l:Tr Key}` and `Translator` switches language and notifies every binding, **live, no restart**. Texts produced in code (validation errors, sync status, tray, toast, dropdown options) use the same mechanism
+- Core validation exceptions now carry a stable `Key` and arguments (English message as a fallback) that the UI translates into the current language
+- `AppSettings.Language` (`zh-TW` / `en`, default follows the Windows language); the settings page has a **language switch** (applies and saves at once); the default categories and Demo source name are seeded in the language of the first start
+- **The sync features of the settings page are hidden for now** (interval, Demo source, Sync now): `SettingsViewModel.ShowSyncSection = false`; background sync itself is unchanged, set it to true to show the block again
+- **The sidebar is now a narrow icon rail**: app mark on top, icon above text, a left accent bar and light background on the selected item, an unread badge on the Inbox, Settings pinned at the bottom
+- **App icon** is now FontAwesome's clipboard-check: the exe, the window title bar and the tray share `Assets/app.ico`, generated by `build/MakeAppIcon.cs` (re-runnable)
+- Tests: Core 47, Infrastructure 41, App 62, smoke 10 items (new: language switch, icon and hidden sync block)
+- Found and fixed: a language switch used to reload the todo list, discarding what was being edited (`TC-APP-LOC-05`)
+- Found and fixed: `ToImageSource` needs an `Application` before it can load the font; PNG-compressed small ICO entries failed in `System.Drawing.Icon`, so small sizes are BMP and 256 is PNG
+
+## 2026-11-10 — M1–M3
+
+### M1 Todo core ✅
+- Core: entities and enums (`TodoItem`, `Category`, …); `TodoService` (validation, timestamps, completion, soft delete), `CategoryService` (unique names, `#RRGGBB`)
+- Infrastructure: `CatToolBoxDbContext` (UTC ticks, string enums, soft-delete filter), the `InitialCreate` migration, repositories, `DatabaseInitializer` (pre-migration backup, WAL, default category seed), `JsonSettingsService`
+- App: todo list (search / view / priority / category filters, ordering), quick-add row (can tag LINE etc. and a customer), edit panel, Trash and undo delete, category management
+- Query ordering: open first → priority → due date → creation time
+
+### M2 Inbox and triage ✅
+- `InboxMessage` (unique index de-duplicates), `InboxService` (triage / ignore in one transaction; a handled message cannot be handled again)
+- Inbox screen: priority required, category / title / due date; `DemoMessageSource` as the fake source
+
+### M3 Sync and notification ✅
+- `SyncOrchestrator` (per account, idempotent writes, cursor advances only on success, failure back-off, single-round gate)
+- `SyncCoordinator` + `SyncBackgroundService` (3 s startup delay → every N minutes)
+- Top-right notification (`ToastWindow` / `ToastPresenter` / `ToastNotifier` / `ToastPlacement`), tray icon, close-to-tray, settings page
+- `--smoke` end-to-end check (8 items), `CATTOOLBOX_ROOT` isolation
+- App-wide font is **Microsoft JhengHei** (`AppFont`; 4 `FontFamily` setters in the theme's `Controls.xaml` point at the shared resource)
+
+### Tests
+- Test cases planned first ([test-cases.en.md](test-cases.en.md)), then implemented: Core 38, Infrastructure 36, App 44, smoke 8, all passing
+- Shared `CatToolBox.TestSupport` (in-memory SQLite + real migrations)
+- xUnit built-in assertions + NSubstitute (FluentAssertions 8+ is commercially licensed)
+
+### Problems found and fixed
+- If a toast was the only window, closing it made WPF quit the app → the main window is created (not shown) at startup (caught by smoke)
+- `OverrideMetadata` on `FontFamily` threw `ArgumentException` at startup → resource + window inheritance instead
+- EF Core SQL logging flooded the log → held at Warning and above
+- After review: removed the unused `ICategoryRepository.GetAsync`, extracted `DateInput`, `WpfDispatcher` no longer throws after shutdown
+
+### Plan changes
+- `Priority` is stored as an integer (needed for ordering); other enums are strings
+- Docs are bilingual; `agent.md` and `VERIFY.md` are English only
+- App-side principle: one class, one job
+
+## 2026-11-10 — M0 and planning
+
+### M0 skeleton ✅
+- `CatToolBox.slnx`, `CatToolBox.Core` / `Infrastructure` / `App` (WPF, net10.0-windows), `Infrastructure.Tests`
+- WPFDarkTheme sources (MIT), `IAppPaths` / `AppPaths`, Generic Host + DI, Serilog, global UI exception handling
+
+### Planning decisions
+- Added the test strategy (plan.md §11)
+- Mail source changed from Microsoft Graph to **IMAP (MailKit)**: the company mailbox is a non-M365 account on another domain
+- **LINE integration removed**, replaced by manual entry; added `Origin`, `SourceLabel`, `CustomerName`
+- Milestones adjusted: M4 = company mailbox (IMAP), M5 = polish and release
+- First plan.md: tech choices, layered architecture, data model, flows, storage locations, milestones and risks
+
+## Next
+M4 company mailbox (IMAP) → M5 polish and release (single instance, start with Windows, installer). See [../plan.md](../plan.md) §12.
+

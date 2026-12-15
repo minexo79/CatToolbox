@@ -1,0 +1,196 @@
+<!-- English texts. Keep the key set identical to Strings.zh-TW.xaml (a test enforces it). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <sys:String x:Key="App.Title">CatToolBox</sys:String>
+
+    <!-- Sidebar -->
+    <sys:String x:Key="Nav.Todos">Todos</sys:String>
+    <sys:String x:Key="Nav.Categories">Categories &amp; sources</sys:String>
+    <sys:String x:Key="Nav.Settings">Settings</sys:String>
+
+    <!-- Common buttons -->
+    <sys:String x:Key="Common.Add">Add</sys:String>
+    <sys:String x:Key="Common.Save">Save</sys:String>
+    <sys:String x:Key="Common.Cancel">Cancel</sys:String>
+    <sys:String x:Key="Common.Delete">Delete</sys:String>
+    <sys:String x:Key="Common.Edit">Edit</sys:String>
+    <sys:String x:Key="Common.Restore">Restore</sys:String>
+
+    <!-- Field labels -->
+    <sys:String x:Key="Field.Title">Title</sys:String>
+    <sys:String x:Key="Field.TodoTitle">Todo title</sys:String>
+    <sys:String x:Key="Field.Description">Description</sys:String>
+    <sys:String x:Key="Field.Priority">Priority</sys:String>
+    <sys:String x:Key="Field.Status">Status</sys:String>
+    <sys:String x:Key="Field.Category">Category</sys:String>
+    <sys:String x:Key="Field.DueDate">Due date</sys:String>
+    <sys:String x:Key="Field.CustomerSource">Customer source</sys:String>
+    <sys:String x:Key="Field.Customer">Customer</sys:String>
+
+    <!-- Todo list -->
+    <sys:String x:Key="Todos.MoreFieldsTip">More fields (priority, category, customer, source)</sys:String>
+    <sys:String x:Key="Todos.CustomerTip">Customer name</sys:String>
+    <sys:String x:Key="Todos.QuickAddPlaceholder">Add a todo and press Enter</sys:String>
+    <sys:String x:Key="Todos.SearchTip">Search title, description, customer</sys:String>
+    <sys:String x:Key="Todos.UndoDelete">Undo delete</sys:String>
+    <sys:String x:Key="Todos.ToggleDoneTip">Done / reopen</sys:String>
+    <sys:String x:Key="Todos.EditTitle">Edit todo</sys:String>
+    <sys:String x:Key="Todos.AddTitle">New todo</sys:String>
+
+    <!-- Categories -->
+    <sys:String x:Key="Cls.Categories">Categories</sys:String>
+    <sys:String x:Key="Cls.Sources">Customer sources</sys:String>
+    <sys:String x:Key="Cat.AddTitle">New category</sys:String>
+    <sys:String x:Key="Cat.EditTitle">Edit category</sys:String>
+    <sys:String x:Key="Cat.NameTip">Name</sys:String>
+    <sys:String x:Key="Cat.ColorTip">Colour #RRGGBB</sys:String>
+    <sys:String x:Key="Cat.ColorTitle">Colour</sys:String>
+
+    <!-- Customer sources -->
+    <sys:String x:Key="Src.AddTitle">New customer source</sys:String>
+    <sys:String x:Key="Src.EditTitle">Edit customer source</sys:String>
+    <sys:String x:Key="Src.NameTip">Name</sys:String>
+    <sys:String x:Key="Cat.Brightness">Brightness</sys:String>
+
+    <!-- Settings -->
+    <sys:String x:Key="Settings.SectionGeneral">General</sys:String>
+    <sys:String x:Key="Settings.LanguageTitle">Display language</sys:String>
+    <sys:String x:Key="Settings.LanguageDesc">Choose the language of the interface; it applies at once</sys:String>
+    <sys:String x:Key="Settings.LayoutTitle">Todo display</sys:String>
+    <sys:String x:Key="Settings.LayoutDesc">Show the todo list as cards or as a table; it applies at once</sys:String>
+    <sys:String x:Key="Layout.Cards">Cards</sys:String>
+    <sys:String x:Key="Layout.Table">Table</sys:String>
+    <sys:String x:Key="Settings.ToastSecondsTitle">Notification duration</sys:String>
+    <sys:String x:Key="Settings.ToastSecondsDesc">Seconds the notification stays before it closes by itself (2–60)</sys:String>
+    <sys:String x:Key="Settings.SecondsUnit">sec</sys:String>
+    <sys:String x:Key="Settings.TrayTitle">Minimise to the tray on close</sys:String>
+    <sys:String x:Key="Settings.TrayDesc">Keep running in the background after the window is closed; exit from the tray menu</sys:String>
+    <sys:String x:Key="Common.On">On</sys:String>
+    <sys:String x:Key="Common.Off">Off</sys:String>
+    <sys:String x:Key="Settings.NotifyTitle">Notifications</sys:String>
+
+    <!-- Choice lists -->
+    <sys:String x:Key="Priority.Urgent">Urgent</sys:String>
+    <sys:String x:Key="Priority.High">High</sys:String>
+    <sys:String x:Key="Priority.Normal">Normal</sys:String>
+    <sys:String x:Key="Priority.Low">Low</sys:String>
+    <sys:String x:Key="Priority.All">All priorities</sys:String>
+    <sys:String x:Key="View.Open">Open</sys:String>
+    <sys:String x:Key="View.Done">Done</sys:String>
+    <sys:String x:Key="View.All">All</sys:String>
+    <sys:String x:Key="View.Trash">Trash</sys:String>
+    <sys:String x:Key="Status.Todo">To do</sys:String>
+    <sys:String x:Key="Status.InProgress">In progress</sys:String>
+    <sys:String x:Key="Status.Done">Done</sys:String>
+    <sys:String x:Key="Status.Archived">Archived</sys:String>
+    <sys:String x:Key="Source.None">(none)</sys:String>
+    <sys:String x:Key="Filter.AllCategories">All categories</sys:String>
+    <sys:String x:Key="Filter.NoCategory">Uncategorised</sys:String>
+    <sys:String x:Key="Lang.ZhTw">繁體中文</sys:String>
+    <sys:String x:Key="Lang.En">English</sys:String>
+
+    <!-- Tray -->
+    <sys:String x:Key="Tray.Open">Open CatToolBox</sys:String>
+    <sys:String x:Key="Tray.Exit">Exit</sys:String>
+
+    <!-- Business-rule errors (keys come from CatToolBox.Core exceptions) -->
+    <sys:String x:Key="Err.TitleBlank">The title must not be empty.</sys:String>
+    <sys:String x:Key="Err.TitleTooLong">The title must not exceed {0} characters.</sys:String>
+    <sys:String x:Key="Err.TodoNotFound">This todo was not found; it may have been deleted.</sys:String>
+    <sys:String x:Key="Err.CategoryNameBlank">The category name must not be empty.</sys:String>
+    <sys:String x:Key="Err.CategoryNameDuplicate">A category with this name already exists.</sys:String>
+    <sys:String x:Key="Err.ColorInvalid">The colour must be in the form #RRGGBB.</sys:String>
+    <sys:String x:Key="Err.CategoryNotFound">This category was not found.</sys:String>
+    <sys:String x:Key="Err.SourceNameBlank">The customer source name must not be empty.</sys:String>
+    <sys:String x:Key="Err.SourceNameTooLong">The customer source name must not exceed {0} characters.</sys:String>
+    <sys:String x:Key="Err.SourceNameDuplicate">A customer source with this name already exists.</sys:String>
+    <sys:String x:Key="Err.SourceNotFound">This customer source was not found.</sys:String>
+
+    <!-- Apify post alerts -->
+    <sys:String x:Key="Nav.Apify">Post alerts</sys:String>
+    <sys:String x:Key="Tray.CheckNow">Check posts now</sys:String>
+    <sys:String x:Key="Apify.Button.CheckNow">Check now</sys:String>
+    <sys:String x:Key="Apify.Button.StartPolling">Start auto check</sys:String>
+    <sys:String x:Key="Apify.Button.StopPolling">Stop auto check</sys:String>
+    <sys:String x:Key="Apify.Button.ClearList">Clear list</sys:String>
+    <sys:String x:Key="Apify.Button.Open">Open</sys:String>
+    <sys:String x:Key="Apify.Button.TestNotify">Test notification</sys:String>
+    <sys:String x:Key="Apify.Button.OpenFolder">Open folder</sys:String>
+    <sys:String x:Key="Apify.Button.ResetSeen">Reset seen posts</sys:String>
+    <sys:String x:Key="Apify.Column.PostedAt">Posted</sys:String>
+    <sys:String x:Key="Apify.Column.Account">Account</sys:String>
+    <sys:String x:Key="Apify.Column.Keyword">Keyword</sys:String>
+    <sys:String x:Key="Apify.Column.Content">Content (double-click to open)</sys:String>
+    <sys:String x:Key="Apify.Matches.Count">Total: {0}</sys:String>
+    <sys:String x:Key="Apify.Post.UnknownAccount">(unknown account)</sys:String>
+    <sys:String x:Key="Apify.Field.Token">Apify token</sys:String>
+    <sys:String x:Key="Apify.Field.TaskId">Task ID</sys:String>
+    <sys:String x:Key="Apify.Field.ActorId">Actor ID</sys:String>
+    <sys:String x:Key="Apify.Field.NeedKeyword">at least one keyword</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionSource">Post alerts: source</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionMatch">Post alerts: matching</sys:String>
+    <sys:String x:Key="Apify.Settings.TokenSet">Set; type a new token to replace it</sys:String>
+    <sys:String x:Key="Apify.Settings.TokenHint">Apify Console → Settings → API &amp; Integrations. Stored encrypted with Windows DPAPI; only your account can decrypt it.</sys:String>
+    <sys:String x:Key="Apify.Settings.SourceKind">Source type</sys:String>
+    <sys:String x:Key="Apify.Settings.SourceKindHint">Choose Task if your schedule runs a Task, or Actor if it runs an Actor directly.</sys:String>
+    <sys:String x:Key="Apify.Settings.SourceId">Task / Actor ID</sys:String>
+    <sys:String x:Key="Apify.Settings.SourceIdHint">e.g. AbCdEf123456 or username~my-task</sys:String>
+    <sys:String x:Key="Apify.Settings.Interval">Interval (minutes, at least 5)</sys:String>
+    <sys:String x:Key="Apify.Settings.Runs">Recent runs (1–20)</sys:String>
+    <sys:String x:Key="Apify.Settings.RunsHint">To catch up on results from while the PC was off</sys:String>
+    <sys:String x:Key="Apify.Settings.Keywords">Keywords</sys:String>
+    <sys:String x:Key="Apify.Settings.KeywordsHint">One per line, case-insensitive. A post matches if its text contains any of them.</sys:String>
+    <sys:String x:Key="Apify.Settings.Excludes">Exclude words</sys:String>
+    <sys:String x:Key="Apify.Settings.ExcludesHint">Posts containing any of these are ignored, e.g. recap, photo by.</sys:String>
+    <sys:String x:Key="Apify.Settings.AutoStart">Start checking automatically on launch</sys:String>
+    <sys:String x:Key="Apify.Settings.NotifyEnabled">Notify me about new matching posts</sys:String>
+    <sys:String x:Key="Apify.Settings.NotifyTitle">Notification title</sys:String>
+    <sys:String x:Key="Apify.Settings.NotifyBody">Notification body</sys:String>
+    <sys:String x:Key="Apify.Settings.NotifyHint">Placeholders: {account}, {keyword}, {content}. Leave blank for the default. Multiple matches or the first sync still use a fixed summary.</sys:String>
+    <sys:String x:Key="Apify.Settings.ResetHint">Clears the de-duplication record. The next check counts as a first sync, without per-post notifications.</sys:String>
+    <sys:String x:Key="Apify.Status.Ready">Ready</sys:String>
+    <sys:String x:Key="Apify.Status.Incomplete">Settings incomplete: {0}</sys:String>
+    <sys:String x:Key="Apify.Status.Checking">Checking…</sys:String>
+    <sys:String x:Key="Apify.Status.NoRuns">No successful runs found</sys:String>
+    <sys:String x:Key="Apify.Status.Found">Found {0} new post(s)</sys:String>
+    <sys:String x:Key="Apify.Status.NoNew">No new matching posts</sys:String>
+    <sys:String x:Key="Apify.Status.ApifyError">Apify error</sys:String>
+    <sys:String x:Key="Apify.Status.NetworkError">Network error</sys:String>
+    <sys:String x:Key="Apify.Status.Timeout">Connection timed out</sys:String>
+    <sys:String x:Key="Apify.Status.CheckFailed">Check failed</sys:String>
+    <sys:String x:Key="Apify.Status.NeverChecked">Not checked yet</sys:String>
+    <sys:String x:Key="Apify.Status.LastCheck">Last check: {0}</sys:String>
+    <sys:String x:Key="Apify.Status.AutoOff">Auto check: off</sys:String>
+    <sys:String x:Key="Apify.Status.NextCheck">Next check: {0}</sys:String>
+    <sys:String x:Key="Apify.Log.Startup">Started: {0} match(es) on record</sys:String>
+    <sys:String x:Key="Apify.Log.CheckFailed">Check failed: {0}</sys:String>
+    <sys:String x:Key="Apify.Log.NoRuns">Apify returned no successful runs (has the Task/Actor run?)</sys:String>
+    <sys:String x:Key="Apify.Log.Checked">Checked {0} run(s), {1} post(s): {2} new, {3} matching</sys:String>
+    <sys:String x:Key="Apify.Log.ApifyError">Apify error: {0}</sys:String>
+    <sys:String x:Key="Apify.Log.NetworkError">Network error: {0}</sys:String>
+    <sys:String x:Key="Apify.Log.Timeout">Connection timed out (60 s)</sys:String>
+    <sys:String x:Key="Apify.Log.PollingStopped">Auto check stopped</sys:String>
+    <sys:String x:Key="Apify.Log.PollingStarted">Auto check started, every {0} minute(s)</sys:String>
+    <sys:String x:Key="Apify.Log.Cleared">Match list cleared (seen posts are kept, so you will not be notified again)</sys:String>
+    <sys:String x:Key="Apify.Log.SeenReset">Seen posts reset: the next check counts as a first sync</sys:String>
+    <sys:String x:Key="Apify.Notify.FirstSyncTitle">First sync complete</sys:String>
+    <sys:String x:Key="Apify.Notify.FirstSyncText">{0} matching post(s) listed on the Post alerts page</sys:String>
+    <sys:String x:Key="Apify.Notify.ManyTitle">{0} new matching posts</sys:String>
+    <sys:String x:Key="Apify.Notify.ListSeparator" xml:space="preserve">, </sys:String>
+    <sys:String x:Key="Apify.Notify.SampleKeyword">test keyword</sys:String>
+    <sys:String x:Key="Apify.Notify.SampleCaption">This is a test notification for a matching post. Click it to open Apify Console.</sys:String>
+    <sys:String x:Key="Apify.Error.Token">Invalid token</sys:String>
+    <sys:String x:Key="Apify.Error.Forbidden">The token lacks permission</sys:String>
+    <sys:String x:Key="Apify.Error.NotFound">Task / Actor not found; check the ID and source type</sys:String>
+    <sys:String x:Key="Apify.Error.TooMany">Too many requests</sys:String>
+    <sys:String x:Key="Apify.Error.WithDetail">{0}: {1}</sys:String>
+    <sys:String x:Key="Nav.Log">Log</sys:String>
+    <sys:String x:Key="Log.Button.OpenFolder">Open log folder</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionData">Post alerts: data</sys:String>
+    <sys:String x:Key="Apify.Settings.DataFolder">Data folder</sys:String>
+    <sys:String x:Key="Apify.Settings.Template">Notification text</sys:String>
+    <sys:String x:Key="Apify.Settings.TemplateDesc">Title, body and test of the post-alert notification</sys:String>
+    <sys:String x:Key="Apify.Button.Reset">Reset</sys:String>
+</ResourceDictionary>

@@ -1,0 +1,43 @@
+# 領域知識與注意事項
+
+> English: [domain-knowledge.en.md](domain-knowledge.en.md)
+
+## Apify
+- 取「最近 N 次成功執行」的 dataset，不是只取最後一次，電腦關機期間的結果才補得回來。
+- 貼文 ID 優先用 `shortCode`；沒有網址時組成 Instagram 貼文網址。
+- **先全部抓完再記錄「看過」**：中途失敗若先記了，那些貼文永遠不會再通知。
+- 網址來自外部資料，只開絕對的 http/https。
+- Token、貼文內容不寫進紀錄（smoke 會掃描 log）。
+
+## 儲存與安全
+- 路徑一律由 `IAppPaths` 取得。`CATTOOLBOX_ROOT` 只用於測試隔離。
+- SQLite 放在被 OneDrive 同步的 Documents 內可能損毀；限單機使用。
+- Token 以 DPAPI CurrentUser 加密，換電腦或帳號後解不開，需重填。
+- 寫檔採暫存檔後取代；損毀的檔案另存，不默默清空。
+
+## EF Core / SQLite
+- `DateTimeOffset` 存 UTC ticks；Enum 存字串，**`Priority` 例外存整數**才能正確排序。
+- 軟刪除用 Query Filter；垃圾桶與依 Id 取得用 `IgnoreQueryFilters()`。
+- 搜尋用 `EF.Functions.Like` 並跳脫 `%`、`_`、`\`。
+- 一律 `IDbContextFactory`，每個操作一個短生命週期 context。
+
+## WPF / .NET 10
+- WPF 不支援 AOT 與裁剪（`NETSDK1168`）。
+- WPF 專案的 ImplicitUsings 不含 `System.IO`。
+- 關閉最後一個視窗會結束程式，所以啟動時先建立（不顯示）主視窗。
+- 不能用 `OverrideMetadata` 改 `FontFamily` 預設值；用資源加在視窗上設定。
+- `App.xaml` 的 `TextBlock` 樣式會套到函式庫控制項內部的文字；圖示字元（如 `NumberBox` 上下箭頭）要在樣式的 Trigger 換回圖示字型，否則顯示成方框。smoke TC-SMOKE-08 會抓。
+- `IMessenger`／排程事件可能在背景執行緒，ViewModel 一律經 `IUiDispatcher` 更新。
+
+## 語系
+- 用 XAML `ResourceDictionary` 而非 .resx，才能執行期切換。
+- 切換語言不可重載清單（會清掉使用者正在輸入的內容）。
+- Core 例外只帶 `Key`、參數與英文備援訊息。
+- 通知範本仍是任一語言的預設值時跟著語言走，自訂內容不動。
+
+## 名詞
+| 名詞 | 意義 |
+|---|---|
+| CustomerSource | 客戶來源（LINE／電話／Email／其他，可自行增刪改），僅供標示與篩選 |
+| 符合列表 | 含關鍵字且未被排除字擋掉的貼文 |
+| Smoke | `CatToolBox.App.exe --smoke <file>` 端到端自我檢查 |

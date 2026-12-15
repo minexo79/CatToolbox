@@ -1,0 +1,40 @@
+﻿<Application x:Class="CatToolBox.App.App"
+             ShutdownMode="OnMainWindowClose"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.modernwpf.com/2019"
+             xmlns:conv="clr-namespace:CatToolBox.App.Converters">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- ModernWpf (Windows 11 style controls) in its dark theme. -->
+                <ui:ThemeResources RequestedTheme="Dark"/>
+                <ui:XamlControlsResources/>
+                <ResourceDictionary Source="Controls/SettingCards.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- ModernWpf's text styles fix their font to Segoe UI; each is re-declared on top of the library's own
+                 style with only the font replaced, so every text is Microsoft JhengHei (see Startup/AppFont). -->
+            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}"/>
+                <!-- This style also reaches the text blocks inside library controls. The NumberBox arrows are icon glyphs,
+                     which JhengHei cannot draw, so they keep the icon font. -->
+                <Style.Triggers>
+                    <Trigger Property="Text" Value="&#xE70E;">
+                        <Setter Property="FontFamily" Value="{DynamicResource SymbolThemeFontFamily}"/>
+                    </Trigger>
+                    <Trigger Property="Text" Value="&#xE70D;">
+                        <Setter Property="FontFamily" Value="{DynamicResource SymbolThemeFontFamily}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+
+            <conv:PriorityNameConverter x:Key="PriorityName"/>
+            <conv:PriorityBrushConverter x:Key="PriorityBrush"/>
+            <conv:HexBrushConverter x:Key="HexBrush"/>
+            <conv:ShortDateConverter x:Key="ShortDate"/>
+            <conv:NullOrEmptyToVisibilityConverter x:Key="NullToCollapsed"/>
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

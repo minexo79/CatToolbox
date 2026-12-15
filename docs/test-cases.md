@@ -1,0 +1,220 @@
+# 測試案例規劃（M1–M3）
+
+> English: [test-cases.en.md](test-cases.en.md)
+>
+> 本文件在實作**之前**撰寫（TDD）。測試方法名稱以案例編號開頭（例如 `TC_CORE_TODO_01_...`），方便從案例找到測試、從測試回溯需求。
+
+## 約定
+
+- 編號格式：`TC-<層>-<模組>-<序號>`。
+- 層：`CORE`（CatToolBox.Core.Tests）、`INF`（CatToolBox.Infrastructure.Tests）、`APP`（CatToolBox.App.Tests）、`SMOKE`（`--smoke` 端到端）、`MAN`（手動）。
+- 所有測試使用暫存目錄與 SQLite in-memory，**不得**碰使用者真實的 `Documents\CatToolBox`。
+- 時間一律由 `TimeProvider`（`FakeTimeProvider`）注入。
+
+---
+
+## 1. Core — TodoService（M1）
+
+| ID | 情境 | 預期 |
+|---|---|---|
+| TC-CORE-TODO-01 | 以有效標題建立待辦 | 儲存成功；預設 Priority=Normal、Status=Todo；CreatedAt=UpdatedAt=現在時間 |
+| TC-CORE-TODO-02 | 標題為空或全空白 | 拋出 `CatToolBoxValidationException`，不寫入 |
+| TC-CORE-TODO-03 | 標題前後空白／超過 200 字 | 前後空白被修剪；超過 200 字拒絕 |
+| TC-CORE-TODO-04 | 更新待辦 | UpdatedAt 更新為現在；CreatedAt 不變 |
+| TC-CORE-TODO-05 | 標記完成／重新開啟 | 完成時 Status=Done 且 CompletedAt=現在；重開後 CompletedAt 清空 |
+| TC-CORE-TODO-06 | 刪除（軟刪除）與還原 | 刪除後預設清單看不到、垃圾桶看得到；還原後回到清單 |
+| TC-CORE-TODO-07 | 手動輸入並帶客戶來源 LINE 與客戶名稱 | `CustomerSourceId`、`CustomerName` 原樣保存 |
+| TC-CORE-TODO-08 | 對不存在的 Id 做更新／刪除／完成 | 拋出 `CatToolBoxNotFoundException` |
+
+## 2. Core — CategoryService（M1）
+
+| ID | 情境 | 預期 |
+|---|---|---|
+| TC-CORE-CAT-01 | 新增分類 | 儲存成功，SortOrder 接在最後 |
+| TC-CORE-CAT-02 | 名稱空白或與既有分類重複（不分大小寫） | 拒絕 |
+| TC-CORE-CAT-03 | 重新命名成與其他分類重複 | 拒絕；改成自己原名稱則允許 |
+| TC-CORE-CAT-04 | 顏色不是 `#RRGGBB` | 拒絕 |
+
+## 5. Infrastructure — 資料庫（M1–M2）
+
+| ID | 情境 | 預期 |
+|---|---|---|
+| TC-INF-DB-01 | 從空資料庫 Migrate | 建立所有資料表 |
+| TC-INF-DB-02 | 既有資料庫檔且有待套用的 Migration | 先在 `backups\` 產生備份再 Migrate |
+| TC-INF-DB-03 | 初始化種子 | 空庫時只建立預設分類；重複初始化不重複建立 |
+| TC-INF-DB-04 | `DateTimeOffset` 存取 | 往返一致（UTC）；可正確依時間排序 |
+| TC-INF-DB-05 | Enum 儲存 | 以字串存放（以原始 SQL 驗證）；**例外：`Priority` 存整數**，才能依「緊急 > 高 > 一般 > 低」排序 |
+| TC-INF-DB-06 | 軟刪除 Query Filter | 預設查詢看不到；垃圾桶視圖看得到 |
+| TC-INF-DB-08 | 分類名稱唯一；刪除分類 | 刪除後相關待辦的 `CategoryId` 變 null，待辦保留 |
+
+## 6. Infrastructure — 查詢（M1）
+
+| ID | 情境 | 預期 |
+|---|---|---|
+| TC-INF-QRY-01 | 視圖：未完成／已完成／全部／垃圾桶 | 各自只回傳對應待辦 |
+| TC-INF-QRY-02 | 依優先權、分類篩選 | 結果正確；分類可篩選「未分類」 |
+| TC-INF-QRY-03 | 關鍵字搜尋 | 比對標題、描述、客戶名稱（不分大小寫） |
+| TC-INF-QRY-04 | 預設排序 | 未完成在前 → 優先權高到低 → 截止日近到遠（無截止日最後）→ 建立時間新到舊 |
+| TC-INF-QRY-05 | 組合篩選 | 多條件同時成立才回傳 |
+
+## 7. Infrastructure — 設定與路徑（M0–M3）
+
+| ID | 情境 | 預期 |
+|---|---|---|
+| TC-INF-SET-01 | 設定檔不存在 | 回傳預設值，**並立即建立 `settings.json`（內容為預設值）**，使用者一開始就能在 `Documents\CatToolBox` 看到它 |
+| TC-INF-SET-02 | 儲存後重新載入 | 值一致 |
+| TC-INF-SET-03 | 設定檔損毀 | 回退預設值，並把壞檔另存為 `settings.json.corrupt-*` |
+| TC-INF-SET-04 | 數值越界 | Toast 秒數限制在 2–60 |
+| TC-INF-SET-05 | 更新設定 | 觸發 `Changed` 事件 |
+| TC-INF-SET-07 | 儲存設定 | 寫入暫存檔後原子取代，檔案內含所有欄位；目錄無法寫入時不拋例外（記錄警告、沿用記憶體中的設定） |
+| TC-INF-PATH-01 | `CATTOOLBOX_ROOT` 環境變數 | 存在時覆寫根目錄（供 smoke／測試隔離） |
+
+## 8. App — ViewModel（M1–M3）
+
+### 8.1 TodoListViewModel
+
+| ID | 情境 | 預期 |
+|---|---|---|
+| TC-APP-TODO-01 | 快速新增標題為空 | `AddCommand` 不可執行 |
+| TC-APP-TODO-02 | 快速新增成功 | 清單出現新項目、輸入框清空 |
+| TC-APP-TODO-03 | 搜尋／視圖／優先權／分類篩選變更 | 清單依條件重新載入 |
+| TC-APP-TODO-04 | 切換完成 | 狀態更新，「未完成」視圖中該項消失 |
+| TC-APP-TODO-05 | 刪除 | 從清單移除，並可「復原刪除」 |
+| TC-APP-TODO-06 | 選取項目進入編輯、儲存 | 變更寫入並反映在清單 |
+| TC-APP-TODO-07 | 編輯時取消 | 不寫入，編輯欄位還原 |
+| TC-APP-TODO-08 | 編輯標題清空後儲存 | 不寫入，顯示錯誤訊息 |
+| TC-APP-TODO-09 | 收到 `TodoChanged` 訊息 | 自動重新載入 |
+| TC-APP-TODO-10 | 垃圾桶視圖還原項目 | 項目回到清單 |
+
+### 8.3 CategoriesViewModel / SettingsViewModel / MainViewModel
+
+| ID | 情境 | 預期 |
+|---|---|---|
+| TC-APP-CAT-01 | 新增、重新命名、刪除分類 | 清單與服務結果一致；重名顯示錯誤 |
+| TC-APP-MAIN-01 | 導覽 | 切換頁面時 `CurrentViewModel` 對應改變 |
+| TC-APP-MAIN-02 | 收到 `NavigateRequest` | 切到指定的頁面 |
+
+## 9.1 追加：語系、設定、側邊欄、圖示（M3 後續）
+
+實作**前**規劃。語系以 WPF 內建的 XAML `ResourceDictionary`（`Strings.zh-TW.xaml`、`Strings.en.xaml`）實作，XAML 以 `{l:Tr Key}` 取字串，切換語言即時生效。
+
+| ID | 層 | 情境 | 預期 |
+|---|---|---|---|
+| TC-CORE-ERR-01 | CORE | 驗證／找不到例外 | 例外帶有穩定的 `Key`（如 `Err.TitleBlank`）與參數，`Message` 為英文備援 |
+| TC-CORE-SET-01 | CORE | `AppSettings.Language` 為 `fr` 等未支援值 | `Normalize()` 後回到預設語言；`zh-TW`、`en` 原樣保留 |
+| TC-INF-SET-06 | INF | 語言設定存檔後重新載入；舊設定檔沒有 Language 欄位 | 值一致；舊檔載入得到預設語言 |
+| TC-INF-DB-11 | INF | 以英文語系初始化資料庫 | 預設分類名稱為英文；中文為中文；重複初始化不重複建立也不改名 |
+| TC-APP-LOC-01 | APP | 兩個語系字典的 key 集合 | 完全相同（缺任何一邊都失敗），且沒有空字串 |
+| TC-APP-LOC-02 | APP | 所有 XAML 的 `{l:Tr Key}`、程式中的字串 key | 都存在於兩個字典（掃描原始碼） |
+| TC-APP-LOC-03 | APP | `Translator` 取字串 | 缺 key 時回傳 key 本身（有參數時附在後面，方便除錯）；某語言缺字時退回英文；帶參數時格式化；切換語言後索引子與 `Option.Name` 都送出變更通知 |
+| TC-APP-LOC-04 | APP | ViewModel 遇到驗證錯誤 | `ErrorMessage` 是依目前語言翻譯後的文字；找不到翻譯時退回例外的英文訊息 |
+| TC-APP-LOC-05 | APP | 切換語言時，Todos 頁正開著編輯面板並已輸入內容 | 面板維持開啟、已輸入的內容與選取項目都不被清掉（回歸：曾因語言切換觸發清單重載而丟失編輯） |
+
+## 9.2 追加：改用 ModernWpf、設定自動儲存、色輪（M3 後續 2）
+
+實作**前**規劃。UI 框架由 WPFDarkTheme 換成 **ModernWpf 0.9.6**（NuGet `ModernWpfUI`）；先前客製的側邊欄與設定頁改用函式庫內建控制項：`NavigationView`（含內建「設定」項目）、`CommandBar`、`ToggleSwitch`、`NumberBox`、`ControlHelper.Header`。ModernWpf 0.9.6 **沒有** ColorPicker，因此分類顏色用自製的 `ColorWheel`（色輪 + 明度滑桿）。
+
+| ID | 層 | 情境 | 預期 |
+|---|---|---|---|
+| TC-APP-SET-01 | APP | 變更任何設定 | **即時**寫入 `settings.json`，不需按鈕；越界值被修正並反映在畫面 |
+| TC-APP-SET-04 | APP | 切換語言／變更其他設定 | 語言立即套用並存檔；之後變更其他設定不會洗掉語言，反之亦然 |
+| TC-APP-SET-06 | APP | 載入設定畫面時 | 不會因為載入而寫檔或觸發語言切換；只有使用者實際變更才存檔 |
+| TC-APP-COLOR-01 | APP | `ColorMath`：HSV ↔ RGB | 往返誤差 ≤ 1／255；純紅／綠／藍／白／黑等已知值正確 |
+| TC-APP-COLOR-02 | APP | `ColorMath`：色輪座標 ↔ 色相／飽和度 | 圓心 = 飽和度 0；邊緣 = 飽和度 1；角度對應色相；超出圓外被限制在圓周；往返一致 |
+| TC-APP-COLOR-03 | APP | `#RRGGBB` 解析與格式化 | 大小寫皆可、輸出一律大寫；無效字串（`red`、`#12345`）解析失敗並退回原色，不拋例外 |
+| TC-APP-COLOR-04 | APP | `HexColorConverter`（字串 ↔ `Color`） | 雙向一致；無效字串轉成預設灰色；轉回時輸出 `#RRGGBB` |
+
+手動新增：
+
+## Apify（貼文提醒）
+
+測試名稱即情境描述：
+
+- `Apify_a_blank_token_does_not_clear_the_stored_one`
+- `Apify_a_change_is_saved_at_once_and_shows_the_corrected_value`
+- `Apify_a_check_already_running_is_reported_as_busy`
+- `Apify_a_second_run_while_checking_is_ignored`
+- `Apify_alerts_and_the_log_have_their_own_pages`
+- `Apify_an_unreadable_store_is_never_overwritten`
+- `Apify_blank_template_uses_the_fallback_and_long_text_is_cut`
+- `Apify_cancellation_is_not_swallowed`
+- `Apify_changing_the_interval_reschedules`
+- `Apify_clearing_the_list_empties_and_saves_it_but_keeps_seen_posts`
+- `Apify_client_error_status_throws_with_the_api_message`
+- `Apify_client_reads_dataset_items`
+- `Apify_client_sends_bearer_and_filters_runs`
+- `Apify_corrupt_store_is_copied_aside`
+- `Apify_default_templates_follow_the_language_and_custom_ones_stay`
+- `Apify_errors_become_outcomes`
+- `Apify_failure_on_second_dataset_marks_nothing_seen`
+- `Apify_failures_show_a_status`
+- `Apify_first_check_is_flagged_and_records_everything`
+- `Apify_first_sync_shows_one_summary_that_opens_the_page`
+- `Apify_https_address_is_opened`
+- `Apify_keyword_match`
+- `Apify_launch_starts_the_schedule_and_checks_once_when_configured`
+- `Apify_launch_without_auto_start_or_settings_does_not_check`
+- `Apify_settings_are_saved_in_the_app_settings_file`
+- `Apify_settings_survive_a_change_to_a_general_setting`
+- `Apify_legacy_store_loads`
+- `Apify_loading_the_screen_writes_nothing`
+- `Apify_log_holds_neither_token_nor_post_text`
+- `Apify_many_new_posts_list_up_to_five_accounts_and_open_the_page`
+- `Apify_missing_field_stops_before_any_request`
+- `Apify_missing_setting_is_named_in_the_status`
+- `Apify_new_matches_appear_in_the_list`
+- `Apify_newest_post_ends_up_on_top`
+- `Apify_no_runs`
+- `Apify_no_toast_when_off_or_nothing_new_but_the_test_toast_still_works`
+- `Apify_one_new_post_uses_the_template_and_opens_the_post`
+- `Apify_only_web_addresses_are_opened`
+- `Apify_open_folder_opens_the_apify_folder`
+- `Apify_scheduler_does_not_start_while_a_setting_is_missing`
+- `Apify_scheduler_runs_every_interval_and_stops`
+- `Apify_second_check_of_the_same_data_finds_nothing_new`
+- `Apify_set_token_never_writes_plain_text`
+- `Apify_settings_are_kept_inside_their_limits`
+- `Apify_settings_are_part_of_the_settings_page`
+- `Apify_short_code_is_the_id_and_builds_the_url`
+- `Apify_store_saves_and_keeps_at_most_500_matches`
+- `Apify_success_statuses`
+- `Apify_switching_language_relabels_without_rebuilding_the_list`
+- `Apify_template_placeholders_in_both_languages`
+- `Apify_the_polling_button_starts_and_stops_the_schedule`
+- `Apify_timestamp_formats`
+- `Apify_undecryptable_token_reads_as_empty_and_file_is_kept`
+- `Apify_unusable_items_are_skipped`
+- `Apify_update_normalizes_persists_and_raises_changed`
+- `Apify_wrong_field_types_do_not_throw`
+- `Log_folder_button_opens_the_log_folder`
+- `Log_keeps_500_lines`
+- `Log_marks_errors_and_names_the_exception`
+- `Log_page_shows_earlier_and_new_lines_of_the_whole_app_newest_first`
+
+## Smoke（`--smoke`）
+
+| ID | 檢查 |
+|---|---|
+| TC-SMOKE-01 | 隔離根目錄啟動、Migrate、種子 |
+| TC-SMOKE-02 | 待辦建立 → 完成 → 刪除 → 還原 |
+| TC-SMOKE-03 | 填入測試 Token／ID／關鍵字後檢查：清單 1 筆、通知 1 則 |
+| TC-SMOKE-04 | 再檢查一次：沒有新符合、沒有新通知 |
+| TC-SMOKE-05 | Token 檔存在且 `apify\*.json` 不含 Token 原文 |
+| TC-SMOKE-06 | 每一頁（設定頁分段、卡片展開）輸出 PNG |
+| TC-SMOKE-07 | log 不含 Token 與貼文內容 |
+| TC-SMOKE-08 | 字型皆為微軟正黑體，圖示字元用圖示字型 |
+| TC-SMOKE-09 | 中英切換，沒有未翻譯的 key |
+| TC-SMOKE-10 | 標題列與側邊欄沒有圖示 |
+| TC-SMOKE-11 | 側邊欄 4 項 + 設定與頁面雙向同步 |
+| TC-SMOKE-12 | 設定變更立即寫入 `settings.json` |
+| TC-SMOKE-13 | 色輪算繪與取色 |
+| TC-SMOKE-14 | 整個過程沒有任何錯誤紀錄 |
+| TC-SMOKE-15 | 主視窗收在系統匣或最小化時，通知仍在畫面上；App 隨主視窗結束 |
+
+## 手動
+
+- [ ] 右上角通知出現、數秒後消失、點擊開貼文或貼文提醒頁
+- [ ] 關閉視窗縮到系統匣；系統匣「開啟／立即檢查貼文／結束」可用
+- [ ] 切換語言：側邊欄、各頁、系統匣選單立即換語言
+- [ ] 多螢幕與 125/150/200% 縮放
+- [ ] 真實 Apify「立即檢查」

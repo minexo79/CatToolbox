@@ -1,0 +1,43 @@
+# Domain knowledge and gotchas
+
+> 中文：[domain-knowledge.md](domain-knowledge.md)
+
+## Apify
+- Read the datasets of the last N successful runs, not only the latest, so results from while the PC was off are caught.
+- The post ID is `shortCode` when present; without a URL an Instagram post URL is built.
+- **Fetch everything before recording "seen"**: recording first and failing midway would silence those posts for ever.
+- URLs come from outside data: only absolute http/https are opened.
+- Token and post text never go to the log (smoke scans it).
+
+## Storage and security
+- Paths come only from `IAppPaths`. `CATTOOLBOX_ROOT` is for test isolation.
+- SQLite inside a OneDrive-synced Documents can corrupt; single machine use.
+- The token is encrypted with DPAPI CurrentUser; on another PC or account it cannot be decrypted and must be typed again.
+- Files are written to a temp file then swapped in; a corrupt file is copied aside, never silently emptied.
+
+## EF Core / SQLite
+- `DateTimeOffset` is stored as UTC ticks; enums as text, **except `Priority` as an integer** so it sorts correctly.
+- Soft delete is a query filter; trash and get-by-id use `IgnoreQueryFilters()`.
+- Search uses `EF.Functions.Like` with `%`, `_`, `\` escaped.
+- Always `IDbContextFactory`, one short-lived context per operation.
+
+## WPF / .NET 10
+- WPF supports neither AOT nor trimming (`NETSDK1168`).
+- ImplicitUsings in WPF projects does not include `System.IO`.
+- Closing the last window ends the app, so the main window is created (hidden) at startup.
+- `FontFamily` defaults cannot be changed with `OverrideMetadata`; use a resource set on the window.
+- The `TextBlock` style in `App.xaml` also reaches text inside library controls; icon glyphs (such as the `NumberBox` arrows) need a trigger back to the icon font or they render as boxes. Smoke TC-SMOKE-08 catches this.
+- Scheduler and messenger events can arrive on a background thread; view models go through `IUiDispatcher`.
+
+## Language
+- XAML `ResourceDictionary` instead of .resx so it can be swapped at run time.
+- Switching language must not reload lists (it would discard what the user is typing).
+- Core exceptions carry only a key, arguments and an English fallback.
+- A notification template that is still a default in either language follows the language; a custom one is kept.
+
+## Terms
+| Term | Meaning |
+|---|---|
+| CustomerSource | LINE / phone / e-mail / other (editable); a label for marking and filtering |
+| Matches list | posts containing a keyword and no exclude word |
+| Smoke | the `CatToolBox.App.exe --smoke <file>` end-to-end self check |

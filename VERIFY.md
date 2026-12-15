@@ -1,0 +1,39 @@
+# CatToolBox Verification
+
+- Baseline **2026-12-15** (not a git repository; .NET SDK 10.0.405): build 0 warnings; tests Core 65, Infrastructure 54, App 114, 0 skipped; smoke `SMOKE PASS`.
+- Not covered by the above: the real Apify API, the tray menu, clicking a notification, multiple monitors and DPI scaling.
+
+## V1: Build and tests
+
+```powershell
+dotnet build CatToolBox.slnx
+```
+
+```powershell
+dotnet test CatToolBox.slnx
+```
+
+Expect 0 warnings and every test passing. Judge by the totals per project, not only the exit code.
+
+## V2: Smoke (real app, throw-away data, fake Apify)
+
+```powershell
+$work = Join-Path $env:TEMP "cattoolbox-verify"; New-Item -ItemType Directory -Force $work | Out-Null
+$p = Start-Process "src\CatToolBox.App\bin\Debug\net10.0-windows\CatToolBox.App.exe" -ArgumentList "--smoke","$work\smoke.txt" -PassThru
+if (-not $p.WaitForExit(90000)) { $p.Kill(); "TIMEOUT" }
+Get-Content "$work\smoke.txt"
+```
+
+Expect the last line `SMOKE PASS` (cases in [docs/test-cases.en.md](docs/test-cases.en.md)). Then look at the PNGs next to the result file: a passing check does not replace looking. It shows one real notification. No result file means the app exited early.
+
+## V3: Normal run with an isolated root
+
+Set `CATTOOLBOX_ROOT` to a temp folder, start the exe, confirm it stays alive and the log says `CatToolBox started`. With settings filled in and auto check on, launching calls the real Apify API once.
+
+## V4: Manual
+
+The manual list in [docs/test-cases.en.md](docs/test-cases.en.md). Unchecked items are unknown, not passed.
+
+## When a check fails
+
+Record the command, input, exit code and output. Fix the product for a product bug, the document for doc drift; never bend an expectation to fit.

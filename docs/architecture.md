@@ -1,0 +1,138 @@
+# 架構
+
+> English: [architecture.en.md](architecture.en.md)
+
+## 1. 分層
+
+```mermaid
+flowchart LR
+    App[CatToolBox.App<br/>WPF / ViewModels / 排程 / 通知] --> Infra[CatToolBox.Infrastructure<br/>EF Core / JSON 儲存 / HTTP]
+    App --> Core[CatToolBox.Core<br/>實體 / 介面 / 商業規則]
+    Infra --> Core
+```
+
+| 專案 | 職責 | 不可以做 |
+|---|---|---|
+| `Core` | 待辦服務；`Apify/`：關鍵字比對、貼文解析、通知範本、`ApifyCheckService` | 參考 WPF／EF／HTTP 實作 |
+| `Infrastructure` | EF Core、Migration、設定、路徑；`Apify/`：`ApifyClient`、`ApifySettingsStore`、`PostStore` | 參考 WPF |
+| `App` | ViewModels、Views、`Apify/`（排程、協調、通知、紀錄）、系統匣、組合根 | 放商業規則 |
+
+兩個工具彼此獨立，只共用外殼（視窗、系統匣、通知、語系、設定位置）。
+
+## 2. 主要類別（貼文提醒）
+
+| 類別 | 唯一職責 |
+|---|---|
+| `ApifyCheckService` | 一次檢查：抓資料、去重、比對、存清單 |
+| `ApifyCoordinator` | 跑一次檢查並回報狀態、紀錄、通知（按鈕、系統匣、排程共用） |
+| `ApifyScheduler` | 依間隔計時；改間隔就重排；缺必填不啟動 |
+| `ApifyNotifier` | 把檢查結果變成最多一則通知 |
+| `ActivityLog` | 把貼文提醒做了什麼寫進 App log |
+| `LogFeed` / `LogViewModel` | Serilog sink，保留最近 500 行 / 側邊欄「紀錄」頁（整個 App 的 log） |
+| `UrlOpener` / `FolderOpener` | 只開 http/https 網址 / 開 Apify 資料夾 |
+| `MatchesViewModel` | 「貼文提醒」頁 |
+| `ApifySettingsViewModel` / `SettingsPageViewModel` | 貼文提醒的設定（改了就存） / 把它和全域設定放在同一頁 |
+| `SettingCard` / `SettingExpander` | 仿 Windows 設定的卡片列 / 可展開的卡片列 |
+
+## 3. 啟動
+
+```mermaid
+flowchart TD
+    A[App.OnStartup] --> B{--smoke?}
+    B -- 否 --> C[Documents\CatToolBox]
+    B -- 是 --> D[暫存資料夾 + 假 Apify]
+    C --> E[AppHost.Build]
+    D --> E
+    E --> F[備份 → Migrate → 播種 → 載入待辦與設定]
+    F --> G{--smoke?}
+    G -- 是 --> H[SmokeRunner → 結束碼]
+    G -- 否 --> I[系統匣 → 顯示主視窗]
+    I --> J{必填齊全?}
+    J -- 否 --> K[狀態列提示缺哪一項]
+    J -- 是且開啟自動檢查 --> L[啟動排程並立即檢查一次]
+```
+
+## 4. 檢查流程
+
+```mermaid
+sequenceDiagram
+    participant S as Scheduler／按鈕／系統匣
+    participant C as ApifyCoordinator
+    participant V as ApifyCheckService
+    participant A as Apify API
+    participant P as PostStore
+    participant N as ApifyNotifier
+    S->>C: RunAsync
+    C->>V: CheckAsync
+    V->>A: 最近 N 次成功執行
+    V->>A: 每個 dataset 的 items
+    V->>P: 全部抓到後才標記看過、加入符合的貼文、存檔
+    V-->>C: CheckResult
+    C->>N: 有新符合且通知開啟
+```
+
+- 任一 dataset 抓取失敗：不標記任何貼文、不存檔，下一輪重試。
+- 同時只跑一次；進行中再呼叫直接略過。
+- 只有 `error`、沒有 ID、欄位型別不對的項目略過，不中斷整次檢查。
+- 通知：第一次只跳彙總；之後一篇點擊開貼文，多篇點擊開「貼文提醒」頁。
+
+## 5. 資料位置與升級
+
+根目錄 `Documents\CatToolBox\`（環境變數 `CATTOOLBOX_ROOT` 可覆寫，僅供測試）。
+
+| 路徑 | 內容 |
+|---|---|
+| `settings.json` | 所有設定：語言、通知秒數、關閉到系統匣、待辦顯示方式；`Apify` 區段是貼文提醒 |
+| `data\cattoolbox.db`、`data\backups\` | 待辦資料庫；Migration 前自動備份（保留 10 份） |
+| `apify\store.json` | 看過與符合的貼文 |
+| `secrets\apify-token` | DPAPI（CurrentUser）加密的 Token |
+| `logs\` | App 紀錄（不含 Token 與貼文內容） |
+
+讀舊檔：不認得的欄位忽略；解不開的 Token 視為未填（檔案保留）；讀不懂的 JSON 先另存 `.corrupt-*`，無法另存時不覆寫。
+
+Migration `RemoveMail` 移除 `InboxMessages`、`SourceAccounts`、`SyncStates` 與待辦的 `InboxMessageId`、`Origin`；待辦本身保留。
+
+## 6. 資料庫關聯圖
+
+```mermaid
+erDiagram
+    Categories |o--o{ Todos : "刪除時 SET NULL"
+    CustomerSources |o--o{ Todos : "刪除時 SET NULL"
+    Todos {
+        TEXT Id PK
+        TEXT Title "必填 最多 200 字"
+        TEXT Description
+        INTEGER Priority "0 Low 1 Normal 2 High 3 Urgent"
+        TEXT Status "Todo InProgress Done Archived"
+        TEXT CategoryId FK
+        TEXT CustomerSourceId FK
+        TEXT CustomerName
+        INTEGER DueDate "UTC ticks"
+        INTEGER CreatedAt "UTC ticks"
+        INTEGER UpdatedAt "UTC ticks"
+        INTEGER CompletedAt "UTC ticks"
+        INTEGER IsDeleted "軟刪除"
+    }
+    Categories {
+        TEXT Id PK
+        TEXT Name "唯一 NOCASE"
+        TEXT ColorHex
+        INTEGER SortOrder
+        INTEGER IsDefault
+    }
+    CustomerSources {
+        TEXT Id PK
+        TEXT Name "唯一 NOCASE"
+        INTEGER SortOrder
+        INTEGER IsDefault
+    }
+```
+
+實際結構以 Migration 與 `CatToolBoxDbContextModelSnapshot` 為準。
+
+## 7. 語系與外殼
+
+- 字串在 `Localization/Strings.zh-TW.xaml`、`Strings.en.xaml`；XAML 用 `{l:Tr Key}`，程式用 `Translator.Instance.Get`。切換語言即時生效，不重建清單。
+- 側邊欄：待辦、分類與客戶來源、貼文提醒、紀錄、設定（內建）。
+- 設定頁仿 Windows 設定：區段標題＋卡片；長內容（關鍵字、通知範本）收在可展開的卡片。新增一頁要加 `AppPage`、ViewModel、View、`DataTemplate`、`NavigationViewItem`。
+- 系統匣：開啟、立即檢查貼文、結束。關閉視窗預設縮到系統匣，排程繼續。

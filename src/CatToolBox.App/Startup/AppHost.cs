@@ -1,0 +1,123 @@
+﻿using System.IO;
+using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Serilog;
+using CatToolBox.App.Apify;
+using CatToolBox.App.Diagnostics;
+using CatToolBox.App.Localization;
+using CatToolBox.App.Logging;
+using CatToolBox.App.Services;
+using CatToolBox.App.ViewModels;
+using CatToolBox.App.ViewModels.Apify;
+using CatToolBox.App.Views;
+using CatToolBox.App.Messages;
+using CatToolBox.Core.Abstractions;
+using CatToolBox.Core.Apify;
+using CatToolBox.Infrastructure;
+using CatToolBox.Infrastructure.Persistence;
+
+namespace CatToolBox.App.Startup;
+
+/// <summary>
+/// Composition root: the ONLY place that wires classes together.
+///
+/// Startup flow (called from App.OnStartup):
+///   1. <see cref="ConfigureLogging"/>  - Serilog writes Documents\CatToolBox\logs
+///   2. <see cref="Build"/>             - register everything in the DI container
+///   3. <see cref="PrepareAsync"/>      - migrate/seed the database, load every page's data and (outside
+///                                         smoke runs) create the tray icon
+///   4. host.StartAsync()               - starts the host
+/// 組合根：唯一負責組裝類別的地方。
+/// </summary>
+public static class AppHost
+{
+    public static LogFeed ConfigureLogging(IAppPaths paths)
+    {
+        var feed = new LogFeed();
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            // EF Core logs every SQL command at Information; that is noise and a privacy risk.
+            .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Warning)
+            .Enrich.FromLogContext()
+            .WriteTo.File(
+                Path.Combine(paths.LogDirectory, "cattoolbox-.log"),
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: 30)
+            .WriteTo.Sink(feed)
+            .CreateLogger();
+        return feed;
+    }
+
+    public static IHost Build(IAppPaths paths, LogFeed feed, bool smoke = false)
+    {
+        var builder = Host.CreateApplicationBuilder();
+        builder.Logging.ClearProviders();
+        builder.Services.AddSerilog(Log.Logger, dispose: true);
+
+        var s = builder.Services;
+        s.AddCatToolBox(paths);
+        s.AddSingleton(feed);
+
+        s.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
+        s.AddSingleton<IUiDispatcher, WpfDispatcher>();
+
+        s.AddSingleton<CategoryCatalog>();
+        s.AddSingleton<CustomerSourceCatalog>();
+        s.AddSingleton<QuickAddViewModel>();
+        s.AddSingleton<TodoEditorViewModel>();
+        s.AddSingleton<TodoListViewModel>();
+        s.AddSingleton<CategoriesViewModel>();
+        s.AddSingleton<CustomerSourcesViewModel>();
+        s.AddSingleton<SettingsViewModel>();
+
+        // Post alerts
+        s.AddSingleton<ActivityLog>();
+        s.AddSingleton<IUrlOpener>(_ => new UrlOpener());
+        s.AddSingleton<IFolderOpener, FolderOpener>();
+        s.AddSingleton(sp => new ApifyNotifier(
+            sp.GetRequiredService<IToastService>(), sp.GetRequiredService<IUrlOpener>(), sp.GetRequiredService<IApifySettingsStore>(),
+            () => sp.GetRequiredService<MainWindowController>().ShowPage(AppPage.Apify)));
+        s.AddSingleton<ApifyCoordinator>();
+        s.AddSingleton<ApifyScheduler>();
+        s.AddSingleton<MatchesViewModel>();
+        s.AddSingleton<ApifySettingsViewModel>();
+        s.AddSingleton<LogViewModel>();
+
+        s.AddSingleton<MainViewModel>();
+
+        s.AddSingleton<AppExit>();
+        s.AddSingleton<MainWindowController>();
+        s.AddSingleton<MainWindow>();
+        s.AddSingleton<TrayService>();
+        s.AddSingleton(new Notifications.Wpf.Core.NotificationManager());
+        s.AddSingleton<IToastService, NotificationsToast>();
+
+        if (smoke)
+        {
+            // The last registration wins: no network, and the notifications are counted.
+            s.AddSingleton<IApifyClient, FakeApifyClient>();
+            s.AddSingleton<NotificationsToast>();
+            s.AddSingleton<RecordingToast>();
+            s.AddSingleton<IToastService>(sp => sp.GetRequiredService<RecordingToast>());
+        }
+
+        return builder.Build();
+    }
+
+    public static async Task PrepareAsync(IHost host, bool withTray)
+    {
+        var sp = host.Services;
+        var language = sp.GetRequiredService<ISettingsService>().Current.Language;
+        Translator.Instance.SetLanguage(language);   // before any window exists, so no text is ever shown untranslated
+        await sp.GetRequiredService<DatabaseInitializer>().InitializeAsync(language);
+        await sp.GetRequiredService<MainViewModel>().InitializeAsync();
+        // Create (but do not show) the main window now. WPF ends the app when the LAST window closes; if a toast
+        // were the only window, closing it would quit the app.
+        sp.GetRequiredService<MainWindow>();
+        if (withTray)
+            sp.GetRequiredService<TrayService>();
+    }
+}
+

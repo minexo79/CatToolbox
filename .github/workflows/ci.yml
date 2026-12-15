@@ -1,0 +1,190 @@
+name: CI
+
+# Push / pull request: tests + coverage gate, smoke test, installer as a build artifact.
+# Push a tag vX.Y.Z: the same, then a GitHub release with the installer, portable zip and checksums.
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*.*.*"]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # MSBuild reads this as a property: InformationalVersion gets the full commit sha.
+  SourceRevisionId: ${{ github.sha }}
+  # Minimum merged line coverage (%) across src/ assemblies. Raise it as tests grow.
+  COVERAGE_MIN_LINE: 65
+
+jobs:
+  # ---------------------------------------------------------------- version
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      is_release: ${{ steps.v.outputs.is_release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        shell: bash
+        run: |
+          prefix=$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' Directory.Build.props)
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version="${GITHUB_REF#refs/tags/v}"
+            if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Tag must look like v1.2.3 (got $GITHUB_REF_NAME)"; exit 1
+            fi
+            echo "is_release=true" >> "$GITHUB_OUTPUT"
+          else
+            version="$prefix"
+            echo "is_release=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version: $version ($GITHUB_SHA)" >> "$GITHUB_STEP_SUMMARY"
+
+  # ------------------------------------------------- tests + coverage gate
+  test:
+    runs-on: windows-latest
+    needs: version
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Unit / integration tests with coverage (warnings fail the build)
+        run: >
+          dotnet test CatToolBox.slnx -c Release
+          --collect:"XPlat Code Coverage"
+          --results-directory "${{ runner.temp }}/results"
+          --logger trx
+          -p:TreatWarningsAsErrors=true
+          -p:Version=${{ needs.version.outputs.version }}
+      - name: Merge coverage report
+        if: always()
+        shell: pwsh
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          reportgenerator `
+            "-reports:${{ runner.temp }}/results/**/coverage.cobertura.xml" `
+            "-targetdir:coverage" `
+            "-reporttypes:Html;MarkdownSummaryGithub;Cobertura;JsonSummary" `
+            "-assemblyfilters:+CatToolBox.*;-CatToolBox.*.Tests;-CatToolBox.TestSupport"
+          if (Test-Path coverage/SummaryGithub.md) {
+            Get-Content coverage/SummaryGithub.md | Add-Content $env:GITHUB_STEP_SUMMARY
+          }
+      - name: Coverage gate
+        shell: pwsh
+        run: |
+          $s = Get-Content coverage/Summary.json -Raw | ConvertFrom-Json
+          $line = [double]$s.summary.linecoverage
+          Write-Host "Line coverage: $line% (minimum $env:COVERAGE_MIN_LINE%)"
+          if ($line -lt [double]$env:COVERAGE_MIN_LINE) {
+            throw "Line coverage $line% is below the minimum $env:COVERAGE_MIN_LINE%."
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-and-coverage
+          path: |
+            coverage
+            ${{ runner.temp }}/results/**/*.trx
+
+  # ------------------------------- functional test: the real app (--smoke)
+  smoke:
+    runs-on: windows-latest
+    needs: version
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build app
+        run: dotnet build src/CatToolBox.App -c Release -p:Version=${{ needs.version.outputs.version }}
+      - name: Smoke test (throw-away data, see VERIFY.md V2)
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP "smoke"; New-Item -ItemType Directory -Force $work | Out-Null
+          $exe = "src\CatToolBox.App\bin\Release\net10.0-windows\CatToolBox.App.exe"
+          $p = Start-Process $exe -ArgumentList "--smoke","$work\smoke.txt" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "Smoke TIMEOUT" }
+          if (-not (Test-Path "$work\smoke.txt")) { throw "No smoke result file (app exited early, exit $($p.ExitCode))" }
+          Get-Content "$work\smoke.txt"
+          if ($p.ExitCode -ne 0) { throw "Smoke exit code $($p.ExitCode)" }
+          if ((Get-Content "$work\smoke.txt" | Select-Object -Last 1) -ne "SMOKE PASS") { throw "Smoke did not end with SMOKE PASS" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-result
+          path: ${{ runner.temp }}/smoke*
+
+  # ------------------------------------------- publish exe + NSIS installer
+  package:
+    runs-on: windows-latest
+    needs: [version, test, smoke]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          # The Chocolatey community feed intermittently returns 503 (and choco may still exit 0),
+          # so retry until makensis.exe really exists.
+          $dirs = @("${env:ProgramFiles(x86)}\NSIS", "$env:ProgramFiles\NSIS", "$env:ChocolateyInstall\lib\nsis\tools")
+          $find = { $dirs | Where-Object { $_ -and (Test-Path (Join-Path $_ "makensis.exe")) } | Select-Object -First 1 }
+          for ($i = 1; $i -le 5 -and -not (& $find); $i++) {
+            Write-Host "choco install nsis (attempt $i/5)"
+            choco install nsis --no-progress -y
+            if (-not (& $find)) { Start-Sleep -Seconds (15 * $i) }
+          }
+          $found = & $find
+          if (-not $found) { throw "makensis.exe not found after choco install." }
+          Write-Host "makensis found in $found"
+          $found | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+      - name: Publish + build installer
+        shell: pwsh
+        run: ./installer/build-installer.ps1 -Version "${{ needs.version.outputs.version }}"
+      - name: Zip portable build
+        shell: pwsh
+        run: |
+          $v = "${{ needs.version.outputs.version }}"
+          Compress-Archive -Path publish/app/* -DestinationPath "publish/installer/CatToolBox-Portable-$v-win-x64.zip"
+      - name: Checksums
+        shell: pwsh
+        working-directory: publish/installer
+        run: |
+          Get-FileHash *.exe, *.zip -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CatToolBox-${{ needs.version.outputs.version }}-win-x64
+          path: publish/installer/*
+
+  # ------------------------------------------------------ GitHub release
+  release:
+    if: needs.version.outputs.is_release == 'true'
+    runs-on: ubuntu-latest
+    needs: [version, package]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: CatToolBox-${{ needs.version.outputs.version }}-win-x64
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

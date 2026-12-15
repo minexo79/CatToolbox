@@ -1,0 +1,115 @@
+<UserControl x:Class="CatToolBox.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.modernwpf.com/2019"
+             xmlns:c="clr-namespace:CatToolBox.App.Controls"
+             xmlns:msg="clr-namespace:CatToolBox.App.Messages"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization">
+    <UserControl.Resources>
+        <Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,24,0,8"/>
+        </Style>
+        <Style x:Key="Toggle" TargetType="ui:ToggleSwitch" BasedOn="{StaticResource {x:Type ui:ToggleSwitch}}">
+            <Setter Property="MinWidth" Value="0"/>
+        </Style>
+        <Style x:Key="Note" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.65"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Laid out like Windows Settings: page title, section headings, one card per setting.
+         There is no Save button: every change is applied and saved at once; text boxes save when they lose focus. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,20,32,32" MaxWidth="960">
+            <TextBlock Text="{l:Tr Nav.Settings}" FontSize="28" FontWeight="SemiBold"/>
+
+            <!-- General -->
+            <TextBlock Text="{l:Tr Settings.SectionGeneral}" Style="{StaticResource Section}"/>
+            <c:SettingCard Icon="Language" Title="{l:Tr Settings.LanguageTitle}" Description="{l:Tr Settings.LanguageDesc}">
+                <ComboBox Width="200" ItemsSource="{x:Static msg:Choices.Languages}" DisplayMemberPath="Name"
+                          SelectedValuePath="Value" SelectedValue="{Binding General.Language}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="TableList" Title="{l:Tr Settings.LayoutTitle}" Description="{l:Tr Settings.LayoutDesc}">
+                <ComboBox Width="200" ItemsSource="{x:Static msg:Choices.Layouts}" DisplayMemberPath="Name"
+                          SelectedValuePath="Value" SelectedValue="{Binding General.TodoLayout}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="WindowMinimize" Title="{l:Tr Settings.TrayTitle}" Description="{l:Tr Settings.TrayDesc}">
+                <ui:ToggleSwitch Style="{StaticResource Toggle}" IsOn="{Binding General.CloseToTray}"
+                                 OnContent="{l:Tr Common.On}" OffContent="{l:Tr Common.Off}"/>
+            </c:SettingCard>
+
+            <!-- Notifications -->
+            <TextBlock Text="{l:Tr Settings.NotifyTitle}" Style="{StaticResource Section}"/>
+            <c:SettingCard Icon="Clock" Title="{l:Tr Settings.ToastSecondsTitle}" Description="{l:Tr Settings.ToastSecondsDesc}">
+                <ui:NumberBox Width="140" Minimum="2" Maximum="60" SpinButtonPlacementMode="Inline"
+                              Value="{Binding General.ToastSeconds}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="Bell" Title="{l:Tr Apify.Settings.NotifyEnabled}">
+                <ui:ToggleSwitch Style="{StaticResource Toggle}" IsOn="{Binding Alerts.NotificationsEnabled}"
+                                 OnContent="{l:Tr Common.On}" OffContent="{l:Tr Common.Off}"/>
+            </c:SettingCard>
+            <c:SettingExpander Icon="Message" Title="{l:Tr Apify.Settings.Template}" Description="{l:Tr Apify.Settings.TemplateDesc}">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr Apify.Settings.NotifyTitle}"/>
+                    <TextBox Margin="0,4,0,0" Text="{Binding Alerts.TitleTemplate}"/>
+                    <TextBlock Text="{l:Tr Apify.Settings.NotifyBody}" Margin="0,12,0,0"/>
+                    <TextBox Margin="0,4,0,0" Height="60" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" Text="{Binding Alerts.BodyTemplate}"/>
+                    <TextBlock Text="{l:Tr Apify.Settings.NotifyHint}" Style="{StaticResource Note}"/>
+                    <Button Margin="0,12,0,0" Content="{l:Tr Apify.Button.TestNotify}" Command="{Binding Alerts.TestNotificationCommand}"/>
+                </StackPanel>
+            </c:SettingExpander>
+
+            <!-- Post alerts: where the posts come from -->
+            <TextBlock Text="{l:Tr Apify.Settings.SectionSource}" Style="{StaticResource Section}"/>
+            <c:SettingCard Icon="Key" Title="{l:Tr Apify.Field.Token}" Description="{l:Tr Apify.Settings.TokenHint}">
+                <StackPanel Width="260">
+                    <PasswordBox x:Name="TokenBox" LostFocus="OnTokenLostFocus"/>
+                    <TextBlock Text="{l:Tr Apify.Settings.TokenSet}" Style="{StaticResource Note}"
+                               Visibility="{Binding Alerts.HasToken, Converter={StaticResource BoolToVisibility}}"/>
+                </StackPanel>
+            </c:SettingCard>
+            <c:SettingCard Icon="Sitemap" Title="{l:Tr Apify.Settings.SourceKind}" Description="{l:Tr Apify.Settings.SourceKindHint}">
+                <ComboBox Width="200" ItemsSource="{Binding Alerts.SourceKinds}" SelectedItem="{Binding Alerts.SourceKind}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="Hashtag" Title="{l:Tr Apify.Settings.SourceId}" Description="{l:Tr Apify.Settings.SourceIdHint}">
+                <TextBox Width="260" Text="{Binding Alerts.SourceId}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="Stopwatch" Title="{l:Tr Apify.Settings.Interval}">
+                <ui:NumberBox Width="140" Minimum="5" Maximum="10080" SpinButtonPlacementMode="Inline"
+                              Value="{Binding Alerts.PollIntervalMinutes}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="ClockRotateLeft" Title="{l:Tr Apify.Settings.Runs}" Description="{l:Tr Apify.Settings.RunsHint}">
+                <ui:NumberBox Width="140" Minimum="1" Maximum="20" SpinButtonPlacementMode="Inline"
+                              Value="{Binding Alerts.RunsToCheck}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="Play" Title="{l:Tr Apify.Settings.AutoStart}">
+                <ui:ToggleSwitch Style="{StaticResource Toggle}" IsOn="{Binding Alerts.AutoStartPolling}"
+                                 OnContent="{l:Tr Common.On}" OffContent="{l:Tr Common.Off}"/>
+            </c:SettingCard>
+
+            <!-- Post alerts: which posts count -->
+            <TextBlock Text="{l:Tr Apify.Settings.SectionMatch}" Style="{StaticResource Section}"/>
+            <c:SettingExpander Icon="MagnifyingGlass" Title="{l:Tr Apify.Settings.Keywords}" Description="{l:Tr Apify.Settings.KeywordsHint}">
+                <TextBox Height="200" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Text="{Binding Alerts.KeywordsText}"/>
+            </c:SettingExpander>
+            <c:SettingExpander Icon="Ban" Title="{l:Tr Apify.Settings.Excludes}" Description="{l:Tr Apify.Settings.ExcludesHint}">
+                <TextBox Height="120" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Text="{Binding Alerts.ExcludeKeywordsText}"/>
+            </c:SettingExpander>
+
+            <!-- Post alerts: stored data -->
+            <TextBlock Text="{l:Tr Apify.Settings.SectionData}" Style="{StaticResource Section}"/>
+            <c:SettingCard Icon="FolderOpen" Title="{l:Tr Apify.Settings.DataFolder}">
+                <Button Content="{l:Tr Apify.Button.OpenFolder}" Command="{Binding Alerts.OpenFolderCommand}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="RotateLeft" Title="{l:Tr Apify.Button.ResetSeen}" Description="{l:Tr Apify.Settings.ResetHint}">
+                <Button Content="{l:Tr Apify.Button.Reset}" Command="{Binding Alerts.ResetSeenCommand}"/>
+            </c:SettingCard>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

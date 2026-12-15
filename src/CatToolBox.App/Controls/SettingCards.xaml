@@ -1,0 +1,124 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+                    xmlns:c="clr-namespace:CatToolBox.App.Controls">
+    <!-- The app is always dark: Windows 11's dark card colours. -->
+    <SolidColorBrush x:Key="SettingCardBackground" Color="#FF2B2B2B"/>
+    <SolidColorBrush x:Key="SettingCardHover" Color="#FF323232"/>
+    <SolidColorBrush x:Key="SettingCardBorder" Color="#FF1A1A1A"/>
+
+    <Style x:Key="SettingText" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="SettingDescription" TargetType="TextBlock" BasedOn="{StaticResource SettingText}">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Opacity" Value="0.65"/>
+        <Setter Property="Margin" Value="0,2,0,0"/>
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="c:SettingCard">
+        <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:SettingCard">
+                    <Border Background="{StaticResource SettingCardBackground}" BorderBrush="{StaticResource SettingCardBorder}"
+                            BorderThickness="1" CornerRadius="4" Padding="16,12" MinHeight="68">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="36"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <fa:IconBlock Icon="{TemplateBinding Icon}" FontSize="18" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="{TemplateBinding Title}" Style="{StaticResource SettingText}"/>
+                                <TextBlock Text="{Binding Description, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue=''}"
+                                           Style="{StaticResource SettingDescription}"/>
+                            </StackPanel>
+                            <ContentPresenter Grid.Column="2" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="c:SettingExpander">
+        <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="c:SettingExpander">
+                    <Border BorderBrush="{StaticResource SettingCardBorder}" BorderThickness="1" CornerRadius="4"
+                            Background="{StaticResource SettingCardBackground}">
+                        <StackPanel>
+                            <ToggleButton x:Name="Toggle" Cursor="Hand" HorizontalAlignment="Stretch"
+                                          IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Header" Background="Transparent" CornerRadius="4" Padding="16,12" MinHeight="66">
+                                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Header" Property="Background" Value="{StaticResource SettingCardHover}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="Header" Property="Background" Value="{StaticResource SettingCardHover}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                                <Grid DataContext="{Binding RelativeSource={RelativeSource AncestorType=c:SettingExpander}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <fa:IconBlock Icon="{Binding Icon}" FontSize="18" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource SettingText}"/>
+                                        <TextBlock Text="{Binding Description, TargetNullValue=''}" Style="{StaticResource SettingDescription}"/>
+                                    </StackPanel>
+                                    <fa:IconBlock Grid.Column="2" FontSize="12" VerticalAlignment="Center">
+                                        <fa:IconBlock.Style>
+                                            <Style TargetType="fa:IconBlock">
+                                                <Setter Property="Icon" Value="ChevronDown"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                                        <Setter Property="Icon" Value="ChevronUp"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </fa:IconBlock.Style>
+                                    </fa:IconBlock>
+                                </Grid>
+                            </ToggleButton>
+                            <Border x:Name="Body" Visibility="Collapsed" Padding="52,12,16,16"
+                                    BorderBrush="{StaticResource SettingCardBorder}" BorderThickness="0,1,0,0">
+                                <ContentPresenter/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="Body" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

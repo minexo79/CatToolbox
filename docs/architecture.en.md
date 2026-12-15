@@ -1,0 +1,138 @@
+# Architecture
+
+> 中文：[architecture.md](architecture.md)
+
+## 1. Layers
+
+```mermaid
+flowchart LR
+    App[CatToolBox.App<br/>WPF / view models / scheduling / notifications] --> Infra[CatToolBox.Infrastructure<br/>EF Core / JSON stores / HTTP]
+    App --> Core[CatToolBox.Core<br/>entities / interfaces / business rules]
+    Infra --> Core
+```
+
+| Project | Does | Must not |
+|---|---|---|
+| `Core` | Todo services; `Apify/`: keyword matching, post parsing, notification templates, `ApifyCheckService` | reference WPF, EF or HTTP implementations |
+| `Infrastructure` | EF Core, migrations, settings, paths; `Apify/`: `ApifyClient`, `ApifySettingsStore`, `PostStore` | reference WPF |
+| `App` | view models, views, `Apify/` (scheduler, coordinator, notifier, activity log), tray, composition root | hold business rules |
+
+The two tools are independent; they share only the shell (window, tray, notifications, language, data root).
+
+## 2. Main classes (post alerts)
+
+| Class | Single job |
+|---|---|
+| `ApifyCheckService` | One check: fetch, de-duplicate, match, store |
+| `ApifyCoordinator` | Runs a check and reports status, log and notification (button, tray and scheduler share it) |
+| `ApifyScheduler` | Times the checks; reschedules on a new interval; does not start while a required field is missing |
+| `ApifyNotifier` | Turns a result into at most one notification |
+| `ActivityLog` | Writes what the post alerts did into the app log |
+| `LogFeed` / `LogViewModel` | Serilog sink keeping the last 500 lines / the Log page in the sidebar (the whole app's log) |
+| `UrlOpener` / `FolderOpener` | Opens http/https only / opens the Apify folder |
+| `MatchesViewModel` | The Post alerts page |
+| `ApifySettingsViewModel` / `SettingsPageViewModel` | Post-alert settings (saved on change) / puts them on one page with the app settings |
+| `SettingCard` / `SettingExpander` | A Windows-Settings style card row / an expandable one |
+
+## 3. Startup
+
+```mermaid
+flowchart TD
+    A[App.OnStartup] --> B{--smoke?}
+    B -- no --> C[Documents\CatToolBox]
+    B -- yes --> D[temp folder + fake Apify]
+    C --> E[AppHost.Build]
+    D --> E
+    E --> F[backup → migrate → seed → load todos and settings]
+    F --> G{--smoke?}
+    G -- yes --> H[SmokeRunner → exit code]
+    G -- no --> I[tray → show main window]
+    I --> J{required fields filled?}
+    J -- no --> K[status says what is missing]
+    J -- yes, auto check on --> L[start scheduler and check once]
+```
+
+## 4. A check
+
+```mermaid
+sequenceDiagram
+    participant S as Scheduler / button / tray
+    participant C as ApifyCoordinator
+    participant V as ApifyCheckService
+    participant A as Apify API
+    participant P as PostStore
+    participant N as ApifyNotifier
+    S->>C: RunAsync
+    C->>V: CheckAsync
+    V->>A: last N successful runs
+    V->>A: items of each dataset
+    V->>P: only after all fetched: mark seen, add matches, save
+    V-->>C: CheckResult
+    C->>N: new matches and notifications on
+```
+
+- If any dataset fetch fails, nothing is marked seen and nothing is saved; the next round retries.
+- One check at a time; a second call is ignored.
+- Items with only `error`, no ID or wrong field types are skipped without aborting the check.
+- Notifications: the first check shows one summary; later a single post opens the post on click, several open the Post alerts page.
+
+## 5. Data locations and upgrade
+
+Root `Documents\CatToolBox\` (`CATTOOLBOX_ROOT` overrides it, for tests only).
+
+| Path | Content |
+|---|---|
+| `settings.json` | every setting: language, notification seconds, close to tray, todo layout; the `Apify` section holds post alerts |
+| `data\cattoolbox.db`, `data\backups\` | todo database; automatic backup before migrations (10 kept) |
+| `apify\store.json` | seen and matched posts |
+| `secrets\apify-token` | token encrypted with DPAPI (CurrentUser) |
+| `logs\` | app log (no token, no post text) |
+
+Reading old files: unknown fields are ignored; a token that cannot be decrypted counts as not set (the file is kept); unreadable JSON is copied to `.corrupt-*` first and is never overwritten if it cannot be copied.
+
+Migration `RemoveMail` drops `InboxMessages`, `SourceAccounts`, `SyncStates` and the todo columns `InboxMessageId`, `Origin`; todos are kept.
+
+## 6. ER diagram
+
+```mermaid
+erDiagram
+    Categories |o--o{ Todos : "SET NULL on delete"
+    CustomerSources |o--o{ Todos : "SET NULL on delete"
+    Todos {
+        TEXT Id PK
+        TEXT Title "required, max 200"
+        TEXT Description
+        INTEGER Priority "0 Low 1 Normal 2 High 3 Urgent"
+        TEXT Status "Todo InProgress Done Archived"
+        TEXT CategoryId FK
+        TEXT CustomerSourceId FK
+        TEXT CustomerName
+        INTEGER DueDate "UTC ticks"
+        INTEGER CreatedAt "UTC ticks"
+        INTEGER UpdatedAt "UTC ticks"
+        INTEGER CompletedAt "UTC ticks"
+        INTEGER IsDeleted "soft delete"
+    }
+    Categories {
+        TEXT Id PK
+        TEXT Name "unique NOCASE"
+        TEXT ColorHex
+        INTEGER SortOrder
+        INTEGER IsDefault
+    }
+    CustomerSources {
+        TEXT Id PK
+        TEXT Name "unique NOCASE"
+        INTEGER SortOrder
+        INTEGER IsDefault
+    }
+```
+
+The migrations and `CatToolBoxDbContextModelSnapshot` are authoritative.
+
+## 7. Language and shell
+
+- Texts live in `Localization/Strings.zh-TW.xaml` and `Strings.en.xaml`; XAML uses `{l:Tr Key}`, code `Translator.Instance.Get`. Switching is live and never rebuilds lists.
+- Sidebar: Todos, Categories & sources, Post alerts, Log, Settings (built in).
+- The settings page follows Windows Settings: section headings and cards; long editors (keywords, notification text) sit in expandable cards. A new page needs an `AppPage`, view model, view, `DataTemplate` and `NavigationViewItem`.
+- Tray: Open, Check posts now, Exit. Closing the window hides it to the tray by default and the schedule keeps running.

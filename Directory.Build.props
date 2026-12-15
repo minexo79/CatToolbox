@@ -1,0 +1,15 @@
+<Project>
+
+  <!--
+    Single source of the version number.
+    - Local build:   0.1.0+<commit>   (the SDK appends the git commit hash to InformationalVersion)
+    - CI build/tag:  CI passes -p:Version=<x.y.z> and -p:SourceRevisionId=<full commit sha>
+    Bump VersionPrefix for a new release line; releases themselves are cut by pushing a tag vX.Y.Z.
+  -->
+  <PropertyGroup>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+</Project>

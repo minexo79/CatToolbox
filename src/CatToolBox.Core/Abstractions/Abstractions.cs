@@ -1,0 +1,97 @@
+using CatToolBox.Core.Apify;
+using CatToolBox.Core.Entities;
+using CatToolBox.Core.Enums;
+
+namespace CatToolBox.Core.Abstractions;
+
+/// <summary>Query options for the todo list.</summary>
+public sealed record TodoFilter(
+    string? SearchText = null,
+    TodoView View = TodoView.Open,
+    Priority? Priority = null,
+    Guid? CategoryId = null,
+    bool UncategorizedOnly = false);
+
+public interface ITodoRepository
+{
+    /// <summary>Returns todos ordered: open first, priority desc, due date asc (nulls last), created desc.</summary>
+    Task<IReadOnlyList<TodoItem>> ListAsync(TodoFilter filter, CancellationToken ct = default);
+
+    /// <summary>Finds a todo including soft-deleted ones (needed for restore).</summary>
+    Task<TodoItem?> GetAsync(Guid id, CancellationToken ct = default);
+
+    Task AddAsync(TodoItem item, CancellationToken ct = default);
+    Task UpdateAsync(TodoItem item, CancellationToken ct = default);
+}
+
+public interface ICategoryRepository
+{
+    Task<IReadOnlyList<Category>> ListAsync(CancellationToken ct = default);
+    Task AddAsync(Category category, CancellationToken ct = default);
+    Task UpdateAsync(Category category, CancellationToken ct = default);
+
+    /// <summary>Deletes the category; todos using it become uncategorised (they are kept).</summary>
+    Task DeleteAsync(Guid id, CancellationToken ct = default);
+}
+
+public interface ICustomerSourceRepository
+{
+    Task<IReadOnlyList<CustomerSource>> ListAsync(CancellationToken ct = default);
+    Task AddAsync(CustomerSource source, CancellationToken ct = default);
+    Task UpdateAsync(CustomerSource source, CancellationToken ct = default);
+
+    /// <summary>Deletes the source; todos using it lose their source (they are kept).</summary>
+    Task DeleteAsync(Guid id, CancellationToken ct = default);
+}
+
+/// <summary>User preferences persisted in settings.json.</summary>
+/// <summary>The two UI languages the app ships with.</summary>
+public static class AppLanguages
+{
+    public const string TraditionalChinese = "zh-TW";
+    public const string English = "en";
+
+    public static IReadOnlyList<string> Supported { get; } = [TraditionalChinese, English];
+
+    /// <summary>First run: Chinese Windows → Traditional Chinese, anything else → English.</summary>
+    public static string Default =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? TraditionalChinese : English;
+}
+
+/// <summary>How the todo list is shown.</summary>
+public enum TodoLayout
+{
+    Cards,
+    Table,
+}
+
+public sealed record AppSettings
+{
+    /// <summary>Todo list as cards or as a table.</summary>
+    public TodoLayout TodoLayout { get; init; } = TodoLayout.Cards;
+
+    /// <summary>One of <see cref="AppLanguages.Supported"/>.</summary>
+    public string Language { get; init; } = AppLanguages.Default;
+
+    public int ToastSeconds { get; init; } = 6;
+    public bool CloseToTray { get; init; } = true;
+
+    /// <summary>The post-alert tool. The token is not here; it is stored encrypted on its own.</summary>
+    public ApifySettings Apify { get; init; } = new();
+
+    /// <summary>Returns a copy with every value forced into its allowed range.</summary>
+    public AppSettings Normalize() => this with
+    {
+        Language = AppLanguages.Supported.Contains(Language) ? Language : AppLanguages.Default,
+        TodoLayout = Enum.IsDefined(TodoLayout) ? TodoLayout : TodoLayout.Cards,
+        ToastSeconds = Math.Clamp(ToastSeconds, 2, 60),
+        Apify = (Apify ?? new()).Normalize(),
+    };
+}
+
+public interface ISettingsService
+{
+    AppSettings Current { get; }
+    void Update(AppSettings settings);
+    event EventHandler? Changed;
+}

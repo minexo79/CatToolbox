@@ -1,0 +1,75 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CatToolBox.App.Localization;
+using CatToolBox.Core.Abstractions;
+
+namespace CatToolBox.App.ViewModels;
+
+/// <summary>
+/// Edits <see cref="AppSettings"/>: language, notifications, tray. It also still carries the sync controls
+///
+/// There is no Save button: every change is applied and written to settings.json right away.
+///   user changes a control → property setter → (language only: Translator switches) → <see cref="Persist"/>
+///   → ISettingsService.Update (clamps out-of-range values, writes the file) → the screen shows the corrected values.
+/// Loading the screen from the stored settings never writes anything (guarded by <c>_loading</c>).
+/// 沒有儲存按鈕：每次變更立即套用並寫入 settings.json；載入畫面本身不寫檔。
+/// </summary>
+public sealed partial class SettingsViewModel(ISettingsService settings) : ViewModelBase
+{
+    private bool _loading;
+
+
+    [ObservableProperty] private string _language = AppLanguages.Default;
+    [ObservableProperty] private TodoLayout _todoLayout = TodoLayout.Cards;
+    [ObservableProperty] private int _toastSeconds = 6;
+    [ObservableProperty] private bool _closeToTray = true;
+
+    public void Load()
+    {
+        ShowSettings(settings.Current);
+    }
+
+    partial void OnLanguageChanged(string value)
+    {
+        if (_loading || value == Translator.Instance.Language)
+            return;
+
+        Translator.Instance.SetLanguage(value);   // every {l:Tr} text relabels at once
+        Persist();
+    }
+
+    partial void OnTodoLayoutChanged(TodoLayout value) => Persist();
+    partial void OnToastSecondsChanged(int value) => Persist();
+    partial void OnCloseToTrayChanged(bool value) => Persist();
+
+    /// <summary>Writes the current values and shows back what was actually stored (e.g. a clamped number).</summary>
+    private void Persist()
+    {
+        if (_loading)
+            return;
+
+        settings.Update(settings.Current with
+        {
+            Language = Language,
+            TodoLayout = TodoLayout,
+            ToastSeconds = ToastSeconds,
+            CloseToTray = CloseToTray,
+        });
+        ShowSettings(settings.Current);
+    }
+
+    private void ShowSettings(AppSettings s)
+    {
+        _loading = true;
+        try
+        {
+            Language = s.Language;
+            TodoLayout = s.TodoLayout;
+            ToastSeconds = s.ToastSeconds;
+            CloseToTray = s.CloseToTray;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

@@ -1,0 +1,41 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using CatToolBox.Core.Abstractions;
+using CatToolBox.Core.Apify;
+using CatToolBox.Infrastructure.Apify;
+using CatToolBox.Core.Services;
+using CatToolBox.Infrastructure.Persistence;
+using CatToolBox.Infrastructure.Settings;
+
+namespace CatToolBox.Infrastructure;
+
+public static class DependencyInjection
+{
+    /// <summary>Registers persistence, settings and the Core services.</summary>
+    public static IServiceCollection AddCatToolBox(this IServiceCollection services, IAppPaths paths)
+    {
+        services.AddSingleton(paths);
+        services.TryAddSingleton(TimeProvider.System);
+
+        services.AddDbContextFactory<CatToolBoxDbContext>(o => o.UseSqlite($"Data Source={paths.DatabasePath}"));
+        services.AddSingleton<DatabaseInitializer>();
+
+        services.AddSingleton<ITodoRepository, TodoRepository>();
+        services.AddSingleton<ICategoryRepository, CategoryRepository>();
+        services.AddSingleton<ICustomerSourceRepository, CustomerSourceRepository>();
+
+        services.AddSingleton<ISettingsService, JsonSettingsService>();
+
+        services.AddSingleton<TodoService>();
+        services.AddSingleton<CategoryService>();
+        services.AddSingleton<CustomerSourceService>();
+
+        services.AddSingleton<IApifyClient>(_ => new ApifyClient(
+            new HttpClient { BaseAddress = new Uri("https://api.apify.com/v2/"), Timeout = TimeSpan.FromSeconds(60) }));
+        services.AddSingleton<IApifySettingsStore, ApifySettingsStore>();
+        services.AddSingleton<IPostStore, PostStore>();
+        services.AddSingleton<ApifyCheckService>();
+        return services;
+    }
+}

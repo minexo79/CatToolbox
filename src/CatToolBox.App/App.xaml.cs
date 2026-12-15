@@ -1,0 +1,165 @@
+﻿using System.IO;
+using System.Windows;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Serilog;
+using CatToolBox.App.Apify;
+using CatToolBox.App.Diagnostics;
+using CatToolBox.App.Localization;
+using CatToolBox.App.Services;
+using CatToolBox.App.Startup;
+using CatToolBox.Core.Abstractions;
+using CatToolBox.Core.Apify;
+using CatToolBox.Infrastructure;
+
+namespace CatToolBox.App;
+
+public partial class App : Application
+{
+    // Per-session names: "Local\" keeps the instance check to the current user session.
+    private const string SingleInstanceMutexName = @"Local\CatToolBox.App.SingleInstance";
+    private const string ActivateEventName = @"Local\CatToolBox.App.Activate";
+
+    private IHost? _host;
+    private IAppPaths? _smokePaths;
+    private Mutex? _singleInstanceMutex;
+    private EventWaitHandle? _activateEvent;
+
+    /// <summary>
+    /// Startup flow:
+    ///
+    ///   OnStartup
+    ///     |
+    ///     v
+    ///   smoke file given? -- yes --> isolated temp folder (automated test mode)
+    ///     | no                                |
+    ///     v                                   |
+    ///   TryBecomePrimaryInstance?             |
+    ///     | no --> wake running copy, Shutdown|
+    ///     | yes                               |
+    ///     v                                   v
+    ///   real paths, logging, AppHost.Build, AppHost.PrepareAsync
+    ///     |
+    ///     v
+    ///   smoke? -- yes --> SmokeRunner, Shutdown(exit code 0 or 1)
+    ///     | no
+    ///     v
+    ///   host.StartAsync, show MainWindow, start the post alerts, start activation listener
+    /// </summary>
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        // "--smoke <file>" = automated end-to-end check in a throw-away folder (see VERIFY.md).
+        var smokeFile = SmokeRunner.ParseArgs(e.Args);
+
+        // A second launch must not start another copy: wake the running one and exit.
+        if (smokeFile is null && !TryBecomePrimaryInstance())
+        {
+            Shutdown();
+            return;
+        }
+
+        IAppPaths paths = smokeFile is null ? AppPaths.CreateDefault() : (_smokePaths = SmokeRunner.CreateIsolatedPaths());
+        paths.EnsureCreated();
+
+        AppFont.Apply(this);
+        var logFeed = AppHost.ConfigureLogging(paths);
+        DispatcherUnhandledException += (_, args) =>
+        {
+            Log.Error(args.Exception, "Unhandled UI exception");
+            args.Handled = true;
+        };
+        TaskScheduler.UnobservedTaskException += (_, args) => Log.Error(args.Exception, "Unobserved task exception");
+
+        _host = AppHost.Build(paths, logFeed, smoke: smokeFile is not null);
+        await AppHost.PrepareAsync(_host, withTray: smokeFile is null);
+
+        if (smokeFile is not null)
+        {
+            var passed = await new SmokeRunner(_host.Services, paths).RunAsync(smokeFile);
+            Shutdown(passed ? 0 : 1);
+            return;
+        }
+
+        await _host.StartAsync();
+        _host.Services.GetRequiredService<MainWindow>().Show();
+        StartPostAlerts(_host.Services);
+        if (_activateEvent is not null)
+            StartActivationListener(_host.Services.GetRequiredService<MainWindowController>());
+        Log.Information("CatToolBox started. Root={Root}", paths.Root);
+    }
+
+    private static void StartPostAlerts(IServiceProvider services)
+    {
+        var matches = services.GetRequiredService<IPostStore>().Matches.Count;
+        services.GetRequiredService<ActivityLog>().Add(Translator.Instance.Get("Apify.Log.Startup", matches));
+        services.GetRequiredService<ApifyScheduler>().Launch();
+    }
+
+    /// <summary>
+    /// Returns true if this process is the only running instance. Otherwise signals the existing instance
+    /// (which shows its window) and returns false.
+    /// </summary>
+    private bool TryBecomePrimaryInstance()
+    {
+        _singleInstanceMutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out bool createdNew);
+        if (createdNew)
+        {
+            // AutoReset: the signal stays pending until the running instance's listener picks it up,
+            // so a launch during its startup is not lost.
+            _activateEvent = new EventWaitHandle(initialState: false, EventResetMode.AutoReset, ActivateEventName);
+            return true;
+        }
+
+        try
+        {
+            using var existing = EventWaitHandle.OpenExisting(ActivateEventName);
+            existing.Set();
+        }
+        catch (WaitHandleCannotBeOpenedException)
+        {
+            // The first instance is still starting and has not created the event yet; nothing to wake.
+        }
+
+        _singleInstanceMutex.Dispose();
+        _singleInstanceMutex = null;
+        return false;
+    }
+
+    private void StartActivationListener(MainWindowController controller)
+    {
+        var activateEvent = _activateEvent!;
+        // Dedicated thread: a blocking WaitOne on the thread pool would tie up a worker for the app's lifetime.
+        // IsBackground lets the process exit without waiting for it.
+        var listener = new Thread(() =>
+        {
+            while (activateEvent.WaitOne())
+            {
+                Dispatcher.BeginInvoke(controller.ShowMain);
+            }
+        }) { IsBackground = true, Name = "SingleInstanceActivation" };
+        listener.Start();
+    }
+
+    // Not async: after the first await the process may already be gone, and the cleanup below would never run.
+    protected override void OnExit(ExitEventArgs e)
+    {
+        if (_host is not null)
+        {
+            Task.Run(() => _host.StopAsync(TimeSpan.FromSeconds(3))).GetAwaiter().GetResult();
+            _host.Dispose();
+        }
+
+        // _activateEvent is left undisposed on purpose: the listener thread may still be blocked on it.
+        _singleInstanceMutex?.Dispose();
+        Log.CloseAndFlush();
+        if (_smokePaths is not null && Directory.Exists(_smokePaths.Root))
+        {
+            SqliteConnection.ClearAllPools(); // the pool keeps cattoolbox.db open, which would block the delete
+            try { Directory.Delete(_smokePaths.Root, recursive: true); } catch (IOException) { /* temp folder, best effort */ }
+        }
+        base.OnExit(e);
+    }
+}

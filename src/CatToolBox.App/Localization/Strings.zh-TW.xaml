@@ -1,0 +1,196 @@
+<!-- Traditional Chinese texts. Keep the key set identical to Strings.en.xaml (a test enforces it). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <sys:String x:Key="App.Title">貓貓工具箱</sys:String>
+
+    <!-- Sidebar -->
+    <sys:String x:Key="Nav.Todos">待辦</sys:String>
+    <sys:String x:Key="Nav.Categories">分類與客戶來源</sys:String>
+    <sys:String x:Key="Nav.Settings">設定</sys:String>
+
+    <!-- Common buttons -->
+    <sys:String x:Key="Common.Add">新增</sys:String>
+    <sys:String x:Key="Common.Save">儲存</sys:String>
+    <sys:String x:Key="Common.Cancel">取消</sys:String>
+    <sys:String x:Key="Common.Delete">刪除</sys:String>
+    <sys:String x:Key="Common.Edit">編輯</sys:String>
+    <sys:String x:Key="Common.Restore">還原</sys:String>
+
+    <!-- Field labels -->
+    <sys:String x:Key="Field.Title">標題</sys:String>
+    <sys:String x:Key="Field.TodoTitle">待辦標題</sys:String>
+    <sys:String x:Key="Field.Description">描述</sys:String>
+    <sys:String x:Key="Field.Priority">優先權</sys:String>
+    <sys:String x:Key="Field.Status">狀態</sys:String>
+    <sys:String x:Key="Field.Category">分類</sys:String>
+    <sys:String x:Key="Field.DueDate">截止日</sys:String>
+    <sys:String x:Key="Field.CustomerSource">客戶來源</sys:String>
+    <sys:String x:Key="Field.Customer">客戶</sys:String>
+
+    <!-- Todo list -->
+    <sys:String x:Key="Todos.MoreFieldsTip">更多欄位（優先權、分類、客戶、來源）</sys:String>
+    <sys:String x:Key="Todos.CustomerTip">客戶名稱</sys:String>
+    <sys:String x:Key="Todos.QuickAddPlaceholder">新增待辦，按 Enter</sys:String>
+    <sys:String x:Key="Todos.SearchTip">搜尋標題、描述、客戶</sys:String>
+    <sys:String x:Key="Todos.UndoDelete">復原刪除</sys:String>
+    <sys:String x:Key="Todos.ToggleDoneTip">完成／重開</sys:String>
+    <sys:String x:Key="Todos.EditTitle">編輯待辦</sys:String>
+    <sys:String x:Key="Todos.AddTitle">新增待辦</sys:String>
+
+    <!-- Categories -->
+    <sys:String x:Key="Cls.Categories">分類</sys:String>
+    <sys:String x:Key="Cls.Sources">客戶來源</sys:String>
+    <sys:String x:Key="Cat.AddTitle">新增分類</sys:String>
+    <sys:String x:Key="Cat.EditTitle">修改分類</sys:String>
+    <sys:String x:Key="Cat.NameTip">名稱</sys:String>
+    <sys:String x:Key="Cat.ColorTip">顏色 #RRGGBB</sys:String>
+    <sys:String x:Key="Cat.ColorTitle">顏色</sys:String>
+
+    <!-- 客戶來源 -->
+    <sys:String x:Key="Src.AddTitle">新增客戶來源</sys:String>
+    <sys:String x:Key="Src.EditTitle">修改客戶來源</sys:String>
+    <sys:String x:Key="Src.NameTip">名稱</sys:String>
+    <sys:String x:Key="Cat.Brightness">明度</sys:String>
+
+    <!-- Settings -->
+    <sys:String x:Key="Settings.SectionGeneral">一般</sys:String>
+    <sys:String x:Key="Settings.LanguageTitle">顯示語言</sys:String>
+    <sys:String x:Key="Settings.LanguageDesc">選擇介面使用的語言，選了立即生效</sys:String>
+    <sys:String x:Key="Settings.LayoutTitle">待辦顯示方式</sys:String>
+    <sys:String x:Key="Settings.LayoutDesc">選擇待辦清單以卡片或表格顯示，選了立即生效</sys:String>
+    <sys:String x:Key="Layout.Cards">卡片</sys:String>
+    <sys:String x:Key="Layout.Table">表格</sys:String>
+    <sys:String x:Key="Settings.ToastSecondsTitle">提醒顯示時間</sys:String>
+    <sys:String x:Key="Settings.ToastSecondsDesc">提醒視窗自動關閉前顯示的秒數（2–60）</sys:String>
+    <sys:String x:Key="Settings.SecondsUnit">秒</sys:String>
+    <sys:String x:Key="Settings.TrayTitle">關閉視窗時縮到系統匣</sys:String>
+    <sys:String x:Key="Settings.TrayDesc">關閉主視窗後仍在背景執行；要結束請用系統匣選單的「結束」</sys:String>
+    <sys:String x:Key="Common.On">開</sys:String>
+    <sys:String x:Key="Common.Off">關</sys:String>
+    <sys:String x:Key="Settings.NotifyTitle">提醒</sys:String>
+
+    <!-- Choice lists -->
+    <sys:String x:Key="Priority.Urgent">緊急</sys:String>
+    <sys:String x:Key="Priority.High">高</sys:String>
+    <sys:String x:Key="Priority.Normal">一般</sys:String>
+    <sys:String x:Key="Priority.Low">低</sys:String>
+    <sys:String x:Key="Priority.All">全部優先權</sys:String>
+    <sys:String x:Key="View.Open">未完成</sys:String>
+    <sys:String x:Key="View.Done">已完成</sys:String>
+    <sys:String x:Key="View.All">全部</sys:String>
+    <sys:String x:Key="View.Trash">垃圾桶</sys:String>
+    <sys:String x:Key="Status.Todo">待辦</sys:String>
+    <sys:String x:Key="Status.InProgress">進行中</sys:String>
+    <sys:String x:Key="Status.Done">已完成</sys:String>
+    <sys:String x:Key="Status.Archived">已封存</sys:String>
+    <sys:String x:Key="Source.None">（無）</sys:String>
+    <sys:String x:Key="Filter.AllCategories">全部分類</sys:String>
+    <sys:String x:Key="Filter.NoCategory">未分類</sys:String>
+    <sys:String x:Key="Lang.ZhTw">繁體中文</sys:String>
+    <sys:String x:Key="Lang.En">English</sys:String>
+
+    <!-- Tray -->
+    <sys:String x:Key="Tray.Open">開啟 CatToolBox</sys:String>
+    <sys:String x:Key="Tray.Exit">結束</sys:String>
+
+    <!-- Business-rule errors (keys come from CatToolBox.Core exceptions) -->
+    <sys:String x:Key="Err.TitleBlank">標題不可空白。</sys:String>
+    <sys:String x:Key="Err.TitleTooLong">標題不可超過 {0} 個字。</sys:String>
+    <sys:String x:Key="Err.TodoNotFound">找不到這筆待辦，可能已被刪除。</sys:String>
+    <sys:String x:Key="Err.CategoryNameBlank">分類名稱不可空白。</sys:String>
+    <sys:String x:Key="Err.CategoryNameDuplicate">已有相同名稱的分類。</sys:String>
+    <sys:String x:Key="Err.ColorInvalid">顏色格式需為 #RRGGBB。</sys:String>
+    <sys:String x:Key="Err.CategoryNotFound">找不到這個分類。</sys:String>
+    <sys:String x:Key="Err.SourceNameBlank">客戶來源名稱不可空白。</sys:String>
+    <sys:String x:Key="Err.SourceNameTooLong">客戶來源名稱不可超過 {0} 個字。</sys:String>
+    <sys:String x:Key="Err.SourceNameDuplicate">已有相同名稱的客戶來源。</sys:String>
+    <sys:String x:Key="Err.SourceNotFound">找不到這個客戶來源。</sys:String>
+
+    <!-- Apify post alerts -->
+    <sys:String x:Key="Nav.Apify">貼文提醒</sys:String>
+    <sys:String x:Key="Tray.CheckNow">立即檢查貼文</sys:String>
+    <sys:String x:Key="Apify.Button.CheckNow">立即檢查</sys:String>
+    <sys:String x:Key="Apify.Button.StartPolling">開始自動檢查</sys:String>
+    <sys:String x:Key="Apify.Button.StopPolling">停止自動檢查</sys:String>
+    <sys:String x:Key="Apify.Button.ClearList">清除清單</sys:String>
+    <sys:String x:Key="Apify.Button.Open">開啟</sys:String>
+    <sys:String x:Key="Apify.Button.TestNotify">測試通知</sys:String>
+    <sys:String x:Key="Apify.Button.OpenFolder">開啟資料夾</sys:String>
+    <sys:String x:Key="Apify.Button.ResetSeen">重設看過的紀錄</sys:String>
+    <sys:String x:Key="Apify.Column.PostedAt">發文時間</sys:String>
+    <sys:String x:Key="Apify.Column.Account">帳號</sys:String>
+    <sys:String x:Key="Apify.Column.Keyword">命中</sys:String>
+    <sys:String x:Key="Apify.Column.Content">內容（雙擊開啟貼文）</sys:String>
+    <sys:String x:Key="Apify.Matches.Count">共 {0} 筆</sys:String>
+    <sys:String x:Key="Apify.Post.UnknownAccount">(未知帳號)</sys:String>
+    <sys:String x:Key="Apify.Field.Token">Apify Token</sys:String>
+    <sys:String x:Key="Apify.Field.TaskId">Task ID</sys:String>
+    <sys:String x:Key="Apify.Field.ActorId">Actor ID</sys:String>
+    <sys:String x:Key="Apify.Field.NeedKeyword">至少一個關鍵字</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionSource">貼文提醒：來源</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionMatch">貼文提醒：比對</sys:String>
+    <sys:String x:Key="Apify.Settings.TokenSet">已設定；輸入新的 Token 才會取代</sys:String>
+    <sys:String x:Key="Apify.Settings.TokenHint">Apify Console → Settings → API &amp; Integrations。以 Windows DPAPI 加密存放，只有你的帳號能解開。</sys:String>
+    <sys:String x:Key="Apify.Settings.SourceKind">來源類型</sys:String>
+    <sys:String x:Key="Apify.Settings.SourceKindHint">排程掛在 Task 上就選 Task；直接排程 Actor 就選 Actor。</sys:String>
+    <sys:String x:Key="Apify.Settings.SourceId">Task / Actor ID</sys:String>
+    <sys:String x:Key="Apify.Settings.SourceIdHint">例：AbCdEf123456 或 username~my-task</sys:String>
+    <sys:String x:Key="Apify.Settings.Interval">檢查間隔（分鐘，最少 5）</sys:String>
+    <sys:String x:Key="Apify.Settings.Runs">最近幾次執行（1–20）</sys:String>
+    <sys:String x:Key="Apify.Settings.RunsHint">用來補抓電腦關機期間的結果</sys:String>
+    <sys:String x:Key="Apify.Settings.Keywords">關鍵字</sys:String>
+    <sys:String x:Key="Apify.Settings.KeywordsHint">一行一個，不分大小寫，貼文內文命中任一個就算符合。</sys:String>
+    <sys:String x:Key="Apify.Settings.Excludes">排除字</sys:String>
+    <sys:String x:Key="Apify.Settings.ExcludesHint">命中任一個就忽略，例如：活動花絮、感謝攝影、photo by。</sys:String>
+    <sys:String x:Key="Apify.Settings.AutoStart">啟動時自動開始檢查</sys:String>
+    <sys:String x:Key="Apify.Settings.NotifyEnabled">有新符合貼文時跳通知</sys:String>
+    <sys:String x:Key="Apify.Settings.NotifyTitle">通知標題</sys:String>
+    <sys:String x:Key="Apify.Settings.NotifyBody">通知內容</sys:String>
+    <sys:String x:Key="Apify.Settings.NotifyHint">可插入 {帳號}、{關鍵字}、{內文}，留空就用預設值。一次找到多筆或初次同步時，仍是固定的彙總通知。</sys:String>
+    <sys:String x:Key="Apify.Settings.ResetHint">清掉去重紀錄。下次檢查會當成初次同步，重新比對所有貼文，但不會逐筆通知。</sys:String>
+    <sys:String x:Key="Apify.Status.Ready">就緒</sys:String>
+    <sys:String x:Key="Apify.Status.Incomplete">設定不完整：{0}</sys:String>
+    <sys:String x:Key="Apify.Status.Checking">檢查中…</sys:String>
+    <sys:String x:Key="Apify.Status.NoRuns">找不到成功的執行紀錄</sys:String>
+    <sys:String x:Key="Apify.Status.Found">找到 {0} 筆新貼文</sys:String>
+    <sys:String x:Key="Apify.Status.NoNew">沒有新的符合貼文</sys:String>
+    <sys:String x:Key="Apify.Status.ApifyError">Apify 錯誤</sys:String>
+    <sys:String x:Key="Apify.Status.NetworkError">網路錯誤</sys:String>
+    <sys:String x:Key="Apify.Status.Timeout">連線逾時</sys:String>
+    <sys:String x:Key="Apify.Status.CheckFailed">檢查失敗</sys:String>
+    <sys:String x:Key="Apify.Status.NeverChecked">尚未檢查</sys:String>
+    <sys:String x:Key="Apify.Status.LastCheck">上次檢查：{0}</sys:String>
+    <sys:String x:Key="Apify.Status.AutoOff">自動檢查：關閉</sys:String>
+    <sys:String x:Key="Apify.Status.NextCheck">下次檢查：{0}</sys:String>
+    <sys:String x:Key="Apify.Log.Startup">啟動，已有 {0} 筆符合的貼文</sys:String>
+    <sys:String x:Key="Apify.Log.CheckFailed">檢查失敗：{0}</sys:String>
+    <sys:String x:Key="Apify.Log.NoRuns">Apify 沒有回傳成功的執行紀錄（Task/Actor 是否有跑過？）</sys:String>
+    <sys:String x:Key="Apify.Log.Checked">檢查 {0} 次執行、{1} 篇貼文，新貼文 {2} 篇，符合 {3} 篇</sys:String>
+    <sys:String x:Key="Apify.Log.ApifyError">Apify 錯誤：{0}</sys:String>
+    <sys:String x:Key="Apify.Log.NetworkError">網路錯誤：{0}</sys:String>
+    <sys:String x:Key="Apify.Log.Timeout">連線逾時（60 秒）</sys:String>
+    <sys:String x:Key="Apify.Log.PollingStopped">已停止自動檢查</sys:String>
+    <sys:String x:Key="Apify.Log.PollingStarted">已開始自動檢查，每 {0} 分鐘一次</sys:String>
+    <sys:String x:Key="Apify.Log.Cleared">已清除符合清單（看過的貼文紀錄仍保留，不會重複通知）</sys:String>
+    <sys:String x:Key="Apify.Log.SeenReset">已重設看過的貼文紀錄：下次檢查視為初次同步</sys:String>
+    <sys:String x:Key="Apify.Notify.FirstSyncTitle">初次同步完成</sys:String>
+    <sys:String x:Key="Apify.Notify.FirstSyncText">找到 {0} 筆符合的貼文，已列在貼文提醒頁</sys:String>
+    <sys:String x:Key="Apify.Notify.ManyTitle">找到 {0} 筆新的符合貼文</sys:String>
+    <sys:String x:Key="Apify.Notify.ListSeparator">、</sys:String>
+    <sys:String x:Key="Apify.Notify.SampleKeyword">測試關鍵字</sys:String>
+    <sys:String x:Key="Apify.Notify.SampleCaption">這是測試通知：有一則符合關鍵字的貼文。點這則會開啟 Apify Console。</sys:String>
+    <sys:String x:Key="Apify.Error.Token">Token 無效</sys:String>
+    <sys:String x:Key="Apify.Error.Forbidden">Token 沒有權限</sys:String>
+    <sys:String x:Key="Apify.Error.NotFound">找不到這個 Task / Actor，檢查 ID 與來源類型</sys:String>
+    <sys:String x:Key="Apify.Error.TooMany">請求太頻繁</sys:String>
+    <sys:String x:Key="Apify.Error.WithDetail">{0}：{1}</sys:String>
+    <sys:String x:Key="Nav.Log">紀錄</sys:String>
+    <sys:String x:Key="Log.Button.OpenFolder">開啟紀錄資料夾</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionData">貼文提醒：資料</sys:String>
+    <sys:String x:Key="Apify.Settings.DataFolder">資料夾</sys:String>
+    <sys:String x:Key="Apify.Settings.Template">通知內容</sys:String>
+    <sys:String x:Key="Apify.Settings.TemplateDesc">貼文提醒通知的標題、內文與測試</sys:String>
+    <sys:String x:Key="Apify.Button.Reset">重置</sys:String>
+</ResourceDictionary>
