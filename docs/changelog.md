@@ -10,6 +10,12 @@
 - 移除未使用的 `HexColorConverter`（含 2 個測試）與 5 個未使用字串（`Field.TodoTitle`、`Todos.MoreFieldsTip`、`Todos.CustomerTip`、`Src.NameTip`、`Settings.SecondsUnit`）
 - 修正 `Abstractions.cs` 中放錯型別的註解
 
+## 2026-12-15 — UI 改用 AdonisUI
+
+- UI 框架由 ModernWpf 換成 **AdonisUI 1.17.1**（NuGet `AdonisUI`、`AdonisUI.ClassicTheme`）深色主題；頁面與功能不變
+- AdonisUI 沒有的控制項自己補：側邊欄（`ListBox` + `NavItem`，直接綁目前頁面）、`CommandButton`、`NumberBox`。`FaIconExtension` 不再需要，已移除
+- 分類新增／修改改為獨立的小視窗（原本是視窗內的 `ContentDialog`）；儲存進行中不能關閉
+- 待辦工具列在視窗較窄時換行（原本是收進「…」選單）
 
 ## 2026-12-15 — 更多貓
 

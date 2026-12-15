@@ -28,7 +28,7 @@ namespace CatToolBox.App.Diagnostics;
 ///   01 database + seed   02 todo lifecycle   03 a check lists one post and notifies   04 a second check finds nothing new
 ///   05 the token is stored encrypted   06 every page renders (PNG per page)   07 the log holds no token or post text
 ///   08 one font everywhere   09 language switch relabels every page, no raw keys   10 no title-bar icon / sidebar mark
-///   11 NavigationView <-> CurrentPage stay in sync   12 settings.json exists and every change is saved at once
+///   11 sidebar <-> CurrentPage stay in sync   12 settings.json exists and every change is saved at once
 ///   13 the colour wheel renders and picking a point yields the right #RRGGBB   14 nothing was logged as an error
 ///   15 a notification is on screen while the main window is hidden (tray) or minimised
 /// Result: one "PASS/FAIL TC-SMOKE-nn" line per step, then "SMOKE PASS" or "SMOKE FAIL", written to the given file;
@@ -220,12 +220,11 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         var family = node switch
         {
             FontAwesome.Sharp.IconBlock => null,   // icon font on purpose
-            System.Windows.Controls.TextBlock { Text.Length: > 0 } t => t.FontFamily,   // empty text shows nothing (e.g. the hamburger button's content slot)
+            System.Windows.Controls.TextBlock { Text.Length: > 0 } t => t.FontFamily,   // empty text shows nothing
             System.Windows.Controls.Control c => c.FontFamily,
             _ => null,
         };
-        // Icon fonts are exempt: FontAwesome, and the Segoe MDL2 / Fluent glyph fonts ModernWpf uses for chevrons, the
-        // search glyph and the built-in Settings gear.
+        // Icon fonts are exempt: FontAwesome, and the Segoe MDL2 font AdonisUI sets on the window buttons.
         var isIconFont = family is not null &&
             (family.Source.Contains("MDL2", StringComparison.OrdinalIgnoreCase) ||
              family.Source.Contains("Fluent", StringComparison.OrdinalIgnoreCase) ||
@@ -282,7 +281,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         Record(problems.Count == 0, "TC-SMOKE-09", problems.Count == 0 ? "sidebar and settings follow en <-> zh-TW, no raw keys" : string.Join("; ", problems));
         // 10: no icon in the title bar, no app mark in the sidebar.
         var appMark = HasIcon(window, FontAwesome.Sharp.IconChar.ClipboardCheck);
-        var titleBarIcon = ModernWpf.Controls.WindowTitleBar.GetIsIconVisible(window);
+        var titleBarIcon = window.IconVisibility == Visibility.Visible;
         Record(!titleBarIcon && window.Icon is null && !appMark, "TC-SMOKE-10",
             $"title-bar icon={titleBarIcon}, sidebar app mark={appMark}");
     }
@@ -312,16 +311,16 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
     }
 
     // 11 ------------------------------------------------------------------------------------------
-    // ModernWpf's NavigationView and MainViewModel.CurrentPage must agree in both directions, including the built-in Settings item.
+    // The sidebar and MainViewModel.CurrentPage must agree in both directions, and one entry is always selected.
     private async Task CheckNavigationAsync()
     {
         var window = services.GetRequiredService<MainWindow>();
         var vm = services.GetRequiredService<MainViewModel>();
         var nav = window.Nav;
-        var items = nav.MenuItems.OfType<ModernWpf.Controls.NavigationViewItem>().ToList();
+        var items = nav.Items.OfType<Controls.NavItem>().ToList();
         var problems = new List<string>();
 
-        object? ItemFor(AppPage page) => page == AppPage.Settings ? nav.SettingsItem : items.FirstOrDefault(i => i.Tag is AppPage p && p == page);
+        Controls.NavItem? ItemFor(AppPage page) => items.FirstOrDefault(i => i.Page == page);
 
         // code → UI: setting CurrentPage selects the matching item
         foreach (var page in Enum.GetValues<AppPage>())
@@ -341,9 +340,16 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
                 problems.Add($"selecting the {page} item left CurrentPage={vm.CurrentPage}");
         }
 
+        // Ctrl+click on the selected entry deselects it: the page must stay and its entry must be selected again.
+        vm.CurrentPage = AppPage.Todos;
+        nav.SelectedItem = null;
+        await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+        if (vm.CurrentPage != AppPage.Todos || !ReferenceEquals(nav.SelectedItem, ItemFor(AppPage.Todos)))
+            problems.Add($"deselecting left CurrentPage={vm.CurrentPage} and no matching entry");
+
         vm.CurrentPage = AppPage.Home;
-        Record(problems.Count == 0 && items.Count == 5, "TC-SMOKE-11",
-            problems.Count == 0 ? $"{items.Count} menu items + built-in Settings item stay in sync with CurrentPage" : string.Join("; ", problems));
+        Record(problems.Count == 0 && items.Count == Enum.GetValues<AppPage>().Length, "TC-SMOKE-11",
+            problems.Count == 0 ? $"{items.Count} sidebar entries stay in sync with CurrentPage" : string.Join("; ", problems));
     }
 
     // 12 ------------------------------------------------------------------------------------------

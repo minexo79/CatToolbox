@@ -19,10 +19,10 @@ public partial class ClassificationView : UserControl
 
     // ---- categories ----------------------------------------------------------------------------------------------
 
-    private async void OnAddCategory(object sender, RoutedEventArgs e)
+    private void OnAddCategory(object sender, RoutedEventArgs e)
     {
         var vm = Vm.Categories;
-        await ShowDialogAsync(vm, new ItemEditDialog(Tr("Cat.AddTitle"), "", vm.NewColor), async (name, color) =>
+        ShowDialog(vm, new ItemEditDialog(Tr("Cat.AddTitle"), "", vm.NewColor), async (name, color) =>
         {
             vm.NewName = name;
             vm.NewColor = color ?? vm.NewColor;
@@ -31,21 +31,21 @@ public partial class ClassificationView : UserControl
         });
     }
 
-    private async void OnEditCategory(object sender, RoutedEventArgs e) => await EditCategoryAsync();
+    private void OnEditCategory(object sender, RoutedEventArgs e) => EditCategory();
 
-    private async void OnCategoryDoubleClick(object sender, MouseButtonEventArgs e)
+    private void OnCategoryDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (HitRow(CategoryList, e))
-            await EditCategoryAsync();
+            EditCategory();
     }
 
-    private async Task EditCategoryAsync()
+    private void EditCategory()
     {
         var vm = Vm.Categories;
         if (vm.Selected is null)
             return;
 
-        await ShowDialogAsync(vm, new ItemEditDialog(Tr("Cat.EditTitle"), vm.EditName, vm.EditColor), async (name, color) =>
+        ShowDialog(vm, new ItemEditDialog(Tr("Cat.EditTitle"), vm.EditName, vm.EditColor), async (name, color) =>
         {
             vm.EditName = name;
             vm.EditColor = color ?? vm.EditColor;
@@ -56,10 +56,10 @@ public partial class ClassificationView : UserControl
 
     // ---- customer sources ----------------------------------------------------------------------------------------
 
-    private async void OnAddSource(object sender, RoutedEventArgs e)
+    private void OnAddSource(object sender, RoutedEventArgs e)
     {
         var vm = Vm.Sources;
-        await ShowDialogAsync(vm, new ItemEditDialog(Tr("Src.AddTitle"), "", null), async (name, _) =>
+        ShowDialog(vm, new ItemEditDialog(Tr("Src.AddTitle"), "", null), async (name, _) =>
         {
             vm.NewName = name;
             await vm.AddCommand.ExecuteAsync(null);
@@ -67,21 +67,21 @@ public partial class ClassificationView : UserControl
         });
     }
 
-    private async void OnEditSource(object sender, RoutedEventArgs e) => await EditSourceAsync();
+    private void OnEditSource(object sender, RoutedEventArgs e) => EditSource();
 
-    private async void OnSourceDoubleClick(object sender, MouseButtonEventArgs e)
+    private void OnSourceDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (HitRow(SourceList, e))
-            await EditSourceAsync();
+            EditSource();
     }
 
-    private async Task EditSourceAsync()
+    private void EditSource()
     {
         var vm = Vm.Sources;
         if (vm.Selected is null)
             return;
 
-        await ShowDialogAsync(vm, new ItemEditDialog(Tr("Src.EditTitle"), vm.EditName, null), async (name, _) =>
+        ShowDialog(vm, new ItemEditDialog(Tr("Src.EditTitle"), vm.EditName, null), async (name, _) =>
         {
             vm.EditName = name;
             await vm.SaveCommand.ExecuteAsync(null);
@@ -90,9 +90,9 @@ public partial class ClassificationView : UserControl
     }
 
     /// <summary>Shows the popup; its errors are shown inside it, so the page-level error line is cleared afterwards.</summary>
-    private static async Task ShowDialogAsync(ViewModelBase vm, ItemEditDialog dialog, Func<string, string?, Task<string?>> submit)
+    private static void ShowDialog(ViewModelBase vm, ItemEditDialog dialog, Func<string, string?, Task<string?>> submit)
     {
-        try { await dialog.ShowAsync(submit); }
+        try { dialog.ShowModal(submit); }
         finally { vm.ErrorMessage = null; }
     }
 

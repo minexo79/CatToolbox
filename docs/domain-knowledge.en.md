@@ -26,7 +26,10 @@
 - ImplicitUsings in WPF projects does not include `System.IO`.
 - Closing the last window ends the app, so the main window is created (hidden) at startup.
 - `FontFamily` defaults cannot be changed with `OverrideMetadata`; use a resource set on the window.
-- The `TextBlock` style in `App.xaml` also reaches text inside library controls; icon glyphs (such as the `NumberBox` arrows) need a trigger back to the icon font or they render as boxes. Smoke TC-SMOKE-08 catches this.
+- The `TextBlock` style in `App.xaml` also reaches text inside library controls; draw icons with FontAwesome's `IconBlock` (which that style does not touch) or they render as boxes. Smoke TC-SMOKE-08 catches this.
+- AdonisUI picks background colours by "layer": a card is layer 1 and needs `LayerExtension.IncreaseLayer`, so the controls on it get layer 2 colours instead of blending in. It only looks at logical children, so set it on the control itself, not on a `Border` inside a `ControlTemplate`.
+- AdonisUI has no `RepeatButton` style and does not centre cell text vertically; both need our own styles.
+- Never set `AdonisWindow.Icon` to null: 1.17.1 throws. Hide the icon with `IconVisibility`.
 - Scheduler and messenger events can arrive on a background thread; view models go through `IUiDispatcher`.
 
 ## Language

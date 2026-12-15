@@ -190,6 +190,11 @@ Each test name describes its case:
 - `Log_marks_errors_and_names_the_exception`
 - `Log_page_shows_earlier_and_new_lines_of_the_whole_app_newest_first`
 
+## AdonisUI controls
+
+- `TC_APP_NUMBER_BOX_01_Commit_takes_clamps_or_restores_the_typed_text`
+- `TC_APP_NUMBER_BOX_02_Arrows_start_from_the_typed_text_and_stop_at_the_limits`
+
 ## Smoke (`--smoke`)
 
 | ID | Check |
@@ -204,7 +209,7 @@ Each test name describes its case:
 | TC-SMOKE-08 | All text in Microsoft JhengHei, icon glyphs in an icon font |
 | TC-SMOKE-09 | zh/en switch, no raw keys |
 | TC-SMOKE-10 | No icon in title bar or sidebar |
-| TC-SMOKE-11 | 4 sidebar items + Settings stay in sync with the page |
+| TC-SMOKE-11 | 6 sidebar items (Settings included) stay in sync with the page; deselecting selects the current page again |
 | TC-SMOKE-12 | A settings change is in `settings.json` at once |
 | TC-SMOKE-13 | Colour wheel renders and picks |
 | TC-SMOKE-14 | Nothing is logged as an error |
@@ -217,3 +222,6 @@ Each test name describes its case:
 - [ ] Language switch relabels sidebar, pages and tray menu at once
 - [ ] Multiple monitors and 125/150/200 % scaling
 - [ ] "Check now" against the real Apify
+- [ ] AdonisUI window: drag the title bar, double-click to maximise, snap to edges, maximised window does not cover the task bar
+- [ ] Add / edit popup on the category page: Enter saves, Esc cancels, a duplicate name keeps it open with an error
+- [ ] Number boxes: out-of-range input, text that is not a number, the arrows

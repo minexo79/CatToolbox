@@ -1,21 +1,17 @@
 ﻿using System.ComponentModel;
-using System.Windows;
-using ModernWpf.Controls;
-using CatToolBox.App.Localization;
-using CatToolBox.App.Messages;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using AdonisUI.Controls;
 using CatToolBox.App.Services;
 using CatToolBox.App.ViewModels;
 
 namespace CatToolBox.App;
 
 /// <summary>
-/// The main window. Its only code is the glue between ModernWpf's <see cref="NavigationView"/> and
-/// <see cref="MainViewModel.CurrentPage"/> (which stays the single source of truth), plus close-to-tray:
-///   user selects a menu item or the built-in Settings item → CurrentPage changes
-///   CurrentPage changes from code (toast click, tray menu)  → the matching item becomes selected
-///   language switches → the built-in Settings item is relabelled (the library cannot follow our language itself)
+/// The main window. The sidebar (a ListBox) is bound to <see cref="MainViewModel.CurrentPage"/>, which stays the single
+/// source of truth; the only code here keeps one page selected at all times and closes to the tray.
 /// </summary>
-public partial class MainWindow : Window
+public partial class MainWindow : AdonisWindow
 {
     private readonly MainViewModel _viewModel;
     private readonly MainWindowController _controller;
@@ -23,43 +19,17 @@ public partial class MainWindow : Window
     public MainWindow(MainViewModel viewModel, MainWindowController controller)
     {
         InitializeComponent();
-        DataContext = viewModel;
         _viewModel = viewModel;
         _controller = controller;
+        DataContext = viewModel;
         controller.Attach(this);
-
-        viewModel.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(MainViewModel.CurrentPage))
-                SelectCurrentPage();
-        };
-        Translator.Instance.LanguageChanged += (_, _) => RelabelSettingsItem();
-
-        RelabelSettingsItem();
-        SelectCurrentPage();
     }
 
-    private void OnNavSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    // Ctrl+click on the selected entry would leave a ListBox with nothing selected: select the current page again.
+    private void OnNavSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        _viewModel.CurrentPage = args.IsSettingsSelected
-            ? AppPage.Settings
-            : args.SelectedItemContainer?.Tag is AppPage page ? page : _viewModel.CurrentPage;
-    }
-
-    private void SelectCurrentPage()
-    {
-        object? target = _viewModel.CurrentPage == AppPage.Settings
-            ? Nav.SettingsItem
-            : Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag is AppPage p && p == _viewModel.CurrentPage);
-
-        if (target is not null && !ReferenceEquals(Nav.SelectedItem, target))
-            Nav.SelectedItem = target;
-    }
-
-    private void RelabelSettingsItem()
-    {
-        if (Nav.SettingsItem is NavigationViewItem settings)
-            settings.Content = Translator.Instance.Get("Nav.Settings");
+        if (Nav.SelectedItem is null)
+            Nav.SetCurrentValue(Selector.SelectedValueProperty, _viewModel.CurrentPage);
     }
 
     // Closing hides to the tray when enabled; the controller decides.

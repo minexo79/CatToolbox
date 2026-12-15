@@ -1,6 +1,6 @@
 # agent.md
 
-CatToolBox: a Windows tray app in C# / .NET 10 + WPF (MVVM) with two independent tools: todos and Apify post alerts. EF Core + SQLite, ModernWpfUI, native Windows toasts, FontAwesome.
+CatToolBox: a Windows tray app in C# / .NET 10 + WPF (MVVM) with two independent tools: todos and Apify post alerts. EF Core + SQLite, AdonisUI (dark), native Windows toasts, FontAwesome.
 These rules apply to every contributor, human or AI. (This file and [VERIFY.md](VERIFY.md) are English only; the other docs are bilingual.)
 
 ## Read first
@@ -18,8 +18,9 @@ These rules apply to every contributor, human or AI. (This file and [VERIFY.md](
 
 - Business rule → `Core` with a test. Core references no WPF, EF or HTTP implementation.
 - Table or column → entity, mapping in `CatToolBoxDbContext`, `dotnet tool run dotnet-ef migrations add <Name> -p src/CatToolBox.Infrastructure -s src/CatToolBox.Infrastructure -o Persistence/Migrations`, an Infrastructure test, and the ER diagram.
-- Screen → view model, view, `DataTemplate` in `MainWindow.xaml`, `AppPage`, `NavigationViewItem`, dictionary key.
+- Screen → view model, view, `DataTemplate` in `MainWindow.xaml`, `AppPage`, `NavItem`, dictionary key.
 - Setting → the settings object, its view model, a `SettingCard` or `SettingExpander` in `SettingsView.xaml`, a test. There is no Save button: a change applies at once.
+- Look → AdonisUI styles and `adonisUi:Brushes` first, `Controls/AppStyles.xaml` for what it lacks; no fixed greys. Controls on a card need `LayerExtension.IncreaseLayer` on the card.
 - UI text → a key in both `Strings.zh-TW.xaml` and `Strings.en.xaml`; never hard-coded. Core errors carry a key, never a localised string.
 - Log → `ILogger`; it reaches both the log file and the Log page.
 

@@ -10,6 +10,12 @@ Format: date, newest first. Add an entry for every milestone or significant deci
 - Removed the unused `HexColorConverter` (and its two tests) and five unused strings (`Field.TodoTitle`, `Todos.MoreFieldsTip`, `Todos.CustomerTip`, `Src.NameTip`, `Settings.SecondsUnit`)
 - Fixed doc comments in `Abstractions.cs` that sat on the wrong type
 
+## 2026-12-15 — UI switched to AdonisUI
+
+- The UI framework is now **AdonisUI 1.17.1** (NuGet `AdonisUI`, `AdonisUI.ClassicTheme`) in its dark scheme instead of ModernWpf; pages and features are unchanged
+- Controls AdonisUI lacks are our own: the sidebar (`ListBox` + `NavItem`, bound straight to the current page), `CommandButton` and `NumberBox`. `FaIconExtension` is no longer needed and is gone
+- Add / edit on the category page is now a small window of its own (was an in-window `ContentDialog`); it cannot be closed while saving
+- The todo tool bar wraps when the window is narrow (it used to collapse into a "…" menu)
 
 ## 2026-12-15 — More cats
 

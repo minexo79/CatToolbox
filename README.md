@@ -14,7 +14,7 @@
 | 項目 | 選擇 |
 |---|---|
 | 平台 | .NET 10、WPF、MVVM（CommunityToolkit.Mvvm） |
-| UI | ModernWpfUI 1.0.0-rc.1、FontAwesome.Sharp、微軟正黑體 |
+| UI | AdonisUI 1.17.1、FontAwesome.Sharp、微軟正黑體 |
 | 通知／系統匣 | Windows 原生通知（WinRT）、Hardcodet.NotifyIcon.Wpf |
 | 資料 | EF Core + SQLite；Apify 設定與紀錄為 JSON；Token 以 DPAPI 加密 |
 | Log | Serilog（每日滾動，保留 30 天） |

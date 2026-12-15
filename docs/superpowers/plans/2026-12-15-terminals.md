@@ -6,7 +6,7 @@
 
 **Architecture:** `Core` 定義 `ITransport` 與純邏輯（斷行、HEX、過濾、ANSI、主機金鑰判斷、設定）；`Infrastructure` 實作四種傳輸與秘密／指紋儲存；`App` 的 `TransportSession` 管收發緩衝與統計，兩個 ViewModel 各自決定顯示方式。主頁跳轉沿用現有 `NavigateRequest` 訊息。
 
-**Tech Stack:** .NET 10、WPF、CommunityToolkit.Mvvm、ModernWpfUI、xUnit + NSubstitute；新增 `System.IO.Ports`、`SSH.NET`（只放 `Infrastructure`）。
+**Tech Stack:** .NET 10、WPF、CommunityToolkit.Mvvm、AdonisUI、xUnit + NSubstitute；新增 `System.IO.Ports`、`SSH.NET`（只放 `Infrastructure`）。
 
 **Spec:** [docs/superpowers/specs/2026-12-15-terminals-design.md](../specs/2026-12-15-terminals-design.md)
 
@@ -212,7 +212,7 @@
 - Create: `src/CatToolBox.App/ViewModels/Terminals/SerialMonitorViewModel.cs`、`TransportSettingsViewModel.cs`（兩頁共用的「選傳輸＋填設定」，負責讀寫 `TerminalSettings`、COM 埠重新整理）
 - Create: `src/CatToolBox.App/Views/Terminals/SerialMonitorView.xaml`（＋`.xaml.cs`）
 - Modify: `src/CatToolBox.App/Messages/AppMessages.cs`（`AppPage` 加 `SerialMonitor`、`TextConsole`，放在 `Apify` 之後、`Log` 之前）
-- Modify: `MainWindow.xaml`（兩個 `NavigationViewItem`、兩個 `DataTemplate`；圖示 `Microchip` 與 `Terminal`）、`ViewModels/MainViewModel.cs`（建構子加 `SerialMonitorViewModel`、`TextConsoleViewModel`；`CurrentViewModel` 加對應分支）、`Startup/AppHost.cs`（註冊 `TransportSession` 為每頁各一個、兩個 ViewModel、`IHostKeyPrompt`）
+- Modify: `MainWindow.xaml`（兩個 `NavItem`、兩個 `DataTemplate`；圖示 `Microchip` 與 `Terminal`）、`ViewModels/MainViewModel.cs`（建構子加 `SerialMonitorViewModel`、`TextConsoleViewModel`；`CurrentViewModel` 加對應分支）、`Startup/AppHost.cs`（註冊 `TransportSession` 為每頁各一個、兩個 ViewModel、`IHostKeyPrompt`）
 - Modify: `Localization/Strings.zh-TW.xaml`、`Strings.en.xaml`
 - Test: `tests/CatToolBox.App.Tests/Terminals/SerialMonitorViewModelTests.cs`、`TransportSettingsViewModelTests.cs`；修改 `SettingsAndMainTests.cs` 內以 `MainViewModel` 建構子為基礎的測試輔助
 
@@ -279,7 +279,7 @@
   - `OpenPage_sends_a_NavigateRequest_for_that_page`：對 `Todos`、`Apify`、`SerialMonitor`、`TextConsole` 各執行 `OpenPageCommand`，`_f.Messenger` 的接收者收到對應 `Page`。
   - `Navigate_request_changes_the_current_page`（`SettingsAndMainTests` 已有 `MainViewModel` 範例的就沿用，補上 `SerialMonitor`、`TextConsole` 兩頁，且 `CurrentViewModel` 回對應 ViewModel）。
 - [ ] **Step 2: 執行確認失敗**：`dotnet test tests/CatToolBox.App.Tests --filter "FullyQualifiedName~Home|FullyQualifiedName~SettingsAndMain"`。
-- [ ] **Step 3: 實作。** `HomeView.xaml` 把現有統計卡片的 `UniformGrid` 包進一個兩欄 `Grid`（左 `3*` 放兩張統計卡片，右 `2*` 放快速前往，兩欄間距 16）；右欄是 `UniformGrid Columns="2" Rows="2"`，每格是 `Button`（圓角底色沿用 `StatCard` 的 `SystemControlBackgroundListLowBrush`、`HorizontalContentAlignment="Stretch"`、`Margin="4"`、`Command="{Binding OpenPageCommand}"`、`CommandParameter="{x:Static msg:AppPage.X}"`、`ToolTip="{l:Tr Home.Go.XHint}"`），內容為圖示（`c:FaIcon`）加名稱（`Home.Go.X`）；補 `xmlns:msg`。不另加標題，所以 `Home.Go.Title` 不需要。Tab 可聚焦、Enter 觸發為 `Button` 預設行為。視窗最小寬 820 時文字用 `TextTrimming="CharacterEllipsis"`，不可擠壞版面（冒煙截圖確認）。
+- [ ] **Step 3: 實作。** `HomeView.xaml` 把現有統計卡片的 `UniformGrid` 包進一個兩欄 `Grid`（左 `3*` 放兩張統計卡片，右 `2*` 放快速前往，兩欄間距 16）；右欄是 `UniformGrid Columns="2" Rows="2"`，每格是 `Button`（圓角底色沿用 `StatCard` 的 AdonisUI `Brushes.Layer1BackgroundBrush`、`HorizontalContentAlignment="Stretch"`、`Margin="4"`、`Command="{Binding OpenPageCommand}"`、`CommandParameter="{x:Static msg:AppPage.X}"`、`ToolTip="{l:Tr Home.Go.XHint}"`），內容為圖示（`fa:IconBlock`）加名稱（`Home.Go.X`）；補 `xmlns:msg`。不另加標題，所以 `Home.Go.Title` 不需要。Tab 可聚焦、Enter 觸發為 `Button` 預設行為。視窗最小寬 820 時文字用 `TextTrimming="CharacterEllipsis"`，不可擠壞版面（冒煙截圖確認）。
 - [ ] **Step 4: 執行同一指令加 `dotnet build CatToolBox.slnx`**，PASS 且 0 警告。
 - [ ] **Step 5: Commit**：`feat(app): quick-launch cards on the home page`
 

@@ -190,6 +190,11 @@
 - `Log_marks_errors_and_names_the_exception`
 - `Log_page_shows_earlier_and_new_lines_of_the_whole_app_newest_first`
 
+## AdonisUI 控制項
+
+- `TC_APP_NUMBER_BOX_01_Commit_takes_clamps_or_restores_the_typed_text`
+- `TC_APP_NUMBER_BOX_02_Arrows_start_from_the_typed_text_and_stop_at_the_limits`
+
 ## Smoke（`--smoke`）
 
 | ID | 檢查 |
@@ -204,7 +209,7 @@
 | TC-SMOKE-08 | 字型皆為微軟正黑體，圖示字元用圖示字型 |
 | TC-SMOKE-09 | 中英切換，沒有未翻譯的 key |
 | TC-SMOKE-10 | 標題列與側邊欄沒有圖示 |
-| TC-SMOKE-11 | 側邊欄 4 項 + 設定與頁面雙向同步 |
+| TC-SMOKE-11 | 側邊欄 6 項（含設定）與頁面雙向同步，取消選取會自動選回目前頁面 |
 | TC-SMOKE-12 | 設定變更立即寫入 `settings.json` |
 | TC-SMOKE-13 | 色輪算繪與取色 |
 | TC-SMOKE-14 | 整個過程沒有任何錯誤紀錄 |
@@ -216,4 +221,7 @@
 - [ ] 關閉視窗縮到系統匣；系統匣「開啟／立即檢查貼文／結束」可用
 - [ ] 切換語言：側邊欄、各頁、系統匣選單立即換語言
 - [ ] 多螢幕與 125/150/200% 縮放
+- [ ] AdonisUI 視窗：拖曳標題列、雙擊最大化、貼齊邊緣、最大化時不蓋住工作列
+- [ ] 分類新增／修改視窗：Enter 儲存、Esc 取消、名稱重複時視窗不關並顯示錯誤
+- [ ] 數字框：輸入超出範圍、非數字、上下箭頭
 - [ ] 真實 Apify「立即檢查」

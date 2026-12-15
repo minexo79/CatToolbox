@@ -14,7 +14,7 @@ All data stays on your machine (`Documents\CatToolBox\`). The interface is Tradi
 | Item | Choice |
 |---|---|
 | Platform | .NET 10, WPF, MVVM (CommunityToolkit.Mvvm) |
-| UI | ModernWpfUI 1.0.0-rc.1, FontAwesome.Sharp, Microsoft JhengHei |
+| UI | AdonisUI 1.17.1, FontAwesome.Sharp, Microsoft JhengHei |
 | Notifications / tray | native Windows toast (WinRT), Hardcodet.NotifyIcon.Wpf |
 | Data | EF Core + SQLite; Apify settings and posts as JSON; token encrypted with DPAPI |
 | Log | Serilog (daily, 30 days) |

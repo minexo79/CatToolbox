@@ -1,11 +1,11 @@
 <UserControl x:Class="CatToolBox.App.Views.ClassificationView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:ui="http://schemas.modernwpf.com/2019"
+             xmlns:c="clr-namespace:CatToolBox.App.Controls"
              xmlns:l="clr-namespace:CatToolBox.App.Localization">
     <UserControl.Resources>
         <!-- Edit needs a selected row (Delete gets this from its command). -->
-        <Style x:Key="NeedsSelection" TargetType="ui:AppBarButton">
+        <Style x:Key="NeedsSelection" TargetType="c:CommandButton" BasedOn="{StaticResource {x:Type c:CommandButton}}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
                     <Setter Property="IsEnabled" Value="False"/>
@@ -24,15 +24,15 @@
 
         <!-- Categories -->
         <DockPanel Margin="0,0,8,0">
-            <ui:CommandBar DockPanel.Dock="Top" DefaultLabelPosition="Right" Background="Transparent">
-                <ui:CommandBar.Content>
-                    <TextBlock Text="{l:Tr Cls.Categories}" FontSize="16" VerticalAlignment="Center" Margin="4,12,0,0"/>
-                </ui:CommandBar.Content>
-                <ui:AppBarButton Label="{l:Tr Common.Add}" Icon="Add" Click="OnAddCategory"/>
-                <ui:AppBarButton Label="{l:Tr Common.Edit}" Icon="Edit" Click="OnEditCategory"
-                                 Tag="{Binding Categories.Selected}" Style="{StaticResource NeedsSelection}"/>
-                <ui:AppBarButton Label="{l:Tr Common.Delete}" Icon="Delete" Command="{Binding Categories.DeleteCommand}"/>
-            </ui:CommandBar>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <c:CommandButton Label="{l:Tr Common.Add}" Icon="Plus" Click="OnAddCategory"/>
+                    <c:CommandButton Label="{l:Tr Common.Edit}" Icon="Pen" Click="OnEditCategory"
+                                     Tag="{Binding Categories.Selected}" Style="{StaticResource NeedsSelection}"/>
+                    <c:CommandButton Label="{l:Tr Common.Delete}" Icon="Trash" Command="{Binding Categories.DeleteCommand}"/>
+                </StackPanel>
+                <TextBlock Text="{l:Tr Cls.Categories}" FontSize="16" VerticalAlignment="Center" Margin="4,0,0,0"/>
+            </DockPanel>
             <ListBox x:Name="CategoryList" ItemsSource="{Binding Categories.Catalog.Items}" SelectedItem="{Binding Categories.Selected}"
                      MouseDoubleClick="OnCategoryDoubleClick">
                 <ListBox.ItemTemplate>
@@ -48,15 +48,15 @@
 
         <!-- Customer sources -->
         <DockPanel Grid.Column="1" Margin="8,0,0,0">
-            <ui:CommandBar DockPanel.Dock="Top" DefaultLabelPosition="Right" Background="Transparent">
-                <ui:CommandBar.Content>
-                    <TextBlock Text="{l:Tr Cls.Sources}" FontSize="16" VerticalAlignment="Center" Margin="4,12,0,0"/>
-                </ui:CommandBar.Content>
-                <ui:AppBarButton Label="{l:Tr Common.Add}" Icon="Add" Click="OnAddSource"/>
-                <ui:AppBarButton Label="{l:Tr Common.Edit}" Icon="Edit" Click="OnEditSource"
-                                 Tag="{Binding Sources.Selected}" Style="{StaticResource NeedsSelection}"/>
-                <ui:AppBarButton Label="{l:Tr Common.Delete}" Icon="Delete" Command="{Binding Sources.DeleteCommand}"/>
-            </ui:CommandBar>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <c:CommandButton Label="{l:Tr Common.Add}" Icon="Plus" Click="OnAddSource"/>
+                    <c:CommandButton Label="{l:Tr Common.Edit}" Icon="Pen" Click="OnEditSource"
+                                     Tag="{Binding Sources.Selected}" Style="{StaticResource NeedsSelection}"/>
+                    <c:CommandButton Label="{l:Tr Common.Delete}" Icon="Trash" Command="{Binding Sources.DeleteCommand}"/>
+                </StackPanel>
+                <TextBlock Text="{l:Tr Cls.Sources}" FontSize="16" VerticalAlignment="Center" Margin="4,0,0,0"/>
+            </DockPanel>
             <ListBox x:Name="SourceList" ItemsSource="{Binding Sources.Catalog.Items}" SelectedItem="{Binding Sources.Selected}"
                      MouseDoubleClick="OnSourceDoubleClick">
                 <ListBox.ItemTemplate>

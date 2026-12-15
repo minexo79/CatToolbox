@@ -10,6 +10,7 @@
     <sys:String x:Key="Nav.Todos">Todos</sys:String>
     <sys:String x:Key="Nav.Categories">Categories &amp; sources</sys:String>
     <sys:String x:Key="Nav.Settings">Settings</sys:String>
+    <sys:String x:Key="Nav.TogglePane">Open or close the sidebar</sys:String>
 
     <!-- Common buttons -->
     <sys:String x:Key="Common.Add">Add</sys:String>

@@ -10,6 +10,7 @@
     <sys:String x:Key="Nav.Todos">待辦</sys:String>
     <sys:String x:Key="Nav.Categories">分類與客戶來源</sys:String>
     <sys:String x:Key="Nav.Settings">設定</sys:String>
+    <sys:String x:Key="Nav.TogglePane">展開／收合側邊欄</sys:String>
 
     <!-- Common buttons -->
     <sys:String x:Key="Common.Add">新增</sys:String>

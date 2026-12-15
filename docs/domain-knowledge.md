@@ -26,7 +26,10 @@
 - WPF 專案的 ImplicitUsings 不含 `System.IO`。
 - 關閉最後一個視窗會結束程式，所以啟動時先建立（不顯示）主視窗。
 - 不能用 `OverrideMetadata` 改 `FontFamily` 預設值；用資源加在視窗上設定。
-- `App.xaml` 的 `TextBlock` 樣式會套到函式庫控制項內部的文字；圖示字元（如 `NumberBox` 上下箭頭）要在樣式的 Trigger 換回圖示字型，否則顯示成方框。smoke TC-SMOKE-08 會抓。
+- `App.xaml` 的 `TextBlock` 樣式會套到函式庫控制項內部的文字，圖示字元一律用 FontAwesome 的 `IconBlock`（不受該樣式影響），否則顯示成方框。smoke TC-SMOKE-08 會抓。
+- AdonisUI 用「層」決定底色：卡片是第 1 層，卡片要設 `LayerExtension.IncreaseLayer`，上面的控制項才會用第 2 層的顏色，不會和卡片融在一起。它只看邏輯樹的子元素，所以要設在控制項本身，不能設在 `ControlTemplate` 裡的 `Border`。
+- AdonisUI 沒有 `RepeatButton` 樣式，儲存格也不會垂直置中，要自己補。
+- 不要把 `AdonisWindow.Icon` 設成 null：1.17.1 會丟例外。隱藏圖示用 `IconVisibility`。
 - `IMessenger`／排程事件可能在背景執行緒，ViewModel 一律經 `IUiDispatcher` 更新。
 
 ## 語系
