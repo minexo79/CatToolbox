@@ -38,7 +38,7 @@
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
     </UserControl.Resources>
-    <Grid Margin="16">
+    <Grid Margin="32,20,32,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -48,6 +48,9 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
+
+        <!-- Page title, same as the other pages. -->
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{l:Tr Nav.Todos}" FontSize="28" FontWeight="SemiBold"/>
 
         <!-- Tool bar: ModernWpf's built-in CommandBar. Search and the three filters sit in its content area, the commands on its right. -->
         <ui:CommandBar Grid.Row="1" Grid.Column="0" Margin="0,8,0,4" DefaultLabelPosition="Right" Background="Transparent">
@@ -380,7 +383,6 @@
                                       SelectedValue="{Binding CustomerSourceId}" Margin="0,2,0,8" HorizontalAlignment="Stretch"/>
                             <TextBlock Text="{l:Tr Field.Customer}"/>
                             <TextBox Text="{Binding CustomerName, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
-                            <TextBlock Text="{Binding ErrorMessage}" Foreground="#E5534B" TextWrapping="Wrap" Margin="0,0,0,8"/>
                         </StackPanel>
         </ScrollViewer>
 
@@ -413,7 +415,6 @@
                           SelectedValue="{Binding CustomerSourceId}" Margin="0,2,0,8"/>
                 <TextBlock Text="{l:Tr Field.Customer}"/>
                 <TextBox Text="{Binding CustomerName, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="#E5534B" TextWrapping="Wrap" Margin="0,0,0,8"/>
             </StackPanel>
         </ScrollViewer>
     </Grid>

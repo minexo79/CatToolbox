@@ -204,6 +204,8 @@
     <sys:String x:Key="Apify.Button.Reset">重置</sys:String>
 
     <!-- Home -->
+    <sys:String x:Key="Status.Todos">{0} 筆待辦</sys:String>
+    <sys:String x:Key="Status.Categories">{0} 個分類、{1} 個客戶來源</sys:String>
     <sys:String x:Key="Home.Title">首頁</sys:String>
     <sys:String x:Key="Home.OpenTodos">待辦事項</sys:String>
     <sys:String x:Key="Home.Alerts">Catch 到的通知</sys:String>

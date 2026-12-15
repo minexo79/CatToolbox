@@ -1,0 +1,87 @@
+using System.ComponentModel;
+using System.Reflection;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CatToolBox.App.Localization;
+using CatToolBox.App.Messages;
+using CatToolBox.App.ViewModels.Apify;
+
+namespace CatToolBox.App.ViewModels;
+
+/// <summary>
+/// The window's bottom status bar: the message on the left (the current page's error, else the Apify status),
+/// the Apify last / next check and match count in the middle, the app version on the right.
+/// Pages no longer show these themselves; this only reads from them.
+/// </summary>
+public sealed class StatusBarViewModel : ObservableObject
+{
+    private readonly MatchesViewModel _alerts;
+    private readonly TodoListViewModel _todos;
+    private readonly CategoriesViewModel _categories;
+    private readonly CustomerSourcesViewModel _sources;
+    private AppPage _page = AppPage.Home;
+
+    public StatusBarViewModel(MatchesViewModel alerts, TodoListViewModel todos, CategoriesViewModel categories, CustomerSourcesViewModel sources)
+    {
+        _alerts = alerts;
+        _todos = todos;
+        _categories = categories;
+        _sources = sources;
+
+        foreach (var source in new INotifyPropertyChanged[] { alerts, todos, todos.QuickAdd, todos.Editor, categories, sources })
+            source.PropertyChanged += (_, _) => Refresh();
+        todos.Items.CollectionChanged += (_, _) => Refresh();
+        categories.Catalog.Items.CollectionChanged += (_, _) => Refresh();
+        sources.Catalog.Items.CollectionChanged += (_, _) => Refresh();
+        Translator.Instance.LanguageChanged += (_, _) => OnPropertyChanged(string.Empty);
+    }
+
+    /// <summary>Called when the page changes: errors belong to the page they happened on.</summary>
+    public void SetPage(AppPage page)
+    {
+        _page = page;
+        Refresh();
+    }
+
+    private string? PageError => _page switch
+    {
+        AppPage.Todos => First(_todos.ErrorMessage, _todos.QuickAdd.ErrorMessage, _todos.Editor.ErrorMessage),
+        AppPage.Categories => First(_categories.ErrorMessage, _sources.ErrorMessage),
+        _ => null,
+    };
+
+    /// <summary>The message follows the page: its error first, else a line about what the page shows.</summary>
+    public string Message => PageError ?? _page switch
+    {
+        AppPage.Apify => _alerts.StatusText,
+        AppPage.Todos => Translator.Instance.Get("Status.Todos", _todos.Items.Count),
+        AppPage.Categories => Translator.Instance.Get("Status.Categories", _categories.Catalog.Items.Count, _sources.Catalog.Items.Count),
+        _ => Translator.Instance.Get("Apify.Status.Ready"),
+    };
+    public bool IsError => PageError is not null;
+    public string LastCheckText => _alerts.LastCheckText;
+    public string NextCheckText => _alerts.NextCheckText;
+    public string CountText => _alerts.CountText;
+
+    /// <summary>"v0.1.1" (the build's commit hash after the "+" is left out).</summary>
+    public string VersionText => "v" + ShortVersion;
+
+    public string VersionTip => Full;
+
+    private static readonly string Full =
+        Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+        ?? Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)
+        ?? "?";
+
+    private static string ShortVersion => Full.Split('+')[0];
+
+    private static string? First(params string?[] messages) => messages.FirstOrDefault(m => !string.IsNullOrEmpty(m));
+
+    private void Refresh()
+    {
+        OnPropertyChanged(nameof(Message));
+        OnPropertyChanged(nameof(IsError));
+        OnPropertyChanged(nameof(LastCheckText));
+        OnPropertyChanged(nameof(NextCheckText));
+        OnPropertyChanged(nameof(CountText));
+    }
+}

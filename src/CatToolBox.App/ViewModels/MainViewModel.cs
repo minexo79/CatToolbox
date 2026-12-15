@@ -27,6 +27,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         SettingsPage = new SettingsPageViewModel(settings, alertSettings);
         Alerts = alerts;
         Log = log;
+        StatusBar = new StatusBarViewModel(alerts, todos, categories, sources);
         _catalog = catalog;
         _sourceCatalog = sourceCatalog;
         _ui = ui;
@@ -42,6 +43,9 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public SettingsPageViewModel SettingsPage { get; }
     public MatchesViewModel Alerts { get; }
     public LogViewModel Log { get; }
+    public StatusBarViewModel StatusBar { get; }
+
+    partial void OnCurrentPageChanged(AppPage value) => StatusBar.SetPage(value);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentViewModel))]

@@ -204,6 +204,8 @@
     <sys:String x:Key="Apify.Button.Reset">Reset</sys:String>
 
     <!-- Home -->
+    <sys:String x:Key="Status.Todos">{0} to-do item(s)</sys:String>
+    <sys:String x:Key="Status.Categories">{0} categories, {1} customer sources</sys:String>
     <sys:String x:Key="Home.Title">Home</sys:String>
     <sys:String x:Key="Home.OpenTodos">Open todos</sys:String>
     <sys:String x:Key="Home.Alerts">Caught alerts</sys:String>

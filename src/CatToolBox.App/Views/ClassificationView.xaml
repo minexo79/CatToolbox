@@ -14,7 +14,9 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="16">
+    <DockPanel Margin="32,20,32,24">
+        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Categories}" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,8"/>
+        <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
@@ -31,7 +33,6 @@
                                  Tag="{Binding Categories.Selected}" Style="{StaticResource NeedsSelection}"/>
                 <ui:AppBarButton Label="{l:Tr Common.Delete}" Icon="Delete" Command="{Binding Categories.DeleteCommand}"/>
             </ui:CommandBar>
-            <TextBlock DockPanel.Dock="Top" Text="{Binding Categories.ErrorMessage}" Foreground="#E5534B" TextWrapping="Wrap" Margin="4,0,0,4"/>
             <ListBox x:Name="CategoryList" ItemsSource="{Binding Categories.Catalog.Items}" SelectedItem="{Binding Categories.Selected}"
                      MouseDoubleClick="OnCategoryDoubleClick">
                 <ListBox.ItemTemplate>
@@ -56,7 +57,6 @@
                                  Tag="{Binding Sources.Selected}" Style="{StaticResource NeedsSelection}"/>
                 <ui:AppBarButton Label="{l:Tr Common.Delete}" Icon="Delete" Command="{Binding Sources.DeleteCommand}"/>
             </ui:CommandBar>
-            <TextBlock DockPanel.Dock="Top" Text="{Binding Sources.ErrorMessage}" Foreground="#E5534B" TextWrapping="Wrap" Margin="4,0,0,4"/>
             <ListBox x:Name="SourceList" ItemsSource="{Binding Sources.Catalog.Items}" SelectedItem="{Binding Sources.Selected}"
                      MouseDoubleClick="OnSourceDoubleClick">
                 <ListBox.ItemTemplate>
@@ -66,5 +66,6 @@
                 </ListBox.ItemTemplate>
             </ListBox>
         </DockPanel>
-    </Grid>
+        </Grid>
+    </DockPanel>
 </UserControl>

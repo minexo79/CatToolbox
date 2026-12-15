@@ -25,6 +25,34 @@
     </Window.Resources>
 
     <!-- ModernWpf's built-in navigation: the pages on top, its own Settings item at the bottom. -->
+    <DockPanel>
+    <!-- Status bar: message (errors in red), Apify checks and count, app version. -->
+    <Border DockPanel.Dock="Bottom" Padding="12,4" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+            DataContext="{Binding StatusBar}">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"/>
+                <Style.Triggers>
+                    <!-- An error turns the whole bar red. -->
+                    <DataTrigger Binding="{Binding IsError}" Value="True">
+                        <Setter Property="Background" Value="#C62828"/>
+                        <Setter Property="TextElement.Foreground" Value="White"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding VersionText}" ToolTip="{Binding VersionTip}" FontSize="12" Opacity="0.7" Margin="16,0,0,0"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" TextElement.FontSize="12" Opacity="0.7">
+                <TextBlock Text="{Binding LastCheckText}" Margin="16,0,0,0"/>
+                <TextBlock Text="{Binding NextCheckText}" Margin="16,0,0,0"/>
+                <TextBlock Text="{Binding CountText}" Margin="16,0,0,0"/>
+            </StackPanel>
+            <TextBlock Text="{Binding Message}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+    </Border>
+
     <ui:NavigationView x:Name="Nav" PaneDisplayMode="Left" OpenPaneLength="220"
                        IsBackButtonVisible="Collapsed" IsSettingsVisible="True" IsPaneOpen="False"
                        SelectionChanged="OnNavSelectionChanged">
@@ -39,5 +67,6 @@
 
         <ContentControl Content="{Binding CurrentViewModel}"/>
     </ui:NavigationView>
+    </DockPanel>
 </Window>
 
