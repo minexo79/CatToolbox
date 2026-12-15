@@ -110,6 +110,10 @@ public static class AppHost
         s.AddSingleton<SerialMonitorViewModel>(sp => new SerialMonitorViewModel(
             NewSession(sp), sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ISerialPortCatalog>(), sp.GetRequiredService<IUiDispatcher>()));
 
+        s.AddSingleton<TextConsoleViewModel>(sp => new TextConsoleViewModel(
+            NewSession(sp), sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ISerialPortCatalog>(),
+            sp.GetRequiredService<ISshSecretStore>(), sp.GetRequiredService<IUiDispatcher>()));
+
         s.AddSingleton<HomeViewModel>();
         s.AddSingleton<MainViewModel>();
 

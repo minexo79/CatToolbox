@@ -40,4 +40,6 @@ public sealed class TerminalHarness
     public TransportSession NewSession() => new(Factory, Ui, Clock, NullLogger<TransportSession>.Instance);
 
     public SerialMonitorViewModel NewMonitor() => new(NewSession(), Settings, Ports, Ui);
+
+    public TextConsoleViewModel NewConsole(ISshSecretStore secrets) => new(NewSession(), Settings, Ports, secrets, Ui);
 }

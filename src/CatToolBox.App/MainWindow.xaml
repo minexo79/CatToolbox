@@ -28,6 +28,7 @@
         <DataTemplate DataType="{x:Type riserbotVm:RiserbotViewModel}"><riserbotViews:RiserbotView/></DataTemplate>
         <DataTemplate DataType="{x:Type riserbotVm:LauncherViewModel}"><riserbotViews:LauncherView/></DataTemplate>
         <DataTemplate DataType="{x:Type terminalVm:SerialMonitorViewModel}"><terminalViews:SerialMonitorView/></DataTemplate>
+        <DataTemplate DataType="{x:Type terminalVm:TextConsoleViewModel}"><terminalViews:TextConsoleView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:LogViewModel}"><views:LogView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:AboutViewModel}"><views:AboutView/></DataTemplate>
         <DataTemplate DataType="{x:Type apifyVm:MatchesViewModel}"><apifyViews:MatchesView/></DataTemplate>
@@ -93,6 +94,7 @@
                 <c:NavItem Page="Riserbot" Icon="Robot" Content="{l:Tr Nav.Riserbot}"/>
                 <c:NavItem Page="Launcher" Icon="Rocket" IsChild="True" Content="{l:Tr Nav.Launcher}"/>
                 <c:NavItem Page="SerialMonitor" Icon="Microchip" Content="{l:Tr Nav.SerialMonitor}"/>
+                <c:NavItem Page="TextConsole" Icon="Terminal" Content="{l:Tr Nav.TextConsole}"/>
                 <!-- Bottom-docked items stack upwards: About lowest, then Settings, then Log. -->
                 <c:NavItem Page="About" Icon="CircleInfo" Content="{l:Tr Nav.About}" DockPanel.Dock="Bottom"/>
                 <c:NavItem Page="Settings" Icon="Gear" Content="{l:Tr Nav.Settings}" DockPanel.Dock="Bottom"/>

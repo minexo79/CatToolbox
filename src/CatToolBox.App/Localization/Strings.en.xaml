@@ -337,4 +337,12 @@
     <sys:String x:Key="Terminal.Error.KeyFileInvalid">The key file cannot be read or needs another passphrase.</sys:String>
     <sys:String x:Key="Terminal.HostKey.Title">Trust this host?</sys:String>
     <sys:String x:Key="Terminal.HostKey.Message">First connection to {0}:{1}.&#10;&#10;Host key fingerprint:&#10;{2}&#10;&#10;Trust it and continue?</sys:String>
+    <sys:String x:Key="Nav.TextConsole">Text console</sys:String>
+    <sys:String x:Key="Terminal.Console.InputWatermark">Type a command, Enter to send</sys:String>
+    <sys:String x:Key="Terminal.Console.CtrlC">Ctrl+C</sys:String>
+    <sys:String x:Key="Terminal.Console.CtrlCTip">Send Ctrl+C (0x03) to interrupt the running command</sys:String>
+    <sys:String x:Key="Terminal.Ssh.Password">Password</sys:String>
+    <sys:String x:Key="Terminal.Ssh.Passphrase">Key passphrase</sys:String>
+    <sys:String x:Key="Terminal.Ssh.Remember">Remember password</sys:String>
+    <sys:String x:Key="Terminal.Ssh.RememberTip">Kept encrypted, readable only by this Windows account. Off by default.</sys:String>
 </ResourceDictionary>

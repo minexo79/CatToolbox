@@ -19,7 +19,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         HomeViewModel home, TodoListViewModel todos, CategoriesViewModel categories, CustomerSourcesViewModel sources,
         SettingsViewModel settings,
         MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotViewModel riserbot, LauncherViewModel launcher,
-        RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, LogViewModel log, CategoryCatalog catalog, CustomerSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
+        RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, CustomerSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
     {
         Home = home;
         Todos = todos;
@@ -32,10 +32,11 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         Launcher = launcher;
         Alerts = alerts;
         SerialMonitor = serialMonitor;
+        TextConsole = textConsole;
         Log = log;
         About = new AboutViewModel();
         StatusBar = new StatusBarViewModel(alerts, todos, categories, sources,
-            new Dictionary<AppPage, IPageStatus> { [AppPage.SerialMonitor] = serialMonitor });
+            new Dictionary<AppPage, IPageStatus> { [AppPage.SerialMonitor] = serialMonitor, [AppPage.TextConsole] = textConsole });
         _catalog = catalog;
         _sourceCatalog = sourceCatalog;
         _ui = ui;
@@ -53,6 +54,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public RiserbotViewModel Riserbot { get; }
     public LauncherViewModel Launcher { get; }
     public SerialMonitorViewModel SerialMonitor { get; }
+    public TextConsoleViewModel TextConsole { get; }
     public LogViewModel Log { get; }
     public AboutViewModel About { get; }
     public StatusBarViewModel StatusBar { get; }
@@ -72,6 +74,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         AppPage.Riserbot => Riserbot,
         AppPage.Launcher => Launcher,
         AppPage.SerialMonitor => SerialMonitor,
+        AppPage.TextConsole => TextConsole,
         AppPage.Log => Log,
         AppPage.About => About,
         _ => Home,

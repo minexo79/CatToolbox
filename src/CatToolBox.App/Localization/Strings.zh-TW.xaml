@@ -337,4 +337,12 @@
     <sys:String x:Key="Terminal.Error.KeyFileInvalid">無法讀取金鑰檔，或密語不正確。</sys:String>
     <sys:String x:Key="Terminal.HostKey.Title">要信任這台主機嗎？</sys:String>
     <sys:String x:Key="Terminal.HostKey.Message">第一次連線到 {0}:{1}。&#10;&#10;主機金鑰指紋：&#10;{2}&#10;&#10;要信任並繼續嗎？</sys:String>
+    <sys:String x:Key="Nav.TextConsole">文字主控台</sys:String>
+    <sys:String x:Key="Terminal.Console.InputWatermark">輸入指令，按 Enter 送出</sys:String>
+    <sys:String x:Key="Terminal.Console.CtrlC">Ctrl+C</sys:String>
+    <sys:String x:Key="Terminal.Console.CtrlCTip">送出 Ctrl+C（0x03）中斷執行中的指令</sys:String>
+    <sys:String x:Key="Terminal.Ssh.Password">密碼</sys:String>
+    <sys:String x:Key="Terminal.Ssh.Passphrase">金鑰密語</sys:String>
+    <sys:String x:Key="Terminal.Ssh.Remember">記住密碼</sys:String>
+    <sys:String x:Key="Terminal.Ssh.RememberTip">加密保存，只有這個 Windows 帳號讀得回來。預設關閉。</sys:String>
 </ResourceDictionary>

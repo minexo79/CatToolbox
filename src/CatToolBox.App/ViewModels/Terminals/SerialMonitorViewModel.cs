@@ -85,18 +85,9 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
         set => Edit(t => t with { NewLine = value });
     }
 
-    public string StatusText
-    {
-        get
-        {
-            var translator = Translator.Instance;
-            var state = translator.Get($"Terminal.Status.{Session.State}");
-            var text = Session.ErrorKey is { } key ? $"{state} — {translator.Get(key)}" : state;
-            return $"{text}    {translator.Get("Terminal.Status.Bytes", Session.RxBytes, Session.TxBytes)}";
-        }
-    }
+    public string StatusText => TerminalStatus.Text(Session);
 
-    public bool HasError => Session.ErrorKey is not null && Session.State == TransportState.Failed;
+    public bool HasError => TerminalStatus.HasError(Session);
 
     private bool CanConnect() => Session.State is TransportState.Disconnected or TransportState.Failed;
 

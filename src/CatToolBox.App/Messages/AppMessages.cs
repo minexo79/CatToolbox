@@ -15,6 +15,7 @@ public enum AppPage
     Riserbot,
     Launcher,
     SerialMonitor,
+    TextConsole,
     Log,
     Settings,
     About,
