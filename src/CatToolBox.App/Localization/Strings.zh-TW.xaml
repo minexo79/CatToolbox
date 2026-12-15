@@ -220,7 +220,7 @@
     <sys:String x:Key="Riserbot.State.Disabled">未啟用</sys:String>
     <sys:String x:Key="Riserbot.State.Connecting">連線中…</sys:String>
     <sys:String x:Key="Riserbot.State.Online">已連線</sys:String>
-    <sys:String x:Key="Riserbot.State.Unreachable">連不上，重試中</sys:String>
+    <sys:String x:Key="Riserbot.State.Unreachable">重新連線中</sys:String>
     <sys:String x:Key="Riserbot.State.AuthFailed">被拒絕：Token 不正確</sys:String>
     <sys:String x:Key="Riserbot.State.ProtoMismatch">被拒絕：協定版本不符</sys:String>
     <sys:String x:Key="Riserbot.State.Rejected">被 Pi 拒絕</sys:String>
@@ -297,6 +297,10 @@
     <sys:String x:Key="Terminal.Field.Port">COM 埠</sys:String>
     <sys:String x:Key="Terminal.Field.Baud">鮑率</sys:String>
     <sys:String x:Key="Terminal.Field.DataBits">資料位元</sys:String>
+    <sys:String x:Key="Terminal.Field.Parity">同位檢查</sys:String>
+    <sys:String x:Key="Terminal.Field.StopBits">停止位元</sys:String>
+    <sys:String x:Key="Terminal.Field.Flow">流量控制</sys:String>
+    <sys:String x:Key="Terminal.Button.MoreSerial">更多序列埠設定（資料位元、同位檢查、停止位元、流量控制）</sys:String>
     <sys:String x:Key="Terminal.Field.Host">主機</sys:String>
     <sys:String x:Key="Terminal.Field.TcpPort">埠</sys:String>
     <sys:String x:Key="Terminal.Field.LocalPort">本機埠</sys:String>

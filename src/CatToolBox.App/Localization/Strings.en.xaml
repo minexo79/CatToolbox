@@ -297,6 +297,10 @@
     <sys:String x:Key="Terminal.Field.Port">COM port</sys:String>
     <sys:String x:Key="Terminal.Field.Baud">Baud rate</sys:String>
     <sys:String x:Key="Terminal.Field.DataBits">Data bits</sys:String>
+    <sys:String x:Key="Terminal.Field.Parity">Parity</sys:String>
+    <sys:String x:Key="Terminal.Field.StopBits">Stop bits</sys:String>
+    <sys:String x:Key="Terminal.Field.Flow">Flow control</sys:String>
+    <sys:String x:Key="Terminal.Button.MoreSerial">More serial settings (data bits, parity, stop bits, flow control)</sys:String>
     <sys:String x:Key="Terminal.Field.Host">Host</sys:String>
     <sys:String x:Key="Terminal.Field.TcpPort">Port</sys:String>
     <sys:String x:Key="Terminal.Field.LocalPort">Local port</sys:String>
