@@ -60,19 +60,20 @@
             <Setter Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}"/>
         </Style>
 
-        <!-- A quick-launch card: the same rounded surface as the stat cards, icon over name; it lightens a little under the mouse. -->
+        <!-- A quick-launch card, the same look as the cards on the Quick launch page: name on top, the icon faint in the corner, lighter under the mouse. -->
         <Style x:Key="GoCard" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Focusable" Value="False"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Card" Style="{StaticResource StatCard}" Background="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="Card" ClipToBounds="True" MinHeight="84" Padding="14,10" CornerRadius="8"
+                                Background="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}">
+                            <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer2BackgroundBrush}}"/>
+                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1HighlightBrush}}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -135,17 +136,19 @@
                 <UniformGrid Grid.Column="2" Columns="2">
                     <Button Style="{StaticResource GoCard}" Margin="0,0,8,0" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.SerialMonitor}"
                             ToolTip="{l:Tr Home.Go.SerialMonitorHint}">
-                        <StackPanel VerticalAlignment="Center">
-                            <fa:IconBlock Icon="Microchip" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                            <TextBlock Text="{l:Tr Home.Go.SerialMonitor}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
+                        <Grid TextElement.Foreground="White">
+                            <fa:IconBlock Icon="Microchip" FontSize="54" Opacity="0.14" Foreground="White"
+                                          HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-6,-8" IsHitTestVisible="False"/>
+                            <TextBlock Text="{l:Tr Home.Go.SerialMonitor}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Top"/>
+                        </Grid>
                     </Button>
                     <Button Style="{StaticResource GoCard}" Margin="8,0,0,0" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.TextConsole}"
                             ToolTip="{l:Tr Home.Go.TextConsoleHint}">
-                        <StackPanel VerticalAlignment="Center">
-                            <fa:IconBlock Icon="Terminal" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                            <TextBlock Text="{l:Tr Home.Go.TextConsole}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
+                        <Grid TextElement.Foreground="White">
+                            <fa:IconBlock Icon="Terminal" FontSize="54" Opacity="0.14" Foreground="White"
+                                          HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-6,-8" IsHitTestVisible="False"/>
+                            <TextBlock Text="{l:Tr Home.Go.TextConsole}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Top"/>
+                        </Grid>
                     </Button>
                 </UniformGrid>
             </Grid>
