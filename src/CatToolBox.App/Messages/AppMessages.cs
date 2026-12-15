@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CatToolBox.App.Localization;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Enums;
+using CatToolBox.Core.Terminals;
 
 namespace CatToolBox.App.Messages;
 
@@ -13,6 +14,7 @@ public enum AppPage
     Apify,
     Riserbot,
     Launcher,
+    SerialMonitor,
     Log,
     Settings,
     About,
@@ -101,6 +103,57 @@ public static class Choices
         new(TodoLayout.Table, "Layout.Table"),
     ];
 
+    /// <summary>Transports the serial monitor offers (SSH is a console-only transport).</summary>
+    public static IReadOnlyList<Option<TransportKind>> MonitorKinds { get; } =
+    [
+        new(TransportKind.Serial, "Terminal.Kind.Serial"),
+        new(TransportKind.Tcp, "Terminal.Kind.Tcp"),
+        new(TransportKind.Udp, "Terminal.Kind.Udp"),
+    ];
+
+    public static IReadOnlyList<Option<TransportKind>> ConsoleKinds { get; } =
+    [
+        .. MonitorKinds.Select(o => new Option<TransportKind>(o.Value, o.NameKey)),
+        new(TransportKind.Ssh, "Terminal.Kind.Ssh"),
+    ];
+
+    public static IReadOnlyList<Option<NewLineMode>> NewLines { get; } =
+    [
+        new(NewLineMode.None, "Terminal.NewLine.None"),
+        new(NewLineMode.Cr, "Terminal.NewLine.Cr"),
+        new(NewLineMode.Lf, "Terminal.NewLine.Lf"),
+        new(NewLineMode.CrLf, "Terminal.NewLine.CrLf"),
+    ];
+
+    public static IReadOnlyList<Option<SerialParity>> Parities { get; } =
+    [
+        new(SerialParity.None, "Terminal.Parity.None"),
+        new(SerialParity.Odd, "Terminal.Parity.Odd"),
+        new(SerialParity.Even, "Terminal.Parity.Even"),
+        new(SerialParity.Mark, "Terminal.Parity.Mark"),
+        new(SerialParity.Space, "Terminal.Parity.Space"),
+    ];
+
+    public static IReadOnlyList<Option<SerialStopBits>> StopBitChoices { get; } =
+    [
+        new(SerialStopBits.One, "Terminal.StopBits.One"),
+        new(SerialStopBits.OnePointFive, "Terminal.StopBits.OnePointFive"),
+        new(SerialStopBits.Two, "Terminal.StopBits.Two"),
+    ];
+
+    public static IReadOnlyList<Option<SerialFlow>> FlowControls { get; } =
+    [
+        new(SerialFlow.None, "Terminal.Flow.None"),
+        new(SerialFlow.XOnXOff, "Terminal.Flow.XOnXOff"),
+        new(SerialFlow.RtsCts, "Terminal.Flow.RtsCts"),
+    ];
+
+    public static IReadOnlyList<Option<SshAuth>> SshAuths { get; } =
+    [
+        new(SshAuth.Password, "Terminal.SshAuth.Password"),
+        new(SshAuth.KeyFile, "Terminal.SshAuth.KeyFile"),
+    ];
+
     public static string Name(Priority priority) => Translator.Instance.Get($"Priority.{priority}");
 
     /// <summary>Every dictionary key this class can ask for (a test checks that each one is translated).</summary>
@@ -111,5 +164,11 @@ public static class Choices
         .Concat(Languages.Select(o => o.NameKey))
         .Concat(Layouts.Select(o => o.NameKey))
         .Concat(CatBreeds.Select(o => o.NameKey))
+        .Concat(ConsoleKinds.Select(o => o.NameKey))
+        .Concat(NewLines.Select(o => o.NameKey))
+        .Concat(Parities.Select(o => o.NameKey))
+        .Concat(StopBitChoices.Select(o => o.NameKey))
+        .Concat(FlowControls.Select(o => o.NameKey))
+        .Concat(SshAuths.Select(o => o.NameKey))
         .Distinct();
 }

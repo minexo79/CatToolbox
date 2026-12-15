@@ -1,0 +1,71 @@
+<UserControl x:Class="CatToolBox.App.Views.Terminals.TransportSettingsBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+             xmlns:adonisExtensions="clr-namespace:AdonisUI.Extensions;assembly=AdonisUI"
+             xmlns:c="clr-namespace:CatToolBox.App.Controls"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization"
+             xmlns:vm="clr-namespace:CatToolBox.App.ViewModels.Terminals">
+    <!-- The "pick a transport and fill in its settings" part of the tool bar, same control sizes and spacing as the Todos tool bar.
+         DataContext: TransportSettingsViewModel. -->
+    <WrapPanel VerticalAlignment="Center">
+        <ComboBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" ItemsSource="{Binding Kinds}"
+                  DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding Kind}"/>
+
+        <!-- Serial -->
+        <ComboBox Width="120" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" IsEditable="True" ToolTip="{l:Tr Terminal.Field.Port}"
+                  ItemsSource="{Binding Ports}" Text="{Binding PortName, UpdateSourceTrigger=LostFocus}"
+                  Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}"/>
+        <Button Width="32" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" ToolTip="{l:Tr Terminal.Button.RefreshPorts}"
+                Command="{Binding RefreshPortsCommand}" Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}">
+            <fa:IconBlock Icon="ArrowsRotate" FontSize="12"/>
+        </Button>
+        <ComboBox Width="100" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" IsEditable="True" ToolTip="{l:Tr Terminal.Field.Baud}"
+                  ItemsSource="{x:Static vm:TransportSettingsViewModel.BaudRates}" Text="{Binding BaudRate, UpdateSourceTrigger=LostFocus}"
+                  Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}"/>
+        <ComboBox Width="64" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" ToolTip="{l:Tr Terminal.Field.DataBits}"
+                  ItemsSource="{x:Static vm:TransportSettingsViewModel.DataBitChoices}" SelectedItem="{Binding DataBits}"
+                  Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}"/>
+        <ComboBox Width="130" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" ItemsSource="{x:Static vm:TransportSettingsViewModel.Parities}"
+                  DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding Parity}"
+                  Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}"/>
+        <ComboBox Width="130" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" ItemsSource="{x:Static vm:TransportSettingsViewModel.StopBitChoices}"
+                  DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding StopBits}"
+                  Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}"/>
+        <ComboBox Width="150" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" ItemsSource="{x:Static vm:TransportSettingsViewModel.FlowControls}"
+                  DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding Flow}"
+                  Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}"/>
+
+        <!-- TCP -->
+        <TextBox Width="200" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
+                 adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Field.Host}" ToolTip="{l:Tr Terminal.Field.Host}"
+                 Text="{Binding TcpHost, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsTcp, Converter={StaticResource BoolToVisibility}}"/>
+        <c:NumberBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="1" Maximum="65535" ToolTip="{l:Tr Terminal.Field.TcpPort}"
+                     Value="{Binding TcpPort, Mode=TwoWay}" Visibility="{Binding IsTcp, Converter={StaticResource BoolToVisibility}}"/>
+
+        <!-- UDP -->
+        <c:NumberBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="0" Maximum="65535" ToolTip="{l:Tr Terminal.Field.LocalPort}"
+                     Value="{Binding UdpLocalPort, Mode=TwoWay}" Visibility="{Binding IsUdp, Converter={StaticResource BoolToVisibility}}"/>
+        <TextBox Width="180" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
+                 adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Field.RemoteHost}" ToolTip="{l:Tr Terminal.Field.RemoteHost}"
+                 Text="{Binding UdpRemoteHost, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsUdp, Converter={StaticResource BoolToVisibility}}"/>
+        <c:NumberBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="0" Maximum="65535" ToolTip="{l:Tr Terminal.Field.RemotePort}"
+                     Value="{Binding UdpRemotePort, Mode=TwoWay}" Visibility="{Binding IsUdp, Converter={StaticResource BoolToVisibility}}"/>
+
+        <!-- SSH -->
+        <TextBox Width="180" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
+                 adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Field.Host}" ToolTip="{l:Tr Terminal.Field.Host}"
+                 Text="{Binding SshHost, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsSsh, Converter={StaticResource BoolToVisibility}}"/>
+        <c:NumberBox Width="100" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="1" Maximum="65535" ToolTip="{l:Tr Terminal.Field.TcpPort}"
+                     Value="{Binding SshPort, Mode=TwoWay}" Visibility="{Binding IsSsh, Converter={StaticResource BoolToVisibility}}"/>
+        <TextBox Width="120" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
+                 adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Field.User}" ToolTip="{l:Tr Terminal.Field.User}"
+                 Text="{Binding SshUser, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsSsh, Converter={StaticResource BoolToVisibility}}"/>
+        <ComboBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" ItemsSource="{x:Static vm:TransportSettingsViewModel.SshAuths}"
+                  DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding SshAuthMode}"
+                  Visibility="{Binding IsSsh, Converter={StaticResource BoolToVisibility}}"/>
+        <TextBox Width="220" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
+                 adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Field.KeyFile}" ToolTip="{l:Tr Terminal.Field.KeyFile}"
+                 Text="{Binding SshKeyFile, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsSshKey, Converter={StaticResource BoolToVisibility}}"/>
+    </WrapPanel>
+</UserControl>

@@ -103,7 +103,7 @@ public sealed class LocalizationTests : IDisposable
                 used.Add(m.Groups[1].Value);
 
         // string literals that look like a key ("Err.TitleBlank", "Tray.Open", ...) in Core and App code
-        var literal = new Regex("\"((?:App|Apify|Err|Priority|View|Status|Source|Filter|Lang|Toast|Tray|Sync|Nav|Field|Common|Todos|Inbox|Cat|Settings)(?:\\.[A-Za-z0-9]+)+)\"");
+        var literal = new Regex("\"((?:App|Apify|Err|Priority|View|Status|Source|Filter|Lang|Toast|Tray|Sync|Nav|Field|Common|Todos|Inbox|Cat|Settings|Terminal)(?:\\.[A-Za-z0-9]+)+)\"");
         foreach (var file in new[] { "CatToolBox.Core", "CatToolBox.App" }
                      .SelectMany(p => Directory.EnumerateFiles(Path.Combine(Repo.Root, "src", p), "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")

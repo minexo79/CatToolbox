@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CatToolBox.App.Localization;
 using CatToolBox.App.Messages;
 using CatToolBox.App.ViewModels.Apify;
+using CatToolBox.App.ViewModels.Terminals;
 
 namespace CatToolBox.App.ViewModels;
 
@@ -18,10 +19,13 @@ public sealed class StatusBarViewModel : ObservableObject
     private readonly TodoListViewModel _todos;
     private readonly CategoriesViewModel _categories;
     private readonly CustomerSourcesViewModel _sources;
+    private readonly IReadOnlyDictionary<AppPage, IPageStatus> _pageStatus;
     private AppPage _page = AppPage.Home;
 
-    public StatusBarViewModel(MatchesViewModel alerts, TodoListViewModel todos, CategoriesViewModel categories, CustomerSourcesViewModel sources)
+    public StatusBarViewModel(MatchesViewModel alerts, TodoListViewModel todos, CategoriesViewModel categories, CustomerSourcesViewModel sources,
+        IReadOnlyDictionary<AppPage, IPageStatus>? pageStatus = null)
     {
+        _pageStatus = pageStatus ?? new Dictionary<AppPage, IPageStatus>();
         _alerts = alerts;
         _todos = todos;
         _categories = categories;
@@ -29,6 +33,8 @@ public sealed class StatusBarViewModel : ObservableObject
 
         foreach (var source in new INotifyPropertyChanged[] { alerts, todos, todos.QuickAdd, todos.Editor, categories, sources })
             source.PropertyChanged += (_, _) => Refresh();
+        foreach (var status in _pageStatus.Values)
+            status.PropertyChanged += (_, _) => Refresh();
         todos.Items.CollectionChanged += (_, _) => Refresh();
         categories.Catalog.Items.CollectionChanged += (_, _) => Refresh();
         sources.Catalog.Items.CollectionChanged += (_, _) => Refresh();
@@ -49,15 +55,17 @@ public sealed class StatusBarViewModel : ObservableObject
         _ => null,
     };
 
+    private IPageStatus? Terminal => _pageStatus.GetValueOrDefault(_page);
+
     /// <summary>The message follows the page: its error first, else a line about what the page shows.</summary>
-    public string Message => PageError ?? _page switch
+    public string Message => PageError ?? Terminal?.StatusText ?? _page switch
     {
         AppPage.Apify => _alerts.StatusText,
         AppPage.Todos => Translator.Instance.Get("Status.Todos", _todos.Items.Count),
         AppPage.Categories => Translator.Instance.Get("Status.Categories", _categories.Catalog.Items.Count, _sources.Catalog.Items.Count),
         _ => Translator.Instance.Get("Apify.Status.Ready"),
     };
-    public bool IsError => PageError is not null;
+    public bool IsError => PageError is not null || Terminal?.HasError == true;
     public string LastCheckText => _alerts.LastCheckText;
     public string NextCheckText => _alerts.NextCheckText;
     public string CountText => _alerts.CountText;
