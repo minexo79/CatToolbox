@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CatToolBox.App.Apify;
 using CatToolBox.App.Localization;
@@ -25,6 +26,7 @@ public sealed partial class HomeViewModel : ObservableObject, IRecipient<TodoCha
     private readonly IPostStore _posts;
     private readonly IUiDispatcher _ui;
     private readonly ISettingsService _settings;
+    private readonly IMessenger _messenger;
     private int _version;
     private Task _pending = Task.CompletedTask;
 
@@ -36,6 +38,7 @@ public sealed partial class HomeViewModel : ObservableObject, IRecipient<TodoCha
         _posts = posts;
         _ui = ui;
         _settings = settings;
+        _messenger = messenger;
         messenger.Register(this);
         coordinator.Changed += (_, _) => ui.Post(RefreshAlerts);
         settings.Changed += (_, _) => ui.Post(() => OnPropertyChanged(nameof(CatImage)));
@@ -62,6 +65,10 @@ public sealed partial class HomeViewModel : ObservableObject, IRecipient<TodoCha
 
     /// <summary>Completes when the latest reload has finished (used by tests).</summary>
     public Task WhenIdle => _pending;
+
+    /// <summary>The quick-launch cards: ask the main window to show a page. This view model knows no page itself.</summary>
+    [RelayCommand]
+    private void OpenPage(AppPage page) => _messenger.Send(new NavigateRequest(page));
 
     public void Receive(TodoChanged message) => _ui.Post(() => _pending = ReloadAsync());
 

@@ -2,8 +2,10 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
+             xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
              xmlns:c="clr-namespace:CatToolBox.App.Controls"
-             xmlns:l="clr-namespace:CatToolBox.App.Localization">
+             xmlns:l="clr-namespace:CatToolBox.App.Localization"
+             xmlns:msg="clr-namespace:CatToolBox.App.Messages">
     <UserControl.Resources>
         <!-- The cat's backdrop: a solid colour on the left fading to transparent on the right. 喜 light orange, 無 light grey, 哀 deep grey. -->
         <Style x:Key="CatBackdrop" TargetType="Border">
@@ -58,6 +60,15 @@
             <Setter Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}"/>
         </Style>
 
+        <!-- A quick-launch card: icon over name, the same rounded surface as the stat cards. -->
+        <Style x:Key="GoCard" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}"/>
+        </Style>
+
         <!-- The RiserBot card: green while connected to the Pi, red otherwise. -->
         <Style x:Key="ConnectionCard" TargetType="Border" BasedOn="{StaticResource StatCard}">
             <Setter Property="Background" Value="#B3261E"/>
@@ -82,27 +93,65 @@
                 </Grid>
             </Border>
 
-            <UniformGrid Columns="3">
-                <Border Style="{StaticResource StatCard}" Margin="0,0,8,0">
-                    <StackPanel>
-                        <TextBlock Text="{l:Tr Home.OpenTodos}" Opacity="0.7"/>
-                        <TextBlock Text="{Binding OpenCount}" FontSize="40" FontWeight="SemiBold"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource StatCard}" Margin="8,0,8,0">
-                    <StackPanel>
-                        <TextBlock Text="{l:Tr Home.Alerts}" Opacity="0.7"/>
-                        <TextBlock Text="{Binding AlertCount}" FontSize="40" FontWeight="SemiBold"/>
-                    </StackPanel>
-                </Border>
-                <!-- The connection to the Pi, in words. -->
-                <Border Style="{StaticResource ConnectionCard}" Margin="8,0,0,0" DataContext="{Binding Riserbot}">
-                    <StackPanel>
-                        <TextBlock Text="{l:Tr Nav.Riserbot}" Opacity="0.85" Foreground="White"/>
-                        <TextBlock Text="{Binding StatusText}" FontSize="18" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" MinHeight="48" VerticalAlignment="Center" Margin="0,6,0,0"/>
-                    </StackPanel>
-                </Border>
-            </UniformGrid>
+            <!-- The stat cards on the left; the quick-launch cards (2 x 2) on the right of the same row, same height. -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
+                <UniformGrid Grid.Column="0" Columns="3">
+                    <Border Style="{StaticResource StatCard}" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Home.OpenTodos}" Opacity="0.7"/>
+                            <TextBlock Text="{Binding OpenCount}" FontSize="40" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatCard}" Margin="8,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Home.Alerts}" Opacity="0.7"/>
+                            <TextBlock Text="{Binding AlertCount}" FontSize="40" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+                    <!-- The connection to the Pi, in words. -->
+                    <Border Style="{StaticResource ConnectionCard}" Margin="8,0,0,0" DataContext="{Binding Riserbot}">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Nav.Riserbot}" Opacity="0.85" Foreground="White"/>
+                            <TextBlock Text="{Binding StatusText}" FontSize="18" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" MinHeight="48" VerticalAlignment="Center" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+                <UniformGrid Grid.Column="2" Columns="2" Rows="2" Margin="-4">
+                    <Button Style="{StaticResource GoCard}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.Todos}"
+                            ToolTip="{l:Tr Home.Go.TodosHint}">
+                        <StackPanel VerticalAlignment="Center">
+                            <fa:IconBlock Icon="ListCheck" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                            <TextBlock Text="{l:Tr Home.Go.Todos}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource GoCard}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.Apify}"
+                            ToolTip="{l:Tr Home.Go.ApifyHint}">
+                        <StackPanel VerticalAlignment="Center">
+                            <fa:IconBlock Icon="Bullhorn" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                            <TextBlock Text="{l:Tr Home.Go.Apify}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource GoCard}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.SerialMonitor}"
+                            ToolTip="{l:Tr Home.Go.SerialMonitorHint}">
+                        <StackPanel VerticalAlignment="Center">
+                            <fa:IconBlock Icon="Microchip" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                            <TextBlock Text="{l:Tr Home.Go.SerialMonitor}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource GoCard}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.TextConsole}"
+                            ToolTip="{l:Tr Home.Go.TextConsoleHint}">
+                        <StackPanel VerticalAlignment="Center">
+                            <fa:IconBlock Icon="Terminal" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                            <TextBlock Text="{l:Tr Home.Go.TextConsole}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Button>
+                </UniformGrid>
+            </Grid>
 
             <TextBlock Text="{l:Tr Home.Upcoming}" FontSize="18" FontWeight="SemiBold" Margin="0,24,0,8"/>
             <ItemsControl ItemsSource="{Binding Preview}">

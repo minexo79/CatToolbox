@@ -119,6 +119,16 @@ public sealed class MainViewModelTests : IAsyncLifetime
     }
 
     [Fact]
+    public void The_terminal_pages_show_their_own_view_models()
+    {
+        _f.Messenger.Send(new NavigateRequest(AppPage.SerialMonitor));
+        Assert.Same(_sut.SerialMonitor, _sut.CurrentViewModel);
+
+        _f.Messenger.Send(new NavigateRequest(AppPage.TextConsole));
+        Assert.Same(_sut.TextConsole, _sut.CurrentViewModel);
+    }
+
+    [Fact]
     public async Task Initialize_loads_categories_todos_and_settings()
     {
         await _f.Todos.CreateAsync(new(Title: "t"));
