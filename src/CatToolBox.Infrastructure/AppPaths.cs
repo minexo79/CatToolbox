@@ -34,6 +34,7 @@ public sealed class AppPaths : IAppPaths
     public string LogDirectory => Path.Combine(Root, "logs");
     public string ApifyDirectory => Path.Combine(Root, "apify");
     public string RiserbotDirectory => Path.Combine(Root, "riserbot");
+    public string TerminalsDirectory => Path.Combine(Root, "terminals");
     public string DatabasePath => Path.Combine(DataDirectory, "cattoolbox.db");
     public string SettingsPath => Path.Combine(Root, "settings.json");
 
@@ -45,5 +46,6 @@ public sealed class AppPaths : IAppPaths
         Directory.CreateDirectory(LogDirectory);
         Directory.CreateDirectory(ApifyDirectory);
         Directory.CreateDirectory(RiserbotDirectory);
+        Directory.CreateDirectory(TerminalsDirectory);
     }
 }

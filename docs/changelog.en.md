@@ -4,6 +4,14 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-16 — Serial monitor and text console
+
+- Two new sidebar pages and a way in from Home. **Serial monitor** (serial / TCP / UDP) shows what is received and sent, with timestamps, a HEX view, a keyword filter, send as text or HEX, and save to a file. **Text console** (serial / TCP / UDP / SSH) works like a terminal: click the screen and type, every key goes straight to the device (Enter, Backspace, arrows, Ctrl+C … as terminal codes), and what the device sends back, including its own echo and ANSI colours, is drawn with a cursor. There is no separate input line. It is not a full-screen terminal (no vim / htop)
+- Home gets two quick-launch cards (Serial monitor, Text console), styled like the cards on the Quick launch page
+- Transport layer: `ITransport` in Core, `SerialTransport` (System.IO.Ports), `TcpTransport`, `UdpTransport`, `SshTransport` (SSH.NET) in Infrastructure; the App shares one `TransportSession` shape between the pages (background bytes are queued and moved to the UI every 50 ms)
+- SSH: password or key file; the password / passphrase live in memory only, or encrypted with DPAPI (`secrets\ssh-*`) when "Remember" is on (off by default). The first host fingerprint must be confirmed and is stored in `terminals\known-hosts.json`; a changed fingerprint is refused with no bypass. Only host, port, user and outcome are logged
+- The version number is unchanged by this entry
+
 ## 2026-12-16 — RiserBot joins CatToolBox
 
 - CatToolBox now does what `riserbot-desktop` (C++/Qt) did: it connects to the Pi (`ws://host:8000/ws/agent`, protocol v1), reports this PC every second, and carries out the Pi's commands (volume, microphone, brightness, key combinations, power, quick launch)

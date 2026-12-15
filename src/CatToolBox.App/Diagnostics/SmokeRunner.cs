@@ -254,8 +254,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         var expectations = new Dictionary<string, (string[] Sidebar, string SettingsText)>
         {
-            [AppLanguages.English] = (["Home", "Todos", "Categories & sources", "Post alerts", "Log", "Settings"], "Display language"),
-            [AppLanguages.TraditionalChinese] = (["首頁", "待辦", "分類與客戶來源", "貼文提醒", "紀錄", "設定"], "顯示語言"),
+            [AppLanguages.English] = (["Home", "Todos", "Categories & sources", "Post alerts", "Serial monitor", "Text console", "Log", "Settings"], "Display language"),
+            [AppLanguages.TraditionalChinese] = (["首頁", "待辦", "分類與客戶來源", "貼文提醒", "序列埠監看", "文字主控台", "紀錄", "設定"], "顯示語言"),
         };
 
         var problems = new List<string>();
@@ -347,9 +347,20 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         if (vm.CurrentPage != AppPage.Todos || !ReferenceEquals(nav.SelectedItem, ItemFor(AppPage.Todos)))
             problems.Add($"deselecting left CurrentPage={vm.CurrentPage} and no matching entry");
 
+        // The two quick-launch cards on the home page: pressing one opens its page and the sidebar follows.
+        var home = services.GetRequiredService<HomeViewModel>();
+        foreach (var page in new[] { AppPage.SerialMonitor, AppPage.TextConsole })
+        {
+            vm.CurrentPage = AppPage.Home;
+            home.OpenPageCommand.Execute(page);
+            await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            if (vm.CurrentPage != page || !ReferenceEquals(nav.SelectedItem, ItemFor(page)))
+                problems.Add($"quick-launch {page}: CurrentPage={vm.CurrentPage}, sidebar in sync={ReferenceEquals(nav.SelectedItem, ItemFor(page))}");
+        }
+
         vm.CurrentPage = AppPage.Home;
         Record(problems.Count == 0 && items.Count == Enum.GetValues<AppPage>().Length, "TC-SMOKE-11",
-            problems.Count == 0 ? $"{items.Count} sidebar entries stay in sync with CurrentPage" : string.Join("; ", problems));
+            problems.Count == 0 ? $"{items.Count} sidebar entries stay in sync with CurrentPage, and the home quick-launch cards open their pages" : string.Join("; ", problems));
     }
 
     // 12 ------------------------------------------------------------------------------------------

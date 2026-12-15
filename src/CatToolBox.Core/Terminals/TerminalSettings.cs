@@ -1,0 +1,85 @@
+namespace CatToolBox.Core.Terminals;
+
+/// <summary>Line ending appended to what the user sends.</summary>
+public enum NewLineMode { None, Cr, Lf, CrLf }
+
+public static class NewLineExtensions
+{
+    public static byte[] Bytes(this NewLineMode mode) => mode switch
+    {
+        NewLineMode.Cr => [13],
+        NewLineMode.Lf => [10],
+        NewLineMode.CrLf => [13, 10],
+        _ => [],
+    };
+}
+
+/// <summary>Last-used connection settings and view options of the two terminal pages. Never holds secrets.</summary>
+public sealed record TerminalSettings
+{
+    public SerialOptions Serial { get; init; } = new();
+    public TcpOptions Tcp { get; init; } = new();
+    public UdpOptions Udp { get; init; } = new();
+    public SshOptions Ssh { get; init; } = new();
+
+    public TransportKind MonitorKind { get; init; } = TransportKind.Serial;
+    public TransportKind ConsoleKind { get; init; } = TransportKind.Serial;
+
+    public bool ShowTimestamp { get; init; } = true;
+    public bool AutoScroll { get; init; } = true;
+    public bool HexView { get; init; }
+    public NewLineMode NewLine { get; init; } = NewLineMode.CrLf;
+
+    /// <summary>Rows kept on screen; the saved file is not limited by this.</summary>
+    public int BufferLines { get; init; } = 10_000;
+
+    /// <summary>Whether the SSH password is stored (encrypted, in the secret store). Off by default.</summary>
+    public bool RememberSshPassword { get; init; }
+
+    /// <summary>Returns a copy with every value forced into its allowed range.</summary>
+    public TerminalSettings Normalize()
+    {
+        var serial = Serial ?? new();
+        var tcp = Tcp ?? new();
+        var udp = Udp ?? new();
+        var ssh = Ssh ?? new();
+        return this with
+        {
+            Serial = serial with
+            {
+                PortName = serial.PortName ?? "",
+                BaudRate = Math.Max(1, serial.BaudRate),
+                DataBits = Math.Clamp(serial.DataBits, 5, 8),
+                Parity = Enum.IsDefined(serial.Parity) ? serial.Parity : SerialParity.None,
+                StopBits = Enum.IsDefined(serial.StopBits) ? serial.StopBits : SerialStopBits.One,
+                Flow = Enum.IsDefined(serial.Flow) ? serial.Flow : SerialFlow.None,
+            },
+            Tcp = tcp with
+            {
+                Host = tcp.Host ?? "",
+                Port = Math.Clamp(tcp.Port, 1, 65_535),
+                ConnectTimeoutSeconds = Math.Clamp(tcp.ConnectTimeoutSeconds, 1, 120),
+            },
+            Udp = udp with
+            {
+                LocalPort = Math.Clamp(udp.LocalPort, 0, 65_535),
+                RemoteHost = udp.RemoteHost ?? "",
+                RemotePort = Math.Clamp(udp.RemotePort, 0, 65_535),
+            },
+            Ssh = ssh with
+            {
+                Host = ssh.Host ?? "",
+                Port = Math.Clamp(ssh.Port, 1, 65_535),
+                User = ssh.User ?? "",
+                Auth = Enum.IsDefined(ssh.Auth) ? ssh.Auth : SshAuth.Password,
+                KeyFilePath = ssh.KeyFilePath ?? "",
+                Columns = Math.Clamp(ssh.Columns, 20, 500),
+                Rows = Math.Clamp(ssh.Rows, 5, 200),
+            },
+            MonitorKind = Enum.IsDefined(MonitorKind) && MonitorKind != TransportKind.Ssh ? MonitorKind : TransportKind.Serial,
+            ConsoleKind = Enum.IsDefined(ConsoleKind) ? ConsoleKind : TransportKind.Serial,
+            NewLine = Enum.IsDefined(NewLine) ? NewLine : NewLineMode.CrLf,
+            BufferLines = Math.Clamp(BufferLines, 1_000, 100_000),
+        };
+    }
+}

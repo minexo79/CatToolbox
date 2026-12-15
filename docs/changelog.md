@@ -4,6 +4,14 @@
 
 格式：日期（新到舊）。每次里程碑或重大決策變更都要在此新增一筆（同時更新英文版）。
 
+## 2026-12-16 — 序列埠監看與文字主控台
+
+- 側邊欄新增兩頁，主頁也能直接進入。**序列埠監看**（序列埠／TCP／UDP）顯示收發的資料，有時間戳記、HEX 檢視、關鍵字過濾、以文字或 HEX 傳送、儲存成檔案。**文字主控台**（序列埠／TCP／UDP／SSH）像終端機一樣操作：點一下畫面就能打字，每個按鍵都直接送給裝置（Enter、Backspace、方向鍵、Ctrl+C……以終端機的代碼送出），裝置回傳的內容（含它自己的回顯與 ANSI 顏色）連同游標畫在畫面上，沒有另外的輸入列。它不是全螢幕終端機（不支援 vim、htop）
+- 主頁新增兩張快速前往卡片（序列埠監看、文字主控台），樣式與「快速啟動」頁的卡片相同
+- 傳輸層：Core 有 `ITransport`，Infrastructure 有 `SerialTransport`（System.IO.Ports）、`TcpTransport`、`UdpTransport`、`SshTransport`（SSH.NET）；App 以共用的 `TransportSession` 供兩頁使用（背景收到的位元組先排隊，每 50 毫秒搬到 UI）
+- SSH：可用密碼或金鑰檔；密碼／密語只放在記憶體，開啟「記住」（預設關）時以 DPAPI 加密存在 `secrets\ssh-*`。第一次連線必須確認主機指紋並存入 `terminals\known-hosts.json`；指紋改變一律拒絕、沒有繞過。紀錄只寫主機、埠、使用者與結果
+- 本筆不更動版本號
+
 ## 2026-12-16 — RiserBot 併入 CatToolBox
 
 - CatToolBox 現在做 `riserbot-desktop`（C++/Qt）做的事：連到 Pi（`ws://主機:8000/ws/agent`，協定 v1）、每秒回報這台電腦、執行 Pi 的指令（音量、麥克風、亮度、組合鍵、電源、快速啟動）

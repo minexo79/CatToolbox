@@ -63,7 +63,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
         _f = await AppFixture.CreateAsync();
         var settings = new SettingsViewModel(
             new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance));
-        _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.Riserbot.CreateStatus(_f.Messenger), _apify.Riserbot.CreateLauncher(), _apify.Riserbot.CreateSettings(), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui);
+        _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.Riserbot.CreateStatus(_f.Messenger), _apify.Riserbot.CreateLauncher(), _apify.Riserbot.CreateSettings(), new Terminals.TerminalHarness().NewMonitor(), new Terminals.TerminalHarness().NewConsole(new Terminals.FakeSecretStore()), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui);
     }
 
     public async Task DisposeAsync()
@@ -116,6 +116,16 @@ public sealed class MainViewModelTests : IAsyncLifetime
         _f.Messenger.Send(new NavigateRequest(AppPage.Settings));
 
         Assert.Equal(AppPage.Settings, _sut.CurrentPage);
+    }
+
+    [Fact]
+    public void The_terminal_pages_show_their_own_view_models()
+    {
+        _f.Messenger.Send(new NavigateRequest(AppPage.SerialMonitor));
+        Assert.Same(_sut.SerialMonitor, _sut.CurrentViewModel);
+
+        _f.Messenger.Send(new NavigateRequest(AppPage.TextConsole));
+        Assert.Same(_sut.TextConsole, _sut.CurrentViewModel);
     }
 
     [Fact]

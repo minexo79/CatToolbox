@@ -19,6 +19,9 @@ public interface IAppPaths
     /// <summary>The RiserBot quick-launch list.</summary>
     string RiserbotDirectory { get; }
 
+    /// <summary>Trusted SSH host fingerprints of the text console.</summary>
+    string TerminalsDirectory { get; }
+
     string DatabasePath { get; }
     string SettingsPath { get; }
 

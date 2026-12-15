@@ -19,6 +19,7 @@ These rules apply to every contributor, human or AI. (This file and [VERIFY.md](
 - Business rule → `Core` with a test. Core references no WPF, EF or HTTP implementation.
 - Table or column → entity, mapping in `CatToolBoxDbContext`, `dotnet tool run dotnet-ef migrations add <Name> -p src/CatToolBox.Infrastructure -s src/CatToolBox.Infrastructure -o Persistence/Migrations`, an Infrastructure test, and the ER diagram.
 - Screen → view model, view, `DataTemplate` in `MainWindow.xaml`, `AppPage`, `NavItem`, dictionary key.
+- Transport → `ITransport` implementation (Infrastructure), `TransportFactory`, `Choices`, dictionary keys (`Terminal.*`, errors as `Terminal.Error.*`).
 - Setting → the settings object, its view model, a `SettingCard` or `SettingExpander` in `SettingsView.xaml`, a test. There is no Save button: a change applies at once.
 - Look → AdonisUI styles and `adonisUi:Brushes` first, `Controls/AppStyles.xaml` for what it lacks; no fixed greys. Controls on a card need `LayerExtension.IncreaseLayer` on the card.
 - UI text → a key in both `Strings.zh-TW.xaml` and `Strings.en.xaml`; never hard-coded. Core errors carry a key, never a localised string.
@@ -29,7 +30,7 @@ These rules apply to every contributor, human or AI. (This file and [VERIFY.md](
 - Data lives in `Documents\CatToolBox\`, paths come only from `IAppPaths`. Tests and smoke runs use a temp folder or `CATTOOLBOX_ROOT`, never the real one.
 - Secrets are DPAPI-encrypted in `secrets\`. The token and post text never appear in logs or settings.
 - Code must build with 0 warnings. Comment the steps and failure behaviour of coordinating classes.
-- Font is Microsoft JhengHei everywhere, except the Log page (Consolas, falling back to JhengHei for Chinese); icon glyphs keep their icon font (smoke TC-SMOKE-08).
+- Font is Microsoft JhengHei everywhere, except the output areas of the Log, Serial monitor and Text console pages (Consolas, falling back to JhengHei for Chinese); icon glyphs keep their icon font (smoke TC-SMOKE-08).
 - Switching language must not reload lists.
 - Update the matching docs in both languages in the same change.
 - Deleting user data, publishing, pushing or installing global tools needs the owner's explicit say-so.

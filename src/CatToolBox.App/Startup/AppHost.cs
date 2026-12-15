@@ -12,6 +12,9 @@ using CatToolBox.App.Services;
 using CatToolBox.App.ViewModels;
 using CatToolBox.App.ViewModels.Apify;
 using CatToolBox.App.ViewModels.Riserbot;
+using CatToolBox.App.ViewModels.Terminals;
+using CatToolBox.App.Terminals;
+using CatToolBox.Core.Terminals;
 using CatToolBox.Riserbot;
 using CatToolBox.Riserbot.Windows;
 using CatToolBox.App.Views;
@@ -101,6 +104,16 @@ public static class AppHost
         s.AddSingleton<LauncherViewModel>();
         s.AddSingleton<TrafficViewModel>();
 
+        // Serial monitor and text console: one session (connection + rows) per page, drained by one 50 ms pump
+        s.AddSingleton<IHostKeyPrompt, MessageBoxHostKeyPrompt>();
+        s.AddSingleton<SessionPump>();
+        s.AddSingleton<SerialMonitorViewModel>(sp => new SerialMonitorViewModel(
+            NewSession(sp), sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ISerialPortCatalog>(), sp.GetRequiredService<IUiDispatcher>()));
+
+        s.AddSingleton<TextConsoleViewModel>(sp => new TextConsoleViewModel(
+            NewSession(sp), sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ISerialPortCatalog>(),
+            sp.GetRequiredService<ISshSecretStore>(), sp.GetRequiredService<IUiDispatcher>()));
+
         s.AddSingleton<HomeViewModel>();
         s.AddSingleton<MainViewModel>();
 
@@ -120,6 +133,14 @@ public static class AppHost
         }
 
         return builder.Build();
+    }
+
+    private static TransportSession NewSession(IServiceProvider sp)
+    {
+        var session = new TransportSession(sp.GetRequiredService<ITransportFactory>(), sp.GetRequiredService<IUiDispatcher>(),
+            sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<TransportSession>>());
+        sp.GetRequiredService<SessionPump>().Register(session);
+        return session;
     }
 
     public static async Task PrepareAsync(IHost host, bool withTray)

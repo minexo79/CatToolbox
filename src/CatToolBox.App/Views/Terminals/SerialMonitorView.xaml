@@ -1,0 +1,99 @@
+<UserControl x:Class="CatToolBox.App.Views.Terminals.SerialMonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+             xmlns:adonisExtensions="clr-namespace:AdonisUI.Extensions;assembly=AdonisUI"
+             xmlns:c="clr-namespace:CatToolBox.App.Controls"
+             xmlns:conv="clr-namespace:CatToolBox.App.Converters"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization"
+             xmlns:msg="clr-namespace:CatToolBox.App.Messages"
+             xmlns:tv="clr-namespace:CatToolBox.App.Views.Terminals">
+    <UserControl.Resources>
+        <conv:RowTextConverter x:Key="RowText"/>
+    </UserControl.Resources>
+    <Grid Margin="32,20,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Page title, same as the other pages. -->
+        <TextBlock Grid.Row="0" Text="{l:Tr Nav.SerialMonitor}" FontSize="28" FontWeight="SemiBold"/>
+
+        <!-- Tool bar 1: the transport and its settings on the left, connect / disconnect on the right (laid out like the Todos tool bar). -->
+        <DockPanel Grid.Row="1" Margin="0,8,0,4">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4">
+                <c:CommandButton Label="{l:Tr Terminal.Button.Connect}" Icon="Plug" Command="{Binding ConnectCommand}"/>
+                <c:CommandButton Label="{l:Tr Terminal.Button.Disconnect}" Icon="PowerOff" Command="{Binding DisconnectCommand}"/>
+            </StackPanel>
+            <tv:TransportSettingsBar DataContext="{Binding Settings}"/>
+        </DockPanel>
+
+        <!-- Tool bar 2: how rows are shown on the left (filter, hex, time, scroll), clear and save on the right. -->
+        <DockPanel Grid.Row="2" Margin="0,0,0,8">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4">
+                <c:CommandButton Label="{l:Tr Terminal.Button.Clear}" Icon="Eraser" Command="{Binding ClearCommand}"/>
+                <c:CommandButton Label="{l:Tr Terminal.Button.Save}" Icon="FloppyDisk" Command="{Binding SaveCommand}"/>
+            </StackPanel>
+            <WrapPanel VerticalAlignment="Center">
+                <Grid Width="220" Height="32" Margin="0,4,8,4" VerticalAlignment="Center">
+                    <TextBox Padding="8,4,28,4" adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Filter.Watermark}"
+                             Text="{Binding FilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    <fa:IconBlock Icon="MagnifyingGlass" FontSize="12" Opacity="0.6" IsHitTestVisible="False"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                </Grid>
+                <CheckBox Margin="0,4,12,4" VerticalAlignment="Center" Content="{l:Tr Terminal.Option.Hex}" IsChecked="{Binding HexView}"/>
+                <CheckBox Margin="0,4,12,4" VerticalAlignment="Center" Content="{l:Tr Terminal.Option.Timestamp}" IsChecked="{Binding ShowTimestamp}"/>
+                <CheckBox Margin="0,4,12,4" VerticalAlignment="Center" Content="{l:Tr Terminal.Option.AutoScroll}" IsChecked="{Binding AutoScroll}"/>
+            </WrapPanel>
+        </DockPanel>
+
+        <!-- Rows: the same monospaced list as the log page (Consolas for Latin text, JhengHei for the Chinese Consolas cannot draw). -->
+        <ListBox Grid.Row="3" x:Name="List" Background="{StaticResource DataSurfaceBrush}" ItemsSource="{Binding VisibleRows}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionMode="Extended">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                    <Setter Property="MinHeight" Value="0"/>
+                    <Setter Property="Padding" Value="8,1"/>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock TextWrapping="Wrap" FontFamily="Consolas, Microsoft JhengHei UI, Microsoft JhengHei" FontSize="13">
+                        <TextBlock.Text>
+                            <MultiBinding Converter="{StaticResource RowText}">
+                                <Binding/>
+                                <Binding Path="DataContext" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                <Binding Path="DataContext.FormatVersion" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Send bar: what to send on the left, options and the send button on the right. -->
+        <DockPanel Grid.Row="4" Margin="0,8,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4,0,0">
+                <CheckBox Margin="0,0,12,0" VerticalAlignment="Center" Content="{l:Tr Terminal.Send.AsHex}" IsChecked="{Binding SendAsHex}"/>
+                <ComboBox Width="150" Height="32" Margin="0,0,8,0" VerticalAlignment="Center" ItemsSource="{x:Static msg:Choices.NewLines}"
+                          DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding NewLine}"/>
+                <c:CommandButton Label="{l:Tr Terminal.Button.Send}" Icon="PaperPlane" Command="{Binding SendCommand}"/>
+            </StackPanel>
+            <TextBox Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Top"
+                     FontFamily="Consolas, Microsoft JhengHei UI, Microsoft JhengHei"
+                     adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Send.Watermark}"
+                     Text="{Binding SendText, UpdateSourceTrigger=PropertyChanged}">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Return" Command="{Binding SendCommand}"/>
+                </TextBox.InputBindings>
+            </TextBox>
+        </DockPanel>
+        <TextBlock Grid.Row="5" Margin="0,2,0,0" Foreground="IndianRed" Text="{Binding SendErrorText}"
+                   Visibility="{Binding SendErrorText, Converter={StaticResource NullToCollapsed}}"/>
+    </Grid>
+</UserControl>

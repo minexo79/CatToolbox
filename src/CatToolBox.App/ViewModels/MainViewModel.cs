@@ -4,6 +4,7 @@ using CatToolBox.App.Messages;
 using CatToolBox.App.Services;
 using CatToolBox.App.ViewModels.Apify;
 using CatToolBox.App.ViewModels.Riserbot;
+using CatToolBox.App.ViewModels.Terminals;
 
 namespace CatToolBox.App.ViewModels;
 
@@ -18,7 +19,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         HomeViewModel home, TodoListViewModel todos, CategoriesViewModel categories, CustomerSourcesViewModel sources,
         SettingsViewModel settings,
         MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotViewModel riserbot, LauncherViewModel launcher,
-        RiserbotSettingsViewModel riserbotSettings, LogViewModel log, CategoryCatalog catalog, CustomerSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
+        RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, CustomerSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
     {
         Home = home;
         Todos = todos;
@@ -30,9 +31,12 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         Riserbot = riserbot;
         Launcher = launcher;
         Alerts = alerts;
+        SerialMonitor = serialMonitor;
+        TextConsole = textConsole;
         Log = log;
         About = new AboutViewModel();
-        StatusBar = new StatusBarViewModel(alerts, todos, categories, sources);
+        StatusBar = new StatusBarViewModel(alerts, todos, categories, sources,
+            new Dictionary<AppPage, IPageStatus> { [AppPage.SerialMonitor] = serialMonitor, [AppPage.TextConsole] = textConsole });
         _catalog = catalog;
         _sourceCatalog = sourceCatalog;
         _ui = ui;
@@ -49,6 +53,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public MatchesViewModel Alerts { get; }
     public RiserbotViewModel Riserbot { get; }
     public LauncherViewModel Launcher { get; }
+    public SerialMonitorViewModel SerialMonitor { get; }
+    public TextConsoleViewModel TextConsole { get; }
     public LogViewModel Log { get; }
     public AboutViewModel About { get; }
     public StatusBarViewModel StatusBar { get; }
@@ -67,6 +73,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         AppPage.Apify => Alerts,
         AppPage.Riserbot => Riserbot,
         AppPage.Launcher => Launcher,
+        AppPage.SerialMonitor => SerialMonitor,
+        AppPage.TextConsole => TextConsole,
         AppPage.Log => Log,
         AppPage.About => About,
         _ => Home,

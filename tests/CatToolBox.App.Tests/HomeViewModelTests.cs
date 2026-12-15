@@ -27,6 +27,22 @@ public sealed class HomeViewModelTests : IAsyncLifetime
         _apify.Dispose();
     }
 
+    [Theory]
+    [InlineData(AppPage.Todos)]
+    [InlineData(AppPage.Apify)]
+    [InlineData(AppPage.SerialMonitor)]
+    [InlineData(AppPage.TextConsole)]
+    public void OpenPage_sends_a_NavigateRequest_for_that_page(AppPage page)
+    {
+        var seen = new List<AppPage>();
+        var recipient = new object();
+        _f.Messenger.Register<NavigateRequest>(recipient, (_, m) => seen.Add(m.Page));
+
+        _sut.OpenPageCommand.Execute(page);
+
+        Assert.Equal(new[] { page }, seen);
+    }
+
     [Fact]
     public async Task Counts_open_todos_and_shows_the_first_few()
     {

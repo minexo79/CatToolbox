@@ -1,0 +1,85 @@
+<UserControl x:Class="CatToolBox.App.Views.Terminals.TextConsoleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
+             xmlns:adonisExtensions="clr-namespace:AdonisUI.Extensions;assembly=AdonisUI"
+             xmlns:c="clr-namespace:CatToolBox.App.Controls"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization"
+             xmlns:msg="clr-namespace:CatToolBox.App.Messages"
+             xmlns:tv="clr-namespace:CatToolBox.App.Views.Terminals">
+    <Grid Margin="32,20,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Page title, same as the other pages. -->
+        <TextBlock Grid.Row="0" Text="{l:Tr Nav.TextConsole}" FontSize="28" FontWeight="SemiBold"/>
+
+        <!-- Tool bar 1: the transport and its settings on the left, connect / disconnect on the right (laid out like the Todos tool bar). -->
+        <DockPanel Grid.Row="1" Margin="0,8,0,4">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4">
+                <c:CommandButton Label="{l:Tr Terminal.Button.Connect}" Icon="Plug" Command="{Binding ConnectCommand}"/>
+                <c:CommandButton Label="{l:Tr Terminal.Button.Disconnect}" Icon="PowerOff" Command="{Binding DisconnectCommand}"/>
+            </StackPanel>
+            <tv:TransportSettingsBar DataContext="{Binding Settings}"/>
+        </DockPanel>
+
+        <!-- Tool bar 2: SSH secrets (only for SSH) on the left, clear on the right. The boxes are filled by code-behind (a PasswordBox cannot be bound). -->
+        <DockPanel Grid.Row="2" Margin="0,0,0,8">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4">
+                <ComboBox Width="150" Height="32" Margin="0,0,8,0" VerticalAlignment="Center" ItemsSource="{x:Static msg:Choices.NewLines}"
+                          DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding NewLine}" ToolTip="{l:Tr Terminal.Console.NewLineTip}"
+                          Visibility="{Binding Settings.IsNotSsh, Converter={StaticResource BoolToVisibility}}"/>
+                <c:CommandButton Label="{l:Tr Terminal.Button.Clear}" Icon="Eraser" Command="{Binding ClearCommand}"/>
+            </StackPanel>
+            <WrapPanel VerticalAlignment="Center">
+                <PasswordBox x:Name="PasswordInput" Width="200" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
+                             adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Ssh.Password}" ToolTip="{l:Tr Terminal.Ssh.Password}"
+                             PasswordChanged="OnPasswordChanged"
+                             Visibility="{Binding Settings.IsSshPassword, Converter={StaticResource BoolToVisibility}}"/>
+                <PasswordBox x:Name="PassphraseInput" Width="200" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
+                             adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Ssh.Passphrase}" ToolTip="{l:Tr Terminal.Ssh.Passphrase}"
+                             PasswordChanged="OnPassphraseChanged"
+                             Visibility="{Binding Settings.IsSshKey, Converter={StaticResource BoolToVisibility}}"/>
+                <CheckBox Margin="0,4,12,4" VerticalAlignment="Center" Content="{l:Tr Terminal.Ssh.Remember}" ToolTip="{l:Tr Terminal.Ssh.RememberTip}"
+                          IsChecked="{Binding RememberPassword}"
+                          Visibility="{Binding Settings.IsSsh, Converter={StaticResource BoolToVisibility}}"/>
+            </WrapPanel>
+        </DockPanel>
+
+        <!-- The terminal screen: click it and type. Every key goes straight to the device; what the device sends back is drawn here
+             (colours come from its ANSI codes). The border lights up while the screen has the keyboard. -->
+        <Border Grid.Row="3" x:Name="Screen" Focusable="True" FocusVisualStyle="{x:Null}" Background="{StaticResource DataSurfaceBrush}"
+                BorderThickness="1" BorderBrush="Transparent" PreviewKeyDown="OnScreenKeyDown" PreviewTextInput="OnScreenTextInput"
+                MouseDown="OnScreenMouseDown" ToolTip="{l:Tr Terminal.Console.Hint}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter Property="BorderBrush" Value="{DynamicResource {x:Static adonisUi:Brushes.AccentHighlightBrush}}"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <ItemsControl x:Name="Output" ItemsSource="{Binding Document.Lines}" Focusable="False" Margin="8,4">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock x:Name="Line" TextWrapping="Wrap" FontFamily="Consolas, Microsoft JhengHei UI, Microsoft JhengHei" FontSize="13"
+                                       MinHeight="17" c:AnsiInlines.Runs="{Binding Runs}"/>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsInfo}" Value="True">
+                                    <Setter TargetName="Line" Property="Foreground" Value="IndianRed"/>
+                                    <Setter TargetName="Line" Property="FontStyle" Value="Italic"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>
