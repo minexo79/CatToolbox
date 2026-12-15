@@ -106,6 +106,20 @@ public sealed class SshTransport : TransportBase
         SetState(TransportState.Connected);
     }
 
+    public Task ResizeAsync(int columns, int rows)
+    {
+        try
+        {
+            _shell?.ChangeWindowSize((uint)Math.Clamp(columns, 1, 1000), (uint)Math.Clamp(rows, 1, 1000), 0, 0);
+        }
+        catch (Exception ex) when (ex is ObjectDisposedException or Renci.SshNet.Common.SshException or InvalidOperationException)
+        {
+            // the connection is going away; its state change tells the user
+        }
+
+        return Task.CompletedTask;
+    }
+
     private ConnectionInfo BuildConnectionInfo(string host)
     {
         var user = _options.User.Trim();

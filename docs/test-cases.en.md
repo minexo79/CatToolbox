@@ -214,6 +214,8 @@ Each test name describes its case:
 | TC-TERM-12 | SSH password: asked on every connect, cancel connects nothing, never in settings or the log | `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
 | TC-TERM-13 | Settings: every field saved at once, values normalised | `TransportSettingsViewModelTests`, `TerminalSettingsTests` |
 | TC-TERM-14 | Home quick-launch opens the page | `HomeViewModelTests`, TC-SMOKE-11 |
+| TC-TERM-15 | Full-screen mode: alternate screen, absolute positions, scroll regions, insert / delete lines, erase, save / restore cursor, reverse video, hidden cursor, line-drawing set, resize | `ConsoleDocumentTests` (full-screen), `AnsiParserTests`, `TextConsoleViewModelTests.Resizing_*` |
+| TC-TERM-16 | Key combinations: modified arrows / F-keys, Alt+char, Ctrl+punctuation, application cursor mode | `KeyEncoderTests`, `TextConsoleViewModelTests.Arrow_keys_*` |
 
 ## Smoke (`--smoke`)
 
@@ -234,6 +236,7 @@ Each test name describes its case:
 | TC-SMOKE-13 | Colour wheel renders and picks |
 | TC-SMOKE-14 | Nothing is logged as an error |
 | TC-SMOKE-15 | A notification is on screen while the main window is hidden or minimised; the app ends with the main window |
+| TC-SMOKE-16 | A full-screen program (a whiptail-style box) fills a grid that fits the window, with the box drawn |
 
 ## Manual
 

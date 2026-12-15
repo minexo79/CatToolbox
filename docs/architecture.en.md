@@ -166,6 +166,6 @@ flowchart LR
 | `KnownHostsStore`, `SshSecretStore` | Infrastructure | `terminals\known-hosts.json`; DPAPI secrets `secrets\ssh-*` |
 | `TransportSession`, `SessionPump` | App | one per page: queues bytes, a 50 ms pump moves them to the UI (`Rows`, `History`, raw `Data`) |
 | `SerialMonitorViewModel`, `TextConsoleViewModel`, `TransportSettingsViewModel` | App | the pages and the shared transport form (read and write `Terminals` in settings at once) |
-| `KeyEncoder`, `ConsoleDocument` | App | keys → terminal codes; the console screen (lines, cursor, ANSI colours, erase / cursor codes) |
+| `KeyEncoder`, `ConsoleDocument` | App | keys (with Shift / Alt / Ctrl) → terminal codes; the console screen: shell lines, or a full-screen grid for programs such as raspi-config and vim (cursor positioning, scroll regions, colours, line drawing) |
 
 Data: `settings.json` → `Terminals` section (transports, line ending, buffer size); `terminals\known-hosts.json` (`"host:port": "SHA256:…"`). The SSH password / passphrase is asked for in a popup (`ISshLoginPrompt`) on every connect and is never stored. Both pages feed the status bar through `IPageStatus`.

@@ -214,6 +214,8 @@
 | TC-TERM-12 | SSH 密碼：每次連線都詢問、取消就不連線、不在設定檔也不在紀錄 | `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
 | TC-TERM-13 | 設定：每個欄位立即儲存、值被正規化 | `TransportSettingsViewModelTests`, `TerminalSettingsTests` |
 | TC-TERM-14 | 主頁快速前往開啟對應頁面 | `HomeViewModelTests`, TC-SMOKE-11 |
+| TC-TERM-15 | 全螢幕模式：替代螢幕、絕對定位、捲動區域、插入／刪除行、清除、儲存／還原游標、反白、隱藏游標、線條字元集、調整大小 | `ConsoleDocumentTests`（全螢幕）、`AnsiParserTests`、`TextConsoleViewModelTests.Resizing_*` |
+| TC-TERM-16 | 組合鍵：帶修飾鍵的方向鍵／F 鍵、Alt+字元、Ctrl+標點、應用程式游標鍵模式 | `KeyEncoderTests`、`TextConsoleViewModelTests.Arrow_keys_*` |
 
 ## Smoke（`--smoke`）
 
@@ -234,6 +236,7 @@
 | TC-SMOKE-13 | 色輪算繪與取色 |
 | TC-SMOKE-14 | 整個過程沒有任何錯誤紀錄 |
 | TC-SMOKE-15 | 主視窗收在系統匣或最小化時，通知仍在畫面上；App 隨主視窗結束 |
+| TC-SMOKE-16 | 全螢幕程式（whiptail 樣式的方框）畫滿符合視窗的格線，方框正確 |
 
 ## 手動
 

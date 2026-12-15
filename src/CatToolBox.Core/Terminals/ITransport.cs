@@ -25,6 +25,9 @@ public interface ITransport : IAsyncDisposable
     /// <exception cref="InvalidOperationException">The transport is not connected.</exception>
     Task SendAsync(ReadOnlyMemory<byte> data, CancellationToken ct);
 
+    /// <summary>Tells the far end the screen is now this many columns and rows (only SSH has a window size; other links ignore it).</summary>
+    Task ResizeAsync(int columns, int rows) => Task.CompletedTask;
+
     event Action<ReadOnlyMemory<byte>>? DataReceived;
 
     event Action<TransportStateChange>? StateChanged;

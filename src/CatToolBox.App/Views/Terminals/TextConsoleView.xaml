@@ -28,7 +28,7 @@
         </DockPanel>
 
         <!-- Tool bar 2: the line ending Enter sends (not for SSH) and clear, on the right. The SSH password is asked for in a popup on every connect. -->
-        <DockPanel Grid.Row="2" Margin="0,0,0,8">
+        <DockPanel Grid.Row="2" Margin="0,0,0,8" LastChildFill="False">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4">
                 <ComboBox Width="150" Height="32" Margin="0,0,8,0" VerticalAlignment="Center" ItemsSource="{x:Static msg:Choices.NewLines}"
                           DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding NewLine}" ToolTip="{l:Tr Terminal.Console.NewLineTip}"
@@ -51,13 +51,17 @@
                     </Style.Triggers>
                 </Style>
             </Border.Style>
-            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False" SizeChanged="OnScreenSizeChanged">
                 <ItemsControl x:Name="Output" ItemsSource="{Binding Document.Lines}" Focusable="False" Margin="8,4">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <TextBlock x:Name="Line" TextWrapping="Wrap" FontFamily="Consolas, Microsoft JhengHei UI, Microsoft JhengHei" FontSize="13"
-                                       MinHeight="17" c:AnsiInlines.Runs="{Binding Runs}"/>
+                                       LineHeight="17" LineStackingStrategy="BlockLineHeight" MinHeight="17" c:AnsiInlines.Runs="{Binding Runs}"/>
                             <DataTemplate.Triggers>
+                                <!-- rows of the full-screen grid keep their columns lined up -->
+                                <DataTrigger Binding="{Binding NoWrap}" Value="True">
+                                    <Setter TargetName="Line" Property="TextWrapping" Value="NoWrap"/>
+                                </DataTrigger>
                                 <DataTrigger Binding="{Binding IsInfo}" Value="True">
                                     <Setter TargetName="Line" Property="Foreground" Value="IndianRed"/>
                                     <Setter TargetName="Line" Property="FontStyle" Value="Italic"/>

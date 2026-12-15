@@ -25,6 +25,7 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
     private readonly ISshLoginPrompt _login;
     private readonly Decoder _decoder = new UTF8Encoding(false).GetDecoder();
     private TransportKind _connectedKind;
+    private (int Columns, int Rows)? _screenSize;
 
     public TextConsoleViewModel(TransportSession session, ISettingsService settings, ISerialPortCatalog catalog, ISshLoginPrompt login, IUiDispatcher ui)
     {
@@ -78,7 +79,10 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
         }
 
         _connectedKind = Settings.Kind;
-        await Session.ConnectAsync(Settings.Options, credentials);
+        var options = Settings.Options;
+        if (options is SshOptions ssh && _screenSize is var (columns, rows))
+            options = ssh with { Columns = columns, Rows = rows };   // the remote shell starts with the size the screen really has
+        await Session.ConnectAsync(options, credentials);
     }
 
     [RelayCommand(CanExecute = nameof(CanDisconnect))]
@@ -97,10 +101,23 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
     /// </summary>
     public async Task<bool> SendKeyAsync(Key key, ModifierKeys modifiers)
     {
-        var bytes = KeyEncoder.Encode(key, modifiers, _connectedKind == TransportKind.Ssh, NewLine);
+        var bytes = KeyEncoder.Encode(key, modifiers, _connectedKind == TransportKind.Ssh, NewLine, Document.ApplicationCursorKeys);
         if (bytes is null) return false;
         if (bytes.Length > 0 && Session.IsConnected) await Session.SendAsync(bytes);
         return true;
+    }
+
+    /// <summary>
+    /// The view reports how many columns and rows of characters fit on the screen. The full-screen grid follows it, and the
+    /// device is told so programs such as raspi-config or vim lay themselves out to fit.
+    /// </summary>
+    public async Task ResizeScreenAsync(int columns, int rows)
+    {
+        if (columns < 10 || rows < 2) return;
+        if (_screenSize == (columns, rows)) return;
+        _screenSize = (columns, rows);
+        Document.Resize(columns, rows);
+        await Session.ResizeAsync(Document.ScreenColumns, Document.ScreenRows);
     }
 
     /// <summary>Sends typed text (from the keyboard or an input method).</summary>

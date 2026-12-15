@@ -6,8 +6,8 @@ namespace CatToolBox.App.Tests.Terminals;
 
 public sealed class KeyEncoderTests
 {
-    private static byte[]? Encode(Key key, ModifierKeys mods = ModifierKeys.None, bool ssh = false, NewLineMode nl = NewLineMode.CrLf) =>
-        KeyEncoder.Encode(key, mods, ssh, nl);
+    private static byte[]? Encode(Key key, ModifierKeys mods = ModifierKeys.None, bool ssh = false, NewLineMode nl = NewLineMode.CrLf, bool appCursor = false) =>
+        KeyEncoder.Encode(key, mods, ssh, nl, appCursor);
 
     private static byte[] Esc(string rest) => [0x1B, .. System.Text.Encoding.ASCII.GetBytes(rest)];
 
@@ -75,6 +75,67 @@ public sealed class KeyEncoderTests
     {
         Assert.Null(Encode(Key.C, ModifierKeys.Control | ModifierKeys.Shift)); // copy, handled by the page
         Assert.Null(Encode(Key.V, ModifierKeys.Control | ModifierKeys.Shift)); // paste
-        Assert.Null(Encode(Key.X, ModifierKeys.Alt));
+        Assert.Null(Encode(Key.F4, ModifierKeys.Alt));                          // closes the window
+        Assert.Null(Encode(Key.A, ModifierKeys.Control | ModifierKeys.Alt));    // AltGr on many keyboards
+    }
+
+    [Fact]
+    public void Application_cursor_mode_uses_the_SS3_forms()
+    {
+        Assert.Equal(Esc("OA"), Encode(Key.Up, appCursor: true));
+        Assert.Equal(Esc("OB"), Encode(Key.Down, appCursor: true));
+        Assert.Equal(Esc("OC"), Encode(Key.Right, appCursor: true));
+        Assert.Equal(Esc("OD"), Encode(Key.Left, appCursor: true));
+        Assert.Equal(Esc("OH"), Encode(Key.Home, appCursor: true));
+        Assert.Equal(Esc("OF"), Encode(Key.End, appCursor: true));
+        Assert.Equal(Esc("[5~"), Encode(Key.PageUp, appCursor: true));
+    }
+
+    [Fact]
+    public void Modified_cursor_keys_carry_the_xterm_modifier_number()
+    {
+        Assert.Equal(Esc("[1;2A"), Encode(Key.Up, ModifierKeys.Shift));
+        Assert.Equal(Esc("[1;3D"), Encode(Key.Left, ModifierKeys.Alt));
+        Assert.Equal(Esc("[1;5C"), Encode(Key.Right, ModifierKeys.Control, appCursor: true));
+        Assert.Equal(Esc("[1;6H"), Encode(Key.Home, ModifierKeys.Control | ModifierKeys.Shift));
+        Assert.Equal(Esc("[3;5~"), Encode(Key.Delete, ModifierKeys.Control));
+        Assert.Equal(Esc("[5;3~"), Encode(Key.PageUp, ModifierKeys.Alt));
+    }
+
+    [Fact]
+    public void Modified_function_keys()
+    {
+        Assert.Equal(Esc("[1;2P"), Encode(Key.F1, ModifierKeys.Shift));
+        Assert.Equal(Esc("[1;5S"), Encode(Key.F4, ModifierKeys.Control));
+        Assert.Equal(Esc("[15;2~"), Encode(Key.F5, ModifierKeys.Shift));
+        Assert.Equal(Esc("[24;5~"), Encode(Key.F12, ModifierKeys.Control));
+        Assert.Equal(Esc("[1;3Q"), Encode(Key.F2, ModifierKeys.Alt));
+    }
+
+    [Fact]
+    public void Alt_with_a_character_sends_escape_then_the_character()
+    {
+        Assert.Equal(Esc("b"), Encode(Key.B, ModifierKeys.Alt));
+        Assert.Equal(Esc("B"), Encode(Key.B, ModifierKeys.Alt | ModifierKeys.Shift));
+        Assert.Equal(Esc("1"), Encode(Key.D1, ModifierKeys.Alt));
+        Assert.Equal(new byte[] { 0x1B, 0x7F }, Encode(Key.Back, ModifierKeys.Alt));
+        Assert.Equal(new byte[] { 0x1B, 13 }, Encode(Key.Enter, ModifierKeys.Alt, ssh: true));
+    }
+
+    [Fact]
+    public void Control_with_punctuation_sends_the_other_control_characters()
+    {
+        Assert.Equal(new byte[] { 0 }, Encode(Key.Space, ModifierKeys.Control));
+        Assert.Equal(new byte[] { 0x1B }, Encode(Key.OemOpenBrackets, ModifierKeys.Control));
+        Assert.Equal(new byte[] { 0x1C }, Encode(Key.OemBackslash, ModifierKeys.Control));
+        Assert.Equal(new byte[] { 0x1C }, Encode(Key.OemPipe, ModifierKeys.Control));
+        Assert.Equal(new byte[] { 0x1D }, Encode(Key.OemCloseBrackets, ModifierKeys.Control));
+    }
+
+    [Fact]
+    public void Shift_tab_and_control_backspace()
+    {
+        Assert.Equal(Esc("[Z"), Encode(Key.Tab, ModifierKeys.Shift));
+        Assert.Equal(new byte[] { 8 }, Encode(Key.Back, ModifierKeys.Control));
     }
 }

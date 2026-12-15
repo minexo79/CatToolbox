@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using CatToolBox.App.ViewModels.Terminals;
 
@@ -45,7 +46,51 @@ public partial class TextConsoleView : UserControl
         });
     }
 
-    private void ScrollToEnd() => Scroller.ScrollToEnd();
+    private void ScrollToEnd()
+    {
+        if (Model is { Document.IsFullScreen: true } model)
+        {
+            // a full-screen program owns the whole grid: keep its cursor in view instead of jumping to the bottom
+            if (Output.ItemContainerGenerator.ContainerFromIndex(model.Document.CursorRow) is FrameworkElement row) row.BringIntoView();
+            return;
+        }
+
+        Scroller.ScrollToEnd();
+    }
+
+    // How many characters fit: the screen size the device is told about. Measured from the real font, so programs lay themselves out to fit.
+    private const double LineHeight = 17;
+    private const double ReservedWidth = 16 + 20;   // the lines' margin and the vertical scroll bar
+    private const double ReservedHeight = 8;
+    private readonly DispatcherTimer _fitTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
+    private double _charWidth;
+
+    private void OnScreenSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        _fitTimer.Tick -= OnFit;
+        _fitTimer.Tick += OnFit;
+        _fitTimer.Stop();
+        _fitTimer.Start();
+    }
+
+    private async void OnFit(object? sender, EventArgs e)
+    {
+        _fitTimer.Stop();
+        if (Model is not { } model || Scroller.ActualWidth <= 0) return;
+
+        if (_charWidth <= 0)
+        {
+            var text = new FormattedText("0123456789", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                new Typeface(new FontFamily("Consolas, Microsoft JhengHei UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
+                13, Brushes.Black, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            _charWidth = text.WidthIncludingTrailingWhitespace / 10;
+        }
+
+        var columns = (int)((Scroller.ActualWidth - ReservedWidth) / _charWidth);
+        var rows = (int)((Scroller.ActualHeight - ReservedHeight) / LineHeight);
+        await model.ResizeScreenAsync(columns, rows);
+        ScrollToEnd();
+    }
 
     private void OnScreenMouseDown(object sender, MouseButtonEventArgs e) => Screen.Focus();
 

@@ -4,6 +4,12 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-16 — Console: full-screen programs and more keys
+
+- The Text console now runs **full-screen programs** (raspi-config / whiptail, htop, vim, less, nano …): when the device switches to the alternate screen the console becomes a fixed character grid with absolute cursor positioning, scroll regions, insert / delete line and character, erase, save / restore cursor, reverse video, hidden cursor and the DEC line-drawing set (boxes). Leaving the program brings the shell lines back. Wide (CJK) characters take one cell and the mouse is not reported
+- The grid always fits the window: the page measures how many characters fit and tells the device (SSH window-change), so programs lay themselves out to the real size; an SSH shell starts with that size too
+- More keys: modifiers on the arrow, Home / End, Insert / Delete, Page and F1–F12 keys (Shift / Alt / Ctrl, xterm style), Alt+letter / digit (Meta), Ctrl+Space, Ctrl+[ \\ ], "application cursor keys" mode (ESC O forms) as ncurses programs ask for it. Ctrl+Shift+C / V stay copy / paste, Alt+F4 still closes the window
+
 ## 2026-12-16 — Console: serial and SSH only, password asked every time
 
 - The Text console now offers **Serial and SSH** only (TCP / UDP stay in the Serial monitor); an old TCP / UDP choice in `settings.json` falls back to Serial

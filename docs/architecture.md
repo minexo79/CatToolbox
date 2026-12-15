@@ -166,6 +166,6 @@ flowchart LR
 | `KnownHostsStore`、`SshSecretStore` | Infrastructure | `terminals\known-hosts.json`；DPAPI 秘密 `secrets\ssh-*` |
 | `TransportSession`、`SessionPump` | App | 每頁一個：背景位元組先排隊，每 50 毫秒搬到 UI（`Rows`、`History`、原始 `Data`） |
 | `SerialMonitorViewModel`、`TextConsoleViewModel`、`TransportSettingsViewModel` | App | 兩個頁面與共用的傳輸表單（即時讀寫設定的 `Terminals`） |
-| `KeyEncoder`、`ConsoleDocument` | App | 按鍵 → 終端機代碼；主控台畫面（行、游標、ANSI 顏色、清除／游標代碼） |
+| `KeyEncoder`、`ConsoleDocument` | App | 按鍵（含 Shift／Alt／Ctrl）→ 終端機代碼；主控台畫面：shell 的行，或給 raspi-config、vim 這類程式用的全螢幕格線（游標定位、捲動區域、顏色、線條字元） |
 
 資料：`settings.json` 的 `Terminals` 區段（傳輸、換行、緩衝大小）；`terminals\known-hosts.json`（`"host:port": "SHA256:…"`）。SSH 密碼／密語每次連線都由彈出視窗（`ISshLoginPrompt`）詢問，不會儲存。兩頁都經 `IPageStatus` 更新狀態列。

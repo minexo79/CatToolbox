@@ -3,8 +3,8 @@ using System.Text;
 
 namespace CatToolBox.Core.Terminals;
 
-/// <summary>Colours are 0–15 palette indexes; null is the terminal default.</summary>
-public sealed record AnsiStyle(int? Foreground, int? Background, bool Bold)
+/// <summary>Colours are 0–15 palette indexes; null is the terminal default. Reverse swaps foreground and background.</summary>
+public sealed record AnsiStyle(int? Foreground, int? Background, bool Bold, bool Reverse = false)
 {
     public static AnsiStyle Default { get; } = new(null, null, false);
 }
@@ -23,6 +23,9 @@ public sealed record AnsiControl(char Char) : AnsiToken;
 /// <summary>A non-colour control sequence (<c>ESC [ … final</c>), e.g. erase line (K) or cursor left (D). A missing number reads as 0.</summary>
 public sealed record AnsiCsi(char Final, IReadOnlyList<int> Args) : AnsiToken;
 
+/// <summary>A short escape sequence (<c>ESC x</c>) that moves the cursor or the screen: 7 / 8 save and restore the cursor, M reverse index, D / E line feed.</summary>
+public sealed record AnsiEscape(char Final) : AnsiToken;
+
 /// <summary>
 /// Reads a terminal stream. <see cref="Tokenize"/> returns text, control characters and control sequences in order, so a
 /// screen can act on them; <see cref="Feed"/> returns just the styled text (every sequence swallowed).
@@ -33,6 +36,8 @@ public sealed class AnsiParser
     private enum Mode { Text, Escape, Csi, StringSequence, Charset }
 
     private AnsiStyle _style = AnsiStyle.Default;
+    private char _designate;          // which character set ESC ( / ESC ) is choosing
+    private bool _lineDrawing;        // G0 is the DEC line-drawing set: letters become box characters
     private Mode _mode = Mode.Text;
     private readonly StringBuilder _params = new();
 
@@ -59,13 +64,18 @@ public sealed class AnsiParser
                         EndRun();
                         tokens.Add(new AnsiControl(c));
                     }
-                    else run.Append(c);
+                    else run.Append(_lineDrawing ? Graphic(c) : c);
                     break;
                 case Mode.Escape:
                     if (c == '[') { _mode = Mode.Csi; _params.Clear(); }
                     else if (c is ']' or 'P') _mode = Mode.StringSequence; // window title and the like: skip to the terminator
-                    else if (c is '(' or ')') _mode = Mode.Charset;        // ESC ( B: one more character belongs to it
-                    else _mode = Mode.Text;                                // two-character escape such as ESC c
+                    else if (c is '(' or ')') { _mode = Mode.Charset; _designate = c; }   // ESC ( B: one more character belongs to it
+                    else
+                    {
+                        EndRun();
+                        tokens.Add(new AnsiEscape(c));                     // two-character escape such as ESC 7 or ESC M
+                        _mode = Mode.Text;
+                    }
                     break;
                 case Mode.Csi:
                     if (c is >= '@' and <= '~')
@@ -82,6 +92,7 @@ public sealed class AnsiParser
                     if (c is '\a' or '\\') _mode = Mode.Text;
                     break;
                 case Mode.Charset:
+                    if (_designate == '(') { EndRun(); _lineDrawing = c == '0'; }
                     _mode = Mode.Text;
                     break;
             }
@@ -90,6 +101,14 @@ public sealed class AnsiParser
         EndRun();
         return tokens;
     }
+
+    // The DEC special graphics set: what ncurses / whiptail use to draw boxes.
+    private static char Graphic(char c) => c switch
+    {
+        'j' => '┘', 'k' => '┐', 'l' => '┌', 'm' => '└', 'n' => '┼', 'q' => '─', 't' => '├', 'u' => '┤', 'v' => '┴', 'w' => '┬', 'x' => '│',
+        'a' => '▒', '`' => '◆', 'f' => '°', 'g' => '±', '~' => '·', 'y' => '≤', 'z' => '≥', '{' => 'π', '|' => '≠', '}' => '£', '0' => '█',
+        _ => c,
+    };
 
     public IReadOnlyList<AnsiRun> Feed(string text)
     {
@@ -128,7 +147,9 @@ public sealed class AnsiParser
             {
                 case 0: style = AnsiStyle.Default; break;
                 case 1: style = style with { Bold = true }; break;
+                case 7: style = style with { Reverse = true }; break;
                 case 22: style = style with { Bold = false }; break;
+                case 27: style = style with { Reverse = false }; break;
                 case >= 30 and <= 37: style = style with { Foreground = code - 30 }; break;
                 case 39: style = style with { Foreground = null }; break;
                 case >= 40 and <= 47: style = style with { Background = code - 40 }; break;
