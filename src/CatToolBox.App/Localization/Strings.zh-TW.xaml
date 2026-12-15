@@ -344,10 +344,6 @@
     <sys:String x:Key="Terminal.Ssh.Passphrase">金鑰密語</sys:String>
     <sys:String x:Key="Terminal.Ssh.Remember">記住密碼</sys:String>
     <sys:String x:Key="Terminal.Ssh.RememberTip">加密保存，只有這個 Windows 帳號讀得回來。預設關閉。</sys:String>
-    <sys:String x:Key="Home.Go.Todos">待辦</sys:String>
-    <sys:String x:Key="Home.Go.TodosHint">開啟待辦清單</sys:String>
-    <sys:String x:Key="Home.Go.Apify">貼文提醒</sys:String>
-    <sys:String x:Key="Home.Go.ApifyHint">開啟貼文提醒</sys:String>
     <sys:String x:Key="Home.Go.SerialMonitor">序列埠監看</sys:String>
     <sys:String x:Key="Home.Go.SerialMonitorHint">監看序列埠、TCP 或 UDP 連線</sys:String>
     <sys:String x:Key="Home.Go.TextConsole">文字主控台</sys:String>

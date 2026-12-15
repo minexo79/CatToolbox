@@ -60,13 +60,24 @@
             <Setter Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}"/>
         </Style>
 
-        <!-- A quick-launch card: icon over name, the same rounded surface as the stat cards. -->
-        <Style x:Key="GoCard" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Margin" Value="4"/>
-            <Setter Property="Padding" Value="8,6"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}"/>
+        <!-- A quick-launch card: the same rounded surface as the stat cards, icon over name; it lightens a little under the mouse. -->
+        <Style x:Key="GoCard" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Card" Style="{StaticResource StatCard}" Background="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer2BackgroundBrush}}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <!-- The RiserBot card: green while connected to the Pi, red otherwise. -->
@@ -93,7 +104,7 @@
                 </Grid>
             </Border>
 
-            <!-- The stat cards on the left; the quick-launch cards (2 x 2) on the right of the same row, same height. -->
+            <!-- The stat cards on the left; the two quick-launch cards on the right of the same row, same height. -->
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*"/>
@@ -121,29 +132,15 @@
                         </StackPanel>
                     </Border>
                 </UniformGrid>
-                <UniformGrid Grid.Column="2" Columns="2" Rows="2" Margin="-4">
-                    <Button Style="{StaticResource GoCard}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.Todos}"
-                            ToolTip="{l:Tr Home.Go.TodosHint}">
-                        <StackPanel VerticalAlignment="Center">
-                            <fa:IconBlock Icon="ListCheck" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                            <TextBlock Text="{l:Tr Home.Go.Todos}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource GoCard}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.Apify}"
-                            ToolTip="{l:Tr Home.Go.ApifyHint}">
-                        <StackPanel VerticalAlignment="Center">
-                            <fa:IconBlock Icon="Bullhorn" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                            <TextBlock Text="{l:Tr Home.Go.Apify}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource GoCard}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.SerialMonitor}"
+                <UniformGrid Grid.Column="2" Columns="2">
+                    <Button Style="{StaticResource GoCard}" Margin="0,0,8,0" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.SerialMonitor}"
                             ToolTip="{l:Tr Home.Go.SerialMonitorHint}">
                         <StackPanel VerticalAlignment="Center">
                             <fa:IconBlock Icon="Microchip" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                             <TextBlock Text="{l:Tr Home.Go.SerialMonitor}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
-                    <Button Style="{StaticResource GoCard}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.TextConsole}"
+                    <Button Style="{StaticResource GoCard}" Margin="8,0,0,0" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.TextConsole}"
                             ToolTip="{l:Tr Home.Go.TextConsoleHint}">
                         <StackPanel VerticalAlignment="Center">
                             <fa:IconBlock Icon="Terminal" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,6"/>

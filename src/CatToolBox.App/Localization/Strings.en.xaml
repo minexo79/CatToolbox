@@ -344,10 +344,6 @@
     <sys:String x:Key="Terminal.Ssh.Passphrase">Key passphrase</sys:String>
     <sys:String x:Key="Terminal.Ssh.Remember">Remember password</sys:String>
     <sys:String x:Key="Terminal.Ssh.RememberTip">Kept encrypted, readable only by this Windows account. Off by default.</sys:String>
-    <sys:String x:Key="Home.Go.Todos">Todos</sys:String>
-    <sys:String x:Key="Home.Go.TodosHint">Open the todo list</sys:String>
-    <sys:String x:Key="Home.Go.Apify">Post alerts</sys:String>
-    <sys:String x:Key="Home.Go.ApifyHint">Open the post alerts</sys:String>
     <sys:String x:Key="Home.Go.SerialMonitor">Serial monitor</sys:String>
     <sys:String x:Key="Home.Go.SerialMonitorHint">Watch a serial, TCP or UDP connection</sys:String>
     <sys:String x:Key="Home.Go.TextConsole">Text console</sys:String>
