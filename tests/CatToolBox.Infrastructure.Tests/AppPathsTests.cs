@@ -27,6 +27,17 @@ public sealed class AppPathsTests : IDisposable
     }
 
     [Fact]
+    public void EnsureCreated_creates_the_terminals_directory()
+    {
+        var paths = new AppPaths(_root);
+
+        paths.EnsureCreated();
+
+        Assert.True(Directory.Exists(paths.TerminalsDirectory));
+        Assert.StartsWith(paths.Root, paths.TerminalsDirectory);
+    }
+
+    [Fact]
     public void Paths_are_all_inside_root()
     {
         var paths = new AppPaths(_root);

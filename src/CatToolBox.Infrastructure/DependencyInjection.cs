@@ -38,6 +38,11 @@ public static class DependencyInjection
         services.AddSingleton<CatToolBox.Core.Riserbot.IRiserbotSettingsStore, Riserbot.RiserbotSettingsStore>();
         services.AddSingleton<CatToolBox.Core.Riserbot.ILauncherStore, Riserbot.LauncherStore>();
         services.AddSingleton<ApifyCheckService>();
+
+        services.AddSingleton<CatToolBox.Core.Terminals.IKnownHostsStore, Terminals.KnownHostsStore>();
+        services.AddSingleton<CatToolBox.Core.Terminals.ISshSecretStore, Terminals.SshSecretStore>();
+        services.AddSingleton<CatToolBox.Core.Terminals.ISerialPortCatalog, Terminals.SerialPortCatalog>();
+        services.AddSingleton<CatToolBox.Core.Terminals.ITransportFactory, Terminals.TransportFactory>(); // IHostKeyPrompt comes from the App
         return services;
     }
 }
