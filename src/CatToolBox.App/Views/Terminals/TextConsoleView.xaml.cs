@@ -11,7 +11,6 @@ namespace CatToolBox.App.Views.Terminals;
 public partial class TextConsoleView : UserControl
 {
     private bool _scrollQueued;
-    private bool _syncing;
 
     public TextConsoleView()
     {
@@ -26,8 +25,6 @@ public partial class TextConsoleView : UserControl
     {
         if (Model is not { } model) return;
         ((INotifyCollectionChanged)model.Document.Lines).CollectionChanged += OnLinesChanged;
-        model.PropertyChanged += OnModelChanged;
-        ShowSecrets(model);
         ScrollToEnd();
     }
 
@@ -35,32 +32,6 @@ public partial class TextConsoleView : UserControl
     {
         if (Model is not { } model) return;
         ((INotifyCollectionChanged)model.Document.Lines).CollectionChanged -= OnLinesChanged;
-        model.PropertyChanged -= OnModelChanged;
-    }
-
-    // A PasswordBox cannot be data-bound, so the two secrets are copied across by hand, in both directions.
-    private void OnPasswordChanged(object sender, RoutedEventArgs e)
-    {
-        if (!_syncing && Model is { } model) model.Password = PasswordInput.Password;
-    }
-
-    private void OnPassphraseChanged(object sender, RoutedEventArgs e)
-    {
-        if (!_syncing && Model is { } model) model.Passphrase = PassphraseInput.Password;
-    }
-
-    private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName is nameof(TextConsoleViewModel.Password) or nameof(TextConsoleViewModel.Passphrase) && Model is { } model)
-            ShowSecrets(model);
-    }
-
-    private void ShowSecrets(TextConsoleViewModel model)
-    {
-        _syncing = true;
-        if (PasswordInput.Password != model.Password) PasswordInput.Password = model.Password;
-        if (PassphraseInput.Password != model.Passphrase) PassphraseInput.Password = model.Passphrase;
-        _syncing = false;
     }
 
     private void OnLinesChanged(object? sender, NotifyCollectionChangedEventArgs e)

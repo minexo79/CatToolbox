@@ -76,4 +76,10 @@ public sealed class TerminalSettingsTests
         Assert.Equivalent(s.Terminals, back!.Terminals);
         Assert.Equal(1_000, (new AppSettings { Terminals = new TerminalSettings { BufferLines = 1 } }).Normalize().Terminals.BufferLines);
     }
+
+    [Theory]
+    [InlineData(TransportKind.Tcp)]
+    [InlineData(TransportKind.Udp)]
+    public void Console_kind_other_than_serial_or_ssh_becomes_serial(TransportKind kind) =>
+        Assert.Equal(TransportKind.Serial, (new TerminalSettings { ConsoleKind = kind }).Normalize().ConsoleKind);
 }

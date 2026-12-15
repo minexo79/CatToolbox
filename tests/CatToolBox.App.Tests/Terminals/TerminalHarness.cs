@@ -41,5 +41,5 @@ public sealed class TerminalHarness
 
     public SerialMonitorViewModel NewMonitor() => new(NewSession(), Settings, Ports, Ui);
 
-    public TextConsoleViewModel NewConsole(ISshSecretStore secrets) => new(NewSession(), Settings, Ports, secrets, Ui);
+    public TextConsoleViewModel NewConsole(ISshLoginPrompt login) => new(NewSession(), Settings, Ports, login, Ui);
 }

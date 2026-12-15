@@ -211,7 +211,7 @@ Each test name describes its case:
 | TC-TERM-09 | TCP / UDP: send, receive, server close, refused, timeout, cancel, port in use | `TcpTransportTests`, `UdpTransportTests` |
 | TC-TERM-10 | Serial: missing port fails cleanly, natural port order | `SerialTransportTests` |
 | TC-TERM-11 | SSH host key: same accepted, changed refused without asking, unknown asks | `SshHostKeyTests`, `HostKeyPolicyTests`, `KnownHostsStoreTests` |
-| TC-TERM-12 | SSH secrets: encrypted on disk, not in settings, not in the log, forgotten when "Remember" is turned off | `SshSecretStoreTests`, `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
+| TC-TERM-12 | SSH password: asked on every connect, cancel connects nothing, never in settings or the log | `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
 | TC-TERM-13 | Settings: every field saved at once, values normalised | `TransportSettingsViewModelTests`, `TerminalSettingsTests` |
 | TC-TERM-14 | Home quick-launch opens the page | `HomeViewModelTests`, TC-SMOKE-11 |
 

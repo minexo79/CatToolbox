@@ -7,7 +7,7 @@ A personal toolbox that lives in the Windows tray.
 - **Todos**: note customer messages and work items by hand, with categories, customer sources, priority and due date.
 - **Post alerts**: reads Apify run results on a schedule and shows a top-right notification when a post matches your keywords.
 
-- **Serial monitor / Text console**: talk to a device over serial, TCP, UDP (monitor and console) or SSH (console only). The console works like a terminal: click and type. Home has quick-launch cards for both.
+- **Serial monitor / Text console**: talk to a device over serial, TCP or UDP (monitor), or serial or SSH (console). The console works like a terminal: click and type. Home has quick-launch cards for both.
 
 All data stays on your machine (`Documents\CatToolBox\`). The interface is Traditional Chinese or English, switched live.
 

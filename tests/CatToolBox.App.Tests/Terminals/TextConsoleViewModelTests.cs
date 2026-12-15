@@ -8,33 +8,30 @@ using CatToolBox.Core.Terminals;
 
 namespace CatToolBox.App.Tests.Terminals;
 
-public sealed class FakeSecretStore : ISshSecretStore
+/// <summary>Stands in for the password dialog: answers with <see cref="Answer"/> (null = the user cancelled) and remembers what was asked.</summary>
+public sealed class FakeLoginPrompt : ISshLoginPrompt
 {
-    public Dictionary<string, string> Items { get; } = new();
-    public int SetCalls { get; private set; }
+    public string? Answer { get; set; } = "";
+    public List<(string Host, int Port, string User, bool Passphrase)> Asked { get; } = [];
 
-    public string? Get(string host, int port, string user) => Items.GetValueOrDefault($"{host}:{port}:{user}");
-
-    public void Set(string host, int port, string user, string secret)
+    public Task<string?> AskAsync(string host, int port, string user, bool passphrase)
     {
-        SetCalls++;
-        Items[$"{host}:{port}:{user}"] = secret;
+        Asked.Add((host, port, user, passphrase));
+        return Task.FromResult(Answer);
     }
-
-    public void Remove(string host, int port, string user) => Items.Remove($"{host}:{port}:{user}");
 }
 
 [Collection("Translator")]
 public sealed class TextConsoleViewModelTests : IAsyncLifetime
 {
     private readonly TerminalHarness _h = new();
-    private readonly FakeSecretStore _secrets = new();
+    private readonly FakeLoginPrompt _login = new();
     private readonly TextConsoleViewModel _sut;
 
     public TextConsoleViewModelTests()
     {
         Translator.Instance.UseLoader(_ => new Dictionary<string, string>());
-        _sut = _h.NewConsole(_secrets);
+        _sut = _h.NewConsole(_login);
     }
 
     public Task InitializeAsync() => Task.CompletedTask;
@@ -54,8 +51,8 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
     }
 
     [Fact]
-    public void Console_offers_all_four_kinds() =>
-        Assert.Equal(new[] { TransportKind.Serial, TransportKind.Tcp, TransportKind.Udp, TransportKind.Ssh }, _sut.Settings.Kinds.Select(k => k.Value));
+    public void Console_offers_serial_and_ssh_only() =>
+        Assert.Equal(new[] { TransportKind.Serial, TransportKind.Ssh }, _sut.Settings.Kinds.Select(k => k.Value));
 
     [Fact]
     public async Task Typing_sends_the_text_at_once()
@@ -159,64 +156,47 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Ssh_connect_passes_the_password_to_the_factory_and_does_not_store_it_by_default()
+    public async Task Ssh_connect_asks_for_the_password_every_time_and_does_not_keep_it()
     {
         UseSsh();
-        _sut.Password = "hunter2";
+        _login.Answer = "hunter2";
 
         await ConnectAsync();
+        await _sut.DisconnectCommand.ExecuteAsync(null);
+        _login.Answer = "second";
+        await ConnectAsync();
 
-        var (options, credentials) = Assert.Single(_h.Factory.Requests);
-        Assert.IsType<SshOptions>(options);
-        Assert.Equal("hunter2", credentials!.Password);
-        Assert.Equal(0, _secrets.SetCalls);
+        Assert.Equal(new[] { ("pi.local", 22, "pi", false), ("pi.local", 22, "pi", false) }, _login.Asked);
+        Assert.Equal(new[] { "hunter2", "second" }, _h.Factory.Requests.Select(r => r.Credentials!.Password));
         Assert.DoesNotContain("hunter2", JsonSerializer.Serialize(_h.Settings.Current));
     }
 
     [Fact]
-    public async Task Ssh_key_login_passes_the_passphrase()
+    public async Task Ssh_key_login_asks_for_the_passphrase()
     {
         UseSsh(SshAuth.KeyFile);
-        _sut.Passphrase = "open sesame";
+        _login.Answer = "open sesame";
         await ConnectAsync();
+        Assert.True(_login.Asked[0].Passphrase);
         Assert.Equal("open sesame", _h.Factory.Requests[0].Credentials!.Passphrase);
     }
 
     [Fact]
-    public async Task Ssh_connect_with_remember_stores_the_password_in_the_secret_store_and_prefills_next_time()
+    public async Task Cancelling_the_password_prompt_does_not_connect()
     {
         UseSsh();
-        _sut.RememberPassword = true;
-        _sut.Password = "hunter2";
-        await ConnectAsync();
-
-        Assert.Equal("hunter2", _secrets.Get("pi.local", 22, "pi"));
-        Assert.DoesNotContain("hunter2", JsonSerializer.Serialize(_h.Settings.Current));
-
-        var next = _h.NewConsole(_secrets);
-        Assert.Equal("hunter2", next.Password);
-        await next.DisposeAsync();
-    }
-
-    [Fact]
-    public async Task Turning_remember_off_forgets_the_stored_password()
-    {
-        UseSsh();
-        _sut.RememberPassword = true;
-        _sut.Password = "hunter2";
-        await ConnectAsync();
-
-        _sut.RememberPassword = false;
-
-        Assert.Null(_secrets.Get("pi.local", 22, "pi"));
+        _login.Answer = null;
+        await _sut.ConnectCommand.ExecuteAsync(null);
+        Assert.Empty(_h.Factory.Requests);
+        Assert.Equal(TransportState.Disconnected, _sut.Session.State);
     }
 
     [Fact]
     public async Task Non_ssh_connections_pass_no_credentials()
     {
-        _sut.Settings.Kind = TransportKind.Tcp;
         await ConnectAsync();
         Assert.Null(_h.Factory.Requests[0].Credentials);
+        Assert.Empty(_login.Asked);
     }
 
     [Fact]
