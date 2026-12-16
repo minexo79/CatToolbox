@@ -101,12 +101,11 @@ public partial class App : Application
 
         await _host.StartAsync();
         var window = _host.Services.GetRequiredService<MainWindow>();
+        // Started by Windows: stay in the tray. The handle is still needed, dialogs use this window as their owner.
         if (_startMinimized)
-        {
-            window.WindowState = WindowState.Minimized;
-            window.ShowActivated = false;
-        }
-        window.Show();
+            new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
+        else
+            window.Show();
         StartPostAlerts(_host.Services);
         TerminalJumpList.Register(this);
         var commands = _host.Services.GetRequiredService<AppCommandRunner>();
