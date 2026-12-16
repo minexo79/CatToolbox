@@ -5,11 +5,16 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Google.Apis.Auth" Version="1.80.0" />
+    <PackageReference Include="Google.Apis.Calendar.v3" Version="1.79.0.4358" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Graph" Version="6.12.0" />
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.93.0" />
+    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.93.0" />
     <PackageReference Include="SSH.NET" Version="2026.0.1" />
     <PackageReference Include="System.IO.Ports" Version="10.0.14" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.14" />

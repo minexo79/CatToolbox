@@ -16,9 +16,7 @@
         </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="32,20,32,24" MaxWidth="960">
-            <TextBlock Text="{l:Tr Nav.Riserbot}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>
-
+        <StackPanel MaxWidth="960">
             <Border Style="{StaticResource Card}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:Tr Riserbot.Button.Settings}" Command="{Binding OpenSettingsCommand}"/>
@@ -27,6 +25,18 @@
                         <TextBlock Text="{Binding StatusText}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     </StackPanel>
                 </DockPanel>
+            </Border>
+
+            <TextBlock Text="{l:Tr Riserbot.Version.Title}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,8"/>
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="{l:Tr Riserbot.Version.Frontend}" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding FrontendVersionText}" Margin="0,2"/>
+                    <TextBlock Grid.Row="1" Text="{l:Tr Riserbot.Version.Backend}" Style="{StaticResource Label}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BackendVersionText}" Margin="0,2"/>
+                </Grid>
             </Border>
 
             <TextBlock Text="{l:Tr Riserbot.ThisPc}" FontSize="18" FontWeight="SemiBold" Margin="0,12,0,8"/>

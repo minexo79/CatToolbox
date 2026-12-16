@@ -36,8 +36,11 @@ internal sealed class RiserbotHarness
         public bool Open(string path, IReadOnlyList<string> args) => path != "broken";
     }
 
+    private readonly IAppPaths _paths;
+
     public RiserbotHarness(IAppPaths paths)
     {
+        _paths = paths;
         Settings = new RiserbotSettingsStore(
             new JsonSettingsService(paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance),
             paths, NullLogger<RiserbotSettingsStore>.Instance);
@@ -57,6 +60,20 @@ internal sealed class RiserbotHarness
     public RiserbotService Service { get; }
 
     public RiserbotViewModel CreateStatus(CommunityToolkit.Mvvm.Messaging.IMessenger messenger) => new(Service, new ImmediateDispatcher(), messenger);
+    public RiserbotPageViewModel CreatePage(CommunityToolkit.Mvvm.Messaging.IMessenger messenger)
+    {
+        var secrets = new CatToolBox.Infrastructure.Calendar.DpapiSecretStore(_paths, NullLogger<CatToolBox.Infrastructure.Calendar.DpapiSecretStore>.Instance);
+        var settings = new JsonSettingsService(_paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance);
+        var sync = new CatToolBox.Core.Calendar.CalendarSyncService(
+            [new CatToolBox.Infrastructure.Calendar.GoogleCalendarSource(settings, secrets), new CatToolBox.Infrastructure.Calendar.OutlookCalendarSource(settings, secrets, _paths)],
+            new CatToolBox.Infrastructure.Calendar.CalendarCache(_paths, TimeProvider.System, NullLogger<CatToolBox.Infrastructure.Calendar.CalendarCache>.Instance),
+            () => "-", TimeProvider.System, NullLogger<CatToolBox.Core.Calendar.CalendarSyncService>.Instance);
+        var http = new System.Net.Http.HttpClient();
+        return new(CreateStatus(messenger), CreateLauncher(),
+            new CalendarViewModel(sync, settings, secrets, new ImmediateDispatcher(), NullLogger<CalendarViewModel>.Instance),
+            new WeatherViewModel(new PiWeatherClient(Settings, http), new GeocodingClient(http)));
+    }
+
     public RiserbotSettingsViewModel CreateSettings() => new(Settings);
     public LauncherViewModel CreateLauncher() => new(Launcher, new FakeAppLauncher(), new ImmediateDispatcher());
     public TrafficViewModel CreateTraffic() => new(Traffic, new ImmediateDispatcher());

@@ -130,6 +130,18 @@
                         <StackPanel>
                             <TextBlock Text="{l:Tr Nav.Riserbot}" Opacity="0.85" Foreground="White"/>
                             <TextBlock Text="{Binding StatusText}" FontSize="18" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" MinHeight="48" VerticalAlignment="Center" Margin="0,6,0,0"/>
+                            <StackPanel Opacity="0.85" TextElement.FontSize="12" TextElement.Foreground="White" Margin="0,4,0,0">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsOnline}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Foreground="White" TextWrapping="Wrap"><Run Text="{l:Tr Riserbot.Version.Frontend}"/><Run Text=" "/><Run Text="{Binding FrontendVersionText, Mode=OneWay}"/></TextBlock>
+                                <TextBlock Foreground="White" TextWrapping="Wrap"><Run Text="{l:Tr Riserbot.Version.Backend}"/><Run Text=" "/><Run Text="{Binding BackendVersionText, Mode=OneWay}"/></TextBlock>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </UniformGrid>

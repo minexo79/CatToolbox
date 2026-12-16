@@ -24,8 +24,7 @@
         <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:TodoPageViewModel}"><views:TodoPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsPageViewModel}"><views:SettingsView/></DataTemplate>
-        <DataTemplate DataType="{x:Type riserbotVm:RiserbotViewModel}"><riserbotViews:RiserbotView/></DataTemplate>
-        <DataTemplate DataType="{x:Type riserbotVm:LauncherViewModel}"><riserbotViews:LauncherView/></DataTemplate>
+        <DataTemplate DataType="{x:Type riserbotVm:RiserbotPageViewModel}"><riserbotViews:RiserbotPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type terminalVm:SerialMonitorViewModel}"><terminalViews:SerialMonitorView/></DataTemplate>
         <DataTemplate DataType="{x:Type terminalVm:TextConsoleViewModel}"><terminalViews:TextConsoleView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:LogViewModel}"><views:LogView/></DataTemplate>
@@ -90,7 +89,6 @@
                 <c:NavItem Page="Todos" Icon="ListCheck" Content="{l:Tr Nav.Todos}"/>
                 <c:NavItem Page="Apify" Icon="Bullhorn" Content="{l:Tr Nav.Apify}"/>
                 <c:NavItem Page="Riserbot" Icon="Robot" Content="{l:Tr Nav.Riserbot}"/>
-                <c:NavItem Page="Launcher" Icon="Rocket" IsChild="True" Content="{l:Tr Nav.Launcher}"/>
                 <c:NavItem Page="SerialMonitor" Icon="Microchip" Content="{l:Tr Nav.SerialMonitor}"/>
                 <c:NavItem Page="TextConsole" Icon="Terminal" Content="{l:Tr Nav.TextConsole}"/>
                 <!-- Bottom-docked items stack upwards: About lowest, then Settings, then Log. -->

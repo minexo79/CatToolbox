@@ -154,6 +154,15 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             vm.CurrentPage = page;
             await SnapshotAsync(page.ToString().ToLowerInvariant(), page);
             if (page == AppPage.TextConsole) await CheckFullScreenConsoleAsync(SnapshotAsync);
+            if (page == AppPage.Riserbot && Find<Views.Riserbot.RiserbotPageView>(window) is { } riserbot)
+            {
+                foreach (var (index, name) in new[] { (1, "launcher"), (2, "calendar"), (3, "weather") })
+                {
+                    riserbot.Tabs.SelectedIndex = index;
+                    await SnapshotAsync($"riserbot-{name}", page);
+                }
+                riserbot.Tabs.SelectedIndex = 0;
+            }
             if (page == AppPage.Todos)
             {
                 vm.TodoPage.SelectedTab = TodoPageViewModel.ClassificationTab;

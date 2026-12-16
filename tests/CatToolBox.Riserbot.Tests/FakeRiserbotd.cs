@@ -32,7 +32,11 @@ internal sealed class FakeRiserbotd : IDisposable
     public bool DropAfterHello { get; set; }
     public int Connections;
     public List<JsonObject> Received { get; } = [];
+    private readonly List<string> _texts = [];
     private readonly object _gate = new();
+
+    /// <summary>The messages as they came over the socket, before parsing.</summary>
+    public IReadOnlyList<string> Texts { get { lock (_gate) return [.. _texts]; } }
 
     public IReadOnlyList<JsonObject> Messages { get { lock (_gate) return [.. Received]; } }
 
@@ -81,9 +85,13 @@ internal sealed class FakeRiserbotd : IDisposable
                 var r = await ws.ReceiveAsync(buffer, _stop.Token);
                 if (r.MessageType == WebSocketMessageType.Close)
                     break;
-                var msg = (JsonObject)JsonNode.Parse(Encoding.UTF8.GetString(buffer, 0, r.Count))!;
+                var text = Encoding.UTF8.GetString(buffer, 0, r.Count);
+                var msg = (JsonObject)JsonNode.Parse(text)!;
                 lock (_gate)
+                {
+                    _texts.Add(text);
                     Received.Add(msg);
+                }
                 if ((string?)msg["type"] == "hello")
                 {
                     if (ReplyToHello is not null)

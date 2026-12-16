@@ -12,7 +12,6 @@ public enum AppPage
     Todos,
     Apify,
     Riserbot,
-    Launcher,
     SerialMonitor,
     TextConsole,
     Log,

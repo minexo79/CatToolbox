@@ -32,6 +32,7 @@ public sealed class AgentController
         _log = log;
         client.StateChanged += (_, _) => { if (client.State == AgentState.Online) { _last = null; SendLevels(); SendCatalog(); } };
         client.MessageReceived += OnMessage;
+        client.ErrorReceived += code => _log.LogWarning("RiserBot: the Pi answered with error {Code}", code);
         launcher.Changed += (_, _) => SendCatalog();
     }
 
@@ -54,7 +55,7 @@ public sealed class AgentController
             return;
         var apps = _launcher.Apps.ToList();
         var message = AgentMessages.Catalog(apps);
-        while (apps.Count > 0 && Encoding.UTF8.GetByteCount(message.ToJsonString()) > AgentMessages.MaxBytes)
+        while (apps.Count > 0 && Encoding.UTF8.GetByteCount(WireJson.ToWire(message)) > AgentMessages.MaxBytes)
         {
             apps.RemoveAt(apps.Count - 1);
             message = AgentMessages.Catalog(apps);

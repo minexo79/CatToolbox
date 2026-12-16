@@ -9,10 +9,9 @@
     <UserControl.Resources>
         <cv:LauncherIconConverter x:Key="LauncherIcon"/>
     </UserControl.Resources>
-    <DockPanel Margin="32,20,32,24">
-        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Launcher}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
+    <DockPanel>
         <!-- Tool bar, same as the todo page: the commands on the right, the hint on the left. -->
-        <DockPanel DockPanel.Dock="Top" Margin="0,8,0,12">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4">
                 <c:CommandButton Label="{l:Tr Riserbot.Launcher.New}" Icon="Plus" Command="{Binding NewCommand}"/>
                 <c:CommandButton Label="{l:Tr Riserbot.Launcher.Import}" Icon="FileImport" Command="{Binding ImportCommand}"/>

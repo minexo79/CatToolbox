@@ -42,6 +42,12 @@ public sealed partial class RiserbotViewModel : ObservableObject
     [ObservableProperty] private string _diskText = "—";
     [ObservableProperty] private string _downText = "—";
     [ObservableProperty] private string _upText = "—";
+    [ObservableProperty] private string _backendVersionText = "—";
+    [ObservableProperty] private string _frontendVersionText = "—";
+
+    /// <summary>A version of the software on the Pi as shown: a dash while not connected, "not reported" when the Pi sent none.</summary>
+    public static string VersionText(bool online, string version) =>
+        !online ? "—" : version.Length == 0 ? Translator.Instance.Get("Riserbot.Version.Unknown") : version;
 
     [RelayCommand]
     private void OpenSettings() => _messenger.Send(new NavigateRequest(AppPage.Settings));
@@ -64,6 +70,8 @@ public sealed partial class RiserbotViewModel : ObservableObject
         var t = Translator.Instance;
         StatusText = t.Get(StateKey(_service.State, _service.Error));
         IsOnline = _service.State == AgentState.Online;
+        BackendVersionText = VersionText(IsOnline, _service.BackendVersion);
+        FrontendVersionText = VersionText(IsOnline, _service.FrontendVersion);
         if (_service.Info is { } info)
         {
             PcName = Or(info.Name);

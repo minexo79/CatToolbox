@@ -39,6 +39,11 @@ public static class DependencyInjection
         services.AddSingleton<CatToolBox.Core.Riserbot.ILauncherStore, Riserbot.LauncherStore>();
         services.AddSingleton<ApifyCheckService>();
 
+        services.AddSingleton<ISecretStore, Calendar.DpapiSecretStore>();
+        services.AddSingleton<CatToolBox.Core.Calendar.ICalendarCache, Calendar.CalendarCache>();
+        services.AddSingleton<CatToolBox.Core.Calendar.ICalendarSource, Calendar.GoogleCalendarSource>();
+        services.AddSingleton<CatToolBox.Core.Calendar.ICalendarSource, Calendar.OutlookCalendarSource>();
+
         services.AddSingleton<CatToolBox.Core.Terminals.IKnownHostsStore, Terminals.KnownHostsStore>();
         services.AddSingleton<CatToolBox.Core.Terminals.IPredefinedCommandStore, Terminals.PredefinedCommandStore>();
         services.AddSingleton<CatToolBox.Core.Terminals.ISshSecretStore, Terminals.SshSecretStore>();

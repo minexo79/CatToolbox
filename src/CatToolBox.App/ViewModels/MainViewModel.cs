@@ -18,7 +18,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public MainViewModel(
         HomeViewModel home, TodoListViewModel todos, CategoriesViewModel categories, MessageSourcesViewModel sources,
         SettingsViewModel settings,
-        MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotViewModel riserbot, LauncherViewModel launcher,
+        MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotPageViewModel riserbot,
         RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, MessageSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
     {
         Home = home;
@@ -30,7 +30,6 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         Settings = settings;
         SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings);
         Riserbot = riserbot;
-        Launcher = launcher;
         Alerts = alerts;
         SerialMonitor = serialMonitor;
         TextConsole = textConsole;
@@ -54,8 +53,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public SettingsViewModel Settings { get; }
     public SettingsPageViewModel SettingsPage { get; }
     public MatchesViewModel Alerts { get; }
-    public RiserbotViewModel Riserbot { get; }
-    public LauncherViewModel Launcher { get; }
+    public RiserbotPageViewModel Riserbot { get; }
     public SerialMonitorViewModel SerialMonitor { get; }
     public TextConsoleViewModel TextConsole { get; }
     public LogViewModel Log { get; }
@@ -77,7 +75,6 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         AppPage.Settings => SettingsPage,
         AppPage.Apify => Alerts,
         AppPage.Riserbot => Riserbot,
-        AppPage.Launcher => Launcher,
         AppPage.SerialMonitor => SerialMonitor,
         AppPage.TextConsole => TextConsole,
         AppPage.Log => Log,

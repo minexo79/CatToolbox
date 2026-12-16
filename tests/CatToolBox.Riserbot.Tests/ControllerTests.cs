@@ -124,7 +124,7 @@ public sealed class ControllerTests : IDisposable
     [Fact]
     public async Task A_catalog_over_4096_bytes_is_cut_from_the_end()
     {
-        var long24 = Enumerable.Range(0, 24).Select(i => new LauncherApp($"app{i}", new string('長', 24), "apps", "x")).ToArray();
+        var long24 = Enumerable.Range(0, 24).Select(i => new LauncherApp($"app{i}", new string('長', 60), "apps", "x")).ToArray();
         _store.Apps = long24;
         await ConnectAsync();
         var sent = Last("launcher.catalog")!["apps"]!.AsArray();

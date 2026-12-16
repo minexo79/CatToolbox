@@ -1,0 +1,65 @@
+<UserControl x:Class="CatToolBox.App.Views.Riserbot.WeatherView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:CatToolBox.App.Controls"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             IsVisibleChanged="OnVisibleChanged">
+    <UserControl.Resources>
+        <Style x:Key="Note" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.65"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="960" HorizontalAlignment="Stretch">
+            <DockPanel Margin="0,0,0,10" MinHeight="28">
+                <Button DockPanel.Dock="Right" Content="{l:Tr Weather.Button.Reload}" Click="OnReloadClick"/>
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </DockPanel>
+            <StackPanel IsEnabled="{Binding IsConnected}">
+                <c:SettingCard Icon="MagnifyingGlass" Title="{l:Tr Weather.Search}" Description="{l:Tr Weather.Search.Hint}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox Width="212" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SearchCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button Margin="8,0,0,0" MinWidth="80" Content="{l:Tr Weather.Button.Search}" Command="{Binding SearchCommand}"/>
+                    </StackPanel>
+                </c:SettingCard>
+                <ItemsControl ItemsSource="{Binding Places}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,4" Padding="14,6"
+                                    Content="{Binding Display}" CommandParameter="{Binding}"
+                                    Command="{Binding DataContext.PickCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <c:SettingCard Icon="City" Title="{l:Tr Weather.City}" Description="{l:Tr Weather.City.Hint}">
+                    <TextBox Width="300" Text="{Binding City}" KeyDown="OnTextKeyDown"/>
+                </c:SettingCard>
+                <c:SettingExpander Icon="LocationDot" Title="{l:Tr Weather.Coordinates}" Description="{l:Tr Weather.Coordinates.Hint}">
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Weather.Latitude}"/>
+                        <TextBox Margin="0,4,0,10" Text="{Binding LatText}" KeyDown="OnTextKeyDown"/>
+                        <TextBlock Text="{l:Tr Weather.Longitude}"/>
+                        <TextBox Margin="0,4,0,0" Text="{Binding LonText}" KeyDown="OnTextKeyDown"/>
+                    </StackPanel>
+                </c:SettingExpander>
+                <c:SettingCard Icon="TemperatureHalf" Title="{l:Tr Weather.Units}">
+                    <ComboBox Width="140" SelectedValuePath="Tag" SelectedValue="{Binding Units}">
+                        <ComboBoxItem Tag="metric" Content="°C"/>
+                        <ComboBoxItem Tag="imperial" Content="°F"/>
+                    </ComboBox>
+                </c:SettingCard>
+                <c:SettingCard Icon="Stopwatch" Title="{l:Tr Weather.Interval}">
+                    <ComboBox Width="140" ItemsSource="{Binding Intervals}" SelectedItem="{Binding Interval}"/>
+                </c:SettingCard>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

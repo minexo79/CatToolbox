@@ -99,6 +99,9 @@ public sealed record AppSettings
     /// <summary>The serial monitor and text console pages. Secrets are stored separately.</summary>
     public CatToolBox.Core.Terminals.TerminalSettings Terminals { get; init; } = new();
 
+    /// <summary>Calendar accounts shown on the RiserBot. Secrets and tokens are stored encrypted on their own.</summary>
+    public CatToolBox.Core.Calendar.CalendarSettings Calendar { get; init; } = new();
+
     /// <summary>Returns a copy with every value forced into its allowed range.</summary>
     public AppSettings Normalize() => this with
     {
@@ -109,6 +112,7 @@ public sealed record AppSettings
         Apify = (Apify ?? new()).Normalize(),
         Riserbot = (Riserbot ?? new()).Normalize(),
         Terminals = (Terminals ?? new()).Normalize(),
+        Calendar = (Calendar ?? new()).Normalize(),
     };
 }
 

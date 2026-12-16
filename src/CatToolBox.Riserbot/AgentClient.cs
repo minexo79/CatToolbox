@@ -33,6 +33,7 @@ public sealed class AgentClient : IDisposable
     private Channel<string>? _outbox;
     private PcInfo? _info;
     private string _token = "";
+    private long _connection;
 
     public AgentClient(AgentTiming? timing = null, string version = "")
     {
@@ -44,7 +45,17 @@ public sealed class AgentClient : IDisposable
     /// <summary>The protocol error code, or unreachable / timeout / closed; null when there is none.</summary>
     public string? Error { get; private set; }
 
+    /// <summary>The riserbotd version from hello.ack; empty when it sent none or there was no handshake yet.</summary>
+    public string BackendVersion { get; private set; } = "";
+    /// <summary>The version of the UI on the Pi, from ui.info; empty until riserbotd sends one.</summary>
+    public string FrontendVersion { get; private set; } = "";
+
     public event EventHandler? StateChanged;
+    public event EventHandler? VersionsChanged;
+    /// <summary>The code of an error message that did not end the connection (e.g. bad_args, or bad_type from an older Pi).</summary>
+    public event Action<string>? ErrorReceived;
+    /// <summary>Changes with every completed handshake; see <see cref="Send(JsonObject, long)"/>.</summary>
+    public long Connection { get { lock (_gate) return _connection; } }
     /// <summary>Control commands (anything except the handshake and errors) received while Online.</summary>
     public event Action<JsonObject>? MessageReceived;
     /// <summary>Every text message sent (true) or received (false), with the token masked. No ping/pong.</summary>
@@ -76,16 +87,22 @@ public sealed class AgentClient : IDisposable
             _session = null;
             _outbox = null;
         }
+        BackendVersion = FrontendVersion = "";
         SetState(AgentState.Idle, null);
     }
 
     /// <summary>Queues a message; false (dropped) when not Online or longer than 4096 bytes.</summary>
-    public bool Send(JsonObject message)
+    public bool Send(JsonObject message) => Send(message, null);
+
+    /// <summary>Like <see cref="Send(JsonObject)"/>, but also dropped when <paramref name="connection"/> is no longer the current one.</summary>
+    public bool Send(JsonObject message, long connection) => Send(message, (long?)connection);
+
+    private bool Send(JsonObject message, long? connection)
     {
-        var text = message.ToJsonString();
+        var text = WireJson.ToWire(message);
         Channel<string>? box;
         lock (_gate)
-            box = State == AgentState.Online ? _outbox : null;
+            box = State == AgentState.Online && (connection is null || connection == _connection) ? _outbox : null;
         return box is not null && Encoding.UTF8.GetByteCount(text) <= AgentMessages.MaxBytes && box.Writer.TryWrite(text);
     }
 
@@ -130,7 +147,7 @@ public sealed class AgentClient : IDisposable
             using (helloTimer.Token.Register(() => attemptCts.Cancel()))
             {
                 await ws.ConnectAsync(url, attemptCts.Token);
-                await WriteAsync(ws, AgentMessages.Hello(token, _version).ToJsonString(), attemptCts.Token);
+                await WriteAsync(ws, WireJson.ToWire(AgentMessages.Hello(token, _version)), attemptCts.Token);
                 var buffer = new byte[8192];
                 while (true)
                 {
@@ -146,22 +163,30 @@ public sealed class AgentClient : IDisposable
                             if ((int?)msg["proto"] != 1)
                                 return ("proto_mismatch", true, false);
                             online = true;
+                            BackendVersion = TextOf(msg["version"]);
+                            FrontendVersion = "";
                             helloTimer.CancelAfter(Timeout.Infinite);
                             lock (_gate)
                             {
                                 if (cts.IsCancellationRequested)
                                     return ("closed", false, true);
                                 _outbox = box;
+                                _connection++;
                             }
                             _ = Task.Run(() => PumpAsync(ws, box, attemptCts));
                             SetState(AgentState.Online, null);
                             if (_info is { } info)
                                 Send(AgentMessages.Info(info));
                             break;
+                        case "ui.info" when online:
+                            FrontendVersion = TextOf(msg["version"]);
+                            VersionsChanged?.Invoke(this, EventArgs.Empty);
+                            break;
                         case "error":
                             var code = (string?)msg["code"] ?? "";
                             if (code is "auth_failed" or "proto_mismatch" || (!online && code is "bad_args" or "too_large"))
                                 return (code, true, online);
+                            ErrorReceived?.Invoke(code);
                             break;
                         default:
                             if (online && msg["type"] is not null)
@@ -222,6 +247,8 @@ public sealed class AgentClient : IDisposable
         } while (!r.EndOfMessage && all.Length < 65536);
         return Encoding.UTF8.GetString(all.ToArray());
     }
+
+    private static string TextOf(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : "";
 
     private string Mask(string text) => _token.Length == 0 ? text : text.Replace(_token, "***");
 

@@ -1,4 +1,6 @@
 ﻿using System.IO;
+using System.Net.Http;
+using CatToolBox.Core.Calendar;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -104,6 +106,21 @@ public static class AppHost
         s.AddSingleton<LauncherViewModel>();
         s.AddSingleton<TrafficViewModel>();
 
+        // Calendar and weather on the RiserBot
+        s.AddSingleton(sp => new CalendarSyncService(sp.GetServices<ICalendarSource>(), sp.GetRequiredService<ICalendarCache>(),
+            () => Translator.Instance.Get("Calendar.NoTitle"), sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<CalendarSyncService>>()));
+        s.AddSingleton<ICalendarFeed>(sp => sp.GetRequiredService<CalendarSyncService>());
+        s.AddSingleton(sp => new CalendarPusher(sp.GetRequiredService<AgentClient>(), sp.GetRequiredService<ICalendarFeed>(), sp.GetRequiredService<ILogger<CalendarPusher>>()));
+        s.AddSingleton<CalendarScheduler>();
+        s.AddSingleton<CalendarViewModel>();
+        s.AddSingleton(sp =>
+        {
+            var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
+            return new WeatherViewModel(new PiWeatherClient(sp.GetRequiredService<CatToolBox.Core.Riserbot.IRiserbotSettingsStore>(), http),
+                new GeocodingClient(http));
+        });
+        s.AddSingleton<RiserbotPageViewModel>();
+
         // Serial monitor and text console: one session (connection + rows) per page, drained by one 50 ms pump
         s.AddSingleton<IHostKeyPrompt, MessageBoxHostKeyPrompt>();
         s.AddSingleton<ISshLoginPrompt, WindowSshLoginPrompt>();
@@ -172,6 +189,8 @@ public static class AppHost
         // were the only window, closing it would quit the app.
         sp.GetRequiredService<MainWindow>();
         sp.GetRequiredService<AgentController>();
+        sp.GetRequiredService<CalendarPusher>();
+        sp.GetRequiredService<CalendarScheduler>().Start();   // fetches only while an account is linked
         sp.GetRequiredService<RiserbotService>().Start();   // connects only when the user enabled it
         if (withTray)
             sp.GetRequiredService<TrayService>();

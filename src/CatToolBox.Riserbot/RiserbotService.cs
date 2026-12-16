@@ -31,6 +31,7 @@ public sealed class RiserbotService : IDisposable
         _interval = interval ?? TimeSpan.FromSeconds(1);
         client.Traffic += traffic.Add;
         client.StateChanged += (_, _) => Updated?.Invoke(this, EventArgs.Empty);
+        client.VersionsChanged += (_, _) => Updated?.Invoke(this, EventArgs.Empty);
         settings.Changed += (_, _) => Apply();
     }
 
@@ -38,6 +39,8 @@ public sealed class RiserbotService : IDisposable
     /// <summary>invalid_settings, or the client's error (auth_failed, proto_mismatch, unreachable, timeout, closed); null when none.</summary>
     public string? Error => _invalid ? "invalid_settings" : _client.Error;
     public PcSample? LastSample { get; private set; }
+    public string BackendVersion => _client.BackendVersion;
+    public string FrontendVersion => _client.FrontendVersion;
     public PcInfo? Info { get; private set; }
     public event EventHandler? Updated;
 
