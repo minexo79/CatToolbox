@@ -220,6 +220,19 @@
 | TC-TERM-16 | 組合鍵：帶修飾鍵的方向鍵／F 鍵、Alt+字元、Ctrl+標點、應用程式游標鍵模式 | `KeyEncoderTests`、`TextConsoleViewModelTests.Arrow_keys_*` |
 | TC-TERM-17 | 常用封包：固定 10 頁、編輯與 HEX 驗證、功能鍵對應、存 `predefine_commands.json`；右鍵複製與終端機選取 | `PredefinedCommandStoreTests`, `PredefinedCommandsViewModelTests`, `ConsoleDocumentTests`, TC-SMOKE-17 |
 
+## RiserBot 日曆與天氣
+
+自動測試：`WireJsonTests`（跳脫）、`CalendarTests`（Core 規則與同步）、`CalendarPushTests`（frame 與推送，含重連與心跳穿插）、`CalendarInfrastructureTests`（對應、DPAPI、快取）、`WeatherClientTests` 與 `CalendarWeatherViewModelTests`（狀態與送出內容）。
+
+手動（需要真帳號與 Pi，自動測試涵蓋不到）：
+
+- [ ] Google 登入，今天的行程筆數正確（含一個重複行程、一個全天行程）
+- [ ] Outlook 同上
+- [ ] 關掉 App 再開，不用重新登入
+- [ ] `settings.json` 與 `logs\` 裡找不到 token、secret、行程標題
+- [ ] 快速啟動加一個中文名稱的項目，Pi 上看得到
+- [ ] 搜尋「臺中」選一筆，Pi 設定 > 天氣的城市與經緯度跟著變
+
 ## Smoke（`--smoke`）
 
 | ID | 檢查 |

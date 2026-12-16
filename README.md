@@ -2,8 +2,8 @@
 
 > English: [README.en.md](README.en.md)
 
-常駐在 Windows 系統匣的小工具箱。起因很單純：客戶訊息散在各處、社團貼文要自己刷、
-手邊的開發板又要另開終端機軟體。與其開三個程式，不如收進一個視窗。
+常駐在 Windows 系統匣的小工具箱。會放很多有的沒的功能在裡面。
+當初只是為了整理當前的待辦事項，後來一時興起，乾脆把想做的東西整合再一起，變成一個酷東西吧(?)
 
 資料都存在自己的電腦（`Documents\CatToolBox\`），不上雲。介面可即時切換繁體中文／英文。
 
@@ -13,21 +13,21 @@
   <tr>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/home.png" alt="首頁"><br>
-      <strong>首頁總覽</strong><br>未完成待辦、抓到的貼文與接下來要做的事，一眼看完，還有隻貓貓替你表達喜怒哀樂。
+      <strong>首頁總覽</strong><br>未完成待辦、抓到的貼文與接下來要做的事，還有隻貓貓替你表達喜怒哀樂。
     </td>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/todos.png" alt="待辦事項"><br>
-      <strong>待辦事項</strong><br>記客戶訊息與工作事項，可分類、標訊息來源、寫備註、設優先權與截止日。
+      <strong>待辦事項</strong><br>可以檢視待辦訊息與，可以分類、標註訊息來源、還可設定優先權與截止日。
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/apify.png" alt="貼文提醒"><br>
-      <strong>貼文提醒（Apify）</strong><br>接自己的 Apify，貼文含關鍵字就跳 Windows 通知。
+      <strong>貼文提醒（Apify）</strong><br>接 Apify 的爬蟲資訊，若貼文含你想要的關鍵字就可以跳出通知。
     </td>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/riserbot.png" alt="RiserBot"><br>
-      <strong>RiserBot</strong><br>連到 Pi，回報這台電腦狀態並接受音量、亮度、電源等指令。
+      <strong>RiserBot</strong><br>連到 Riserbot 桌面端與之同步。
     </td>
   </tr>
   <tr>
@@ -37,7 +37,17 @@
     </td>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/text-console.png" alt="終端機連線"><br>
-      <strong>終端機連線</strong><br>點一下就能打字的終端機，支援序列埠與 SSH。
+      <strong>終端機連線</strong><br>支援序列埠與 SSH 功能。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/calendar.png" alt="RiserBot 日曆"><br>
+      <strong>RiserBot 日曆</strong><br>連結 Google 日曆與 Outlook（唯讀），把行程同步到 RiserBot 顯示。
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/weather.png" alt="RiserBot 天氣"><br>
+      <strong>RiserBot 天氣</strong><br>搜尋城市、選溫度單位與更新間隔，設定要在 RiserBot 顯示的天氣資訊。
     </td>
   </tr>
 </table>
@@ -99,6 +109,28 @@ dotnet run --project src/CatToolBox.App
 3. 「啟動時自動檢查」開著時，之後每次啟動會依間隔自動檢查。系統匣選單也有「立即檢查貼文」。
 
 通知停留幾秒就消失；漏看的貼文仍在清單裡（最多 500 筆）。
+
+## 使用 RiserBot 的日曆與天氣
+
+先在**設定**頁啟用 RiserBot 連線並填入主機與 Token，再到 **RiserBot** 頁的「日曆」或「天氣」分頁。
+
+**Google 日曆**
+
+1. [Google Cloud Console](https://console.cloud.google.com/)：建立專案，啟用 Google Calendar API
+2. OAuth 同意畫面選「外部」並**發布為正式版**（測試狀態的登入 7 天就會過期）
+3. 建立「電腦版應用程式」類型的 OAuth 用戶端，取得 Client ID 與 Client Secret
+4. 填入日曆分頁的兩個欄位，按「連結」並在瀏覽器完成登入
+
+**Outlook**
+
+1. [Microsoft Entra](https://entra.microsoft.com/)：應用程式註冊，帳戶類型要包含個人 Microsoft 帳戶
+2. 新增平台「行動與桌面應用程式」，redirect URI 填 `http://localhost`
+3. API 權限加入委派權限 `Calendars.Read`
+4. 把 Application (client) ID 填入日曆分頁，按「連結」
+
+**天氣**
+
+在天氣分頁搜尋城市並選一筆結果即可。城市搜尋使用 [Open-Meteo](https://open-meteo.com/)，不需要帳號或 API key（免費方案限非商業用途）。天氣資料由 Pi 上的 riserbotd 抓取，riserbotd 也要改用 Open-Meteo
 
 ## 從舊版升級
 

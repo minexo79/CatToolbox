@@ -143,6 +143,29 @@ The migrations and `CatToolBoxDbContextModelSnapshot` are authoritative.
 
 `CatToolBox.Riserbot` (no WPF) holds `AgentClient` (WebSocket, handshake, backoff 0.5/1/2/5 s), `AgentController` (Pi commands, levels, launcher catalog), `RiserbotService` (lifecycle; settings change → close, then reopen), `TrafficFeed` (messages for the Log page) and the Windows implementation (`WinSystemSampler`, `WinPcControl`, `WinAppLauncher`). The App only has view models, views and wiring. Protocol: `riserbot-desktop\external\contracts\agent.schema.json` v1.
 
+### Calendar and weather
+
+```mermaid
+flowchart LR
+    G[GoogleCalendarSource] --> S[CalendarSyncService<br/>Core]
+    O[OutlookCalendarSource] --> S
+    T[CalendarScheduler<br/>every N minutes] --> S
+    S <--> C[(calendar\\events.json)]
+    S -->|Changed| P[CalendarPusher]
+    A[AgentClient] -->|Online| P
+    P -->|calendar.events| A
+    W[WeatherViewModel] -->|HTTP /api/config| Pi[riserbotd]
+```
+
+| Class | Project | Responsibility |
+|---|---|---|
+| `CalendarRules`, `CalendarSyncService` | Core | range, titles, merging; a failing source keeps its events, all sources failing changes nothing |
+| `GoogleCalendarSource`, `OutlookCalendarSource` | Infrastructure | sign-in and fetching; a background fetch never opens a browser, it reports `NeedsLogin` |
+| `DpapiSecretStore`, `CalendarCache` | Infrastructure | tokens, client secret and account names in `secrets\`; the `calendar\events.json` cache |
+| `WireJson` | Riserbot | everything sent to riserbotd (WebSocket and HTTP) goes through it: raw UTF-8, no `\u` |
+| `CalendarFrames`, `CalendarPusher` | Riserbot | frames cut by bytes, 100 ms apart, one batch per connection |
+| `PiWeatherClient`, `GeocodingClient` | Riserbot | the `weather.*` part of `/api/config`; city search with Open-Meteo (Chinese names are tried as 台/臺 and with 市) |
+
 ## 9. Terminals (serial monitor and text console)
 
 ```mermaid

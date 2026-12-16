@@ -4,6 +4,14 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-16 — 0.3.0: RiserBot: calendar sync, weather settings, tabs
+
+- **Versions**: while connected, the RiserBot card on Home and the Status tab show the Pi's frontend and backend versions. The backend version comes from `hello.ack`; the frontend version comes from `ui.info` and shows "not reported" until riserbotd sends it
+- The RiserBot page has four tabs: **Status, Quick launch, Calendar, Weather**. Quick launch is no longer its own sidebar entry (`AppPage.Launcher` is gone); the connection settings stay on the Settings page
+- **Calendar**: connect Google and Outlook (read only); the next 7 days are merged and sent to the Pi as `calendar.events` (at most 100 events, ≤ 4096 bytes a message, 100 ms apart). Tokens and the client secret are DPAPI-encrypted in `secrets\` and never sent to the Pi; a source that fails keeps its previous events
+- **Weather**: reads and writes riserbotd's `/api/config` (`weather.*`), with a city search through Open-Meteo Geocoding (no API key)
+- Fix: JSON sent to riserbotd no longer escapes non-ASCII characters as `\uXXXX`. Before, a single Chinese name in the quick-launch list made the Pi reject the whole list
+
 ## 2026-12-16 — Predefined commands, console right-click menu, saved settings, several SSH devices on one IP
 
 - The serial monitor has a **Predefined commands** panel: twelve buttons a page, a click sends, Shift+F1…F12 sends and Alt+Shift+F1…F12 copies to the send box; ten pages, saved in `terminals\predefine_commands.json` and shared by all windows

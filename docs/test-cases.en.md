@@ -220,6 +220,19 @@ Each test name describes its case:
 | TC-TERM-16 | Key combinations: modified arrows / F-keys, Alt+char, Ctrl+punctuation, application cursor mode | `KeyEncoderTests`, `TextConsoleViewModelTests.Arrow_keys_*` |
 | TC-TERM-17 | Predefined commands: ten fixed pages, editing and HEX validation, function keys, saved in `predefine_commands.json`; right-click copy and console text selection | `PredefinedCommandStoreTests`, `PredefinedCommandsViewModelTests`, `ConsoleDocumentTests`, TC-SMOKE-17 |
 
+## RiserBot calendar and weather
+
+Automated: `WireJsonTests` (escaping), `CalendarTests` (Core rules and sync), `CalendarPushTests` (frames and pushing, incl. reconnect and interleaved heartbeats), `CalendarInfrastructureTests` (mapping, DPAPI, cache), `WeatherClientTests` and `CalendarWeatherViewModelTests` (states and request bodies).
+
+Manual (needs real accounts and a Pi; not covered by the automated tests):
+
+- [ ] Google sign-in; today's event count is right (with one recurring and one all-day event)
+- [ ] The same for Outlook
+- [ ] Close and reopen the app: no new sign-in is needed
+- [ ] No token, secret or event title in `settings.json` or `logs\`
+- [ ] Add a quick-launch entry with a Chinese name: it shows on the Pi
+- [ ] Search for 臺中 and pick a result: city and coordinates change in the Pi's Settings > Weather
+
 ## Smoke (`--smoke`)
 
 | ID | Check |

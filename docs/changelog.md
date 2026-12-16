@@ -4,6 +4,14 @@
 
 格式：日期（新到舊）。每次里程碑或重大決策變更都要在此新增一筆（同時更新英文版）。
 
+## 2026-12-16 — 0.3.0：RiserBot：日曆同步、天氣設定、分頁
+
+- **版本**：連線時在首頁的 RiserBot 卡片與狀態分頁顯示 Pi 的前端、後端版本。後端版本來自 `hello.ack`；前端版本來自 `ui.info`，riserbotd 支援之前顯示「未回報」
+- RiserBot 頁改為四個分頁：**狀態、快速啟動、日曆、天氣**。快速啟動不再是側邊欄的獨立項目（`AppPage.Launcher` 已移除）；連線設定仍在設定頁
+- **日曆**：連結 Google 與 Outlook（唯讀），未來 7 天的行程合併後以 `calendar.events` 送到 Pi（最多 100 筆、每則 ≤ 4096 bytes、間隔 100 ms）。token 與 client secret 以 DPAPI 存在 `secrets\`，不送到 Pi；某一家抓失敗時沿用它上次的行程
+- **天氣**：讀寫 riserbotd 的 `/api/config`（`weather.*`），城市用 Open-Meteo Geocoding 搜尋，不需要 API key
+- 修正：送給 riserbotd 的 JSON 不再把非 ASCII 字元跳脫成 `\uXXXX`。先前快速啟動清單只要有一個中文名稱，整份清單就會被 Pi 拒絕
+
 ## 2026-12-16 — 常用封包、終端機右鍵選單、設定存檔、同 IP 多台 SSH 裝置
 
 - 序列埠監看右側新增**常用封包**：每頁 12 顆按鈕，點一下送出，Shift+F1～F12 送出、Alt+Shift+F1～F12 複製到輸入框；固定 10 頁，存在 `terminals\predefine_commands.json`，所有視窗共用

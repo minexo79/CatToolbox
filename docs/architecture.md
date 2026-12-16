@@ -143,6 +143,29 @@ erDiagram
 
 `CatToolBox.Riserbot`（不依賴 WPF）有 `AgentClient`（WebSocket、握手、退避 0.5/1/2/5 秒）、`AgentController`（Pi 指令、levels、快速啟動清單）、`RiserbotService`（生命週期；設定變更先關閉再重連）、`TrafficFeed`（紀錄頁的訊息）與 Windows 實作（`WinSystemSampler`、`WinPcControl`、`WinAppLauncher`）。App 只有 view model、view 與組裝。協定：`riserbot-desktop\external\contracts\agent.schema.json` v1。
 
+### 日曆與天氣
+
+```mermaid
+flowchart LR
+    G[GoogleCalendarSource] --> S[CalendarSyncService<br/>Core]
+    O[OutlookCalendarSource] --> S
+    T[CalendarScheduler<br/>每 N 分鐘] --> S
+    S <--> C[(calendar\\events.json)]
+    S -->|Changed| P[CalendarPusher]
+    A[AgentClient] -->|Online| P
+    P -->|calendar.events| A
+    W[WeatherViewModel] -->|HTTP /api/config| Pi[riserbotd]
+```
+
+| 類別 | 專案 | 職責 |
+|---|---|---|
+| `CalendarRules`、`CalendarSyncService` | Core | 範圍、標題、合併；單一來源失敗沿用舊資料，全部失敗不更新 |
+| `GoogleCalendarSource`、`OutlookCalendarSource` | Infrastructure | 登入與抓取；背景抓取不開瀏覽器，需要登入時回報 `NeedsLogin` |
+| `DpapiSecretStore`、`CalendarCache` | Infrastructure | `secrets\` 內的 token、client secret、帳號名稱；`calendar\events.json` 快取 |
+| `WireJson` | Riserbot | 送給 riserbotd 的所有 JSON（WebSocket 與 HTTP）都經過它：原始 UTF-8、不含 `\u` |
+| `CalendarFrames`、`CalendarPusher` | Riserbot | 依 bytes 切 frame、100 ms 間隔、一批只屬於一條連線 |
+| `PiWeatherClient`、`GeocodingClient` | Riserbot | `/api/config` 的 `weather.*`；Open-Meteo 城市搜尋（中文會試台／臺與加「市」的寫法） |
+
 ## 9. 終端機（序列埠監看與終端機連線）
 
 ```mermaid

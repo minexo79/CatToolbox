@@ -2,9 +2,9 @@
 
 > 中文：[README.md](README.md)
 
-A small toolbox that sits in the Windows tray. It started because customer messages were
-scattered everywhere, social posts had to be checked by hand, and the dev board on the desk
-needed yet another terminal program. One window instead of three.
+A small toolbox that sits in the Windows tray, with all sorts of random features packed inside.
+It started out as just a way to organise my current todos. Then, on a whim, I figured I might as well
+put everything I wanted to build in one place and turn it into something cool (?)
 
 All data stays on your machine (`Documents\CatToolBox\`). The interface switches live between Traditional Chinese and English.
 
@@ -14,21 +14,21 @@ All data stays on your machine (`Documents\CatToolBox\`). The interface switches
   <tr>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/home.png" alt="Home"><br>
-      <strong>Home</strong><br>Open todos, caught posts and what is next, at a glance, plus a cat who shows the joy, anger, sadness and delight for you.
+      <strong>Home</strong><br>Open todos, caught posts and what is next, plus a cat who shows the joy, anger, sadness and delight for you.
     </td>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/todos.png" alt="Todos"><br>
-      <strong>Todos</strong><br>Customer messages and work items with category, message source, note, priority and due date.
+      <strong>Todos</strong><br>Keep track of messages and todos, sort them into categories, tag the message source, and set a priority and due date.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/apify.png" alt="Post alerts"><br>
-      <strong>Post alerts (Apify)</strong><br>Plug in your own Apify and get a Windows toast when a post matches.
+      <strong>Post alerts (Apify)</strong><br>Hooks into your Apify scraper results and notifies you when a post contains a keyword you care about.
     </td>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/riserbot.png" alt="RiserBot"><br>
-      <strong>RiserBot</strong><br>Connects to a Pi, reports this PC and runs volume, brightness and power commands.
+      <strong>RiserBot</strong><br>Connects to the RiserBot desktop unit and stays in sync with it.
     </td>
   </tr>
   <tr>
@@ -38,7 +38,17 @@ All data stays on your machine (`Documents\CatToolBox\`). The interface switches
     </td>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/text-console.png" alt="Text console"><br>
-      <strong>Text console</strong><br>A terminal you click and type in, over serial or SSH.
+      <strong>Text console</strong><br>Supports serial and SSH connections.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/calendar.png" alt="RiserBot calendar"><br>
+      <strong>RiserBot calendar</strong><br>Connect Google Calendar and Outlook (read-only) and sync your events to RiserBot for display.
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/images/weather.png" alt="RiserBot weather"><br>
+      <strong>RiserBot weather</strong><br>Search for a city, pick the temperature unit and update interval, and set up the weather info to show on RiserBot.
     </td>
   </tr>
 </table>
@@ -100,6 +110,28 @@ To release, push a tag `vX.Y.Z`. The version comes from the tag, and the GitHub 
 3. With "start checking automatically" on, later launches check on the configured interval. The tray menu also has "Check posts now".
 
 A notification disappears after a few seconds; missed posts stay in the list (up to 500).
+
+## Using the RiserBot calendar and weather
+
+Enable the RiserBot connection on the **Settings** page first (host and token), then open the Calendar or Weather tab of the **RiserBot** page.
+
+**Google Calendar**
+
+1. [Google Cloud Console](https://console.cloud.google.com/): create a project and enable the Google Calendar API
+2. OAuth consent screen: External, and **publish it to production** (a sign-in made while it is in testing expires after 7 days)
+3. Create an OAuth client of type "Desktop app" to get the client ID and client secret
+4. Enter both on the Calendar tab, press Connect and finish the sign-in in the browser
+
+**Outlook**
+
+1. [Microsoft Entra](https://entra.microsoft.com/): register an application whose account types include personal Microsoft accounts
+2. Add the "Mobile and desktop applications" platform with redirect URI `http://localhost`
+3. Add the delegated permission `Calendars.Read`
+4. Enter the Application (client) ID on the Calendar tab and press Connect
+
+**Weather**
+
+Search for a city on the Weather tab and pick a result. The search uses [Open-Meteo](https://open-meteo.com/): no account or API key (the free tier is for non-commercial use). The weather itself is fetched by riserbotd on the Pi, which has to use Open-Meteo too
 
 ## Upgrading from the old apps
 
