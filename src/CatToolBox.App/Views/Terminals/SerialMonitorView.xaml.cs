@@ -23,6 +23,8 @@ public partial class SerialMonitorView : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        // an extra window already names itself in its title bar
+        PageTitle.Visibility = Window.GetWindow(this) is TerminalWindow ? Visibility.Collapsed : Visibility.Visible;
         if (Model is not { } model) return;
         model.PickSavePath = PickSavePath;
         _rows = model.VisibleRows;

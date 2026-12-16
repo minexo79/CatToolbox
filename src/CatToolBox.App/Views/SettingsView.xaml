@@ -33,7 +33,7 @@
          There is no Save button: every change is applied and saved at once; text boxes save when they lose focus. -->
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,20,32,32" MaxWidth="960">
-            <TextBlock Text="{l:Tr Nav.Settings}" FontSize="28" FontWeight="SemiBold"/>
+            <TextBlock Text="{l:Tr Nav.Settings}" FontSize="20" FontWeight="SemiBold"/>
 
             <!-- General -->
             <TextBlock Text="{l:Tr Settings.SectionGeneral}" Style="{StaticResource Section}"/>
@@ -51,6 +51,15 @@
             </c:SettingCard>
             <c:SettingCard Icon="WindowMinimize" Title="{l:Tr Settings.TrayTitle}" Description="{l:Tr Settings.TrayDesc}">
                 <ToggleButton Style="{StaticResource Toggle}" IsChecked="{Binding General.CloseToTray}"/>
+            </c:SettingCard>
+
+            <!-- Serial monitor and text console -->
+            <TextBlock Text="{l:Tr Settings.SectionTerminals}" Style="{StaticResource Section}"/>
+            <c:SettingCard Icon="Microchip" Title="{l:Tr Settings.MonitorFontTitle}" Description="{l:Tr Settings.FontDesc}">
+                <c:NumberBox Width="140" Minimum="8" Maximum="40" Value="{Binding General.MonitorFontSize}"/>
+            </c:SettingCard>
+            <c:SettingCard Icon="Terminal" Title="{l:Tr Settings.ConsoleFontTitle}" Description="{l:Tr Settings.FontDesc}">
+                <c:NumberBox Width="140" Minimum="8" Maximum="40" Value="{Binding General.ConsoleFontSize}"/>
             </c:SettingCard>
 
             <!-- Notifications -->

@@ -9,7 +9,7 @@
              xmlns:msg="clr-namespace:CatToolBox.App.Messages"
              xmlns:tv="clr-namespace:CatToolBox.App.Views.Terminals">
     <UserControl.Resources>
-        <conv:RowTextConverter x:Key="RowText"/>
+        <conv:RowPartsConverter x:Key="RowParts"/>
     </UserControl.Resources>
     <Grid Margin="32,20,32,24">
         <Grid.RowDefinitions>
@@ -22,7 +22,7 @@
         </Grid.RowDefinitions>
 
         <!-- Page title, same as the other pages. -->
-        <TextBlock Grid.Row="0" Text="{l:Tr Nav.SerialMonitor}" FontSize="28" FontWeight="SemiBold"/>
+        <TextBlock Grid.Row="0" x:Name="PageTitle" Text="{l:Tr Nav.SerialMonitor}" FontSize="20" FontWeight="SemiBold"/>
 
         <!-- Tool bar 1: the transport and its settings on the left, connect / disconnect on the right (laid out like the Todos tool bar). -->
         <DockPanel Grid.Row="1" Margin="0,8,0,4">
@@ -63,14 +63,15 @@
             </ListBox.ItemContainerStyle>
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <TextBlock TextWrapping="Wrap" FontFamily="Consolas, Microsoft JhengHei UI, Microsoft JhengHei" FontSize="13">
-                        <TextBlock.Text>
-                            <MultiBinding Converter="{StaticResource RowText}">
+                    <TextBlock TextWrapping="Wrap" FontFamily="Consolas, Microsoft JhengHei UI, Microsoft JhengHei"
+                               FontSize="{Binding DataContext.FontSize, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                        <c:RowInlines.Parts>
+                            <MultiBinding Converter="{StaticResource RowParts}">
                                 <Binding/>
                                 <Binding Path="DataContext" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
                                 <Binding Path="DataContext.FormatVersion" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
                             </MultiBinding>
-                        </TextBlock.Text>
+                        </c:RowInlines.Parts>
                     </TextBlock>
                 </DataTemplate>
             </ListBox.ItemTemplate>

@@ -21,6 +21,7 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
 {
     private readonly ISettingsService _settings;
     private readonly ListCollectionView _visible;
+    private readonly EventHandler _languageChanged;
 
     public SerialMonitorViewModel(TransportSession session, ISettingsService settings, ISerialPortCatalog catalog, IUiDispatcher ui)
     {
@@ -29,11 +30,13 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
         Settings = new TransportSettingsViewModel(settings, catalog, allowSsh: false, settings.Current.Terminals.MonitorKind,
             kind => Edit(t => t with { MonitorKind = kind }));
         session.MaxRows = settings.Current.Terminals.BufferLines;
+        session.RowPerPacket = true;
 
         _visible = new ListCollectionView(session.Rows) { Filter = Matches };
         session.PropertyChanged += (_, e) => ui.Post(() => OnSessionChanged(e.PropertyName));
         settings.Changed += (_, _) => ui.Post(() => OnPropertyChanged(string.Empty));
-        Translator.Instance.LanguageChanged += (_, _) => ui.Post(() => { OnPropertyChanged(nameof(StatusText)); OnPropertyChanged(nameof(SendErrorText)); BumpFormat(); });
+        _languageChanged = (_, _) => ui.Post(() => { OnPropertyChanged(nameof(StatusText)); OnPropertyChanged(nameof(SendErrorText)); BumpFormat(); });
+        Translator.Instance.LanguageChanged += _languageChanged;
     }
 
     public TransportSession Session { get; }
@@ -78,6 +81,9 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
         get => _settings.Current.Terminals.AutoScroll;
         set => Edit(t => t with { AutoScroll = value });
     }
+
+    /// <summary>Text size, set on the Settings page.</summary>
+    public int FontSize => _settings.Current.Terminals.MonitorFontSize;
 
     public NewLineMode NewLine
     {
@@ -132,21 +138,22 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
         await Session.SaveAsync(path, Format);
     }
 
-    /// <summary>One row as shown and saved: [time] RX/TX/INFO then the text, or a hex dump in hex view.</summary>
+    /// <summary>One row as shown and saved, the way xTools writes it: <c>[Rx 09:54:37] 10 C6 50</c>.</summary>
     public string Format(TerminalRow row)
     {
-        var prefix = new StringBuilder();
-        if (ShowTimestamp) prefix.Append(row.Time.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture)).Append("  ");
-        prefix.Append(row.Direction switch { RowDirection.Rx => "RX", RowDirection.Tx => "TX", _ => "--" }).Append("  ");
+        var (_, label, time, body) = Parts(row);
+        return $"[{label}{time}] {body}".TrimEnd();
+    }
 
-        if (row.Direction == RowDirection.Info)
-            return prefix + Translator.Instance.Get(row.Text);
-        if (!HexView)
-            return prefix + row.Text;
-
-        var dump = HexFormatter.Dump(row.Raw).ToList();
-        var indent = new string(' ', prefix.Length);
-        return dump.Count == 0 ? prefix.ToString().TrimEnd() : prefix + string.Join(Environment.NewLine + indent, dump);
+    /// <summary>The pieces of a row, so the list can colour the direction and the time.</summary>
+    public RowParts Parts(TerminalRow row)
+    {
+        var label = row.Direction switch { RowDirection.Rx => "Rx", RowDirection.Tx => "Tx", _ => "--" };
+        var time = ShowTimestamp ? " " + row.Time.ToString("HH:mm:ss", CultureInfo.InvariantCulture) : "";
+        var body = row.Direction == RowDirection.Info ? Translator.Instance.Get(row.Text)
+            : HexView ? string.Join(' ', row.Raw.Select(b => b.ToString("X2", CultureInfo.InvariantCulture)))
+            : row.Text.TrimEnd('\r', '\n');
+        return new RowParts(row.Direction, label, time, body);
     }
 
     private bool Matches(object item) => item is TerminalRow row && LogFilter.Matches(Format(row), FilterText);
@@ -172,5 +179,9 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
     private void Edit(Func<TerminalSettings, TerminalSettings> change) =>
         _settings.Update(_settings.Current with { Terminals = change(_settings.Current.Terminals) });
 
-    public ValueTask DisposeAsync() => Session.DisposeAsync();
+    public ValueTask DisposeAsync()
+    {
+        Translator.Instance.LanguageChanged -= _languageChanged;
+        return Session.DisposeAsync();
+    }
 }

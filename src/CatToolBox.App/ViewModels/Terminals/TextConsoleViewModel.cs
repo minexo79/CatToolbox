@@ -23,6 +23,7 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
 {
     private readonly ISettingsService _settings;
     private readonly ISshLoginPrompt _login;
+    private readonly EventHandler _languageChanged;
     private readonly Decoder _decoder = new UTF8Encoding(false).GetDecoder();
     private TransportKind _connectedKind;
     private (int Columns, int Rows)? _screenSize;
@@ -42,7 +43,8 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
         session.Chunk += OnRow;
         session.PropertyChanged += (_, e) => ui.Post(() => OnSessionChanged(e.PropertyName));
         settings.Changed += (_, _) => ui.Post(() => OnPropertyChanged(string.Empty));
-        Translator.Instance.LanguageChanged += (_, _) => ui.Post(() => OnPropertyChanged(nameof(StatusText)));
+        _languageChanged = (_, _) => ui.Post(() => OnPropertyChanged(nameof(StatusText)));
+        Translator.Instance.LanguageChanged += _languageChanged;
     }
 
     public TransportSession Session { get; }
@@ -57,6 +59,12 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
         get => _settings.Current.Terminals.NewLine;
         set => Edit(t => t with { NewLine = value });
     }
+
+    /// <summary>Text size, set on the Settings page.</summary>
+    public int FontSize => _settings.Current.Terminals.ConsoleFontSize;
+
+    /// <summary>Height of one screen line: 17 px at the default size 13, scaled with the text size.</summary>
+    public double LineHeight => Math.Round(FontSize * 17.0 / 13);
 
     public string StatusText => TerminalStatus.Text(Session);
 
@@ -172,5 +180,9 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
     private void Edit(Func<TerminalSettings, TerminalSettings> change) =>
         _settings.Update(_settings.Current with { Terminals = change(_settings.Current.Terminals) });
 
-    public ValueTask DisposeAsync() => Session.DisposeAsync();
+    public ValueTask DisposeAsync()
+    {
+        Translator.Instance.LanguageChanged -= _languageChanged;
+        return Session.DisposeAsync();
+    }
 }

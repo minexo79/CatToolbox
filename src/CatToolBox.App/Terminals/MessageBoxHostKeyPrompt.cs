@@ -20,7 +20,7 @@ public sealed class MessageBoxHostKeyPrompt : IHostKeyPrompt
         {
             var translator = Translator.Instance;
             var answer = AdonisMessageBox.Show(
-                app.MainWindow,
+                DialogOwner.Current,
                 translator.Get("Terminal.HostKey.Message", host, port, fingerprint),
                 translator.Get("Terminal.HostKey.Title"),
                 AdonisButtons.YesNo,

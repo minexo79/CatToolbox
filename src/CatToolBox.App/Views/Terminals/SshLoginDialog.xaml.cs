@@ -10,7 +10,7 @@ public partial class SshLoginDialog : AdonisWindow
     public SshLoginDialog(string host, int port, string user, bool passphrase)
     {
         InitializeComponent();
-        Owner = Application.Current.MainWindow;
+        Owner = CatToolBox.App.Terminals.DialogOwner.Current;
         var translator = Translator.Instance;
         Title = translator.Get("Terminal.Login.Title");
         Prompt.Text = translator.Get(passphrase ? "Terminal.Login.Passphrase" : "Terminal.Login.Password", user, host, port);

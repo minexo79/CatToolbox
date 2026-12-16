@@ -323,6 +323,12 @@ Details are in the log folder:
     <sys:String x:Key="Terminal.Option.Hex">HEX</sys:String>
     <sys:String x:Key="Terminal.Option.Timestamp">Time</sys:String>
     <sys:String x:Key="Terminal.Option.AutoScroll">Auto-scroll</sys:String>
+    <sys:String x:Key="Settings.SectionTerminals">Serial and terminal</sys:String>
+    <sys:String x:Key="Settings.MonitorFontTitle">Serial monitor text size</sys:String>
+    <sys:String x:Key="Settings.ConsoleFontTitle">Text console text size</sys:String>
+    <sys:String x:Key="Settings.FontDesc">8 to 40. Also applies to windows that are already open.</sys:String>
+    <sys:String x:Key="JumpList.NewMonitor">New serial monitor window</sys:String>
+    <sys:String x:Key="JumpList.NewConsole">New text console window</sys:String>
     <sys:String x:Key="Terminal.Filter.Watermark">Filter…</sys:String>
     <sys:String x:Key="Terminal.Send.Watermark">Text to send</sys:String>
     <sys:String x:Key="Terminal.Send.AsHex">Send as HEX</sys:String>
@@ -356,5 +362,5 @@ Details are in the log folder:
     <sys:String x:Key="Home.Go.SerialMonitor">Serial monitor</sys:String>
     <sys:String x:Key="Home.Go.SerialMonitorHint">Watch a serial, TCP or UDP connection</sys:String>
     <sys:String x:Key="Home.Go.TextConsole">Text console</sys:String>
-    <sys:String x:Key="Home.Go.TextConsoleHint">Type commands over serial, TCP, UDP or SSH</sys:String>
+    <sys:String x:Key="Home.Go.TextConsoleHint">Type commands over serial or SSH</sys:String>
 </ResourceDictionary>

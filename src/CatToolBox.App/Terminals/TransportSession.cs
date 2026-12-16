@@ -30,6 +30,7 @@ public sealed class TransportSession : ObservableObject, IAsyncDisposable
     private readonly ILogger<TransportSession> _logger;
     private readonly ConcurrentQueue<Packet> _queue = new();
     private readonly LineBuffer _lines = new();
+    private readonly Decoder _packetDecoder = new UTF8Encoding(false).GetDecoder();
     private readonly List<TerminalRow> _history = [];
     private ITransport? _transport;
     private TransportState _state = TransportState.Disconnected;
@@ -87,6 +88,12 @@ public sealed class TransportSession : ObservableObject, IAsyncDisposable
             Trim();
         }
     }
+
+    /// <summary>
+    /// How received bytes become rows: false cuts them at line endings, true makes one row per received packet
+    /// (the serial monitor, so binary data is shown as it arrived).
+    /// </summary>
+    public bool RowPerPacket { get; set; }
 
     /// <summary>Raised for each new row, in order.</summary>
     public event Action<TerminalRow>? Chunk;
@@ -155,6 +162,12 @@ public sealed class TransportSession : ObservableObject, IAsyncDisposable
             }
 
             Data?.Invoke(packet.Data);
+            if (RowPerPacket)
+            {
+                AddRow(new TerminalRow(packet.Time, RowDirection.Rx, DecodePacket(packet.Data), packet.Data));
+                continue;
+            }
+
             foreach (var line in _lines.Append(packet.Data))
                 AddRow(new TerminalRow(packet.Time, RowDirection.Rx, line.Text, line.Raw));
         }
@@ -165,6 +178,13 @@ public sealed class TransportSession : ObservableObject, IAsyncDisposable
 
         Trim();
         RaiseCountersIfChanged();
+    }
+
+    // The decoder keeps the first bytes of a character that was cut between two packets.
+    private string DecodePacket(byte[] data)
+    {
+        var chars = new char[Encoding.UTF8.GetMaxCharCount(data.Length)];
+        return new string(chars, 0, _packetDecoder.GetChars(data, 0, data.Length, chars, 0));
     }
 
     /// <summary>Clears the screen and the counters; <see cref="History"/> is kept.</summary>

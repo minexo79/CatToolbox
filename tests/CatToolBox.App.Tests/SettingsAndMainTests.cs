@@ -25,6 +25,21 @@ public sealed class SettingsViewModelTests : IAsyncLifetime
         _sut.Load();
     }
 
+    [Fact]
+    public void Terminal_text_sizes_are_saved_at_once_and_kept_in_range()
+    {
+        _sut.MonitorFontSize = 20;
+        _sut.ConsoleFontSize = 500;
+
+        Assert.Equal(20, _settings.Current.Terminals.MonitorFontSize);
+        Assert.Equal(40, _settings.Current.Terminals.ConsoleFontSize);
+        Assert.Equal(40, _sut.ConsoleFontSize);
+
+        var fresh = new SettingsViewModel(_settings);
+        fresh.Load();
+        Assert.Equal(20, fresh.MonitorFontSize);
+    }
+
     public async Task DisposeAsync()
     {
         await _f.DisposeAsync();

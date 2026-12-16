@@ -1,0 +1,35 @@
+<adonisControls:AdonisWindow x:Class="CatToolBox.App.Views.Terminals.TerminalWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
+        xmlns:adonisControls="clr-namespace:AdonisUI.Controls;assembly=AdonisUI"
+        xmlns:terminalVm="clr-namespace:CatToolBox.App.ViewModels.Terminals"
+        xmlns:terminalViews="clr-namespace:CatToolBox.App.Views.Terminals"
+        IconVisibility="Collapsed"
+        FontFamily="{DynamicResource AppFontFamily}"
+        Height="640" Width="960" MinHeight="420" MinWidth="640"
+        WindowStartupLocation="CenterScreen">
+    <!-- One serial monitor or text console in a window of its own. DataContext: that page's view model. -->
+    <adonisControls:AdonisWindow.Resources>
+        <DataTemplate DataType="{x:Type terminalVm:SerialMonitorViewModel}"><terminalViews:SerialMonitorView/></DataTemplate>
+        <DataTemplate DataType="{x:Type terminalVm:TextConsoleViewModel}"><terminalViews:TextConsoleView/></DataTemplate>
+    </adonisControls:AdonisWindow.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="12,4" BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource {x:Static adonisUi:Brushes.Layer1BorderBrush}}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer3BackgroundBrush}}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasError}" Value="True">
+                            <Setter Property="Background" Value="#C62828"/>
+                            <Setter Property="TextElement.Foreground" Value="White"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding StatusText}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+        </Border>
+        <ContentControl Content="{Binding}" Focusable="False"/>
+    </DockPanel>
+</adonisControls:AdonisWindow>

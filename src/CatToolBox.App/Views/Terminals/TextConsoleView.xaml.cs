@@ -24,8 +24,12 @@ public partial class TextConsoleView : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        // an extra window already names itself in its title bar
+        PageTitle.Visibility = Window.GetWindow(this) is TerminalWindow ? Visibility.Collapsed : Visibility.Visible;
         if (Model is not { } model) return;
         ((INotifyCollectionChanged)model.Document.Lines).CollectionChanged += OnLinesChanged;
+        model.PropertyChanged += OnModelChanged;
+        _charWidth = 0;   // the text size may have changed while this page was not showing
         ScrollToEnd();
     }
 
@@ -33,6 +37,15 @@ public partial class TextConsoleView : UserControl
     {
         if (Model is not { } model) return;
         ((INotifyCollectionChanged)model.Document.Lines).CollectionChanged -= OnLinesChanged;
+        model.PropertyChanged -= OnModelChanged;
+    }
+
+    // Another text size means another number of columns and rows: measure again and tell the device.
+    private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not (nameof(TextConsoleViewModel.FontSize) or null or "")) return;
+        _charWidth = 0;
+        QueueFit();
     }
 
     private void OnLinesChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -59,13 +72,14 @@ public partial class TextConsoleView : UserControl
     }
 
     // How many characters fit: the screen size the device is told about. Measured from the real font, so programs lay themselves out to fit.
-    private const double LineHeight = 17;
     private const double ReservedWidth = 16 + 20;   // the lines' margin and the vertical scroll bar
     private const double ReservedHeight = 8;
     private readonly DispatcherTimer _fitTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private double _charWidth;
 
-    private void OnScreenSizeChanged(object sender, SizeChangedEventArgs e)
+    private void OnScreenSizeChanged(object sender, SizeChangedEventArgs e) => QueueFit();
+
+    private void QueueFit()
     {
         _fitTimer.Tick -= OnFit;
         _fitTimer.Tick += OnFit;
@@ -82,12 +96,12 @@ public partial class TextConsoleView : UserControl
         {
             var text = new FormattedText("0123456789", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                 new Typeface(new FontFamily("Consolas, Microsoft JhengHei UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
-                13, Brushes.Black, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                model.FontSize, Brushes.Black, VisualTreeHelper.GetDpi(this).PixelsPerDip);
             _charWidth = text.WidthIncludingTrailingWhitespace / 10;
         }
 
         var columns = (int)((Scroller.ActualWidth - ReservedWidth) / _charWidth);
-        var rows = (int)((Scroller.ActualHeight - ReservedHeight) / LineHeight);
+        var rows = (int)((Scroller.ActualHeight - ReservedHeight) / model.LineHeight);
         await model.ResizeScreenAsync(columns, rows);
         ScrollToEnd();
     }

@@ -86,7 +86,7 @@ public sealed class SerialMonitorViewModelTests : IAsyncLifetime
     public async Task Filter_hides_non_matching_rows_but_History_keeps_them()
     {
         var t = await ConnectAsync();
-        t.Raise(B("boot ok\nerror 7\nboot done\n"));
+        t.Raise(B("boot ok\n")); t.Raise(B("error 7\n")); t.Raise(B("boot done\n"));
         _sut.Session.Flush();
         Assert.Equal(3, _sut.VisibleRows.Cast<TerminalRow>().Count());
 
@@ -97,26 +97,56 @@ public sealed class SerialMonitorViewModelTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Format_switches_between_text_and_hex_and_prefixes_time_and_direction()
+    public async Task Each_received_packet_is_one_row_whatever_bytes_it_holds()
     {
         var t = await ConnectAsync();
-        t.Raise(B("AB\n"));
+        t.Raise([0x50, 0x0A, 0x4D, 0x0D, 0x58]);
+        t.Raise([0x9A, 0x42]);
+        _sut.Session.Flush();
+
+        Assert.Equal(2, _sut.Session.Rows.Count);
+        Assert.Equal(new byte[] { 0x50, 0x0A, 0x4D, 0x0D, 0x58 }, _sut.Session.Rows[0].Raw);
+        Assert.Equal(new byte[] { 0x9A, 0x42 }, _sut.Session.Rows[1].Raw);
+    }
+
+    [Fact]
+    public async Task A_character_cut_between_two_packets_is_not_garbled()
+    {
+        var bytes = B("貓");
+        var t = await ConnectAsync();
+        t.Raise(bytes[..2]);
+        t.Raise(bytes[2..]);
+        _sut.Session.Flush();
+
+        Assert.Equal("貓", string.Concat(_sut.Session.Rows.Select(r => r.Text)));
+    }
+
+    [Fact]
+    public async Task Format_is_direction_and_time_in_brackets_then_the_text_or_the_hex_bytes()
+    {
+        var t = await ConnectAsync();
+        t.Raise(B("AB\r\n"));
         _sut.Session.Flush();
         await _sut.Session.SendAsync(B("ok"));
         var rx = _sut.Session.Rows[0];
         var tx = _sut.Session.Rows[1];
 
-        var text = _sut.Format(rx);
-        Assert.Contains("RX", text);
-        Assert.Contains("AB", text);
-        Assert.Contains("12:00:00", text);
-        Assert.Contains("TX", _sut.Format(tx));
+        Assert.Equal("[Rx 12:00:00] AB", _sut.Format(rx));
+        Assert.Equal("[Tx 12:00:00] ok", _sut.Format(tx));
 
         _sut.ShowTimestamp = false;
-        Assert.DoesNotContain("12:00:00", _sut.Format(rx));
+        Assert.Equal("[Rx] AB", _sut.Format(rx));
 
         _sut.HexView = true;
-        Assert.Contains("41 42", _sut.Format(rx));
+        Assert.Equal("[Rx] 41 42 0D 0A", _sut.Format(rx));
+    }
+
+    [Fact]
+    public void Font_size_is_the_monitor_text_size_from_settings()
+    {
+        Assert.Equal(13, _sut.FontSize);
+        _h.Settings.Update(_h.Settings.Current with { Terminals = _h.Settings.Current.Terminals with { MonitorFontSize = 20 } });
+        Assert.Equal(20, _sut.FontSize);
     }
 
     [Theory]
@@ -212,7 +242,7 @@ public sealed class SerialMonitorViewModelTests : IAsyncLifetime
     public async Task Save_writes_the_history_to_the_picked_file()
     {
         var t = await ConnectAsync();
-        t.Raise(B("one\ntwo\n"));
+        t.Raise(B("one\n")); t.Raise(B("two\n"));
         _sut.Session.Flush();
         var path = Path.Combine(Path.GetTempPath(), "cattoolbox-monitor-" + Guid.NewGuid().ToString("N") + ".txt");
         _sut.PickSavePath = () => path;

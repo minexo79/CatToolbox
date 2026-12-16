@@ -23,6 +23,8 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
     [ObservableProperty] private CatBreed _catBreed = CatBreed.Orange;
     [ObservableProperty] private int _toastSeconds = 6;
     [ObservableProperty] private bool _closeToTray = true;
+    [ObservableProperty] private int _monitorFontSize = 13;
+    [ObservableProperty] private int _consoleFontSize = 13;
 
     public void Load()
     {
@@ -42,6 +44,8 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
     partial void OnCatBreedChanged(CatBreed value) => Persist();
     partial void OnToastSecondsChanged(int value) => Persist();
     partial void OnCloseToTrayChanged(bool value) => Persist();
+    partial void OnMonitorFontSizeChanged(int value) => Persist();
+    partial void OnConsoleFontSizeChanged(int value) => Persist();
 
     /// <summary>Writes the current values and shows back what was actually stored (e.g. a clamped number).</summary>
     private void Persist()
@@ -56,6 +60,7 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
             CatBreed = CatBreed,
             ToastSeconds = ToastSeconds,
             CloseToTray = CloseToTray,
+            Terminals = settings.Current.Terminals with { MonitorFontSize = MonitorFontSize, ConsoleFontSize = ConsoleFontSize },
         });
         ShowSettings(settings.Current);
     }
@@ -70,6 +75,8 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
             CatBreed = s.CatBreed;
             ToastSeconds = s.ToastSeconds;
             CloseToTray = s.CloseToTray;
+            MonitorFontSize = s.Terminals.MonitorFontSize;
+            ConsoleFontSize = s.Terminals.ConsoleFontSize;
         }
         finally
         {

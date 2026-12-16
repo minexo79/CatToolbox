@@ -323,6 +323,12 @@
     <sys:String x:Key="Terminal.Option.Hex">HEX</sys:String>
     <sys:String x:Key="Terminal.Option.Timestamp">時間</sys:String>
     <sys:String x:Key="Terminal.Option.AutoScroll">自動捲動</sys:String>
+    <sys:String x:Key="Settings.SectionTerminals">序列埠與終端機</sys:String>
+    <sys:String x:Key="Settings.MonitorFontTitle">序列埠監看文字大小</sys:String>
+    <sys:String x:Key="Settings.ConsoleFontTitle">終端機連線文字大小</sys:String>
+    <sys:String x:Key="Settings.FontDesc">8 到 40，也會套用到已開啟的視窗。</sys:String>
+    <sys:String x:Key="JumpList.NewMonitor">新增序列埠監看視窗</sys:String>
+    <sys:String x:Key="JumpList.NewConsole">新增終端機連線視窗</sys:String>
     <sys:String x:Key="Terminal.Filter.Watermark">過濾…</sys:String>
     <sys:String x:Key="Terminal.Send.Watermark">要送出的內容</sys:String>
     <sys:String x:Key="Terminal.Send.AsHex">以 HEX 送出</sys:String>
@@ -350,11 +356,11 @@
     <sys:String x:Key="Terminal.Login.Passphrase">請輸入 {0}@{1}:{2} 的金鑰密語（金鑰沒有密語就留空）</sys:String>
     <sys:String x:Key="Terminal.HostKey.Title">要信任這台主機嗎？</sys:String>
     <sys:String x:Key="Terminal.HostKey.Message">第一次連線到 {0}:{1}。&#10;&#10;主機金鑰指紋：&#10;{2}&#10;&#10;要信任並繼續嗎？</sys:String>
-    <sys:String x:Key="Nav.TextConsole">文字主控台</sys:String>
+    <sys:String x:Key="Nav.TextConsole">終端機連線</sys:String>
     <sys:String x:Key="Terminal.Console.Hint">點一下這裡就能直接打字：每個按鍵都會直接送到裝置。</sys:String>
     <sys:String x:Key="Terminal.Console.NewLineTip">按 Enter 時送給序列埠、TCP 或 UDP 裝置的換行（SSH 一律送出歸位字元）。</sys:String>
     <sys:String x:Key="Home.Go.SerialMonitor">序列埠監看</sys:String>
     <sys:String x:Key="Home.Go.SerialMonitorHint">監看序列埠、TCP 或 UDP 連線</sys:String>
-    <sys:String x:Key="Home.Go.TextConsole">文字主控台</sys:String>
-    <sys:String x:Key="Home.Go.TextConsoleHint">用序列埠、TCP、UDP 或 SSH 輸入指令</sys:String>
+    <sys:String x:Key="Home.Go.TextConsole">終端機連線</sys:String>
+    <sys:String x:Key="Home.Go.TextConsoleHint">用序列埠或 SSH 輸入指令</sys:String>
 </ResourceDictionary>
