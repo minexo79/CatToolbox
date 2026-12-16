@@ -32,9 +32,9 @@ public sealed class AppFixture : IAsyncDisposable
     public TodoEditorViewModel Editor { get; private set; } = null!;
     public TodoListViewModel List { get; private set; } = null!;
     public CategoriesViewModel CategoriesVm { get; private set; } = null!;
-    public CustomerSourceService Sources { get; private set; } = null!;
-    public CustomerSourceCatalog SourceCatalog { get; private set; } = null!;
-    public CustomerSourcesViewModel SourcesVm { get; private set; } = null!;
+    public MessageSourceService Sources { get; private set; } = null!;
+    public MessageSourceCatalog SourceCatalog { get; private set; } = null!;
+    public MessageSourcesViewModel SourcesVm { get; private set; } = null!;
 
     public static async Task<AppFixture> CreateAsync()
     {
@@ -43,15 +43,15 @@ public sealed class AppFixture : IAsyncDisposable
         f.Categories = new CategoryService(new CategoryRepository(f.Db));
 
         f.Catalog = new CategoryCatalog(f.Categories);
-        f.Sources = new CustomerSourceService(new CustomerSourceRepository(f.Db));
-        f.SourceCatalog = new CustomerSourceCatalog(f.Sources);
+        f.Sources = new MessageSourceService(new MessageSourceRepository(f.Db));
+        f.SourceCatalog = new MessageSourceCatalog(f.Sources);
         f.QuickAdd = new QuickAddViewModel(f.Todos, f.Catalog, f.SourceCatalog, f.Messenger);
         f.Editor = new TodoEditorViewModel(f.Todos, f.Catalog, f.SourceCatalog, f.Messenger);
         var settings = NSubstitute.Substitute.For<CatToolBox.Core.Abstractions.ISettingsService>();
         NSubstitute.SubstituteExtensions.Returns(settings.Current, new CatToolBox.Core.Abstractions.AppSettings());
         f.List = new TodoListViewModel(f.Todos, f.Catalog, f.QuickAdd, f.Editor, f.Messenger, f.Ui, settings);
         f.CategoriesVm = new CategoriesViewModel(f.Categories, f.Catalog, f.Messenger);
-        f.SourcesVm = new CustomerSourcesViewModel(f.Sources, f.SourceCatalog, f.Messenger);
+        f.SourcesVm = new MessageSourcesViewModel(f.Sources, f.SourceCatalog, f.Messenger);
 
         await f.Catalog.ReloadAsync();
         await f.SourceCatalog.ReloadAsync();

@@ -14,8 +14,6 @@
         </Style>
     </UserControl.Resources>
 
-    <DockPanel Margin="32,20,32,24">
-        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Categories}" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,8"/>
         <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -46,7 +44,7 @@
             </ListBox>
         </DockPanel>
 
-        <!-- Customer sources -->
+        <!-- Message sources -->
         <DockPanel Grid.Row="1" Margin="0,8,0,0">
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -67,5 +65,4 @@
             </ListBox>
         </DockPanel>
         </Grid>
-    </DockPanel>
 </UserControl>

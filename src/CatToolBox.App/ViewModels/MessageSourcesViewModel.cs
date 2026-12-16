@@ -7,16 +7,16 @@ using CatToolBox.Core.Services;
 
 namespace CatToolBox.App.ViewModels;
 
-/// <summary>Customer source management: add, rename the selected one, delete. The shared catalog is reloaded after each change.</summary>
-public sealed partial class CustomerSourcesViewModel(CustomerSourceService service, CustomerSourceCatalog catalog, IMessenger messenger) : ViewModelBase
+/// <summary>Message source management: add, rename the selected one, delete. The shared catalog is reloaded after each change.</summary>
+public sealed partial class MessageSourcesViewModel(MessageSourceService service, MessageSourceCatalog catalog, IMessenger messenger) : ViewModelBase
 {
-    public CustomerSourceCatalog Catalog => catalog;
+    public MessageSourceCatalog Catalog => catalog;
 
     [ObservableProperty] private string _newName = "";
-    [ObservableProperty] private CustomerSource? _selected;
+    [ObservableProperty] private MessageSource? _selected;
     [ObservableProperty] private string _editName = "";
 
-    partial void OnSelectedChanged(CustomerSource? value)
+    partial void OnSelectedChanged(MessageSource? value)
     {
         EditName = value?.Name ?? "";
         SaveCommand.NotifyCanExecuteChanged();

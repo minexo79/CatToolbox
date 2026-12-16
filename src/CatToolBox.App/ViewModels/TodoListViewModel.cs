@@ -154,11 +154,11 @@ public sealed partial class TodoListViewModel : ViewModelBase, IRecipient<TodoCh
     // ---- right-click menu: change one field of a row (everything except the due date) -------------------------------
 
     public CategoryCatalog Catalog => _catalog;
-    public CustomerSourceCatalog Sources => QuickAdd.Sources;
+    public MessageSourceCatalog Sources => QuickAdd.Sources;
 
     public Task SetPriorityAsync(TodoItem item, Priority priority) => UpdateFieldAsync(item, c => c.Priority = priority);
     public Task SetCategoryAsync(TodoItem item, Guid? categoryId) => UpdateFieldAsync(item, c => c.CategoryId = categoryId);
-    public Task SetSourceAsync(TodoItem item, Guid? sourceId) => UpdateFieldAsync(item, c => c.CustomerSourceId = sourceId);
+    public Task SetSourceAsync(TodoItem item, Guid? sourceId) => UpdateFieldAsync(item, c => c.MessageSourceId = sourceId);
 
     private Task UpdateFieldAsync(TodoItem item, Action<TodoItem> change) => RunAsync(async () =>
     {
@@ -171,8 +171,8 @@ public sealed partial class TodoListViewModel : ViewModelBase, IRecipient<TodoCh
             Status = item.Status,
             CategoryId = item.CategoryId,
             DueDate = item.DueDate,
-            CustomerSourceId = item.CustomerSourceId,
-            CustomerName = item.CustomerName,
+            MessageSourceId = item.MessageSourceId,
+            Note = item.Note,
         };
         change(copy);
         await _todos.UpdateAsync(copy);

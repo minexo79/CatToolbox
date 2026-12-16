@@ -2,7 +2,7 @@ using CatToolBox.Core.Entities;
 
 namespace CatToolBox.App.Tests;
 
-public sealed class CustomerSourcesViewModelTests : IAsyncLifetime
+public sealed class MessageSourcesViewModelTests : IAsyncLifetime
 {
     private AppFixture _f = null!;
 
@@ -49,40 +49,40 @@ public sealed class CustomerSourcesViewModelTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TC_APP_SRC_03_Editing_a_todo_can_change_and_clear_its_customer_source()
+    public async Task TC_APP_SRC_03_Editing_a_todo_can_change_and_clear_its_message_source()
     {
         _f.QuickAdd.Title = "call";
-        _f.QuickAdd.CustomerSourceId = DefaultCustomerSources.PhoneId;
+        _f.QuickAdd.MessageSourceId = DefaultMessageSources.PhoneId;
         await _f.QuickAdd.AddCommand.ExecuteAsync(null);
         await _f.List.WhenIdle;
         _f.List.Selected = _f.List.Items.Single();
-        Assert.Equal(DefaultCustomerSources.PhoneId, _f.Editor.CustomerSourceId);
+        Assert.Equal(DefaultMessageSources.PhoneId, _f.Editor.MessageSourceId);
 
-        _f.Editor.CustomerSourceId = DefaultCustomerSources.LineId;
+        _f.Editor.MessageSourceId = DefaultMessageSources.LineId;
         await _f.Editor.SaveCommand.ExecuteAsync(null);
         await _f.List.WhenIdle;
-        Assert.Equal("LINE", _f.List.Items.Single().CustomerSource?.Name);
+        Assert.Equal("LINE", _f.List.Items.Single().MessageSource?.Name);
 
         _f.List.Selected = _f.List.Items.Single();
-        _f.Editor.CustomerSourceId = null;
+        _f.Editor.MessageSourceId = null;
         await _f.Editor.SaveCommand.ExecuteAsync(null);
         await _f.List.WhenIdle;
-        Assert.Null(_f.List.Items.Single().CustomerSourceId);
+        Assert.Null(_f.List.Items.Single().MessageSourceId);
     }
 
     [Fact]
     public async Task TC_APP_SRC_04_Deleting_a_source_reloads_the_todo_list()
     {
         _f.QuickAdd.Title = "call";
-        _f.QuickAdd.CustomerSourceId = DefaultCustomerSources.PhoneId;
+        _f.QuickAdd.MessageSourceId = DefaultMessageSources.PhoneId;
         await _f.QuickAdd.AddCommand.ExecuteAsync(null);
         await _f.List.WhenIdle;
-        Assert.NotNull(_f.List.Items.Single().CustomerSourceId);
+        Assert.NotNull(_f.List.Items.Single().MessageSourceId);
 
-        _f.SourcesVm.Selected = _f.SourceCatalog.Items.Single(s => s.Id == DefaultCustomerSources.PhoneId);
+        _f.SourcesVm.Selected = _f.SourceCatalog.Items.Single(s => s.Id == DefaultMessageSources.PhoneId);
         await _f.SourcesVm.DeleteCommand.ExecuteAsync(null);
         await _f.List.WhenIdle;
 
-        Assert.Null(_f.List.Items.Single().CustomerSourceId);
+        Assert.Null(_f.List.Items.Single().MessageSourceId);
     }
 }

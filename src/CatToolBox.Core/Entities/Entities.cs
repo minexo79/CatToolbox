@@ -21,10 +21,10 @@ public sealed class TodoItem
     /// <summary>Soft delete flag. Deleted todos live in the "Trash" view and can be restored.</summary>
     public bool IsDeleted { get; set; }
 
-    /// <summary>Where the customer came from (LINE, phone, ...). User-managed list; null = not set.</summary>
-    public Guid? CustomerSourceId { get; set; }
-    public CustomerSource? CustomerSource { get; set; }
-    public string? CustomerName { get; set; }
+    /// <summary>Where the message came from (LINE, phone, ...). User-managed list; null = not set.</summary>
+    public Guid? MessageSourceId { get; set; }
+    public MessageSource? MessageSource { get; set; }
+    public string? Note { get; set; }
 }
 
 public sealed class Category
@@ -37,10 +37,10 @@ public sealed class Category
 }
 
 /// <summary>
-/// A customer source the user can pick on a todo (LINE, phone, ...). The list is editable: add, rename, delete.
-/// Deleting one leaves its todos without a source. 客戶來源：使用者可新增、改名、刪除。
+/// A message source the user can pick on a todo (LINE, phone, ...). The list is editable: add, rename, delete.
+/// Deleting one leaves its todos without a source. 訊息來源：使用者可新增、改名、刪除。
 /// </summary>
-public sealed class CustomerSource
+public sealed class MessageSource
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "";
@@ -49,7 +49,7 @@ public sealed class CustomerSource
 }
 
 /// <summary>Fixed ids of the sources seeded on first run.</summary>
-public static class DefaultCustomerSources
+public static class DefaultMessageSources
 {
     public static readonly Guid LineId = new("5c1b8f2e-0000-4000-8000-000000000001");
     public static readonly Guid PhoneId = new("5c1b8f2e-0000-4000-8000-000000000002");

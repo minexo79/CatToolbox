@@ -19,7 +19,7 @@ public sealed class CatToolBoxDbContext(DbContextOptions<CatToolBoxDbContext> op
 {
     public DbSet<TodoItem> Todos => Set<TodoItem>();
     public DbSet<Category> Categories => Set<Category>();
-    public DbSet<CustomerSource> CustomerSources => Set<CustomerSource>();
+    public DbSet<MessageSource> MessageSources => Set<MessageSource>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -34,14 +34,14 @@ public sealed class CatToolBoxDbContext(DbContextOptions<CatToolBoxDbContext> op
         {
             e.HasKey(x => x.Id);
             e.Property(x => x.Title).IsRequired().HasMaxLength(200);
-            e.Property(x => x.CustomerName).HasMaxLength(200);
+            e.Property(x => x.Note).HasMaxLength(200);
             e.HasQueryFilter(x => !x.IsDeleted);
             e.HasIndex(x => new { x.IsDeleted, x.Status });
             e.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.SetNull);
-            e.HasOne(x => x.CustomerSource).WithMany().HasForeignKey(x => x.CustomerSourceId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.MessageSource).WithMany().HasForeignKey(x => x.MessageSourceId).OnDelete(DeleteBehavior.SetNull);
         });
 
-        model.Entity<CustomerSource>(e =>
+        model.Entity<MessageSource>(e =>
         {
             e.HasKey(x => x.Id);
             e.Property(x => x.Name).IsRequired().HasMaxLength(100).UseCollation("NOCASE");

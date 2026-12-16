@@ -14,12 +14,12 @@ namespace CatToolBox.App.ViewModels;
 /// A rejected save (e.g. empty title) stays open and shows the error.
 /// </summary>
 public sealed partial class TodoEditorViewModel(
-    TodoService todos, CategoryCatalog catalog, CustomerSourceCatalog sources, IMessenger messenger) : ViewModelBase
+    TodoService todos, CategoryCatalog catalog, MessageSourceCatalog sources, IMessenger messenger) : ViewModelBase
 {
     private TodoItem? _source;
 
     public CategoryCatalog Catalog => catalog;
-    public CustomerSourceCatalog Sources => sources;
+    public MessageSourceCatalog Sources => sources;
 
     [ObservableProperty] private bool _isOpen;
     [ObservableProperty] private string _title = "";
@@ -28,8 +28,8 @@ public sealed partial class TodoEditorViewModel(
     [ObservableProperty] private TodoStatus _status = TodoStatus.Todo;
     [ObservableProperty] private Guid? _categoryId;
     [ObservableProperty] private DateTime? _dueDate;
-    [ObservableProperty] private Guid? _customerSourceId;
-    [ObservableProperty] private string? _customerName;
+    [ObservableProperty] private Guid? _messageSourceId;
+    [ObservableProperty] private string? _note;
 
     /// <summary>Starts editing <paramref name="item"/>; null closes the editor.</summary>
     public void Load(TodoItem? item)
@@ -46,8 +46,8 @@ public sealed partial class TodoEditorViewModel(
         Status = item.Status;
         CategoryId = item.CategoryId;
         DueDate = item.DueDate?.LocalDateTime.Date;
-        CustomerSourceId = item.CustomerSourceId;
-        CustomerName = item.CustomerName;
+        MessageSourceId = item.MessageSourceId;
+        Note = item.Note;
     }
 
     [RelayCommand]
@@ -65,8 +65,8 @@ public sealed partial class TodoEditorViewModel(
             Status = Status,
             CategoryId = CategoryId,
             DueDate = DateInput.ToLocalMidnight(DueDate),
-            CustomerSourceId = CustomerSourceId,
-            CustomerName = CustomerName,
+            MessageSourceId = MessageSourceId,
+            Note = Note,
         });
         IsOpen = false;
         messenger.Send(new TodoChanged());

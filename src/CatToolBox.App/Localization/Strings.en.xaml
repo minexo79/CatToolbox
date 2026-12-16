@@ -14,7 +14,8 @@ Details are in the log folder:
     <!-- Sidebar -->
     <sys:String x:Key="Nav.Home">Home</sys:String>
     <sys:String x:Key="Nav.Todos">Todos</sys:String>
-    <sys:String x:Key="Nav.Categories">Categories &amp; sources</sys:String>
+    <sys:String x:Key="Todos.Tab.List">Todo list</sys:String>
+    <sys:String x:Key="Todos.Tab.Classification">Categories &amp; sources</sys:String>
     <sys:String x:Key="Nav.Settings">Settings</sys:String>
     <sys:String x:Key="Nav.TogglePane">Open or close the sidebar</sys:String>
 
@@ -33,12 +34,12 @@ Details are in the log folder:
     <sys:String x:Key="Field.Status">Status</sys:String>
     <sys:String x:Key="Field.Category">Category</sys:String>
     <sys:String x:Key="Field.DueDate">Due date</sys:String>
-    <sys:String x:Key="Field.CustomerSource">Customer source</sys:String>
-    <sys:String x:Key="Field.Customer">Customer</sys:String>
+    <sys:String x:Key="Field.MessageSource">Message source</sys:String>
+    <sys:String x:Key="Field.Note">Note</sys:String>
 
     <!-- Todo list -->
     <sys:String x:Key="Todos.QuickAddPlaceholder">Add a todo and press Enter</sys:String>
-    <sys:String x:Key="Todos.SearchTip">Search title, description, customer</sys:String>
+    <sys:String x:Key="Todos.SearchTip">Search title, description, note</sys:String>
     <sys:String x:Key="Todos.UndoDelete">Undo delete</sys:String>
     <sys:String x:Key="Todos.ToggleDoneTip">Done / reopen</sys:String>
     <sys:String x:Key="Todos.EditTitle">Edit todo</sys:String>
@@ -46,16 +47,16 @@ Details are in the log folder:
 
     <!-- Categories -->
     <sys:String x:Key="Cls.Categories">Categories</sys:String>
-    <sys:String x:Key="Cls.Sources">Customer sources</sys:String>
+    <sys:String x:Key="Cls.Sources">Message sources</sys:String>
     <sys:String x:Key="Cat.AddTitle">New category</sys:String>
     <sys:String x:Key="Cat.EditTitle">Edit category</sys:String>
     <sys:String x:Key="Cat.NameTip">Name</sys:String>
     <sys:String x:Key="Cat.ColorTip">Colour #RRGGBB</sys:String>
     <sys:String x:Key="Cat.ColorTitle">Colour</sys:String>
 
-    <!-- Customer sources -->
-    <sys:String x:Key="Src.AddTitle">New customer source</sys:String>
-    <sys:String x:Key="Src.EditTitle">Edit customer source</sys:String>
+    <!-- Message sources -->
+    <sys:String x:Key="Src.AddTitle">New message source</sys:String>
+    <sys:String x:Key="Src.EditTitle">Edit message source</sys:String>
     <sys:String x:Key="Cat.Brightness">Brightness</sys:String>
 
     <!-- Settings -->
@@ -114,10 +115,10 @@ Details are in the log folder:
     <sys:String x:Key="Err.CategoryNameDuplicate">A category with this name already exists.</sys:String>
     <sys:String x:Key="Err.ColorInvalid">The colour must be in the form #RRGGBB.</sys:String>
     <sys:String x:Key="Err.CategoryNotFound">This category was not found.</sys:String>
-    <sys:String x:Key="Err.SourceNameBlank">The customer source name must not be empty.</sys:String>
-    <sys:String x:Key="Err.SourceNameTooLong">The customer source name must not exceed {0} characters.</sys:String>
-    <sys:String x:Key="Err.SourceNameDuplicate">A customer source with this name already exists.</sys:String>
-    <sys:String x:Key="Err.SourceNotFound">This customer source was not found.</sys:String>
+    <sys:String x:Key="Err.SourceNameBlank">The message source name must not be empty.</sys:String>
+    <sys:String x:Key="Err.SourceNameTooLong">The message source name must not exceed {0} characters.</sys:String>
+    <sys:String x:Key="Err.SourceNameDuplicate">A message source with this name already exists.</sys:String>
+    <sys:String x:Key="Err.SourceNotFound">This message source was not found.</sys:String>
 
     <!-- Apify post alerts -->
     <sys:String x:Key="Nav.Apify">Post alerts</sys:String>
@@ -207,7 +208,7 @@ Details are in the log folder:
 
     <!-- Home -->
     <sys:String x:Key="Status.Todos">{0} to-do item(s)</sys:String>
-    <sys:String x:Key="Status.Categories">{0} categories, {1} customer sources</sys:String>
+    <sys:String x:Key="Status.Categories">{0} categories, {1} message sources</sys:String>
     <sys:String x:Key="Home.Title">Home</sys:String>
     <sys:String x:Key="Home.OpenTodos">Open todos</sys:String>
     <sys:String x:Key="Home.Alerts">Caught alerts</sys:String>

@@ -10,8 +10,8 @@ public sealed record NewTodo(
     Priority Priority = Priority.Normal,
     Guid? CategoryId = null,
     DateTimeOffset? DueDate = null,
-    Guid? CustomerSourceId = null,
-    string? CustomerName = null);
+    Guid? MessageSourceId = null,
+    string? Note = null);
 
 /// <summary>
 /// Business rules for todos: validation, timestamps, completion and soft delete.
@@ -35,8 +35,8 @@ public sealed class TodoService(ITodoRepository repository, TimeProvider clock)
             Priority = request.Priority,
             CategoryId = request.CategoryId,
             DueDate = request.DueDate,
-            CustomerSourceId = request.CustomerSourceId,
-            CustomerName = NullIfBlank(request.CustomerName),
+            MessageSourceId = request.MessageSourceId,
+            Note = NullIfBlank(request.Note),
             CreatedAt = now,
             UpdatedAt = now,
         };
@@ -53,8 +53,8 @@ public sealed class TodoService(ITodoRepository repository, TimeProvider clock)
         existing.Priority = item.Priority;
         existing.CategoryId = item.CategoryId;
         existing.DueDate = item.DueDate;
-        existing.CustomerSourceId = item.CustomerSourceId;
-        existing.CustomerName = NullIfBlank(item.CustomerName);
+        existing.MessageSourceId = item.MessageSourceId;
+        existing.Note = NullIfBlank(item.Note);
         ApplyStatus(existing, item.Status);
         existing.UpdatedAt = clock.GetUtcNow();
         await repository.UpdateAsync(existing, ct);

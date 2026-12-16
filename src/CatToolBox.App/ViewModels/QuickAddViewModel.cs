@@ -9,13 +9,13 @@ namespace CatToolBox.App.ViewModels;
 
 /// <summary>
 /// The "type a title and press Enter" row. Manual entry is also how LINE items are captured:
-/// pick the customer source "LINE" and optionally a customer name. Creates the todo directly.
+/// pick the message source "LINE" and optionally a note. Creates the todo directly.
 /// </summary>
 public sealed partial class QuickAddViewModel(
-    TodoService todos, CategoryCatalog catalog, CustomerSourceCatalog sources, IMessenger messenger) : ViewModelBase
+    TodoService todos, CategoryCatalog catalog, MessageSourceCatalog sources, IMessenger messenger) : ViewModelBase
 {
     public CategoryCatalog Catalog => catalog;
-    public CustomerSourceCatalog Sources => sources;
+    public MessageSourceCatalog Sources => sources;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddCommand))]
@@ -26,8 +26,8 @@ public sealed partial class QuickAddViewModel(
     [ObservableProperty] private TodoStatus _status = TodoStatus.Todo;
     [ObservableProperty] private Guid? _categoryId;
     [ObservableProperty] private DateTime? _dueDate;
-    [ObservableProperty] private Guid? _customerSourceId;
-    [ObservableProperty] private string _customerName = "";
+    [ObservableProperty] private Guid? _messageSourceId;
+    [ObservableProperty] private string _note = "";
     [ObservableProperty] private bool _isOpen;
 
     private bool CanAdd() => !string.IsNullOrWhiteSpace(Title);
@@ -36,7 +36,7 @@ public sealed partial class QuickAddViewModel(
     private Task AddAsync() => RunAsync(async () =>
     {
         var created = await todos.CreateAsync(new NewTodo(Title, Description, Priority, CategoryId,
-            DateInput.ToLocalMidnight(DueDate), CustomerSourceId, CustomerName));
+            DateInput.ToLocalMidnight(DueDate), MessageSourceId, Note));
         if (Status != TodoStatus.Todo)
             await todos.SetStatusAsync(created.Id, Status);
         Reset();
@@ -60,7 +60,7 @@ public sealed partial class QuickAddViewModel(
         Status = TodoStatus.Todo;
         CategoryId = null;
         DueDate = null;
-        CustomerSourceId = null;
-        CustomerName = "";
+        MessageSourceId = null;
+        Note = "";
     }
 }

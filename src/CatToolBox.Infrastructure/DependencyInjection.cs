@@ -23,13 +23,13 @@ public static class DependencyInjection
 
         services.AddSingleton<ITodoRepository, TodoRepository>();
         services.AddSingleton<ICategoryRepository, CategoryRepository>();
-        services.AddSingleton<ICustomerSourceRepository, CustomerSourceRepository>();
+        services.AddSingleton<IMessageSourceRepository, MessageSourceRepository>();
 
         services.AddSingleton<ISettingsService, JsonSettingsService>();
 
         services.AddSingleton<TodoService>();
         services.AddSingleton<CategoryService>();
-        services.AddSingleton<CustomerSourceService>();
+        services.AddSingleton<MessageSourceService>();
 
         services.AddSingleton<IApifyClient>(_ => new ApifyClient(
             new HttpClient { BaseAddress = new Uri("https://api.apify.com/v2/"), Timeout = TimeSpan.FromSeconds(60) }));

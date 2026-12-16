@@ -22,8 +22,7 @@
     <adonisControls:AdonisWindow.Resources>
         <!-- One DataTemplate per page: the view model decides which view shows. -->
         <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView/></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:TodoListViewModel}"><views:TodoListView/></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:ClassificationViewModel}"><views:ClassificationView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TodoPageViewModel}"><views:TodoPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsPageViewModel}"><views:SettingsView/></DataTemplate>
         <DataTemplate DataType="{x:Type riserbotVm:RiserbotViewModel}"><riserbotViews:RiserbotView/></DataTemplate>
         <DataTemplate DataType="{x:Type riserbotVm:LauncherViewModel}"><riserbotViews:LauncherView/></DataTemplate>
@@ -89,7 +88,6 @@
                 </ListBox.ItemsPanel>
                 <c:NavItem Page="Home" Icon="House" Content="{l:Tr Nav.Home}"/>
                 <c:NavItem Page="Todos" Icon="ListCheck" Content="{l:Tr Nav.Todos}"/>
-                <c:NavItem Page="Categories" Icon="Tags" Content="{l:Tr Nav.Categories}"/>
                 <c:NavItem Page="Apify" Icon="Bullhorn" Content="{l:Tr Nav.Apify}"/>
                 <c:NavItem Page="Riserbot" Icon="Robot" Content="{l:Tr Nav.Riserbot}"/>
                 <c:NavItem Page="Launcher" Icon="Rocket" IsChild="True" Content="{l:Tr Nav.Launcher}"/>

@@ -14,7 +14,8 @@
     <!-- Sidebar -->
     <sys:String x:Key="Nav.Home">首頁</sys:String>
     <sys:String x:Key="Nav.Todos">待辦</sys:String>
-    <sys:String x:Key="Nav.Categories">分類與客戶來源</sys:String>
+    <sys:String x:Key="Todos.Tab.List">待辦清單</sys:String>
+    <sys:String x:Key="Todos.Tab.Classification">分類與訊息來源</sys:String>
     <sys:String x:Key="Nav.Settings">設定</sys:String>
     <sys:String x:Key="Nav.TogglePane">展開／收合側邊欄</sys:String>
 
@@ -33,12 +34,12 @@
     <sys:String x:Key="Field.Status">狀態</sys:String>
     <sys:String x:Key="Field.Category">分類</sys:String>
     <sys:String x:Key="Field.DueDate">截止日</sys:String>
-    <sys:String x:Key="Field.CustomerSource">客戶來源</sys:String>
-    <sys:String x:Key="Field.Customer">客戶</sys:String>
+    <sys:String x:Key="Field.MessageSource">訊息來源</sys:String>
+    <sys:String x:Key="Field.Note">備註</sys:String>
 
     <!-- Todo list -->
     <sys:String x:Key="Todos.QuickAddPlaceholder">新增待辦，按 Enter</sys:String>
-    <sys:String x:Key="Todos.SearchTip">搜尋標題、描述、客戶</sys:String>
+    <sys:String x:Key="Todos.SearchTip">搜尋標題、描述、備註</sys:String>
     <sys:String x:Key="Todos.UndoDelete">復原刪除</sys:String>
     <sys:String x:Key="Todos.ToggleDoneTip">完成／重開</sys:String>
     <sys:String x:Key="Todos.EditTitle">編輯待辦</sys:String>
@@ -46,16 +47,16 @@
 
     <!-- Categories -->
     <sys:String x:Key="Cls.Categories">分類</sys:String>
-    <sys:String x:Key="Cls.Sources">客戶來源</sys:String>
+    <sys:String x:Key="Cls.Sources">訊息來源</sys:String>
     <sys:String x:Key="Cat.AddTitle">新增分類</sys:String>
     <sys:String x:Key="Cat.EditTitle">修改分類</sys:String>
     <sys:String x:Key="Cat.NameTip">名稱</sys:String>
     <sys:String x:Key="Cat.ColorTip">顏色 #RRGGBB</sys:String>
     <sys:String x:Key="Cat.ColorTitle">顏色</sys:String>
 
-    <!-- 客戶來源 -->
-    <sys:String x:Key="Src.AddTitle">新增客戶來源</sys:String>
-    <sys:String x:Key="Src.EditTitle">修改客戶來源</sys:String>
+    <!-- 訊息來源 -->
+    <sys:String x:Key="Src.AddTitle">新增訊息來源</sys:String>
+    <sys:String x:Key="Src.EditTitle">修改訊息來源</sys:String>
     <sys:String x:Key="Cat.Brightness">明度</sys:String>
 
     <!-- Settings -->
@@ -114,10 +115,10 @@
     <sys:String x:Key="Err.CategoryNameDuplicate">已有相同名稱的分類。</sys:String>
     <sys:String x:Key="Err.ColorInvalid">顏色格式需為 #RRGGBB。</sys:String>
     <sys:String x:Key="Err.CategoryNotFound">找不到這個分類。</sys:String>
-    <sys:String x:Key="Err.SourceNameBlank">客戶來源名稱不可空白。</sys:String>
-    <sys:String x:Key="Err.SourceNameTooLong">客戶來源名稱不可超過 {0} 個字。</sys:String>
-    <sys:String x:Key="Err.SourceNameDuplicate">已有相同名稱的客戶來源。</sys:String>
-    <sys:String x:Key="Err.SourceNotFound">找不到這個客戶來源。</sys:String>
+    <sys:String x:Key="Err.SourceNameBlank">訊息來源名稱不可空白。</sys:String>
+    <sys:String x:Key="Err.SourceNameTooLong">訊息來源名稱不可超過 {0} 個字。</sys:String>
+    <sys:String x:Key="Err.SourceNameDuplicate">已有相同名稱的訊息來源。</sys:String>
+    <sys:String x:Key="Err.SourceNotFound">找不到這個訊息來源。</sys:String>
 
     <!-- Apify post alerts -->
     <sys:String x:Key="Nav.Apify">貼文提醒</sys:String>
@@ -207,7 +208,7 @@
 
     <!-- Home -->
     <sys:String x:Key="Status.Todos">{0} 筆待辦</sys:String>
-    <sys:String x:Key="Status.Categories">{0} 個分類、{1} 個客戶來源</sys:String>
+    <sys:String x:Key="Status.Categories">{0} 個分類、{1} 個訊息來源</sys:String>
     <sys:String x:Key="Home.Title">首頁</sys:String>
     <sys:String x:Key="Home.OpenTodos">待辦事項</sys:String>
     <sys:String x:Key="Home.Alerts">Catch 到的通知</sys:String>

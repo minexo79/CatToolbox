@@ -64,6 +64,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             await CheckPagesRenderAsync(resultFile);
             await CheckLanguageSwitchAsync();
             await CheckNavigationAsync();
+            await CheckTerminalWindowsAsync(resultFile);
             CheckSettingsFile();
             CheckColorWheel();
             await CheckNotificationWhileAwayAsync();
@@ -91,7 +92,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
     private async Task CheckTodoLifecycleAsync()
     {
         var todos = services.GetRequiredService<TodoService>();
-        var item = await todos.CreateAsync(new NewTodo("smoke todo", Priority: Priority.High, CustomerSourceId: DefaultCustomerSources.LineId));
+        var item = await todos.CreateAsync(new NewTodo("smoke todo", Priority: Priority.High, MessageSourceId: DefaultMessageSources.LineId));
         var open = (await todos.ListAsync(new TodoFilter(View: TodoView.Open))).Any(t => t.Id == item.Id);
 
         await todos.SetStatusAsync(item.Id, TodoStatus.Done);
@@ -153,6 +154,12 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             vm.CurrentPage = page;
             await SnapshotAsync(page.ToString().ToLowerInvariant(), page);
             if (page == AppPage.TextConsole) await CheckFullScreenConsoleAsync(SnapshotAsync);
+            if (page == AppPage.Todos)
+            {
+                vm.TodoPage.SelectedTab = TodoPageViewModel.ClassificationTab;
+                await SnapshotAsync("todos-classification", page);
+                vm.TodoPage.SelectedTab = TodoPageViewModel.ListTab;
+            }
             if (page != AppPage.Settings || Find<System.Windows.Controls.ScrollViewer>(Find<SettingsView>(window)!) is not { } scroller)
                 continue;
             // The settings page is long: open every expandable card and picture it screen by screen.
@@ -257,8 +264,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         var expectations = new Dictionary<string, (string[] Sidebar, string SettingsText)>
         {
-            [AppLanguages.English] = (["Home", "Todos", "Categories & sources", "Post alerts", "Serial monitor", "Text console", "Log", "Settings"], "Display language"),
-            [AppLanguages.TraditionalChinese] = (["首頁", "待辦", "分類與客戶來源", "貼文提醒", "序列埠監看", "文字主控台", "紀錄", "設定"], "顯示語言"),
+            [AppLanguages.English] = (["Home", "Todos", "Post alerts", "Serial monitor", "Text console", "Log", "Settings"], "Display language"),
+            [AppLanguages.TraditionalChinese] = (["首頁", "待辦", "貼文提醒", "序列埠監看", "終端機連線", "紀錄", "設定"], "顯示語言"),
         };
 
         var problems = new List<string>();
@@ -368,6 +375,76 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         vm.CurrentPage = AppPage.Home;
         Record(problems.Count == 0 && items.Count == Enum.GetValues<AppPage>().Length, "TC-SMOKE-11",
             problems.Count == 0 ? $"{items.Count} sidebar entries stay in sync with CurrentPage, and the home quick-launch cards open their pages" : string.Join("; ", problems));
+    }
+
+    // 17 ------------------------------------------------------------------------------------------
+    // The extra serial monitor / text console windows: they render, keep their own settings, and closing the main window
+    // (with close-to-tray off) hides it instead of taking them down with it.
+    private async Task CheckTerminalWindowsAsync(string resultFile)
+    {
+        var windows = services.GetRequiredService<TerminalWindows>();
+        var settings = services.GetRequiredService<ISettingsService>();
+        var main = services.GetRequiredService<MainWindow>();
+        var problems = new List<string>();
+
+        var monitorWindow = windows.Open(TerminalWindowKind.SerialMonitor);
+        var monitor = (SerialMonitorViewModel)monitorWindow.DataContext;
+        monitor.HexView = true;
+        if (services.GetRequiredService<SerialMonitorViewModel>().HexView) problems.Add("HEX in an extra window changed the main page");
+        var time = DateTime.Today.AddHours(9).AddMinutes(54).AddSeconds(37);
+        monitor.Session.Rows.Add(new TerminalRow(time, RowDirection.Rx, "", [0x50, 0x4D, 0x58, 0x0E, 0xF0, 0x00, 0x43, 0xFD]));
+        monitor.Session.Rows.Add(new TerminalRow(time, RowDirection.Rx, "", [0x9A, 0x42, 0x19, 0x3F, 0xC9, 0xC2, 0x90, 0x85, 0x1E]));
+        monitor.Session.Rows.Add(new TerminalRow(time, RowDirection.Tx, "", [0x43, 0x10, 0x78]));
+        monitor.Session.Rows.Add(new TerminalRow(time, RowDirection.Info, "Terminal.Error.DeviceLost", []));
+        await Shot(monitorWindow, "window-serialmonitor");
+
+        var consoleWindow = windows.Open(TerminalWindowKind.TextConsole);
+        var console = (TextConsoleViewModel)consoleWindow.DataContext;
+        await Task.Delay(500);
+        var before = (console.Document.ScreenColumns, console.Document.ScreenRows);
+        services.GetRequiredService<SettingsViewModel>().ConsoleFontSize = 26;   // as on the Settings page
+        await Task.Delay(700);
+        var after = (console.Document.ScreenColumns, console.Document.ScreenRows);
+        if (after.ScreenColumns >= before.ScreenColumns) problems.Add($"a larger text size did not reduce the columns: {before} -> {after}");
+        var mainMonitor = services.GetRequiredService<SerialMonitorViewModel>();
+        var fileBefore = File.ReadAllText(paths.SettingsPath);
+        mainMonitor.Settings.BaudRate = 9600;
+        if (File.ReadAllText(paths.SettingsPath) != fileBefore)
+            problems.Add("terminal or serial settings were saved");
+        mainMonitor.Settings.BaudRate = 115200;
+        using (var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(paths.SettingsPath)))
+            if (json.RootElement.GetProperty("Terminals").GetProperty("ConsoleFontSize").GetInt32() != 26) problems.Add("the text size is not in settings.json");
+        console.Document.Append(RowDirection.Rx, "pi@raspberrypi:~ $ uname -a\r\nLinux raspberrypi 6.6.31 aarch64 GNU/Linux\r\npi@raspberrypi:~ $ ");
+        await Shot(consoleWindow, "window-textconsole");
+
+        var original = settings.Current;
+        settings.Update(original with { CloseToTray = false });
+        main.Show();
+        main.Close();
+        await Idle();
+        if (main.IsVisible || !monitorWindow.IsVisible || !consoleWindow.IsVisible)
+            problems.Add($"closing main with windows open: main visible={main.IsVisible}, monitor={monitorWindow.IsVisible}, console={consoleWindow.IsVisible}");
+        services.GetRequiredService<Services.MainWindowController>().ShowMain();   // showing it again cancels "exit after the last window"
+        monitorWindow.Close();
+        consoleWindow.Close();
+        await Idle();
+        if (windows.OpenWindows.Count != 0) problems.Add($"{windows.OpenWindows.Count} windows still listed after closing");
+        settings.Update(original);
+
+        Record(problems.Count == 0, "TC-SMOKE-17",
+            problems.Count == 0 ? $"two extra windows render, keep their own settings, connection settings are not saved, the text size is, and they survive the main window closing; text size 13 -> 26: {before} -> {after}" : string.Join("; ", problems));
+
+        async Task Shot(Window window, string name)
+        {
+            await Idle();
+            window.UpdateLayout();
+            var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(window);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            await using var stream = File.Create($"{resultFile}.{name}.png");
+            encoder.Save(stream);
+        }
     }
 
     // 12 ------------------------------------------------------------------------------------------

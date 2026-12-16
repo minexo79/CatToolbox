@@ -17,7 +17,7 @@ namespace CatToolBox.Infrastructure.Persistence;
 ///      A failed upgrade can then be rolled back by hand.
 ///   3. Apply migrations (creates the schema on a fresh install).
 ///   4. Switch SQLite to WAL (better behaviour for a UI + background writer).
-///   5. Seed defaults once: the default categories and customer sources. Seeding only happens into EMPTY tables, so it never
+///   5. Seed defaults once: the default categories and message sources. Seeding only happens into EMPTY tables, so it never
 ///      overwrites user data and re-running is safe.
 ///
 /// Flowchart:
@@ -119,13 +119,13 @@ public sealed class DatabaseInitializer(
             old.Delete();
     }
 
-    // Same order as DefaultCustomerSources: LINE, phone, e-mail, other.
+    // Same order as DefaultMessageSources: LINE, phone, e-mail, other.
     private static readonly Guid[] DefaultSourceIds =
-        [DefaultCustomerSources.LineId, DefaultCustomerSources.PhoneId, DefaultCustomerSources.EmailId, DefaultCustomerSources.OtherId];
+        [DefaultMessageSources.LineId, DefaultMessageSources.PhoneId, DefaultMessageSources.EmailId, DefaultMessageSources.OtherId];
     private static readonly string[] ChineseSourceNames = ["LINE", "電話", "Email", "其他"];
     private static readonly string[] EnglishSourceNames = ["LINE", "Phone", "Email", "Other"];
 
-    /// <summary>The default customer source names in the given language (anything but English → Traditional Chinese).</summary>
+    /// <summary>The default message source names in the given language (anything but English → Traditional Chinese).</summary>
     public static IReadOnlyList<string> DefaultSourceNames(string language) =>
         language == AppLanguages.English ? EnglishSourceNames : ChineseSourceNames;
 
@@ -145,11 +145,11 @@ public sealed class DatabaseInitializer(
                 db.Categories.Add(new Category { Name = names[i], ColorHex = DefaultColors[i], SortOrder = i, IsDefault = true });
         }
 
-        if (!await db.CustomerSources.AnyAsync(ct))
+        if (!await db.MessageSources.AnyAsync(ct))
         {
             var sourceNames = DefaultSourceNames(language);
             for (var i = 0; i < sourceNames.Count; i++)
-                db.CustomerSources.Add(new CustomerSource { Id = DefaultSourceIds[i], Name = sourceNames[i], SortOrder = i, IsDefault = true });
+                db.MessageSources.Add(new MessageSource { Id = DefaultSourceIds[i], Name = sourceNames[i], SortOrder = i, IsDefault = true });
         }
 
         await db.SaveChangesAsync(ct);

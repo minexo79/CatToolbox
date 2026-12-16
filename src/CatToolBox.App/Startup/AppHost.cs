@@ -70,12 +70,12 @@ public static class AppHost
         s.AddSingleton<IUiDispatcher, WpfDispatcher>();
 
         s.AddSingleton<CategoryCatalog>();
-        s.AddSingleton<CustomerSourceCatalog>();
+        s.AddSingleton<MessageSourceCatalog>();
         s.AddSingleton<QuickAddViewModel>();
         s.AddSingleton<TodoEditorViewModel>();
         s.AddSingleton<TodoListViewModel>();
         s.AddSingleton<CategoriesViewModel>();
-        s.AddSingleton<CustomerSourcesViewModel>();
+        s.AddSingleton<MessageSourcesViewModel>();
         s.AddSingleton<SettingsViewModel>();
 
         // Post alerts

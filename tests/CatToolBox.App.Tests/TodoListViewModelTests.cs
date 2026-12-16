@@ -41,17 +41,17 @@ public sealed class TodoListViewModelTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TC_APP_TODO_02_Quick_add_keeps_customer_source_and_customer()
+    public async Task TC_APP_TODO_02_Quick_add_keeps_message_source_and_note()
     {
-        _f.QuickAdd.CustomerSourceId = DefaultCustomerSources.LineId;
-        _f.QuickAdd.CustomerName = "Mr. Wang";
+        _f.QuickAdd.MessageSourceId = DefaultMessageSources.LineId;
+        _f.QuickAdd.Note = "Mr. Wang";
         await QuickAdd("Reply on LINE");
 
         var item = Assert.Single(_f.List.Items);
-        Assert.Equal(DefaultCustomerSources.LineId, item.CustomerSourceId);
-        Assert.Equal("LINE", item.CustomerSource?.Name);
-        Assert.Equal("Mr. Wang", item.CustomerName);
-        Assert.Equal("", _f.QuickAdd.CustomerName);
+        Assert.Equal(DefaultMessageSources.LineId, item.MessageSourceId);
+        Assert.Equal("LINE", item.MessageSource?.Name);
+        Assert.Equal("Mr. Wang", item.Note);
+        Assert.Equal("", _f.QuickAdd.Note);
     }
 
     [Fact]
