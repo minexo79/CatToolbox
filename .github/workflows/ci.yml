@@ -1,7 +1,7 @@
 name: CI
 
-# Push / pull request: tests + coverage gate, smoke test, installer as a build artifact.
-# Push a tag vX.Y.Z: the same, then a GitHub release with the installer, portable zip and checksums.
+# Push / pull request: tests + coverage gate, smoke test, both installers as a build artifact.
+# Push a tag vX.Y.Z: the same, then a GitHub release with both installers (with / without the .NET runtime) and checksums.
 on:
   push:
     branches: [main, master]
@@ -151,19 +151,17 @@ jobs:
           if (-not $found) { throw "makensis.exe not found after choco install." }
           Write-Host "makensis found in $found"
           $found | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-      - name: Publish + build installer
+      - name: Build installer (.NET runtime included)
         shell: pwsh
         run: ./installer/build-installer.ps1 -Version "${{ needs.version.outputs.version }}"
-      - name: Zip portable build
+      - name: Build installer (without the .NET runtime)
         shell: pwsh
-        run: |
-          $v = "${{ needs.version.outputs.version }}"
-          Compress-Archive -Path publish/app/* -DestinationPath "publish/installer/CatToolBox-Portable-$v-win-x64.zip"
+        run: ./installer/build-installer.ps1 -Version "${{ needs.version.outputs.version }}" -FrameworkDependent
       - name: Checksums
         shell: pwsh
         working-directory: publish/installer
         run: |
-          Get-FileHash *.exe, *.zip -Algorithm SHA256 |
+          Get-FileHash *.exe -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
             Set-Content SHA256SUMS.txt
           Get-Content SHA256SUMS.txt

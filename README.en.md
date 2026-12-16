@@ -93,15 +93,20 @@ Also needs [NSIS 3](https://nsis.sourceforge.io/).
 .\installer\build-installer.ps1
 ```
 
-This writes `publish\installer\CatToolBox-Setup-<version>.exe`. The version comes from `Directory.Build.props`; override it with `-Version x.y.z`. The .NET runtime is bundled by default; `-FrameworkDependent` makes a smaller installer, but the PC then needs the .NET 10 Desktop Runtime.
+The app is published as a single exe and packed into an installer in `publish\installer\`:
+
+- `CatToolBox-Setup-<version>.exe`: .NET runtime included (the default)
+- `CatToolBox-Setup-<version>-NoRuntime.exe`: without the runtime, built with `-FrameworkDependent`; smaller, but the PC needs the .NET 10 Desktop Runtime (x64)
+
+The version comes from `Directory.Build.props`; override it with `-Version x.y.z`.
 
 It installs to `%LOCALAPPDATA%\Programs\CatToolBox` without administrator rights. To upgrade, run the newer installer. Uninstalling leaves the data in `Documents\CatToolBox\` alone.
 
 ## CI and releases
 
-[.github/workflows/ci.yml](.github/workflows/ci.yml): a push to `main` / `master` or a pull request runs the tests (warnings are errors, line coverage at least 65%) and the smoke test, and keeps the installer as a build artifact.
+[.github/workflows/ci.yml](.github/workflows/ci.yml): a push to `main` / `master` or a pull request runs the tests (warnings are errors, line coverage at least 65%) and the smoke test, and keeps both installers as a build artifact.
 
-To release, push a tag `vX.Y.Z`. The version comes from the tag, and the GitHub release gets the installer, a portable zip and `SHA256SUMS.txt`.
+To release, push a tag `vX.Y.Z`. The version comes from the tag, and the GitHub release gets both installers (with and without the runtime) and `SHA256SUMS.txt`.
 
 ## Using post alerts
 

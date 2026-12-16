@@ -92,15 +92,20 @@ dotnet run --project src/CatToolBox.App
 .\installer\build-installer.ps1
 ```
 
-產出 `publish\installer\CatToolBox-Setup-<版本>.exe`。版本取自 `Directory.Build.props`，可用 `-Version x.y.z` 覆寫。預設內含 .NET 執行環境；加 `-FrameworkDependent` 可縮小安裝檔，但目標電腦需先裝 .NET 10 Desktop Runtime。
+程式會發佈成單一執行檔再包成安裝檔，產出在 `publish\installer\`：
+
+- `CatToolBox-Setup-<版本>.exe`：內含 .NET 執行環境（預設）
+- `CatToolBox-Setup-<版本>-NoRuntime.exe`：不含執行環境，加 `-FrameworkDependent` 產生；檔案較小，目標電腦需先裝 .NET 10 Desktop Runtime (x64)
+
+版本取自 `Directory.Build.props`，可用 `-Version x.y.z` 覆寫。
 
 安裝在 `%LOCALAPPDATA%\Programs\CatToolBox`，不需系統管理員權限。升級直接執行新版安裝檔。解除安裝不會動 `Documents\CatToolBox\` 的資料。
 
 ## CI 與發布
 
-[.github/workflows/ci.yml](.github/workflows/ci.yml)：推到 `main`／`master` 或發 PR 時，跑測試（警告視為錯誤、行覆蓋率至少 65%）、smoke，並把安裝檔存成 build artifact。
+[.github/workflows/ci.yml](.github/workflows/ci.yml)：推到 `main`／`master` 或發 PR 時，跑測試（警告視為錯誤、行覆蓋率至少 65%）、smoke，並把兩個安裝檔存成 build artifact。
 
-發布新版：推一個 `vX.Y.Z` 標籤，版本號取自標籤；GitHub Release 會附上安裝檔、免安裝 zip 與 `SHA256SUMS.txt`。
+發布新版：推一個 `vX.Y.Z` 標籤，版本號取自標籤；GitHub Release 會附上含與不含執行環境的兩個安裝檔，以及 `SHA256SUMS.txt`。
 
 ## 使用貼文提醒
 

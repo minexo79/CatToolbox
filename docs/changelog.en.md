@@ -4,6 +4,11 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-16 — Single-file exe and two installers
+
+- The app is published as a single exe (`PublishSingleFile`, native DLLs included)
+- Releases ship two installers: with the .NET runtime and without it (`-NoRuntime`). The portable zip is gone
+
 ## 2026-12-16 — 0.3.0: RiserBot: calendar sync, weather settings, tabs
 
 - **Versions**: while connected, the RiserBot card on Home and the Status tab show the Pi's frontend and backend versions. The backend version comes from `hello.ack`; the frontend version comes from `ui.info` and shows "not reported" until riserbotd sends it
