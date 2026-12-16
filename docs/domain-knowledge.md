@@ -41,6 +41,6 @@
 ## 名詞
 | 名詞 | 意義 |
 |---|---|
-| CustomerSource | 客戶來源（LINE／電話／Email／其他，可自行增刪改），僅供標示與篩選 |
+| MessageSource | 訊息來源（LINE／電話／Email／其他，可自行增刪改），僅供標示與篩選 |
 | 符合列表 | 含關鍵字且未被排除字擋掉的貼文 |
 | Smoke | `CatToolBox.App.exe --smoke <file>` 端到端自我檢查 |

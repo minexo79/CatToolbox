@@ -23,7 +23,7 @@
 | TC-CORE-TODO-04 | Update a todo | UpdatedAt = now; CreatedAt unchanged |
 | TC-CORE-TODO-05 | Mark done / reopen | Done sets Status=Done and CompletedAt=now; reopening clears CompletedAt |
 | TC-CORE-TODO-06 | Delete (soft) and restore | After delete: hidden from the default list, visible in Trash; after restore: back in the list |
-| TC-CORE-TODO-07 | Manual entry with customer source LINE and customer name | `CustomerSourceId` and `CustomerName` stored as-is |
+| TC-CORE-TODO-07 | Manual entry with message source LINE and a note | `MessageSourceId` and `Note` stored as-is |
 | TC-CORE-TODO-08 | Update / delete / complete an unknown Id | Throws `CatToolBoxNotFoundException` |
 
 ## 2. Core — CategoryService (M1)
@@ -55,7 +55,7 @@
 |---|---|---|
 | TC-INF-QRY-01 | Views: Open / Done / All / Trash | Each returns only the matching todos |
 | TC-INF-QRY-02 | Filter by priority and category | Correct results; category filter supports "uncategorised" |
-| TC-INF-QRY-03 | Keyword search | Matches title, description, customer name (case-insensitive) |
+| TC-INF-QRY-03 | Keyword search | Matches title, description, note (case-insensitive) |
 | TC-INF-QRY-04 | Default ordering | Open first → priority high→low → due date soon→late (no due date last) → created newest first |
 | TC-INF-QRY-05 | Combined filters | Only todos matching all conditions |
 
@@ -214,7 +214,7 @@ Each test name describes its case:
 | TC-TERM-10 | Serial: missing port fails cleanly, natural port order | `SerialTransportTests` |
 | TC-TERM-11 | SSH host key: same accepted, changed refused without asking, unknown asks | `SshHostKeyTests`, `HostKeyPolicyTests`, `KnownHostsStoreTests` |
 | TC-TERM-12 | SSH password: asked on every connect, cancel connects nothing, never in settings or the log | `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
-| TC-TERM-13 | Settings: every field saved at once, values normalised | `TransportSettingsViewModelTests`, `TerminalSettingsTests` |
+| TC-TERM-13 | Settings: connection and view options in memory only and independent per window, text sizes follow the settings file | `TransientSettingsTests`, `TransportSettingsViewModelTests`, `TerminalSettingsTests`, TC-SMOKE-17 |
 | TC-TERM-14 | Home quick-launch opens the page | `HomeViewModelTests`, TC-SMOKE-11 |
 | TC-TERM-15 | Full-screen mode: alternate screen, absolute positions, scroll regions, insert / delete lines, erase, save / restore cursor, reverse video, hidden cursor, line-drawing set, resize | `ConsoleDocumentTests` (full-screen), `AnsiParserTests`, `TextConsoleViewModelTests.Resizing_*` |
 | TC-TERM-16 | Key combinations: modified arrows / F-keys, Alt+char, Ctrl+punctuation, application cursor mode | `KeyEncoderTests`, `TextConsoleViewModelTests.Arrow_keys_*` |
@@ -233,12 +233,13 @@ Each test name describes its case:
 | TC-SMOKE-08 | All text in Microsoft JhengHei, icon glyphs in an icon font |
 | TC-SMOKE-09 | zh/en switch, no raw keys |
 | TC-SMOKE-10 | No icon in title bar or sidebar |
-| TC-SMOKE-11 | 11 sidebar items stay in sync with the page; deselecting selects the current page again; the two Home quick-launch cards open their pages |
+| TC-SMOKE-11 | 10 sidebar items stay in sync with the page; deselecting selects the current page again; the two Home quick-launch cards open their pages |
 | TC-SMOKE-12 | A settings change is in `settings.json` at once |
 | TC-SMOKE-13 | Colour wheel renders and picks |
 | TC-SMOKE-14 | Nothing is logged as an error |
 | TC-SMOKE-15 | A notification is on screen while the main window is hidden or minimised; the app ends with the main window |
 | TC-SMOKE-16 | A full-screen program (a whiptail-style box) fills a grid that fits the window, with the box drawn |
+| TC-SMOKE-17 | Extra serial monitor / text console windows: they open, keep their own connection settings unsaved, the text size is saved, a larger text size gives fewer columns, and closing the main window leaves them open |
 
 ## Manual
 
