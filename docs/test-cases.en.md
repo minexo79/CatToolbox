@@ -45,6 +45,8 @@
 | TC-INF-DB-04 | `DateTimeOffset` round trip | Identical (UTC); sorts correctly by time |
 | TC-INF-DB-05 | Enum storage | Stored as strings (verified with raw SQL); **exception: `Priority` is an integer** so it sorts Urgent > High > Normal > Low |
 | TC-INF-DB-06 | Soft-delete query filter | Hidden by default; visible in the Trash view |
+| TC-INF-DB-12 | Database from 0.1.1 (three old migration ids); an older database | 0.1.1: backed up, opens with its data, no pending migrations; older: not baselined, history unchanged |
+| TC-APP-START-01~03 | Startup succeeds; startup throws; the error message itself cannot be shown | Success shows nothing; failure shows the error and log path and exits with code 1; still exits if it cannot be shown |
 | TC-INF-DB-08 | Unique category name; deleting a category | Related todos get `CategoryId = null` and are kept |
 
 ## 6. Infrastructure — queries (M1)

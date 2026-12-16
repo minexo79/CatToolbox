@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Logging;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Entities;
@@ -49,6 +50,10 @@ public sealed class DatabaseInitializer(
 {
     private const int KeepBackups = 10;
 
+    // 0.2.0 replaced the migrations up to LastSquashedMigration with one regenerated InitialCreate (same schema).
+    private const string LastSquashedMigration = "20261215034709_RemoveMail";
+    private const string SquashedInitialCreate = "20261215153853_InitialCreate";
+
     private static readonly string[] ChineseCategoryNames = ["客戶需求", "客訴/問題", "報價/合約", "內部事務", "其他"];
     private static readonly string[] EnglishCategoryNames = ["Customer request", "Complaint / issue", "Quote / contract", "Internal", "Other"];
     private static readonly string[] DefaultColors = ["#5B8DEF", "#E5534B", "#F0A030", "#7D8590", "#57AB5A"];
@@ -66,6 +71,7 @@ public sealed class DatabaseInitializer(
             await BackupAsync(db, ct);
 
         // 3
+        await BaselineSquashedMigrationsAsync(db, ct);
         await db.Database.MigrateAsync(ct);
 
         // 4
@@ -73,6 +79,22 @@ public sealed class DatabaseInitializer(
 
         // 5
         await SeedDefaultsAsync(language, ct);
+    }
+
+    /// <summary>
+    /// A database from 0.1.1 has all the tables but knows them under the old migration ids, so EF would try to create
+    /// them again. Record the squashed InitialCreate as applied. Only done for a complete 0.1.1 history: anything
+    /// older does not have this schema.
+    /// </summary>
+    private async Task BaselineSquashedMigrationsAsync(CatToolBoxDbContext db, CancellationToken ct)
+    {
+        var applied = (await db.Database.GetAppliedMigrationsAsync(ct)).ToList();
+        if (!applied.Contains(LastSquashedMigration) || applied.Contains(SquashedInitialCreate))
+            return;
+
+        await db.Database.ExecuteSqlAsync(
+            $"INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ({SquashedInitialCreate}, {ProductInfo.GetVersion()})", ct);
+        logger.LogInformation("Database from 0.1.1 detected; recorded {Migration} as applied", SquashedInitialCreate);
     }
 
     private async Task BackupAsync(CatToolBoxDbContext db, CancellationToken ct)

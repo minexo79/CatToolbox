@@ -45,6 +45,8 @@
 | TC-INF-DB-04 | `DateTimeOffset` 存取 | 往返一致（UTC）；可正確依時間排序 |
 | TC-INF-DB-05 | Enum 儲存 | 以字串存放（以原始 SQL 驗證）；**例外：`Priority` 存整數**，才能依「緊急 > 高 > 一般 > 低」排序 |
 | TC-INF-DB-06 | 軟刪除 Query Filter | 預設查詢看不到；垃圾桶視圖看得到 |
+| TC-INF-DB-12 | 0.1.1 的資料庫（三筆舊 Migration id）；更舊的資料庫 | 0.1.1：備份後可開啟、資料保留、無待套用 Migration；更舊：不補記，history 不變 |
+| TC-APP-START-01~03 | 啟動成功；啟動丟出例外；連錯誤訊息都顯示不了 | 成功不顯示任何訊息；失敗顯示錯誤與 log 路徑並以代碼 1 結束；無法顯示時仍會結束 |
 | TC-INF-DB-08 | 分類名稱唯一；刪除分類 | 刪除後相關待辦的 `CategoryId` 變 null，待辦保留 |
 
 ## 6. Infrastructure — 查詢（M1）

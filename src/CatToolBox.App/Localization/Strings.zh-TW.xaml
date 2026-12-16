@@ -4,6 +4,12 @@
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
     <sys:String x:Key="App.Title">貓貓工具箱</sys:String>
+    <sys:String x:Key="Startup.Failed" xml:space="preserve">貓貓工具箱無法啟動，程式即將關閉。
+
+{0}
+
+詳細內容請查看紀錄資料夾：
+{1}</sys:String>
 
     <!-- Sidebar -->
     <sys:String x:Key="Nav.Home">首頁</sys:String>

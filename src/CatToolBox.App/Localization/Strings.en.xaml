@@ -4,6 +4,12 @@
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
     <sys:String x:Key="App.Title">CatToolBox</sys:String>
+    <sys:String x:Key="Startup.Failed" xml:space="preserve">CatToolBox could not start and will close.
+
+{0}
+
+Details are in the log folder:
+{1}</sys:String>
 
     <!-- Sidebar -->
     <sys:String x:Key="Nav.Home">Home</sys:String>

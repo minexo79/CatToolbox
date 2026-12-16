@@ -4,6 +4,12 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-16 — 0.2.1: fix the app not opening after upgrading from 0.1.1
+
+- 0.2.0 squashed three migrations into an `InitialCreate` with a new id, so a 0.1.1 database got `CREATE TABLE` again and startup failed. `DatabaseInitializer` now records `InitialCreate` as applied, after the backup and before migrating, for a database whose history contains `20261215034709_RemoveMail` (same schema, no data is touched)
+- An exception during startup is no longer swallowed, leaving a process with no window: `StartupGuard` logs it, shows an error (with the log folder) and exits with code 1
+- Version 0.2.1
+
 ## 2026-12-16 — Console: full-screen programs and more keys
 
 - The Text console now runs **full-screen programs** (raspi-config / whiptail, htop, vim, less, nano …): when the device switches to the alternate screen the console becomes a fixed character grid with absolute cursor positioning, scroll regions, insert / delete line and character, erase, save / restore cursor, reverse video, hidden cursor and the DEC line-drawing set (boxes). Leaving the program brings the shell lines back. Wide (CJK) characters take one cell and the mouse is not reported

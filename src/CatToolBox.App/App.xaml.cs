@@ -46,6 +46,8 @@ public partial class App : Application
     ///     | no
     ///     v
     ///   host.StartAsync, show MainWindow, start the post alerts, start activation listener
+    ///
+    /// Everything from AppHost.Build on runs inside StartupGuard: an exception is logged, shown, and ends the app.
     /// </summary>
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -73,6 +75,15 @@ public partial class App : Application
         };
         TaskScheduler.UnobservedTaskException += (_, args) => Log.Error(args.Exception, "Unobserved task exception");
 
+        // A smoke run has nobody to close a message box; its exit code is the report.
+        Action<string> showError = smokeFile is null
+            ? message => MessageBox.Show(message, Translator.Instance.Get("App.Title"), MessageBoxButton.OK, MessageBoxImage.Error)
+            : _ => { };
+        await StartupGuard.RunAsync(() => StartAsync(paths, logFeed, smokeFile), paths.LogDirectory, showError, Shutdown);
+    }
+
+    private async Task StartAsync(IAppPaths paths, Logging.LogFeed logFeed, string? smokeFile)
+    {
         _host = AppHost.Build(paths, logFeed, smoke: smokeFile is not null);
         await AppHost.PrepareAsync(_host, withTray: smokeFile is null);
 

@@ -171,6 +171,54 @@ public sealed class DatabaseTests
         await Assert.ThrowsAsync<DbUpdateException>(() => repo.AddAsync(new Category { Name = "clients" }));
     }
 
+    [Fact]
+    public async Task TC_INF_DB_12_Database_from_0_1_1_is_backed_up_and_opens_with_its_data()
+    {
+        using var root = new TempRoot();
+        var options = await CreateDatabaseWithHistoryAsync(root,
+            "20261110022942_InitialCreate", "20261110035244_CustomerSources", "20261215034709_RemoveMail");
+        var init = new DatabaseInitializer(new FileFactory(options), root.Paths, TimeProvider.System, NullLogger<DatabaseInitializer>.Instance);
+
+        await init.InitializeAsync();
+
+        await using var ctx = new CatToolBoxDbContext(options);
+        Assert.Equal("from 0.1.1", (await ctx.Todos.SingleAsync()).Title);
+        Assert.Empty(await ctx.Database.GetPendingMigrationsAsync());
+        Assert.Single(Directory.GetFiles(root.Paths.BackupDirectory, "cattoolbox-*.db"));
+    }
+
+    [Fact]
+    public async Task TC_INF_DB_12_Database_older_than_0_1_1_is_not_marked_as_migrated()
+    {
+        using var root = new TempRoot();
+        string[] history = ["20261110022942_InitialCreate", "20261110035244_CustomerSources"];
+        var options = await CreateDatabaseWithHistoryAsync(root, history);
+        var init = new DatabaseInitializer(new FileFactory(options), root.Paths, TimeProvider.System, NullLogger<DatabaseInitializer>.Instance);
+
+        await Assert.ThrowsAsync<SqliteException>(() => init.InitializeAsync());
+
+        await using var ctx = new CatToolBoxDbContext(options);
+        Assert.Equal(history, await ctx.Database.GetAppliedMigrationsAsync());
+    }
+
+    /// <summary>
+    /// A database file with one todo and the given migration history. 0.1.1's three migrations produced exactly the
+    /// schema of today's InitialCreate, so only the history rows differ from a current database.
+    /// </summary>
+    private static async Task<DbContextOptions<CatToolBoxDbContext>> CreateDatabaseWithHistoryAsync(TempRoot root, params string[] migrationIds)
+    {
+        root.Paths.EnsureCreated();
+        var options = new DbContextOptionsBuilder<CatToolBoxDbContext>().UseSqlite($"Data Source={root.Paths.DatabasePath}").Options;
+        await using var ctx = new CatToolBoxDbContext(options);
+        await ctx.Database.MigrateAsync();
+        ctx.Todos.Add(new TodoItem { Title = "from 0.1.1" });
+        await ctx.SaveChangesAsync();
+        await ctx.Database.ExecuteSqlRawAsync("DELETE FROM __EFMigrationsHistory");
+        foreach (var id in migrationIds)
+            await ctx.Database.ExecuteSqlAsync($"INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ({id}, '10.0.0')");
+        return options;
+    }
+
     private sealed class FileFactory(DbContextOptions<CatToolBoxDbContext> options) : IDbContextFactory<CatToolBoxDbContext>
     {
         public CatToolBoxDbContext CreateDbContext() => new(options);
