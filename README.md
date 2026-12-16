@@ -2,7 +2,7 @@
 
 > English: [README.en.md](README.en.md)
 
-常駐在 Windows 系統匣的小工具箱。會放很多有的沒的功能在裡面。
+常駐在 Windows 系統匣的小工具箱。會放很多有的沒的功能在裡面。<br>
 當初只是為了整理當前的待辦事項，後來一時興起，乾脆把想做的東西整合再一起，變成一個酷東西吧(?)
 
 資料都存在自己的電腦（`Documents\CatToolBox\`），不上雲。介面可即時切換繁體中文／英文。
@@ -92,7 +92,7 @@ dotnet run --project src/CatToolBox.App
 .\installer\build-installer.ps1
 ```
 
-程式會發佈成單一執行檔再包成安裝檔，產出在 `publish\installer\`：
+產出在 `publish\installer\`：
 
 - `CatToolBox-Setup-<版本>.exe`：內含 .NET 執行環境（預設）
 - `CatToolBox-Setup-<版本>-NoRuntime.exe`：不含執行環境，加 `-FrameworkDependent` 產生；檔案較小，目標電腦需先裝 .NET 10 Desktop Runtime (x64)

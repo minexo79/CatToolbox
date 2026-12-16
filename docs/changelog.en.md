@@ -4,9 +4,8 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
-## 2026-12-16 — Single-file exe and two installers
+## 2026-12-16 — Two installers
 
-- The app is published as a single exe (`PublishSingleFile`, native DLLs included)
 - Releases ship two installers: with the .NET runtime and without it (`-NoRuntime`). The portable zip is gone
 
 ## 2026-12-16 — 0.3.0: RiserBot: calendar sync, weather settings, tabs

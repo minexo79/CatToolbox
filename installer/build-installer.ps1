@@ -1,4 +1,4 @@
-# Publishes the app as a single exe and packs it into a setup exe with NSIS.
+# Publishes the app and packs it into a setup exe with NSIS.
 # Output in publish\installer\ (publish\ is git-ignored):
 #   CatToolBox-Setup-<version>.exe            .NET runtime included
 #   CatToolBox-Setup-<version>-NoRuntime.exe  with -FrameworkDependent
@@ -34,7 +34,7 @@ New-Item -ItemType Directory -Force $outDir | Out-Null
 
 $selfContained = if ($FrameworkDependent) { 'false' } else { 'true' }
 dotnet publish (Join-Path $root 'src\CatToolBox.App') -c Release -r win-x64 --self-contained $selfContained `
-    -p:Version=$Version -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -o $appDir
+    -p:Version=$Version -p:DebugType=none -p:DebugSymbols=false -o $appDir
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed.' }
 
 # The uninstaller removes exactly these files, never the whole folder: the user may install

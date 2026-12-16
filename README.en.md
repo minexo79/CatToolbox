@@ -2,7 +2,7 @@
 
 > 中文：[README.md](README.md)
 
-A small toolbox that sits in the Windows tray, with all sorts of random features packed inside.
+A small toolbox that sits in the Windows tray, with all sorts of random features packed inside.<br>
 It started out as just a way to organise my current todos. Then, on a whim, I figured I might as well
 put everything I wanted to build in one place and turn it into something cool (?)
 
@@ -93,7 +93,7 @@ Also needs [NSIS 3](https://nsis.sourceforge.io/).
 .\installer\build-installer.ps1
 ```
 
-The app is published as a single exe and packed into an installer in `publish\installer\`:
+The installers are written to `publish\installer\`:
 
 - `CatToolBox-Setup-<version>.exe`: .NET runtime included (the default)
 - `CatToolBox-Setup-<version>-NoRuntime.exe`: without the runtime, built with `-FrameworkDependent`; smaller, but the PC needs the .NET 10 Desktop Runtime (x64)
