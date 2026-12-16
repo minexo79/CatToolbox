@@ -14,6 +14,7 @@ SetCompressor /SOLID lzma
 ; Must match SingleInstanceMutexName in App.xaml.cs.
 !define APP_MUTEX "Local\CatToolBox.App.SingleInstance"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
+!define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 
 Name "$(AppTitle)"
 OutFile "${OUT_FILE}"
@@ -44,6 +45,8 @@ LangString SecApp ${LANG_ENGLISH} "Program (required)"
 LangString SecApp ${LANG_TRADCHINESE} "主程式（必要）"
 LangString SecDesktop ${LANG_ENGLISH} "Desktop shortcut"
 LangString SecDesktop ${LANG_TRADCHINESE} "桌面捷徑"
+LangString SecAutoStart ${LANG_ENGLISH} "Start with Windows (minimized)"
+LangString SecAutoStart ${LANG_TRADCHINESE} "開機時自動啟動（最小化）"
 LangString AppRunning ${LANG_ENGLISH} "CatToolBox is running. Exit it from the tray menu, then press Retry."
 LangString AppRunning ${LANG_TRADCHINESE} "貓貓工具箱正在執行。請從系統匣選單結束程式，再按「重試」。"
 LangString Need64Bit ${LANG_ENGLISH} "CatToolBox needs 64-bit Windows."
@@ -100,11 +103,24 @@ Section /o "$(SecDesktop)" SectionDesktop
   CreateShortcut "$DESKTOP\$(AppTitle).lnk" "$INSTDIR\${APP_EXE}"
 SectionEnd
 
+Section "$(SecAutoStart)" SectionAutoStart
+  ; --minimized must match LaunchOptions.MinimizedArgument.
+  WriteRegStr HKCU "${RUN_KEY}" "${APP_NAME}" '"$INSTDIR\${APP_EXE}" --minimized'
+SectionEnd
+
 Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "$(Need64Bit)" /SD IDOK
     Abort
   ${EndIf}
+  ; Ticked on a fresh install; an upgrade keeps the previous choice. Read here, before the
+  ; previous uninstaller runs and deletes the value.
+  ReadRegStr $1 HKCU "${UNINSTALL_KEY}" "InstallLocation"
+  StrCmp $1 "" shortcut
+  ReadRegStr $2 HKCU "${RUN_KEY}" "${APP_NAME}"
+  StrCmp $2 "" 0 shortcut
+  SectionSetFlags ${SectionAutoStart} 0
+  shortcut:
   ; Keep the desktop shortcut ticked when upgrading an install that has one.
   ReadRegStr $1 HKCU "${UNINSTALL_KEY}" "ShortcutName"
   StrCmp $1 "" done
@@ -115,6 +131,8 @@ FunctionEnd
 
 Section "Uninstall"
   Call un.WaitForAppClosed
+
+  DeleteRegValue HKCU "${RUN_KEY}" "${APP_NAME}"
 
   ReadRegStr $1 HKCU "${UNINSTALL_KEY}" "ShortcutName"
   StrCmp $1 "" files

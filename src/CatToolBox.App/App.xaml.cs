@@ -27,6 +27,7 @@ public partial class App : Application
     private Mutex? _singleInstanceMutex;
     private EventWaitHandle[]? _events;   // show main window, then one per taskbar menu item
     private AppCommand? _launchCommand;
+    private bool _startMinimized;
 
     /// <summary>
     /// Startup flow:
@@ -60,6 +61,7 @@ public partial class App : Application
 
         // A second launch must not start another copy: wake the running one and exit.
         _launchCommand = AppMenu.Parse(e.Args);
+        _startMinimized = LaunchOptions.StartMinimized(e.Args);
         if (smokeFile is null && !TryBecomePrimaryInstance())
         {
             Shutdown();
@@ -98,7 +100,13 @@ public partial class App : Application
         }
 
         await _host.StartAsync();
-        _host.Services.GetRequiredService<MainWindow>().Show();
+        var window = _host.Services.GetRequiredService<MainWindow>();
+        if (_startMinimized)
+        {
+            window.WindowState = WindowState.Minimized;
+            window.ShowActivated = false;
+        }
+        window.Show();
         StartPostAlerts(_host.Services);
         TerminalJumpList.Register(this);
         var commands = _host.Services.GetRequiredService<AppCommandRunner>();
@@ -129,6 +137,14 @@ public partial class App : Application
             // so a launch during its startup is not lost.
             _events = [.. LaunchableCommands.Select(command => new EventWaitHandle(initialState: false, EventResetMode.AutoReset, EventName(command)))];
             return true;
+        }
+
+        // Started by Windows at sign-in while a copy already runs: leave that copy's window alone.
+        if (_startMinimized)
+        {
+            _singleInstanceMutex.Dispose();
+            _singleInstanceMutex = null;
+            return false;
         }
 
         try
