@@ -34,6 +34,8 @@ public sealed class AgentClient : IDisposable
     private PcInfo? _info;
     private string _token = "";
     private long _connection;
+    // Per connection: whether a status with cpuMHz was queued, and whether riserbotd then answered bad_args.
+    private bool _clockSent, _clockRejected;
 
     public AgentClient(AgentTiming? timing = null, string version = "")
     {
@@ -106,6 +108,21 @@ public sealed class AgentClient : IDisposable
         return box is not null && Encoding.UTF8.GetByteCount(text) <= AgentMessages.MaxBytes && box.Writer.TryWrite(text);
     }
 
+    /// <summary>
+    /// Sends a status. cpuMHz is included until riserbotd answers bad_args (an older one rejects the whole message for an
+    /// unknown field); it is then left out for the rest of the connection and tried again on the next one.
+    /// </summary>
+    public bool SendStatus(PcSample sample)
+    {
+        bool withClock;
+        lock (_gate)
+        {
+            withClock = !_clockRejected && sample.CpuMHz is not null;
+            _clockSent |= withClock;
+        }
+        return Send(AgentMessages.Status(sample, withClock));
+    }
+
     public void Dispose() => Close();
 
     private async Task RunAsync(Uri url, string token, CancellationTokenSource cts)
@@ -172,6 +189,7 @@ public sealed class AgentClient : IDisposable
                                     return ("closed", false, true);
                                 _outbox = box;
                                 _connection++;
+                                _clockSent = _clockRejected = false;
                             }
                             _ = Task.Run(() => PumpAsync(ws, box, attemptCts));
                             SetState(AgentState.Online, null);
@@ -186,6 +204,9 @@ public sealed class AgentClient : IDisposable
                             var code = (string?)msg["code"] ?? "";
                             if (code is "auth_failed" or "proto_mismatch" || (!online && code is "bad_args" or "too_large"))
                                 return (code, true, online);
+                            if (code == "bad_args")
+                                lock (_gate)
+                                    _clockRejected |= _clockSent;
                             ErrorReceived?.Invoke(code);
                             break;
                         default:

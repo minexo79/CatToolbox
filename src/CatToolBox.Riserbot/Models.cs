@@ -7,7 +7,7 @@ namespace CatToolBox.Riserbot;
 public sealed record PcInfo(string Name, string Cpu, string Gpu, string Os);
 
 /// <summary>One sample (<c>status</c>). Rates are averages since the previous sample; MB/s = 1048576 bytes, GB = 1073741824.</summary>
-public sealed record PcSample(double Cpu, double Gpu, double RamUsedGB, double RamTotalGB, double DiskUsedGB, double DiskTotalGB, double Down, double Up, int? CpuTemp = null, int? GpuTemp = null);
+public sealed record PcSample(double Cpu, double Gpu, double RamUsedGB, double RamTotalGB, double DiskUsedGB, double DiskTotalGB, double Down, double Up, int? CpuTemp = null, int? GpuTemp = null, int? CpuMHz = null);
 
 /// <summary>Volume and brightness (<c>levels</c>); what cannot be read is 0.</summary>
 public sealed record Levels(int Volume, int Brightness, bool Muted, int Mic, bool MicMuted);
@@ -22,7 +22,16 @@ public static class AgentMessages
     public static JsonObject Hello(string token, string version) =>
         new() { ["type"] = "hello", ["proto"] = 1, ["client"] = "riserbot-desktop", ["token"] = token, ["version"] = version };
 
-    public static JsonObject Status(PcSample s) => new()
+    /// <param name="withClock">Adds <c>cpuMHz</c> when known. riserbotd versions that do not know the field reject the whole status.</param>
+    public static JsonObject Status(PcSample s, bool withClock = false)
+    {
+        var o = StatusWithoutClock(s);
+        if (withClock && s.CpuMHz is { } mhz)
+            o["cpuMHz"] = mhz;
+        return o;
+    }
+
+    private static JsonObject StatusWithoutClock(PcSample s) => new()
     {
         ["type"] = "status", ["cpu"] = Percent(s.Cpu), ["gpu"] = Percent(s.Gpu),
         ["ramUsedGB"] = Positive(s.RamUsedGB), ["ramTotalGB"] = Positive(s.RamTotalGB),

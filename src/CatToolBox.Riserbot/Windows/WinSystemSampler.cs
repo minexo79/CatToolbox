@@ -6,7 +6,7 @@ namespace CatToolBox.Riserbot.Windows;
 
 /// <summary>
 /// PC state through LibreHardwareMonitorLib: CPU and GPU load, RAM, network speed and (when the driver can load, normally only
-/// as administrator) temperatures; disks come from <see cref="DriveInfo"/>. Anything unreadable is 0 (temperatures: null).
+/// as administrator, with the PawnIO driver installed) temperatures; the CPU clock comes from <see cref="WinCpuClock"/>; disks come from <see cref="DriveInfo"/>. Anything unreadable is 0 (temperatures: null).
 /// </summary>
 public sealed class WinSystemSampler : ISystemSampler, IDisposable
 {
@@ -14,6 +14,7 @@ public sealed class WinSystemSampler : ISystemSampler, IDisposable
     private readonly Computer _pc = new() { IsCpuEnabled = true, IsGpuEnabled = true, IsMemoryEnabled = true, IsNetworkEnabled = true };
     private bool _opened, _open;
     private bool _first = true;
+    private readonly WinCpuClock _clock = new();
 
     /// <summary>Opens the hardware monitor on first use, so a PC that never connects never loads its driver.</summary>
     private bool Open()
@@ -61,7 +62,7 @@ public sealed class WinSystemSampler : ISystemSampler, IDisposable
         var first = _first;
         _first = false;   // the first sample has no earlier one to average with
         return new PcSample(first ? 0 : cpu, first ? 0 : gpu, used, used + avail, (diskTotal - diskFree) / GB, diskTotal / GB,
-            first ? 0 : down / MB, first ? 0 : up / MB, Round(cpuTemp), Round(gpuTemp));
+            first ? 0 : down / MB, first ? 0 : up / MB, Round(cpuTemp), Round(gpuTemp), _clock.Read());
     }
 
     public PcInfo Info()
@@ -70,7 +71,11 @@ public sealed class WinSystemSampler : ISystemSampler, IDisposable
         return new PcInfo(Environment.MachineName, Name(HardwareType.Cpu), Name(HardwareType.GpuNvidia, HardwareType.GpuAmd, HardwareType.GpuIntel), OsName());
     }
 
-    public void Dispose() { if (_open) _pc.Close(); }
+    public void Dispose()
+    {
+        _clock.Dispose();
+        if (_open) _pc.Close();
+    }
 
     private IEnumerable<IHardware> All() => _pc.Hardware.SelectMany(h => h.SubHardware.Prepend(h));
 

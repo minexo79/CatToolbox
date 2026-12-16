@@ -141,7 +141,7 @@ erDiagram
 
 ## 8. RiserBot
 
-`CatToolBox.Riserbot`（不依賴 WPF）有 `AgentClient`（WebSocket、握手、退避 0.5/1/2/5 秒）、`AgentController`（Pi 指令、levels、快速啟動清單）、`RiserbotService`（生命週期；設定變更先關閉再重連）、`TrafficFeed`（紀錄頁的訊息）與 Windows 實作（`WinSystemSampler`、`WinPcControl`、`WinAppLauncher`）。App 只有 view model、view 與組裝。協定：`riserbot-desktop\external\contracts\agent.schema.json` v1。
+`CatToolBox.Riserbot`（不依賴 WPF）有 `AgentClient`（WebSocket、握手、退避 0.5/1/2/5 秒）、`AgentController`（Pi 指令、levels、快速啟動清單）、`RiserbotService`（生命週期；設定變更先關閉再重連）、`TrafficFeed`（紀錄頁的訊息）與 Windows 實作（`WinSystemSampler`、`WinPcControl`、`WinAppLauncher`）。App 只有 view model、view 與組裝。協定：[`external/contracts/agent.schema.json`](../external/contracts/agent.schema.json) v1（git submodule）。
 
 ### 日曆與天氣
 

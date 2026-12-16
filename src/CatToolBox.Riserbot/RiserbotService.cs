@@ -98,7 +98,7 @@ public sealed class RiserbotService : IDisposable
                 try
                 {
                     LastSample = _sampler.Sample();
-                    _client.Send(AgentMessages.Status(LastSample));
+                    _client.SendStatus(LastSample);
                     _controller.Poll();
                     Updated?.Invoke(this, EventArgs.Empty);
                 }

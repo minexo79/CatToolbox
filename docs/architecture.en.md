@@ -141,7 +141,7 @@ The migrations and `CatToolBoxDbContextModelSnapshot` are authoritative.
 
 ## 8. RiserBot
 
-`CatToolBox.Riserbot` (no WPF) holds `AgentClient` (WebSocket, handshake, backoff 0.5/1/2/5 s), `AgentController` (Pi commands, levels, launcher catalog), `RiserbotService` (lifecycle; settings change → close, then reopen), `TrafficFeed` (messages for the Log page) and the Windows implementation (`WinSystemSampler`, `WinPcControl`, `WinAppLauncher`). The App only has view models, views and wiring. Protocol: `riserbot-desktop\external\contracts\agent.schema.json` v1.
+`CatToolBox.Riserbot` (no WPF) holds `AgentClient` (WebSocket, handshake, backoff 0.5/1/2/5 s), `AgentController` (Pi commands, levels, launcher catalog), `RiserbotService` (lifecycle; settings change → close, then reopen), `TrafficFeed` (messages for the Log page) and the Windows implementation (`WinSystemSampler`, `WinPcControl`, `WinAppLauncher`). The App only has view models, views and wiring. Protocol: [`external/contracts/agent.schema.json`](../external/contracts/agent.schema.json) v1 (git submodule).
 
 ### Calendar and weather
 
