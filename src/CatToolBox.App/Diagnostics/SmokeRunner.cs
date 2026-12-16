@@ -397,6 +397,36 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         monitor.Session.Rows.Add(new TerminalRow(time, RowDirection.Tx, "", [0x43, 0x10, 0x78]));
         monitor.Session.Rows.Add(new TerminalRow(time, RowDirection.Info, "Terminal.Error.DeviceLost", []));
         await Shot(monitorWindow, "window-serialmonitor");
+        if (Find<CatToolBox.App.Views.Terminals.SerialMonitorView>(monitorWindow) is { } monitorView)
+        {
+            monitorView.List.SelectedItems.Add(monitor.Session.Rows[2]);
+            monitorView.List.SelectedItems.Add(monitor.Session.Rows[0]);
+            var copied = monitorView.SelectedRowsText();
+            if (copied != string.Join(Environment.NewLine, monitor.Format(monitor.Session.Rows[0]), monitor.Format(monitor.Session.Rows[2])))
+                problems.Add($"copying two rows gave \"{copied}\"");
+            if (monitorView.List.ContextMenu is not { Items.Count: 2 }) problems.Add("the monitor rows have no right-click menu");
+            monitorView.List.UnselectAll();
+
+            var predefined = monitor.Predefined;
+            await predefined.ActivateCommand.ExecuteAsync(predefined.Slots[0]);
+            predefined.EditName = "Reset";
+            predefined.EditData = "AA 55 01";
+            predefined.EditHex = true;
+            await Shot(monitorWindow, "window-serialmonitor-predefined-edit");
+            predefined.SaveEditCommand.Execute(null);
+            var commandFile = System.IO.Path.Combine(paths.TerminalsDirectory, "predefine_commands.json");
+            if (!File.Exists(commandFile) || !File.ReadAllText(commandFile).Contains("AA 55 01")) problems.Add("the command is not in predefine_commands.json");
+            if (services.GetRequiredService<SerialMonitorViewModel>().Predefined.Slots[0].Label != "Reset") problems.Add("the main page did not get the command defined in a window");
+            monitorWindow.UpdateLayout();
+            await Idle();
+            var slotScroller = Find<System.Windows.Controls.ScrollViewer>(monitorView.PredefinedPanel);
+            if (slotScroller is null || slotScroller.ScrollableHeight > 0.5) problems.Add($"the twelve predefined buttons do not fit without scrolling ({slotScroller?.ScrollableHeight:0} px over)");
+            predefined.CopyAt(0);
+            if (monitor.SendText != "AA 55 01" || !monitor.SendAsHex) problems.Add("copy to the send box did not fill it in");
+            await Shot(monitorWindow, "window-serialmonitor-predefined");
+        }
+        else problems.Add("the monitor view was not found");
+
 
         var consoleWindow = windows.Open(TerminalWindowKind.TextConsole);
         var console = (TextConsoleViewModel)consoleWindow.DataContext;
@@ -416,6 +446,48 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             if (json.RootElement.GetProperty("Terminals").GetProperty("ConsoleFontSize").GetInt32() != 26) problems.Add("the text size is not in settings.json");
         console.Document.Append(RowDirection.Rx, "pi@raspberrypi:~ $ uname -a\r\nLinux raspberrypi 6.6.31 aarch64 GNU/Linux\r\npi@raspberrypi:~ $ ");
         await Shot(consoleWindow, "window-textconsole");
+        consoleWindow.Activate();
+        await Idle();
+        consoleWindow.UpdateLayout();
+        if (Find<CatToolBox.App.Views.Terminals.TextConsoleView>(consoleWindow) is { } view)
+        {
+            // where the 7th character of the second line is drawn must map back to that character, and select the word there
+            var line = console.Document.Lines.First(l => l.Text.StartsWith("Linux", StringComparison.Ordinal));
+            var row = (FrameworkElement)view.Output.ItemContainerGenerator.ContainerFromItem(line);
+            var block = Find<System.Windows.Controls.TextBlock>(row)!;
+            var start = block.ContentStart;
+            while (start.GetPointerContext(System.Windows.Documents.LogicalDirection.Forward) != System.Windows.Documents.TextPointerContext.Text)
+                start = start.GetNextContextPosition(System.Windows.Documents.LogicalDirection.Forward);
+            var rect = start.GetPositionAtOffset(6)!.GetCharacterRect(System.Windows.Documents.LogicalDirection.Forward);
+            var at = view.PointAt(block.TranslatePoint(new Point(rect.X + 1, rect.Y + rect.Height / 2), view.Output));
+            if (at != new ConsolePoint(line, 6)) problems.Add($"the mouse position mapped to column {at?.Column} of \"{at?.Line.Text}\", expected 6");
+            if (at is { } point) console.Document.SelectWord(point);
+            if (console.Document.SelectedText() != "raspberrypi") problems.Add($"double-click selection was \"{console.Document.SelectedText()}\"");
+            await Shot(consoleWindow, "window-textconsole-selection");
+            console.Document.ClearSelection();
+            if ((view.Output.Parent as FrameworkElement)?.Parent is not System.Windows.Controls.Border { ContextMenu.Items.Count: 5 })
+                problems.Add("the console has no right-click menu");
+        }
+        else problems.Add("the console view was not found");
+
+        console.NewWindowCommand.Execute(null);
+        await Idle();
+        if (windows.OpenWindows is not [_, _, { DataContext: TextConsoleViewModel } another]) problems.Add("the new-window button of the console did not open a console");
+        else another.Close();
+        monitor.NewWindowCommand.Execute(null);
+        await Idle();
+        if (windows.OpenWindows is not [_, _, { DataContext: SerialMonitorViewModel } second]) problems.Add("the new-window button of the monitor did not open a monitor");
+        else second.Close();
+
+        monitor.Settings.BaudRate = 57600;
+        monitor.SaveSettings();
+        using (var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(paths.SettingsPath)))
+            if (json.RootElement.GetProperty("Terminals").GetProperty("Serial").GetProperty("BaudRate").GetInt32() != 57600) problems.Add("Save settings did not write the baud rate");
+        var reopened = windows.Open(TerminalWindowKind.SerialMonitor);
+        if (((SerialMonitorViewModel)reopened.DataContext).Settings.BaudRate != 57600) problems.Add("a new window did not start from the saved settings");
+        reopened.Close();
+        await Idle();
+
 
         var original = settings.Current;
         settings.Update(original with { CloseToTray = false });
@@ -432,7 +504,15 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         settings.Update(original);
 
         Record(problems.Count == 0, "TC-SMOKE-17",
-            problems.Count == 0 ? $"two extra windows render, keep their own settings, connection settings are not saved, the text size is, and they survive the main window closing; text size 13 -> 26: {before} -> {after}" : string.Join("; ", problems));
+            problems.Count == 0 ? $"two extra windows render, keep their own settings, connection settings are saved only by Save settings, the new-window buttons work, text can be selected, the text size is saved, and they survive the main window closing; text size 13 -> 26: {before} -> {after}" : string.Join("; ", problems));
+
+        static T? Find<T>(DependencyObject root) where T : DependencyObject
+        {
+            if (root is T hit) return hit;
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+                if (Find<T>(VisualTreeHelper.GetChild(root, i)) is { } found) return found;
+            return null;
+        }
 
         async Task Shot(Window window, string name)
         {

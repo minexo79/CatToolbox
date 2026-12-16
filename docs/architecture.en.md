@@ -137,7 +137,7 @@ The migrations and `CatToolBoxDbContextModelSnapshot` are authoritative.
 - Sidebar: Todos (two tabs: the list, and Categories & sources), Post alerts, Log, Settings (built in).
 - The settings page follows Windows Settings: section headings and cards; long editors (keywords, notification text) sit in expandable cards. A new page needs an `AppPage`, view model, view, `DataTemplate` and `NavItem`.
 - The UI uses AdonisUI in its dark scheme. The small controls it lacks are in `Controls/`: `NavItem` (sidebar entry), `CommandButton` (tool bar button) and `NumberBox`; their looks are in `Controls/AppStyles.xaml`. The sidebar is a `ListBox` whose `SelectedValue` is bound to `MainViewModel.CurrentPage`.
-- Tray: Open, Check posts now, Exit. Closing the window hides it to the tray by default and the schedule keeps running.
+- Tray menu: Open, New serial monitor window, New text console window, Check posts now, Exit. The taskbar icon (jump list) uses the same definition (`AppMenu`) without Open and Exit. Closing the window hides it to the tray by default and the schedule keeps running.
 
 ## 8. RiserBot
 
@@ -163,9 +163,9 @@ flowchart LR
 | `ITransport`, `TransportOptions`, `TerminalSettings` | Core | the contract (events on a background thread, failures become `StateChanged` with a `Terminal.Error.*` key), options and normalised settings |
 | `LineBuffer`, `HexFormatter`, `LogFilter`, `AnsiParser`, `HostKeyPolicy` | Core | pure helpers: UTF-8 line splitting across packets, HEX dump and parsing, filter, ANSI tokenising, host key decision |
 | `SerialTransport`, `TcpTransport`, `UdpTransport`, `SshTransport`, `TransportFactory` | Infrastructure | the four links; the serial one also has a watchdog for unplugging |
-| `KnownHostsStore`, `SshSecretStore` | Infrastructure | `terminals\known-hosts.json`; DPAPI secrets `secrets\ssh-*` |
+| `KnownHostsStore`, `PredefinedCommandStore`, `SshSecretStore` | Infrastructure | `terminals\known-hosts.json`; `terminals\predefine_commands.json` (the serial monitor's predefined commands); DPAPI secrets `secrets\ssh-*` |
 | `TransportSession`, `SessionPump` | App | one per page: queues bytes, a 50 ms pump moves them to the UI (`Rows`, `History`, raw `Data`) |
-| `SerialMonitorViewModel`, `TextConsoleViewModel`, `TransportSettingsViewModel` | App | the pages and the shared transport form (read and write `Terminals` in settings at once) |
+| `SerialMonitorViewModel`, `TextConsoleViewModel`, `TransportSettingsViewModel` | App | the pages and the shared transport form; each page / window has its own `TransientSettings`, written back to `settings.json` by "Save settings" |
 | `KeyEncoder`, `ConsoleDocument` | App | keys (with Shift / Alt / Ctrl) → terminal codes; the console screen: shell lines, or a full-screen grid for programs such as raspi-config and vim (cursor positioning, scroll regions, colours, line drawing) |
 
-Terminal and serial connection and view settings are **not saved** and return to the defaults on restart; only the two text sizes are set on the Settings page and saved in `settings.json`. The taskbar icon's right-click menu (jump list, `--new-monitor` / `--new-console`) opens more windows (`TerminalWindows`), each with its own connection. Also on disk: `terminals\known-hosts.json` (`"host:port": "SHA256:…"`). The SSH password / passphrase is asked for in a popup (`ISshLoginPrompt`) on every connect and is never stored. Both pages feed the status bar through `IPageStatus`.
+Terminal and serial connection and view settings are per window; "Save settings" writes them to `settings.json` as the starting values from then on (the monitor and the console are saved separately). The two text sizes are set on the Settings page. The "New window" button or the taskbar icon's right-click menu (`AppMenu`) opens more windows (`TerminalWindows`), each with its own connection. Also on disk: `terminals\known-hosts.json` (`"host:port": "SHA256:… SHA256:…"`, several devices can share an address). The SSH password / passphrase is asked for in a popup (`ISshLoginPrompt`) on every connect and is never stored. Both pages feed the status bar through `IPageStatus`.

@@ -5,7 +5,10 @@ using Microsoft.Extensions.Logging;
 
 namespace CatToolBox.Infrastructure.Terminals;
 
-/// <summary>Trusted SSH fingerprints in <c>terminals\known-hosts.json</c>, shaped <c>{"host:port": "SHA256:…"}</c>.</summary>
+/// <summary>
+/// Trusted SSH fingerprints in <c>terminals\known-hosts.json</c>, shaped <c>{"host:port": "SHA256:… SHA256:…"}</c>:
+/// the fingerprints of one address are separated by spaces (devices that take turns on the same IP).
+/// </summary>
 public sealed class KnownHostsStore : IKnownHostsStore
 {
     private readonly object _gate = new();
@@ -22,19 +25,23 @@ public sealed class KnownHostsStore : IKnownHostsStore
         _hosts = new Dictionary<string, string>(loaded ?? [], StringComparer.OrdinalIgnoreCase);
     }
 
-    public string? Find(string host, int port)
+    public IReadOnlyList<string> Find(string host, int port)
     {
-        lock (_gate) return _hosts.GetValueOrDefault(Key(host, port));
+        lock (_gate) return Split(_hosts.GetValueOrDefault(Key(host, port)));
     }
 
     public void Trust(string host, int port, string fingerprint)
     {
         lock (_gate)
         {
-            _hosts[Key(host, port)] = fingerprint;
+            var known = Split(_hosts.GetValueOrDefault(Key(host, port)));
+            if (known.Contains(fingerprint)) return;
+            _hosts[Key(host, port)] = string.Join(' ', [.. known, fingerprint]);
             if (_canWrite) JsonFile.Write(_path, _hosts, _logger);
         }
     }
 
     private static string Key(string host, int port) => $"{host.Trim()}:{port}";
+
+    private static string[] Split(string? value) => value?.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? [];
 }

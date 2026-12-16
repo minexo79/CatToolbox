@@ -9,11 +9,13 @@ using Microsoft.Extensions.Logging;
 namespace CatToolBox.App.Terminals;
 
 /// <summary>
-/// The serial monitor and text console windows opened besides the main window (from the taskbar icon's right-click menu).
+/// The serial monitor and text console windows opened besides the main window (from the tool bar or the tray / taskbar right-click menu).
 /// Each one has its own connection, rows and settings; closing the window disconnects it.
 /// </summary>
+public enum TerminalWindowKind { SerialMonitor, TextConsole }
+
 public sealed class TerminalWindows(
-    ISettingsService settings, ITransportFactory factory, ISerialPortCatalog ports, ISshLoginPrompt login,
+    ISettingsService settings, ITransportFactory factory, ISerialPortCatalog ports, IPredefinedCommandStore commands, ISshLoginPrompt login,
     IUiDispatcher ui, TimeProvider clock, ILogger<TransportSession> logger, SessionPump pump)
 {
     private readonly List<TerminalWindow> _open = [];
@@ -27,10 +29,11 @@ public sealed class TerminalWindows(
     {
         var session = new TransportSession(factory, ui, clock, logger);
         pump.Register(session);
-        var own = new TransientSettings(settings);
+        var own = new TransientSettings(settings, kind);
+        void OpenAnother() => Open(kind);
         IAsyncDisposable model = kind == TerminalWindowKind.SerialMonitor
-            ? new SerialMonitorViewModel(session, own, ports, ui)
-            : new TextConsoleViewModel(session, own, ports, login, ui);
+            ? new SerialMonitorViewModel(session, own, ports, ui, commands) { SaveSettings = own.Save, OpenNewWindow = OpenAnother }
+            : new TextConsoleViewModel(session, own, ports, login, ui) { SaveSettings = own.Save, OpenNewWindow = OpenAnother };
 
         var window = new TerminalWindow { DataContext = model };
         var number = ++_lastNumber;

@@ -1,9 +1,9 @@
 namespace CatToolBox.Core.Terminals;
 
-/// <summary>SSH host fingerprints the user has trusted (<c>SHA256:…</c>).</summary>
+/// <summary>SSH host fingerprints the user has trusted (<c>SHA256:…</c>). One address can have several.</summary>
 public interface IKnownHostsStore
 {
-    string? Find(string host, int port);
+    IReadOnlyList<string> Find(string host, int port);
 
     void Trust(string host, int port, string fingerprint);
 }
@@ -18,10 +18,10 @@ public interface ISshSecretStore
     void Remove(string host, int port, string user);
 }
 
-/// <summary>Asks the user whether to trust a host seen for the first time.</summary>
+/// <summary>Asks the user whether to trust a host key. <c>trusted</c> is empty for a host seen for the first time, otherwise the keys already trusted for that address.</summary>
 public interface IHostKeyPrompt
 {
-    Task<bool> ConfirmAsync(string host, int port, string fingerprint);
+    Task<bool> ConfirmAsync(string host, int port, string fingerprint, IReadOnlyList<string> trusted);
 }
 
 public interface ITransportFactory

@@ -66,6 +66,27 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
     /// <summary>Height of one screen line: 17 px at the default size 13, scaled with the text size.</summary>
     public double LineHeight => Math.Round(FontSize * 17.0 / 13);
 
+    /// <summary>Opens another window of this kind. Set by whoever creates the page or window.</summary>
+    public Action OpenNewWindow { get; init; } = () => { };
+
+    /// <summary>Writes this page's or window's settings to settings.json. Set by whoever creates it.</summary>
+    public Action SaveSettings { get; init; } = () => { };
+
+    /// <summary>True for a moment after the settings were saved, to show that they were.</summary>
+    [ObservableProperty] private bool _settingsSaved;
+
+    [RelayCommand]
+    private void NewWindow() => OpenNewWindow();
+
+    [RelayCommand]
+    private async Task StoreSettingsAsync()
+    {
+        SaveSettings();
+        SettingsSaved = true;
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        SettingsSaved = false;
+    }
+
     public string StatusText => TerminalStatus.Text(Session);
 
     public bool HasError => TerminalStatus.HasError(Session);

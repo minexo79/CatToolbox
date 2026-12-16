@@ -1,10 +1,11 @@
 using System.Windows;
 using System.Windows.Shell;
 using CatToolBox.App.Localization;
+using CatToolBox.App.Startup;
 
 namespace CatToolBox.App.Terminals;
 
-/// <summary>The "new serial monitor window" / "new text console window" entries shown when the taskbar icon is right-clicked.</summary>
+/// <summary>The taskbar icon's right-click entries: the <see cref="AppMenu"/> items that have a command-line switch.</summary>
 public static class TerminalJumpList
 {
     public static void Register(Application app)
@@ -16,8 +17,9 @@ public static class TerminalJumpList
     private static void Apply(Application app)
     {
         var list = new JumpList();
-        list.JumpItems.Add(Task("JumpList.NewMonitor", TerminalLaunch.NewMonitor));
-        list.JumpItems.Add(Task("JumpList.NewConsole", TerminalLaunch.NewConsole));
+        foreach (var (_, key, argument) in AppMenu.Items)
+            if (argument is not null)
+                list.JumpItems.Add(Task(key, argument));
         JumpList.SetJumpList(app, list);
         list.Apply();
     }

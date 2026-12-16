@@ -14,10 +14,14 @@ public static class NewLineExtensions
     };
 }
 
-/// <summary>Last-used connection settings and view options of the two terminal pages. Never holds secrets.</summary>
+/// <summary>
+/// Saved connection settings and view options of the serial monitor and the text console. Never holds secrets.
+/// The text console has its own serial port and line ending (the <c>Console…</c> values); Tcp, Udp and the view options belong to the monitor, Ssh to the console.
+/// </summary>
 public sealed record TerminalSettings
 {
     public SerialOptions Serial { get; init; } = new();
+    public SerialOptions ConsoleSerial { get; init; } = new();
     public TcpOptions Tcp { get; init; } = new();
     public UdpOptions Udp { get; init; } = new();
     public SshOptions Ssh { get; init; } = new();
@@ -29,6 +33,7 @@ public sealed record TerminalSettings
     public bool AutoScroll { get; init; } = true;
     public bool HexView { get; init; }
     public NewLineMode NewLine { get; init; } = NewLineMode.CrLf;
+    public NewLineMode ConsoleNewLine { get; init; } = NewLineMode.CrLf;
 
     /// <summary>Rows kept on screen; the saved file is not limited by this.</summary>
     public int BufferLines { get; init; } = 10_000;
@@ -43,13 +48,10 @@ public sealed record TerminalSettings
     /// <summary>Returns a copy with every value forced into its allowed range.</summary>
     public TerminalSettings Normalize()
     {
-        var serial = Serial ?? new();
-        var tcp = Tcp ?? new();
-        var udp = Udp ?? new();
-        var ssh = Ssh ?? new();
-        return this with
+        static SerialOptions Valid(SerialOptions? value)
         {
-            Serial = serial with
+            var serial = value ?? new();
+            return serial with
             {
                 PortName = serial.PortName ?? "",
                 BaudRate = Math.Max(1, serial.BaudRate),
@@ -57,7 +59,16 @@ public sealed record TerminalSettings
                 Parity = Enum.IsDefined(serial.Parity) ? serial.Parity : SerialParity.None,
                 StopBits = Enum.IsDefined(serial.StopBits) ? serial.StopBits : SerialStopBits.One,
                 Flow = Enum.IsDefined(serial.Flow) ? serial.Flow : SerialFlow.None,
-            },
+            };
+        }
+
+        var tcp = Tcp ?? new();
+        var udp = Udp ?? new();
+        var ssh = Ssh ?? new();
+        return this with
+        {
+            Serial = Valid(Serial),
+            ConsoleSerial = Valid(ConsoleSerial),
             Tcp = tcp with
             {
                 Host = tcp.Host ?? "",
@@ -83,6 +94,7 @@ public sealed record TerminalSettings
             MonitorKind = Enum.IsDefined(MonitorKind) && MonitorKind != TransportKind.Ssh ? MonitorKind : TransportKind.Serial,
             ConsoleKind = ConsoleKind is TransportKind.Serial or TransportKind.Ssh ? ConsoleKind : TransportKind.Serial,   // the console talks over serial or SSH only
             NewLine = Enum.IsDefined(NewLine) ? NewLine : NewLineMode.CrLf,
+            ConsoleNewLine = Enum.IsDefined(ConsoleNewLine) ? ConsoleNewLine : NewLineMode.CrLf,
             BufferLines = Math.Clamp(BufferLines, 1_000, 100_000),
             MonitorFontSize = Math.Clamp(MonitorFontSize, 8, 40),
             ConsoleFontSize = Math.Clamp(ConsoleFontSize, 8, 40),

@@ -40,6 +40,7 @@ public static class DependencyInjection
         services.AddSingleton<ApifyCheckService>();
 
         services.AddSingleton<CatToolBox.Core.Terminals.IKnownHostsStore, Terminals.KnownHostsStore>();
+        services.AddSingleton<CatToolBox.Core.Terminals.IPredefinedCommandStore, Terminals.PredefinedCommandStore>();
         services.AddSingleton<CatToolBox.Core.Terminals.ISshSecretStore, Terminals.SshSecretStore>();
         services.AddSingleton<CatToolBox.Core.Terminals.ISerialPortCatalog, Terminals.SerialPortCatalog>();
         services.AddSingleton<CatToolBox.Core.Terminals.ITransportFactory, Terminals.TransportFactory>(); // IHostKeyPrompt comes from the App

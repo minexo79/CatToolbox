@@ -7,7 +7,7 @@
                              xmlns:l="clr-namespace:CatToolBox.App.Localization"
                              FontFamily="{DynamicResource AppFontFamily}" IconVisibility="Collapsed"
                              SizeToContent="WidthAndHeight" ResizeMode="NoResize" ShowInTaskbar="False"
-                             WindowStartupLocation="CenterOwner">
+                             WindowStartupLocation="CenterScreen">
     <!-- The small popup used to add or edit one category / message source. -->
     <StackPanel Width="300" Margin="20,12,20,20">
         <TextBlock Text="{l:Tr Cat.NameTip}"/>

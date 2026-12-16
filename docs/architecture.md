@@ -137,7 +137,7 @@ erDiagram
 - 側邊欄：待辦（內含「待辦清單」與「分類與訊息來源」兩個分頁）、貼文提醒、紀錄、設定（內建）。
 - 設定頁仿 Windows 設定：區段標題＋卡片；長內容（關鍵字、通知範本）收在可展開的卡片。新增一頁要加 `AppPage`、ViewModel、View、`DataTemplate`、`NavItem`。
 - 介面用 AdonisUI 深色主題。它沒有的小控制項在 `Controls/`：`NavItem`（側邊欄項目）、`CommandButton`（工具列按鈕）、`NumberBox`，外觀在 `Controls/AppStyles.xaml`。側邊欄是 `ListBox`，`SelectedValue` 直接綁 `MainViewModel.CurrentPage`。
-- 系統匣：開啟、立即檢查貼文、結束。關閉視窗預設縮到系統匣，排程繼續。
+- 系統匣選單：開啟、新增序列埠監看視窗、新增終端機連線視窗、立即檢查貼文、結束。工作列圖示（Jump List）是同一份定義（`AppMenu`）去掉「開啟」與「結束」。關閉視窗預設縮到系統匣，排程繼續。
 
 ## 8. RiserBot
 
@@ -163,9 +163,9 @@ flowchart LR
 | `ITransport`、`TransportOptions`、`TerminalSettings` | Core | 契約（事件在背景執行緒，失敗以帶 `Terminal.Error.*` key 的 `StateChanged` 表示）、選項與正規化後的設定 |
 | `LineBuffer`、`HexFormatter`、`LogFilter`、`AnsiParser`、`HostKeyPolicy` | Core | 純函式：跨封包的 UTF-8 斷行、HEX 傾印與解析、過濾、ANSI 分詞、主機金鑰判斷 |
 | `SerialTransport`、`TcpTransport`、`UdpTransport`、`SshTransport`、`TransportFactory` | Infrastructure | 四種連線；序列埠另有監看拔除的看門狗 |
-| `KnownHostsStore`、`SshSecretStore` | Infrastructure | `terminals\known-hosts.json`；DPAPI 秘密 `secrets\ssh-*` |
+| `KnownHostsStore`、`PredefinedCommandStore`、`SshSecretStore` | Infrastructure | `terminals\known-hosts.json`；`terminals\predefine_commands.json`（序列埠監看的常用封包）；DPAPI 秘密 `secrets\ssh-*` |
 | `TransportSession`、`SessionPump` | App | 每頁一個：背景位元組先排隊，每 50 毫秒搬到 UI（`Rows`、`History`、原始 `Data`） |
-| `SerialMonitorViewModel`、`TextConsoleViewModel`、`TransportSettingsViewModel` | App | 兩個頁面與共用的傳輸表單；每個頁面／視窗各有一份只在記憶體的 `TransientSettings` |
+| `SerialMonitorViewModel`、`TextConsoleViewModel`、`TransportSettingsViewModel` | App | 兩個頁面與共用的傳輸表單；每個頁面／視窗各有一份 `TransientSettings`，按「儲存設定」才寫回 `settings.json` |
 | `KeyEncoder`、`ConsoleDocument` | App | 按鍵（含 Shift／Alt／Ctrl）→ 終端機代碼；主控台畫面：shell 的行，或給 raspi-config、vim 這類程式用的全螢幕格線（游標定位、捲動區域、顏色、線條字元） |
 
-終端機與序列埠的連線與檢視設定**不儲存**，重開回到預設值；只有兩個文字大小在設定頁調整並寫入 `settings.json`。工作列圖示右鍵（Jump List，`--new-monitor`／`--new-console`）可再開獨立視窗（`TerminalWindows`），每個視窗有自己的連線。另外落地的資料是 `terminals\known-hosts.json`（`"host:port": "SHA256:…"`）。SSH 密碼／密語每次連線都由彈出視窗（`ISshLoginPrompt`）詢問，不會儲存。兩頁都經 `IPageStatus` 更新狀態列。
+終端機與序列埠的連線與檢視設定在每個視窗各自獨立，按「儲存設定」後寫入 `settings.json`，作為之後開啟時的初始值（監看與終端機各存各的）；兩個文字大小在設定頁調整。工具列「新視窗」或工作列圖示右鍵（`AppMenu`）可再開獨立視窗（`TerminalWindows`），每個視窗有自己的連線。另外落地的資料是 `terminals\known-hosts.json`（`"host:port": "SHA256:… SHA256:…"`，同一位址可以信任多台裝置）。SSH 密碼／密語每次連線都由彈出視窗（`ISshLoginPrompt`）詢問，不會儲存。兩頁都經 `IPageStatus` 更新狀態列。

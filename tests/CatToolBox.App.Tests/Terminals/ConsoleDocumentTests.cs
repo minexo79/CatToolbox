@@ -11,6 +11,80 @@ public sealed class ConsoleDocumentTests
 
     private void Rx(string text) => _sut.Append(RowDirection.Rx, text);
 
+    private ConsolePoint At(int line, int column) => new(_sut.Lines[line], column);
+
+    [Fact]
+    public void Selecting_inside_a_line_gives_that_part()
+    {
+        Rx("hello world");
+        _sut.Select(At(0, 6), At(0, 11));
+        Assert.True(_sut.HasSelection);
+        Assert.Equal("world", _sut.SelectedText());
+    }
+
+    [Fact]
+    public void Selecting_across_lines_works_in_either_direction()
+    {
+        Rx("first\nsecond\nthird");
+        _sut.Select(At(2, 2), At(0, 3));
+        Assert.Equal(string.Join(Environment.NewLine, "st", "second", "th"), _sut.SelectedText());
+    }
+
+    [Fact]
+    public void Blanks_at_the_end_of_a_copied_line_are_dropped()
+    {
+        Rx("a   \nb");
+        _sut.SelectAll();
+        Assert.Equal(string.Join(Environment.NewLine, "a", "b"), _sut.SelectedText());
+    }
+
+    [Fact]
+    public void An_empty_range_is_not_a_selection()
+    {
+        Rx("abc");
+        _sut.Select(At(0, 1), At(0, 1));
+        Assert.False(_sut.HasSelection);
+    }
+
+    [Fact]
+    public void Selected_characters_are_drawn_highlighted_until_the_selection_is_cleared()
+    {
+        Rx("abcdef");
+        _sut.Select(At(0, 2), At(0, 4));
+        var selected = Assert.Single(_sut.Lines[0].Runs, r => r.Style == ConsoleDocument.SelectionStyle);
+        Assert.Equal("cd", selected.Text);
+
+        _sut.ClearSelection();
+        Assert.DoesNotContain(_sut.Lines[0].Runs, r => r.Style == ConsoleDocument.SelectionStyle);
+    }
+
+    [Fact]
+    public void Output_that_arrives_keeps_the_selection()
+    {
+        Rx("abc\n");
+        _sut.Select(At(0, 0), At(0, 3));
+        Rx("more output\n");
+        Assert.Equal("abc", _sut.SelectedText());
+    }
+
+    [Fact]
+    public void A_selection_whose_line_is_gone_is_dropped()
+    {
+        Rx("abc");
+        _sut.Select(At(0, 0), At(0, 3));
+        _sut.Clear();
+        Assert.False(_sut.HasSelection);
+        Assert.Equal("", _sut.SelectedText());
+    }
+
+    [Fact]
+    public void A_word_can_be_selected_from_any_character_in_it()
+    {
+        Rx("ls /etc/hosts now");
+        _sut.SelectWord(At(0, 6));
+        Assert.Equal("/etc/hosts", _sut.SelectedText());
+    }
+
     [Fact]
     public void Colour_codes_become_styled_runs()
     {

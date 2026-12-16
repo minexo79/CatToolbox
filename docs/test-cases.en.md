@@ -212,12 +212,13 @@ Each test name describes its case:
 | TC-TERM-08 | Session: rows only after Flush, trimming, history, failure, reconnect, dispose, save | `TransportSessionTests` |
 | TC-TERM-09 | TCP / UDP: send, receive, server close, refused, timeout, cancel, port in use | `TcpTransportTests`, `UdpTransportTests` |
 | TC-TERM-10 | Serial: missing port fails cleanly, natural port order | `SerialTransportTests` |
-| TC-TERM-11 | SSH host key: same accepted, changed refused without asking, unknown asks | `SshHostKeyTests`, `HostKeyPolicyTests`, `KnownHostsStoreTests` |
+| TC-TERM-11 | SSH host key: trusted accepted, different asks with a warning (yes trusts it as well), unknown asks | `SshHostKeyTests`, `HostKeyPolicyTests`, `KnownHostsStoreTests` |
 | TC-TERM-12 | SSH password: asked on every connect, cancel connects nothing, never in settings or the log | `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
-| TC-TERM-13 | Settings: connection and view options in memory only and independent per window, text sizes follow the settings file | `TransientSettingsTests`, `TransportSettingsViewModelTests`, `TerminalSettingsTests`, TC-SMOKE-17 |
+| TC-TERM-13 | Settings: independent per window, written only by Save settings with monitor and console kept apart, text sizes follow the settings file | `TransientSettingsTests`, `TransportSettingsViewModelTests`, `TerminalSettingsTests`, TC-SMOKE-17 |
 | TC-TERM-14 | Home quick-launch opens the page | `HomeViewModelTests`, TC-SMOKE-11 |
 | TC-TERM-15 | Full-screen mode: alternate screen, absolute positions, scroll regions, insert / delete lines, erase, save / restore cursor, reverse video, hidden cursor, line-drawing set, resize | `ConsoleDocumentTests` (full-screen), `AnsiParserTests`, `TextConsoleViewModelTests.Resizing_*` |
 | TC-TERM-16 | Key combinations: modified arrows / F-keys, Alt+char, Ctrl+punctuation, application cursor mode | `KeyEncoderTests`, `TextConsoleViewModelTests.Arrow_keys_*` |
+| TC-TERM-17 | Predefined commands: ten fixed pages, editing and HEX validation, function keys, saved in `predefine_commands.json`; right-click copy and console text selection | `PredefinedCommandStoreTests`, `PredefinedCommandsViewModelTests`, `ConsoleDocumentTests`, TC-SMOKE-17 |
 
 ## Smoke (`--smoke`)
 

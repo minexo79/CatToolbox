@@ -5,6 +5,9 @@ using CatToolBox.Core.Terminals;
 
 namespace CatToolBox.App.Terminals;
 
+/// <summary>A place in the console text: a line and how many of its characters come before it.</summary>
+public readonly record struct ConsolePoint(ConsoleLine Line, int Column);
+
 /// <summary>
 /// One line of the console, kept as cells (a character and its style each) so a terminal can overwrite, erase and delete
 /// in the middle of it. <see cref="Runs"/> is the drawable form, replaced (never edited) on every change so a binding redraws.
@@ -34,6 +37,9 @@ public sealed class ConsoleLine : ObservableObject
 
     /// <summary>Column of the cursor when it is on this line and shown, else null.</summary>
     public int? CursorColumn { get; set; }
+
+    /// <summary>The selected characters of this line (end exclusive), or null.</summary>
+    public (int Start, int End)? Selection { get; set; }
 
     public IReadOnlyList<AnsiRun> Runs
     {
@@ -104,7 +110,8 @@ public sealed class ConsoleLine : ObservableObject
             }
 
             if (i == length) break;
-            if (current != _styles[i]) { Flush(); current = _styles[i]; }
+            var style = Selection is var (from, to) && i >= from && i < to ? ConsoleDocument.SelectionStyle : _styles[i];
+            if (current != style) { Flush(); current = style; }
             text.Append(_chars[i]);
         }
 
@@ -128,6 +135,102 @@ public sealed class ConsoleDocument
 {
     /// <summary>How the cursor is drawn: black on white (reverse video).</summary>
     public static AnsiStyle CursorStyle { get; } = new(0, 7, false);
+
+    /// <summary>How selected text is drawn: white on blue.</summary>
+    public static AnsiStyle SelectionStyle { get; } = new(15, 4, false);
+
+    private ConsolePoint? _anchor, _caret;
+    private readonly List<ConsoleLine> _marked = [];
+
+    public bool HasSelection => _anchor is not null;
+
+    /// <summary>Selects the text between two places, in either order. An empty range selects nothing.</summary>
+    public void Select(ConsolePoint anchor, ConsolePoint caret)
+    {
+        _anchor = anchor == caret ? null : anchor;
+        _caret = anchor == caret ? null : caret;
+        RedrawSelection();
+    }
+
+    public void ClearSelection()
+    {
+        if (_anchor is null && _marked.Count == 0) return;
+        (_anchor, _caret) = (null, null);
+        RedrawSelection();
+    }
+
+    public void SelectAll()
+    {
+        if (Lines.Count == 0) return;
+        Select(new ConsolePoint(Lines[0], 0), new ConsolePoint(Lines[^1], Lines[^1].Length));
+    }
+
+    /// <summary>Selects the run of non-blank characters around a place (double click).</summary>
+    public void SelectWord(ConsolePoint at)
+    {
+        var text = at.Line.Text;
+        var start = Math.Min(at.Column, text.Length);
+        var end = start;
+        while (start > 0 && !char.IsWhiteSpace(text[start - 1])) start--;
+        while (end < text.Length && !char.IsWhiteSpace(text[end])) end++;
+        Select(at with { Column = start }, at with { Column = end });
+    }
+
+    /// <summary>The selected text, blanks at the end of each line dropped; empty when nothing is selected.</summary>
+    public string SelectedText()
+    {
+        if (SelectionBounds() is not var (first, from, last, to)) return "";
+        var rows = new List<string>();
+        for (var i = first; i <= last; i++)
+        {
+            var text = Lines[i].Text;
+            var start = i == first ? Math.Min(from, text.Length) : 0;
+            var end = i == last ? Math.Min(to, text.Length) : text.Length;
+            rows.Add(text[start..Math.Max(start, end)].TrimEnd(' '));
+        }
+
+        return string.Join(Environment.NewLine, rows);
+    }
+
+    private (int First, int From, int Last, int To)? SelectionBounds()
+    {
+        if (_anchor is not { } a || _caret is not { } b) return null;
+        int ia = Lines.IndexOf(a.Line), ib = Lines.IndexOf(b.Line);
+        if (ia < 0 || ib < 0) return null;
+        return ia < ib || ia == ib && a.Column <= b.Column ? (ia, a.Column, ib, b.Column) : (ib, b.Column, ia, a.Column);
+    }
+
+    /// <summary>Puts the selection marks on the lines it covers now and queues those whose look changed. Drops a selection whose lines are gone.</summary>
+    private void MarkSelection()
+    {
+        var before = _marked.ToDictionary(line => line, line => line.Selection);
+        foreach (var line in _marked) line.Selection = null;
+        _marked.Clear();
+
+        if (SelectionBounds() is var (first, from, last, to))
+        {
+            for (var i = first; i <= last; i++)
+            {
+                Lines[i].Selection = (i == first ? from : 0, i == last ? to : int.MaxValue);
+                _marked.Add(Lines[i]);
+                if (!before.TryGetValue(Lines[i], out var old) || old != Lines[i].Selection) _dirty.Add(Lines[i]);
+            }
+        }
+        else
+        {
+            (_anchor, _caret) = (null, null);
+        }
+
+        foreach (var line in before.Keys)
+            if (line.Selection is null) _dirty.Add(line);
+    }
+
+    private void RedrawSelection()
+    {
+        MarkSelection();
+        foreach (var line in _dirty) line.Refresh();
+        _dirty.Clear();
+    }
 
     private readonly AnsiParser _parser = new();
     private readonly HashSet<ConsoleLine> _dirty = [];
@@ -571,6 +674,7 @@ public sealed class ConsoleDocument
         _cursorLine = shown ? _current : null;
         if (shown) _current!.CursorColumn = _alt ? Math.Min(_column, ScreenColumns - 1) : _column;
         if (_current is not null) _dirty.Add(_current);
+        if (_anchor is not null) MarkSelection();
 
         foreach (var line in _dirty) line.Refresh();
         _dirty.Clear();

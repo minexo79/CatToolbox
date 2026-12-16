@@ -212,12 +212,13 @@
 | TC-TERM-08 | Session：Flush 後才有列、修剪、歷史、失敗、重新連線、釋放、儲存 | `TransportSessionTests` |
 | TC-TERM-09 | TCP／UDP：收發、伺服器關閉、被拒、逾時、取消、埠被占用 | `TcpTransportTests`, `UdpTransportTests` |
 | TC-TERM-10 | 序列埠：不存在的埠乾淨地失敗、埠依自然順序排列 | `SerialTransportTests` |
-| TC-TERM-11 | SSH 主機金鑰：相同則接受、改變則直接拒絕不詢問、未知則詢問 | `SshHostKeyTests`, `HostKeyPolicyTests`, `KnownHostsStoreTests` |
+| TC-TERM-11 | SSH 主機金鑰：已信任則接受、不同則警告後詢問（同意就一併信任）、未知則詢問 | `SshHostKeyTests`, `HostKeyPolicyTests`, `KnownHostsStoreTests` |
 | TC-TERM-12 | SSH 密碼：每次連線都詢問、取消就不連線、不在設定檔也不在紀錄 | `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
-| TC-TERM-13 | 設定：連線與檢視選項只留在記憶體且各視窗互不影響、文字大小跟隨設定檔 | `TransientSettingsTests`, `TransportSettingsViewModelTests`, `TerminalSettingsTests`, TC-SMOKE-17 |
+| TC-TERM-13 | 設定：各視窗互不影響、按儲存設定才寫入且監看與終端機分開存、文字大小跟隨設定檔 | `TransientSettingsTests`, `TransportSettingsViewModelTests`, `TerminalSettingsTests`, TC-SMOKE-17 |
 | TC-TERM-14 | 主頁快速前往開啟對應頁面 | `HomeViewModelTests`, TC-SMOKE-11 |
 | TC-TERM-15 | 全螢幕模式：替代螢幕、絕對定位、捲動區域、插入／刪除行、清除、儲存／還原游標、反白、隱藏游標、線條字元集、調整大小 | `ConsoleDocumentTests`（全螢幕）、`AnsiParserTests`、`TextConsoleViewModelTests.Resizing_*` |
 | TC-TERM-16 | 組合鍵：帶修飾鍵的方向鍵／F 鍵、Alt+字元、Ctrl+標點、應用程式游標鍵模式 | `KeyEncoderTests`、`TextConsoleViewModelTests.Arrow_keys_*` |
+| TC-TERM-17 | 常用封包：固定 10 頁、編輯與 HEX 驗證、功能鍵對應、存 `predefine_commands.json`；右鍵複製與終端機選取 | `PredefinedCommandStoreTests`, `PredefinedCommandsViewModelTests`, `ConsoleDocumentTests`, TC-SMOKE-17 |
 
 ## Smoke（`--smoke`）
 

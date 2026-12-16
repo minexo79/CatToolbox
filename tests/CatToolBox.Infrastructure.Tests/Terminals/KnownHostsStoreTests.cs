@@ -19,7 +19,7 @@ public sealed class KnownHostsStoreTests : IDisposable
     public void Trust_then_Find_returns_the_fingerprint_and_survives_a_new_store()
     {
         Create().Trust("pi.local", 22, "SHA256:abc");
-        Assert.Equal("SHA256:abc", Create().Find("pi.local", 22));
+        Assert.Equal(new[] { "SHA256:abc" }, Create().Find("pi.local", 22));
     }
 
     [Fact]
@@ -27,8 +27,8 @@ public sealed class KnownHostsStoreTests : IDisposable
     {
         var sut = Create();
         sut.Trust("pi.local", 22, "SHA256:abc");
-        Assert.Null(sut.Find("pi.local", 2222));
-        Assert.Null(sut.Find("other", 22));
+        Assert.Empty(sut.Find("pi.local", 2222));
+        Assert.Empty(sut.Find("other", 22));
     }
 
     [Fact]
@@ -39,12 +39,22 @@ public sealed class KnownHostsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Devices_sharing_an_address_are_all_remembered()
+    {
+        var sut = Create();
+        sut.Trust("192.168.1.10", 22, "SHA256:board-a");
+        sut.Trust("192.168.1.10", 22, "SHA256:board-b");
+        sut.Trust("192.168.1.10", 22, "SHA256:board-a");
+        Assert.Equal(new[] { "SHA256:board-a", "SHA256:board-b" }, Create().Find("192.168.1.10", 22));
+    }
+
+    [Fact]
     public void Damaged_json_reads_as_unknown_and_leaves_a_corrupt_copy()
     {
         Directory.CreateDirectory(_root.Paths.TerminalsDirectory);
         File.WriteAllText(File_, "{ not json");
 
-        Assert.Null(Create().Find("pi.local", 22));
+        Assert.Empty(Create().Find("pi.local", 22));
         Assert.Single(Directory.GetFiles(_root.Paths.TerminalsDirectory, "known-hosts.json.corrupt-*"));
     }
 

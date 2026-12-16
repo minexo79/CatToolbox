@@ -7,7 +7,7 @@ using Renci.SshNet.Common;
 namespace CatToolBox.Infrastructure.Terminals;
 
 /// <summary>
-/// An SSH shell. The host key is checked against the trusted list before anything is sent; a changed key is refused.
+/// An SSH shell. The host key is checked against the trusted list before anything is sent; a changed key is refused unless the user trusts it as well.
 /// Only host, port, user and the outcome are logged — never passwords, passphrases or session data.
 /// </summary>
 public sealed class SshTransport : TransportBase
@@ -32,17 +32,14 @@ public sealed class SshTransport : TransportBase
     /// <summary>Returns null when the key may be used, otherwise the error key to report.</summary>
     internal static async Task<string?> CheckHostKeyAsync(string host, int port, string fingerprint, IKnownHostsStore store, IHostKeyPrompt prompt)
     {
-        switch (HostKeyPolicy.Decide(store.Find(host, port), fingerprint))
-        {
-            case HostKeyDecision.Accept:
-                return null;
-            case HostKeyDecision.Reject:
-                return "Terminal.Error.HostKeyChanged";
-            default:
-                if (!await prompt.ConfirmAsync(host, port, fingerprint).ConfigureAwait(false)) return "Terminal.Error.HostKeyRejected";
-                store.Trust(host, port, fingerprint);
-                return null;
-        }
+        var trusted = store.Find(host, port);
+        var decision = HostKeyPolicy.Decide(trusted, fingerprint);
+        if (decision == HostKeyDecision.Accept) return null;
+
+        if (!await prompt.ConfirmAsync(host, port, fingerprint, trusted).ConfigureAwait(false))
+            return decision == HostKeyDecision.AskChanged ? "Terminal.Error.HostKeyChanged" : "Terminal.Error.HostKeyRejected";
+        store.Trust(host, port, fingerprint);
+        return null;
     }
 
     public override async Task ConnectAsync(CancellationToken ct)
@@ -58,6 +55,8 @@ public sealed class SshTransport : TransportBase
 
         var host = _options.Host.Trim();
         string? hostKeyError = null;
+        Task<string?>? keyCheck = null;
+        var asked = false;
         SshClient? client = null;
         try
         {
@@ -75,7 +74,9 @@ public sealed class SshTransport : TransportBase
             client.HostKeyReceived += (_, e) =>
             {
                 var fingerprint = "SHA256:" + Convert.ToBase64String(SHA256.HashData(e.HostKey)).TrimEnd('=');
-                hostKeyError = CheckHostKeyAsync(host, _options.Port, fingerprint, _knownHosts, _prompt).GetAwaiter().GetResult();
+                asked = !_knownHosts.Find(host, _options.Port).Contains(fingerprint);
+                keyCheck = CheckHostKeyAsync(host, _options.Port, fingerprint, _knownHosts, _prompt);
+                hostKeyError = keyCheck.GetAwaiter().GetResult();
                 e.CanTrust = hostKeyError is null;
             };
             client.ErrorOccurred += (_, _) => Lose("Terminal.Error.Closed");
@@ -96,6 +97,14 @@ public sealed class SshTransport : TransportBase
         catch (Exception ex)
         {
             client?.Dispose();
+            if (keyCheck is not null) hostKeyError = await keyCheck.ConfigureAwait(false);   // the question may still be on screen
+            if (asked && hostKeyError is null && ex is not SshAuthenticationException && !ct.IsCancellationRequested)
+            {
+                // The handshake times out while the user reads the host key question. The key is trusted now, so this attempt will not ask.
+                await ConnectAsync(ct).ConfigureAwait(false);
+                return;
+            }
+
             var key = hostKeyError ?? Classify(ex);
             _logger.LogWarning("SSH to {Host}:{Port} as {User} failed: {ErrorKey} ({Error})", host, _options.Port, _options.User, key, ex.GetType().Name);
             SetState(TransportState.Failed, key);

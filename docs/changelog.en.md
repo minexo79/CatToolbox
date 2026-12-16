@@ -4,6 +4,13 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-16 — Predefined commands, console right-click menu, saved settings, several SSH devices on one IP
+
+- The serial monitor has a **Predefined commands** panel: twelve buttons a page, a click sends, Shift+F1…F12 sends and Alt+Shift+F1…F12 copies to the send box; ten pages, saved in `terminals\predefine_commands.json` and shared by all windows
+- Text in the text console can be selected with the mouse; right-click offers Copy, Paste, Select all and Clear screen. Ctrl+C copies while text is selected and still goes to the device otherwise. Rows of the serial monitor can be copied from their right-click menu
+- Both tool bars have "New window" and "Save settings". Settings are written to `settings.json` only when saved; the monitor and the console are saved separately
+- SSH: another device on an already trusted IP is no longer refused outright. A warning shows the new and the trusted fingerprints, and on Yes both are trusted. If answering takes longer than the handshake timeout, the connection is retried once
+
 ## 2026-12-16 — Tabbed todo page, message source and note
 
 - "Categories & customer sources" is no longer a page of its own; it is the second tab of the **Todos** page (`TodoPageView` / `TodoPageViewModel`; `AppPage.Categories` is gone)
@@ -14,7 +21,7 @@ Format: date, newest first. Add an entry for every milestone or significant deci
 
 - The serial monitor shows data like xTools: one row per received packet, `[Rx 09:54:37] 50 4D 58`, with the direction and time coloured. Rows are no longer cut at line endings, so binary data is not split at `0A`
 - The text size of the serial monitor and the text console is set on the Settings page, saved in `settings.json` and applied to open windows at once
-- Right-clicking the taskbar icon offers "New serial monitor window" and "New text console window"; each window has its own connection and settings
+- The taskbar icon and the tray icon both offer "New serial monitor window", "New text console window" and "Check posts now" on right-click (the tray also has Open and Exit); each window has its own connection and settings
 - Terminal and serial connection and view settings are no longer saved; they start from the defaults every time (except the text sizes)
 - The zh-TW name of the text console is now 終端機連線
 

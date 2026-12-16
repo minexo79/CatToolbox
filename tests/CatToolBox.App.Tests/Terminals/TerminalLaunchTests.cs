@@ -1,4 +1,4 @@
-using CatToolBox.App.Terminals;
+using CatToolBox.App.Startup;
 
 namespace CatToolBox.App.Tests.Terminals;
 
@@ -7,8 +7,17 @@ public sealed class TerminalLaunchTests
     [Theory]
     [InlineData(new string[0], null)]
     [InlineData(new[] { "--smoke", "x.txt" }, null)]
-    [InlineData(new[] { "--new-monitor" }, TerminalWindowKind.SerialMonitor)]
-    [InlineData(new[] { "--new-console" }, TerminalWindowKind.TextConsole)]
-    public void Reads_which_window_the_command_line_asks_for(string[] args, TerminalWindowKind? expected) =>
-        Assert.Equal(expected, TerminalLaunch.Parse(args));
+    [InlineData(new[] { "--open" }, null)]
+    [InlineData(new[] { "--new-monitor" }, AppCommand.NewMonitor)]
+    [InlineData(new[] { "--new-console" }, AppCommand.NewConsole)]
+    [InlineData(new[] { "--check-posts" }, AppCommand.CheckPosts)]
+    [InlineData(new[] { "--exit" }, null)]
+    public void Reads_which_command_the_command_line_asks_for(string[] args, AppCommand? expected) =>
+        Assert.Equal(expected, AppMenu.Parse(args));
+
+    [Fact]
+    public void Taskbar_menu_is_the_tray_menu_without_open_and_exit() =>
+        Assert.Equal(
+            Enum.GetValues<AppCommand>().Except([AppCommand.Open, AppCommand.Exit]),
+            AppMenu.Items.Where(i => i.Argument is not null).Select(i => i.Command));
 }

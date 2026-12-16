@@ -1,10 +1,13 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using CatToolBox.App.Terminals;
 using CatToolBox.App.ViewModels.Terminals;
 
 namespace CatToolBox.App.Views.Terminals;
@@ -50,7 +53,7 @@ public partial class TextConsoleView : UserControl
 
     private void OnLinesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (_scrollQueued) return;
+        if (_scrollQueued || _dragFrom is not null) return;   // do not scroll away under a selection being dragged
         _scrollQueued = true;
         Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
         {
@@ -108,6 +111,130 @@ public partial class TextConsoleView : UserControl
 
     private void OnScreenMouseDown(object sender, MouseButtonEventArgs e) => Screen.Focus();
 
+    // Selecting text with the mouse: drag over the lines, or double-click a word. The document keeps and draws the selection.
+    private ConsolePoint? _dragFrom;
+
+    private void OnSelectionStart(object sender, MouseButtonEventArgs e)
+    {
+        if (Model is not { } model || IsOnScrollBar(e.OriginalSource as DependencyObject)) return;
+        Screen.Focus();
+        e.Handled = true;
+
+        model.Document.ClearSelection();
+        if (PointAt(e.GetPosition(Output)) is not { } at) return;
+        if (e.ClickCount == 2)
+        {
+            model.Document.SelectWord(at);
+            return;
+        }
+
+        _dragFrom = at;
+        Scroller.CaptureMouse();
+    }
+
+    private void OnSelectionMove(object sender, MouseEventArgs e)
+    {
+        if (Model is not { } model || _dragFrom is not { } from) return;
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            EndDrag();
+            return;
+        }
+
+        var y = e.GetPosition(Scroller).Y;
+        if (y < 0) Scroller.LineUp();
+        else if (y > Scroller.ActualHeight) Scroller.LineDown();
+        if (PointAt(e.GetPosition(Output)) is { } to) model.Document.Select(from, to);
+    }
+
+    private void OnSelectionEnd(object sender, MouseButtonEventArgs e) => EndDrag();
+
+    private void EndDrag()
+    {
+        _dragFrom = null;
+        if (Scroller.IsMouseCaptured) Scroller.ReleaseMouseCapture();
+    }
+
+    private static bool IsOnScrollBar(DependencyObject? source)
+    {
+        for (var node = source; node is not null; node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
+            if (node is System.Windows.Controls.Primitives.ScrollBar) return true;
+        return false;
+    }
+
+    // The place in the text nearest to a point given in Output's coordinates.
+    internal ConsolePoint? PointAt(Point point)
+    {
+        if (Model is not { } model || model.Document.Lines.Count == 0) return null;
+        var lines = model.Document.Lines;
+
+        // the rows are stacked top to bottom: find the first one that ends below the point
+        int low = 0, high = lines.Count - 1;
+        while (low < high)
+        {
+            var middle = (low + high) / 2;
+            if (Output.ItemContainerGenerator.ContainerFromIndex(middle) is not FrameworkElement row) return null;
+            if (row.TranslatePoint(new Point(0, row.ActualHeight), Output).Y > point.Y) high = middle;
+            else low = middle + 1;
+        }
+
+        if (Output.ItemContainerGenerator.ContainerFromIndex(low) is not FrameworkElement container
+            || VisualTreeHelper.GetChildrenCount(container) == 0
+            || VisualTreeHelper.GetChild(container, 0) is not TextBlock block) return null;
+
+        var line = lines[low];
+        var local = Output.TranslatePoint(point, block);
+        if (local.Y < 0) return new ConsolePoint(line, 0);
+        if (local.Y >= block.ActualHeight) return new ConsolePoint(line, line.Length);
+        if (block.GetPositionFromPoint(local, snapToText: true) is not { } position) return new ConsolePoint(line, 0);
+        return new ConsolePoint(line, Math.Min(line.Length, new TextRange(block.ContentStart, position).Text.Length));
+    }
+
+    private void OnScreenMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (Model is not { } model) return;
+        CopyItem.IsEnabled = model.Document.HasSelection;
+        PasteItem.IsEnabled = model.Session.IsConnected && ClipboardText() is not null;
+    }
+
+    private void OnCopyClick(object sender, RoutedEventArgs e)
+    {
+        if (Model is { } model) CopySelection(model);
+        Screen.Focus();
+    }
+
+    private async void OnPasteClick(object sender, RoutedEventArgs e)
+    {
+        Screen.Focus();
+        if (Model is { } model && ClipboardText() is { } text) await model.PasteAsync(text);
+    }
+
+    private void OnSelectAllClick(object sender, RoutedEventArgs e)
+    {
+        Model?.Document.SelectAll();
+        Screen.Focus();
+    }
+
+    private static void CopySelection(TextConsoleViewModel model)
+    {
+        SetClipboard(model.Document.SelectedText());
+        model.Document.ClearSelection();
+    }
+
+    // Another program can hold the clipboard for a moment; that must not take the app down.
+    private static void SetClipboard(string text)
+    {
+        if (text.Length == 0) return;
+        try { Clipboard.SetText(text); }
+        catch (ExternalException) { }
+    }
+
+    private static string? ClipboardText()
+    {
+        try { return Clipboard.ContainsText() ? Clipboard.GetText() : null; }
+        catch (ExternalException) { return null; }
+    }
+
     // Terminal keys (Enter, arrows, Ctrl+C …) go to the device as their codes; plain characters arrive through the text input event.
     private async void OnScreenKeyDown(object sender, KeyEventArgs e)
     {
@@ -119,24 +246,38 @@ public partial class TextConsoleView : UserControl
             || key == Key.Insert && modifiers == ModifierKeys.Shift)
         {
             e.Handled = true;
-            if (Clipboard.ContainsText()) await model.PasteAsync(Clipboard.GetText());
+            if (ClipboardText() is { } text) await model.PasteAsync(text);
+            return;
+        }
+
+        // With text selected Ctrl+C copies it; without a selection it stays the interrupt key.
+        if (model.Document.HasSelection && key is Key.C or Key.Insert && modifiers == ModifierKeys.Control)
+        {
+            e.Handled = true;
+            CopySelection(model);
             return;
         }
 
         if (key == Key.C && modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
         {
             e.Handled = true;
-            Clipboard.SetText(model.ScreenText());
+            if (model.Document.HasSelection) CopySelection(model);
+            else SetClipboard(model.ScreenText());
             return;
         }
 
-        if (await model.SendKeyAsync(key, modifiers)) e.Handled = true;
+        if (await model.SendKeyAsync(key, modifiers))
+        {
+            e.Handled = true;
+            model.Document.ClearSelection();
+        }
     }
 
     private async void OnScreenTextInput(object sender, TextCompositionEventArgs e)
     {
         if (Model is not { } model) return;
         e.Handled = true;
+        model.Document.ClearSelection();
         await model.SendTextAsync(e.Text);
     }
 }

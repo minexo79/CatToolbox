@@ -21,6 +21,7 @@
         <!-- Tool bar 1: the transport and its settings on the left, connect / disconnect on the right (laid out like the Todos tool bar). -->
         <DockPanel Grid.Row="1" Margin="0,8,0,4">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4">
+                <c:CommandButton Label="{l:Tr Terminal.Button.NewWindow}" Icon="Plus" Command="{Binding NewWindowCommand}"/>
                 <c:CommandButton Label="{l:Tr Terminal.Button.Connect}" Icon="Plug" Command="{Binding ConnectCommand}"/>
                 <c:CommandButton Label="{l:Tr Terminal.Button.Disconnect}" Icon="PowerOff" Command="{Binding DisconnectCommand}"/>
             </StackPanel>
@@ -33,6 +34,9 @@
                 <ComboBox Width="150" Height="32" Margin="0,0,8,0" VerticalAlignment="Center" ItemsSource="{x:Static msg:Choices.NewLines}"
                           DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding NewLine}" ToolTip="{l:Tr Terminal.Console.NewLineTip}"
                           Visibility="{Binding Settings.IsNotSsh, Converter={StaticResource BoolToVisibility}}"/>
+                <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Opacity="0.7" Text="{l:Tr Terminal.SettingsSaved}"
+                           Visibility="{Binding SettingsSaved, Converter={StaticResource BoolToVisibility}}"/>
+                <c:CommandButton Label="{l:Tr Terminal.Button.SaveSettings}" Icon="Sliders" ToolTip="{l:Tr Terminal.Button.SaveSettingsTip}" Command="{Binding StoreSettingsCommand}"/>
                 <c:CommandButton Label="{l:Tr Terminal.Button.Clear}" Icon="Eraser" Command="{Binding ClearCommand}"/>
             </StackPanel>
         </DockPanel>
@@ -41,7 +45,16 @@
              (colours come from its ANSI codes). The border lights up while the screen has the keyboard. -->
         <Border Grid.Row="3" x:Name="Screen" Focusable="True" FocusVisualStyle="{x:Null}" Background="{StaticResource DataSurfaceBrush}"
                 BorderThickness="1" BorderBrush="Transparent" PreviewKeyDown="OnScreenKeyDown" PreviewTextInput="OnScreenTextInput"
-                MouseDown="OnScreenMouseDown" ToolTip="{l:Tr Terminal.Console.Hint}">
+                MouseDown="OnScreenMouseDown" ToolTip="{l:Tr Terminal.Console.Hint}" ContextMenuOpening="OnScreenMenuOpening">
+            <Border.ContextMenu>
+                <ContextMenu>
+                    <MenuItem x:Name="CopyItem" Header="{l:Tr Terminal.Console.Copy}" InputGestureText="Ctrl+C" Click="OnCopyClick"/>
+                    <MenuItem x:Name="PasteItem" Header="{l:Tr Terminal.Console.Paste}" InputGestureText="Ctrl+V" Click="OnPasteClick"/>
+                    <MenuItem Header="{l:Tr Terminal.Console.SelectAll}" Click="OnSelectAllClick"/>
+                    <Separator/>
+                    <MenuItem Header="{l:Tr Terminal.Console.ClearScreen}" Command="{Binding ClearCommand}"/>
+                </ContextMenu>
+            </Border.ContextMenu>
             <Border.Style>
                 <Style TargetType="Border">
                     <Style.Triggers>
@@ -51,7 +64,8 @@
                     </Style.Triggers>
                 </Style>
             </Border.Style>
-            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False" SizeChanged="OnScreenSizeChanged">
+            <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Focusable="False" SizeChanged="OnScreenSizeChanged"
+                          PreviewMouseLeftButtonDown="OnSelectionStart" MouseMove="OnSelectionMove" PreviewMouseLeftButtonUp="OnSelectionEnd">
                 <ItemsControl x:Name="Output" ItemsSource="{Binding Document.Lines}" Focusable="False" Margin="8,4">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>

@@ -21,14 +21,12 @@ public partial class App : Application
     // Per-session names: "Local\" keeps the instance check to the current user session.
     private const string SingleInstanceMutexName = @"Local\CatToolBox.App.SingleInstance";
     private const string ActivateEventName = @"Local\CatToolBox.App.Activate";
-    private const string NewMonitorEventName = @"Local\CatToolBox.App.NewMonitor";
-    private const string NewConsoleEventName = @"Local\CatToolBox.App.NewConsole";
 
     private IHost? _host;
     private IAppPaths? _smokePaths;
     private Mutex? _singleInstanceMutex;
-    private EventWaitHandle[]? _events;   // show main window, new serial monitor window, new text console window
-    private TerminalWindowKind? _launchWindow;
+    private EventWaitHandle[]? _events;   // show main window, then one per taskbar menu item
+    private AppCommand? _launchCommand;
 
     /// <summary>
     /// Startup flow:
@@ -61,7 +59,7 @@ public partial class App : Application
         var smokeFile = SmokeRunner.ParseArgs(e.Args);
 
         // A second launch must not start another copy: wake the running one and exit.
-        _launchWindow = TerminalLaunch.Parse(e.Args);
+        _launchCommand = AppMenu.Parse(e.Args);
         if (smokeFile is null && !TryBecomePrimaryInstance())
         {
             Shutdown();
@@ -103,11 +101,11 @@ public partial class App : Application
         _host.Services.GetRequiredService<MainWindow>().Show();
         StartPostAlerts(_host.Services);
         TerminalJumpList.Register(this);
-        var terminals = _host.Services.GetRequiredService<TerminalWindows>();
-        if (_launchWindow is { } kind)
-            terminals.Open(kind);
+        var commands = _host.Services.GetRequiredService<AppCommandRunner>();
+        if (_launchCommand is { } command)
+            commands.Run(command);
         if (_events is not null)
-            StartActivationListener(_host.Services.GetRequiredService<MainWindowController>(), terminals);
+            StartActivationListener(commands);
         Log.Information("CatToolBox started. Root={Root}", paths.Root);
     }
 
@@ -129,20 +127,14 @@ public partial class App : Application
         {
             // AutoReset: the signal stays pending until the running instance's listener picks it up,
             // so a launch during its startup is not lost.
-            _events = [.. new[] { ActivateEventName, NewMonitorEventName, NewConsoleEventName }
-                .Select(name => new EventWaitHandle(initialState: false, EventResetMode.AutoReset, name))];
+            _events = [.. LaunchableCommands.Select(command => new EventWaitHandle(initialState: false, EventResetMode.AutoReset, EventName(command)))];
             return true;
         }
 
         try
         {
             AllowSetForegroundWindow(-1);   // this process was just clicked; let the running one bring its window to the front
-            using var existing = EventWaitHandle.OpenExisting(_launchWindow switch
-            {
-                TerminalWindowKind.SerialMonitor => NewMonitorEventName,
-                TerminalWindowKind.TextConsole => NewConsoleEventName,
-                _ => ActivateEventName,
-            });
+            using var existing = EventWaitHandle.OpenExisting(EventName(_launchCommand ?? AppCommand.Open));
             existing.Set();
         }
         catch (WaitHandleCannotBeOpenedException)
@@ -155,13 +147,20 @@ public partial class App : Application
         return false;
     }
 
+    // What another launch can ask of the running instance: show the window, or one of the taskbar menu's items.
+    private static AppCommand[] LaunchableCommands =>
+        [AppCommand.Open, .. AppMenu.Items.Where(item => item.Argument is not null).Select(item => item.Command)];
+
+    private static string EventName(AppCommand command) =>
+        command == AppCommand.Open ? ActivateEventName : $@"Local\CatToolBox.App.{command}";
+
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool AllowSetForegroundWindow(int processId);
 
-    private void StartActivationListener(MainWindowController controller, TerminalWindows terminals)
+    private void StartActivationListener(AppCommandRunner commands)
     {
         var events = _events!;
-        Action[] actions = [controller.ShowMain, () => terminals.Open(TerminalWindowKind.SerialMonitor), () => terminals.Open(TerminalWindowKind.TextConsole)];
+        Action[] actions = [.. LaunchableCommands.Select(command => (Action)(() => commands.Run(command)))];
         // Dedicated thread: a blocking WaitOne on the thread pool would tie up a worker for the app's lifetime.
         // IsBackground lets the process exit without waiting for it.
         var listener = new Thread(() =>

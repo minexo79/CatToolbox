@@ -109,12 +109,26 @@ public static class AppHost
         s.AddSingleton<ISshLoginPrompt, WindowSshLoginPrompt>();
         s.AddSingleton<SessionPump>();
         s.AddSingleton<TerminalWindows>();
-        s.AddSingleton<SerialMonitorViewModel>(sp => new SerialMonitorViewModel(
-            NewSession(sp), new TransientSettings(sp.GetRequiredService<ISettingsService>()), sp.GetRequiredService<ISerialPortCatalog>(), sp.GetRequiredService<IUiDispatcher>()));
+        s.AddSingleton<SerialMonitorViewModel>(sp =>
+        {
+            var own = new TransientSettings(sp.GetRequiredService<ISettingsService>(), TerminalWindowKind.SerialMonitor);
+            return new SerialMonitorViewModel(NewSession(sp), own, sp.GetRequiredService<ISerialPortCatalog>(), sp.GetRequiredService<IUiDispatcher>(), sp.GetRequiredService<IPredefinedCommandStore>())
+            {
+                SaveSettings = own.Save,
+                OpenNewWindow = () => sp.GetRequiredService<TerminalWindows>().Open(TerminalWindowKind.SerialMonitor),
+            };
+        });
 
-        s.AddSingleton<TextConsoleViewModel>(sp => new TextConsoleViewModel(
-            NewSession(sp), new TransientSettings(sp.GetRequiredService<ISettingsService>()), sp.GetRequiredService<ISerialPortCatalog>(),
-            sp.GetRequiredService<ISshLoginPrompt>(), sp.GetRequiredService<IUiDispatcher>()));
+        s.AddSingleton<TextConsoleViewModel>(sp =>
+        {
+            var own = new TransientSettings(sp.GetRequiredService<ISettingsService>(), TerminalWindowKind.TextConsole);
+            return new TextConsoleViewModel(NewSession(sp), own, sp.GetRequiredService<ISerialPortCatalog>(),
+                sp.GetRequiredService<ISshLoginPrompt>(), sp.GetRequiredService<IUiDispatcher>())
+            {
+                SaveSettings = own.Save,
+                OpenNewWindow = () => sp.GetRequiredService<TerminalWindows>().Open(TerminalWindowKind.TextConsole),
+            };
+        });
 
         s.AddSingleton<HomeViewModel>();
         s.AddSingleton<MainViewModel>();
@@ -122,6 +136,7 @@ public static class AppHost
         s.AddSingleton<AppExit>();
         s.AddSingleton<MainWindowController>();
         s.AddSingleton<MainWindow>();
+        s.AddSingleton<AppCommandRunner>();
         s.AddSingleton<TrayService>();
         s.AddSingleton<IToastService, WindowsToast>();
 

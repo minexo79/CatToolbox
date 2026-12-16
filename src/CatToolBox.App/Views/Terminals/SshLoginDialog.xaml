@@ -6,7 +6,7 @@
                              xmlns:l="clr-namespace:CatToolBox.App.Localization"
                              FontFamily="{DynamicResource AppFontFamily}" IconVisibility="Collapsed"
                              SizeToContent="WidthAndHeight" ResizeMode="NoResize" ShowInTaskbar="False"
-                             WindowStartupLocation="CenterOwner">
+                             WindowStartupLocation="CenterScreen">
     <!-- Asked on every SSH connection; the answer is used once and never stored. Enter connects, Esc cancels. -->
     <StackPanel Width="340" Margin="20,12,20,20">
         <TextBlock x:Name="Prompt" TextWrapping="Wrap"/>

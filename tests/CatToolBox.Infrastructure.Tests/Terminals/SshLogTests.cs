@@ -17,13 +17,13 @@ public sealed class SshLogTests
 
     private sealed class NoStore : IKnownHostsStore
     {
-        public string? Find(string host, int port) => null;
+        public IReadOnlyList<string> Find(string host, int port) => [];
         public void Trust(string host, int port, string fingerprint) { }
     }
 
     private sealed class NoPrompt : IHostKeyPrompt
     {
-        public Task<bool> ConfirmAsync(string host, int port, string fingerprint) => Task.FromResult(false);
+        public Task<bool> ConfirmAsync(string host, int port, string fingerprint, IReadOnlyList<string> trusted) => Task.FromResult(false);
     }
 
     [Fact]

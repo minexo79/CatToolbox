@@ -23,9 +23,10 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
     private readonly ListCollectionView _visible;
     private readonly EventHandler _languageChanged;
 
-    public SerialMonitorViewModel(TransportSession session, ISettingsService settings, ISerialPortCatalog catalog, IUiDispatcher ui)
+    public SerialMonitorViewModel(TransportSession session, ISettingsService settings, ISerialPortCatalog catalog, IUiDispatcher ui, IPredefinedCommandStore commands)
     {
         Session = session;
+        Predefined = new PredefinedCommandsViewModel(commands, c => SendDataAsync(c.Data, c.Hex), c => (SendText, SendAsHex) = (c.Data, c.Hex));
         _settings = settings;
         Settings = new TransportSettingsViewModel(settings, catalog, allowSsh: false, settings.Current.Terminals.MonitorKind,
             kind => Edit(t => t with { MonitorKind = kind }));
@@ -42,6 +43,8 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
     public TransportSession Session { get; }
 
     public TransportSettingsViewModel Settings { get; }
+
+    public PredefinedCommandsViewModel Predefined { get; }
 
     /// <summary>The rows the filter lets through, oldest first.</summary>
     public ICollectionView VisibleRows => _visible;
@@ -91,6 +94,27 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
         set => Edit(t => t with { NewLine = value });
     }
 
+    /// <summary>Opens another window of this kind. Set by whoever creates the page or window.</summary>
+    public Action OpenNewWindow { get; init; } = () => { };
+
+    /// <summary>Writes this page's or window's settings to settings.json. Set by whoever creates it.</summary>
+    public Action SaveSettings { get; init; } = () => { };
+
+    /// <summary>True for a moment after the settings were saved, to show that they were.</summary>
+    [ObservableProperty] private bool _settingsSaved;
+
+    [RelayCommand]
+    private void NewWindow() => OpenNewWindow();
+
+    [RelayCommand]
+    private async Task StoreSettingsAsync()
+    {
+        SaveSettings();
+        SettingsSaved = true;
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        SettingsSaved = false;
+    }
+
     public string StatusText => TerminalStatus.Text(Session);
 
     public bool HasError => TerminalStatus.HasError(Session);
@@ -108,12 +132,20 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
     private Task DisconnectAsync() => Session.DisconnectAsync();
 
     [RelayCommand(CanExecute = nameof(CanSend))]
-    private async Task SendAsync()
+    private Task SendAsync() => SendDataAsync(SendText, SendAsHex);
+
+    private async Task SendDataAsync(string text, bool hex)
     {
-        byte[] data;
-        if (SendAsHex)
+        if (!Session.IsConnected)
         {
-            if (!HexFormatter.TryParse(SendText, out data))
+            SendError = "Terminal.Error.NotConnected";
+            return;
+        }
+
+        byte[] data;
+        if (hex)
+        {
+            if (!HexFormatter.TryParse(text, out data))
             {
                 SendError = "Terminal.Error.HexInvalid";
                 return;
@@ -121,7 +153,7 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
         }
         else
         {
-            data = [.. Encoding.UTF8.GetBytes(SendText), .. NewLine.Bytes()];
+            data = [.. Encoding.UTF8.GetBytes(text), .. NewLine.Bytes()];
         }
 
         SendError = null;
@@ -182,6 +214,7 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
     public ValueTask DisposeAsync()
     {
         Translator.Instance.LanguageChanged -= _languageChanged;
+        Predefined.Dispose();
         return Session.DisposeAsync();
     }
 }
