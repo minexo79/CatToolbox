@@ -18,7 +18,7 @@ All data stays on your machine (`Documents\CatToolBox\`). The interface switches
     </td>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/todos.png" alt="Todos"><br>
-      <strong>Todos</strong><br>Customer messages and work items with category, source, priority and due date.
+      <strong>Todos</strong><br>Customer messages and work items with category, message source, note, priority and due date.
     </td>
   </tr>
   <tr>

@@ -98,7 +98,7 @@ Migration 只有一個 `InitialCreate`；視為全新專案，不處理舊資料
 ```mermaid
 erDiagram
     Categories |o--o{ Todos : "刪除時 SET NULL"
-    CustomerSources |o--o{ Todos : "刪除時 SET NULL"
+    MessageSources |o--o{ Todos : "刪除時 SET NULL"
     Todos {
         TEXT Id PK
         TEXT Title "必填 最多 200 字"
@@ -106,8 +106,8 @@ erDiagram
         INTEGER Priority "0 Low 1 Normal 2 High 3 Urgent"
         TEXT Status "Todo InProgress Done Archived"
         TEXT CategoryId FK
-        TEXT CustomerSourceId FK
-        TEXT CustomerName
+        TEXT MessageSourceId FK
+        TEXT Note
         INTEGER DueDate "UTC ticks"
         INTEGER CreatedAt "UTC ticks"
         INTEGER UpdatedAt "UTC ticks"
@@ -121,7 +121,7 @@ erDiagram
         INTEGER SortOrder
         INTEGER IsDefault
     }
-    CustomerSources {
+    MessageSources {
         TEXT Id PK
         TEXT Name "唯一 NOCASE"
         INTEGER SortOrder
@@ -134,7 +134,7 @@ erDiagram
 ## 7. 語系與外殼
 
 - 字串在 `Localization/Strings.zh-TW.xaml`、`Strings.en.xaml`；XAML 用 `{l:Tr Key}`，程式用 `Translator.Instance.Get`。切換語言即時生效，不重建清單。
-- 側邊欄：待辦、分類與客戶來源、貼文提醒、紀錄、設定（內建）。
+- 側邊欄：待辦（內含「待辦清單」與「分類與訊息來源」兩個分頁）、貼文提醒、紀錄、設定（內建）。
 - 設定頁仿 Windows 設定：區段標題＋卡片；長內容（關鍵字、通知範本）收在可展開的卡片。新增一頁要加 `AppPage`、ViewModel、View、`DataTemplate`、`NavItem`。
 - 介面用 AdonisUI 深色主題。它沒有的小控制項在 `Controls/`：`NavItem`（側邊欄項目）、`CommandButton`（工具列按鈕）、`NumberBox`，外觀在 `Controls/AppStyles.xaml`。側邊欄是 `ListBox`，`SelectedValue` 直接綁 `MainViewModel.CurrentPage`。
 - 系統匣：開啟、立即檢查貼文、結束。關閉視窗預設縮到系統匣，排程繼續。
@@ -143,7 +143,7 @@ erDiagram
 
 `CatToolBox.Riserbot`（不依賴 WPF）有 `AgentClient`（WebSocket、握手、退避 0.5/1/2/5 秒）、`AgentController`（Pi 指令、levels、快速啟動清單）、`RiserbotService`（生命週期；設定變更先關閉再重連）、`TrafficFeed`（紀錄頁的訊息）與 Windows 實作（`WinSystemSampler`、`WinPcControl`、`WinAppLauncher`）。App 只有 view model、view 與組裝。協定：`riserbot-desktop\external\contracts\agent.schema.json` v1。
 
-## 9. 終端機（序列埠監看與文字主控台）
+## 9. 終端機（序列埠監看與終端機連線）
 
 ```mermaid
 flowchart LR
@@ -165,7 +165,7 @@ flowchart LR
 | `SerialTransport`、`TcpTransport`、`UdpTransport`、`SshTransport`、`TransportFactory` | Infrastructure | 四種連線；序列埠另有監看拔除的看門狗 |
 | `KnownHostsStore`、`SshSecretStore` | Infrastructure | `terminals\known-hosts.json`；DPAPI 秘密 `secrets\ssh-*` |
 | `TransportSession`、`SessionPump` | App | 每頁一個：背景位元組先排隊，每 50 毫秒搬到 UI（`Rows`、`History`、原始 `Data`） |
-| `SerialMonitorViewModel`、`TextConsoleViewModel`、`TransportSettingsViewModel` | App | 兩個頁面與共用的傳輸表單（即時讀寫設定的 `Terminals`） |
+| `SerialMonitorViewModel`、`TextConsoleViewModel`、`TransportSettingsViewModel` | App | 兩個頁面與共用的傳輸表單；每個頁面／視窗各有一份只在記憶體的 `TransientSettings` |
 | `KeyEncoder`、`ConsoleDocument` | App | 按鍵（含 Shift／Alt／Ctrl）→ 終端機代碼；主控台畫面：shell 的行，或給 raspi-config、vim 這類程式用的全螢幕格線（游標定位、捲動區域、顏色、線條字元） |
 
-資料：`settings.json` 的 `Terminals` 區段（傳輸、換行、緩衝大小）；`terminals\known-hosts.json`（`"host:port": "SHA256:…"`）。SSH 密碼／密語每次連線都由彈出視窗（`ISshLoginPrompt`）詢問，不會儲存。兩頁都經 `IPageStatus` 更新狀態列。
+終端機與序列埠的連線與檢視設定**不儲存**，重開回到預設值；只有兩個文字大小在設定頁調整並寫入 `settings.json`。工作列圖示右鍵（Jump List，`--new-monitor`／`--new-console`）可再開獨立視窗（`TerminalWindows`），每個視窗有自己的連線。另外落地的資料是 `terminals\known-hosts.json`（`"host:port": "SHA256:…"`）。SSH 密碼／密語每次連線都由彈出視窗（`ISshLoginPrompt`）詢問，不會儲存。兩頁都經 `IPageStatus` 更新狀態列。

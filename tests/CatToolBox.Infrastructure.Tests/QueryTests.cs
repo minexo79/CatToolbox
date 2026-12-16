@@ -27,11 +27,11 @@ public sealed class QueryTests : IAsyncLifetime
     public async Task DisposeAsync() => await _db.DisposeAsync();
 
     private Task Add(string title, TodoStatus status = TodoStatus.Todo, Priority priority = Priority.Normal,
-        Guid? category = null, DateTimeOffset? due = null, int createdDays = 0, string? description = null, string? customer = null) =>
+        Guid? category = null, DateTimeOffset? due = null, int createdDays = 0, string? description = null, string? note = null) =>
         _repo.AddAsync(new TodoItem
         {
             Title = title, Status = status, Priority = priority, CategoryId = category, DueDate = due,
-            Description = description, CustomerName = customer,
+            Description = description, Note = note,
             CreatedAt = T0.AddDays(createdDays), UpdatedAt = T0.AddDays(createdDays),
         });
 
@@ -65,11 +65,11 @@ public sealed class QueryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task TC_INF_QRY_03_Search_matches_title_description_and_customer_case_insensitively()
+    public async Task TC_INF_QRY_03_Search_matches_title_description_and_note_case_insensitively()
     {
         await Add("Fix Printer");
         await Add("other", description: "the printer is broken");
-        await Add("third", customer: "PRINTER Corp");
+        await Add("third", note: "PRINTER Corp");
         await Add("unrelated");
 
         Assert.Equal(3, (await Titles(new(SearchText: "printer"))).Length);

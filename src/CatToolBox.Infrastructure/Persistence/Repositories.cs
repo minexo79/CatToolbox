@@ -13,7 +13,7 @@ public sealed class TodoRepository(IDbContextFactory<CatToolBoxDbContext> factor
     public async Task<IReadOnlyList<TodoItem>> ListAsync(TodoFilter filter, CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
-        IQueryable<TodoItem> q = db.Todos.AsNoTracking().Include(t => t.Category).Include(t => t.CustomerSource);
+        IQueryable<TodoItem> q = db.Todos.AsNoTracking().Include(t => t.Category).Include(t => t.MessageSource);
 
         // View: the Trash is the only place that may see soft-deleted rows.
         q = filter.View switch
@@ -37,7 +37,7 @@ public sealed class TodoRepository(IDbContextFactory<CatToolBoxDbContext> factor
             var pattern = "%" + EscapeLike(filter.SearchText.Trim()) + "%";
             q = q.Where(t => EF.Functions.Like(t.Title, pattern, "\\")
                           || (t.Description != null && EF.Functions.Like(t.Description, pattern, "\\"))
-                          || (t.CustomerName != null && EF.Functions.Like(t.CustomerName, pattern, "\\")));
+                          || (t.Note != null && EF.Functions.Like(t.Note, pattern, "\\")));
         }
 
         // Order: open first → priority high→low → due date soon→late (none last) → newest first.
@@ -60,7 +60,7 @@ public sealed class TodoRepository(IDbContextFactory<CatToolBoxDbContext> factor
     {
         await using var db = await factory.CreateDbContextAsync(ct);
         item.Category = null;
-        item.CustomerSource = null;
+        item.MessageSource = null;
         db.Todos.Add(item);
         await db.SaveChangesAsync(ct);
     }
@@ -108,25 +108,25 @@ public sealed class CategoryRepository(IDbContextFactory<CatToolBoxDbContext> fa
     }
 }
 
-public sealed class CustomerSourceRepository(IDbContextFactory<CatToolBoxDbContext> factory) : ICustomerSourceRepository
+public sealed class MessageSourceRepository(IDbContextFactory<CatToolBoxDbContext> factory) : IMessageSourceRepository
 {
-    public async Task<IReadOnlyList<CustomerSource>> ListAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<MessageSource>> ListAsync(CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
-        return await db.CustomerSources.AsNoTracking().OrderBy(s => s.SortOrder).ThenBy(s => s.Name).ToListAsync(ct);
+        return await db.MessageSources.AsNoTracking().OrderBy(s => s.SortOrder).ThenBy(s => s.Name).ToListAsync(ct);
     }
 
-    public async Task AddAsync(CustomerSource source, CancellationToken ct = default)
+    public async Task AddAsync(MessageSource source, CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
-        db.CustomerSources.Add(source);
+        db.MessageSources.Add(source);
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task UpdateAsync(CustomerSource source, CancellationToken ct = default)
+    public async Task UpdateAsync(MessageSource source, CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
-        db.CustomerSources.Update(source);
+        db.MessageSources.Update(source);
         await db.SaveChangesAsync(ct);
     }
 
@@ -134,6 +134,6 @@ public sealed class CustomerSourceRepository(IDbContextFactory<CatToolBoxDbConte
     public async Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
-        await db.CustomerSources.Where(s => s.Id == id).ExecuteDeleteAsync(ct);
+        await db.MessageSources.Where(s => s.Id == id).ExecuteDeleteAsync(ct);
     }
 }

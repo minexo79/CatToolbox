@@ -20,6 +20,8 @@ public sealed class SessionPump
         };
     }
 
+    public void Unregister(TransportSession session) => _sessions.Remove(session);
+
     public void Register(TransportSession session)
     {
         _sessions.Add(session);

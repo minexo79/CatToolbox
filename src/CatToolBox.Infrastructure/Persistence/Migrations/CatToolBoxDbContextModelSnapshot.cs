@@ -48,7 +48,7 @@ namespace CatToolBox.Infrastructure.Persistence.Migrations
                     b.ToTable("Categories");
                 });
 
-            modelBuilder.Entity("CatToolBox.Core.Entities.CustomerSource", b =>
+            modelBuilder.Entity("CatToolBox.Core.Entities.MessageSource", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -71,7 +71,7 @@ namespace CatToolBox.Infrastructure.Persistence.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("CustomerSources");
+                    b.ToTable("MessageSources");
                 });
 
             modelBuilder.Entity("CatToolBox.Core.Entities.TodoItem", b =>
@@ -89,13 +89,6 @@ namespace CatToolBox.Infrastructure.Persistence.Migrations
                     b.Property<long>("CreatedAt")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("CustomerName")
-                        .HasMaxLength(200)
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid?>("CustomerSourceId")
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
@@ -104,6 +97,13 @@ namespace CatToolBox.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("MessageSourceId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Priority")
                         .HasColumnType("INTEGER");
@@ -125,7 +125,7 @@ namespace CatToolBox.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("CustomerSourceId");
+                    b.HasIndex("MessageSourceId");
 
                     b.HasIndex("IsDeleted", "Status");
 
@@ -139,14 +139,14 @@ namespace CatToolBox.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("CatToolBox.Core.Entities.CustomerSource", "CustomerSource")
+                    b.HasOne("CatToolBox.Core.Entities.MessageSource", "MessageSource")
                         .WithMany()
-                        .HasForeignKey("CustomerSourceId")
+                        .HasForeignKey("MessageSourceId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Category");
 
-                    b.Navigation("CustomerSource");
+                    b.Navigation("MessageSource");
                 });
 #pragma warning restore 612, 618
         }

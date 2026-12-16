@@ -11,7 +11,7 @@
         </Style>
     </UserControl.Resources>
     <DockPanel Margin="32,20,32,24">
-        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Apify}" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,8"/>
+        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Apify}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
             <StackPanel Orientation="Horizontal">
                 <c:CommandButton Label="{l:Tr Apify.Button.CheckNow}" Icon="ArrowsRotate" Command="{Binding CheckNowCommand}"/>

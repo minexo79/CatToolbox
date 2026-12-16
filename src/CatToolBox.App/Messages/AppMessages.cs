@@ -10,7 +10,6 @@ public enum AppPage
 {
     Home,
     Todos,
-    Categories,
     Apify,
     Riserbot,
     Launcher,

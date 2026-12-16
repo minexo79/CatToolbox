@@ -37,11 +37,11 @@ public sealed class InMemoryCategoryRepository : ICategoryRepository
     public Task DeleteAsync(Guid id, CancellationToken ct = default) { Items.RemoveAll(c => c.Id == id); return Task.CompletedTask; }
 }
 
-public sealed class InMemoryCustomerSourceRepository : ICustomerSourceRepository
+public sealed class InMemoryMessageSourceRepository : IMessageSourceRepository
 {
-    public List<CustomerSource> Items { get; } = [];
-    public Task<IReadOnlyList<CustomerSource>> ListAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<CustomerSource>>(Items.ToList());
-    public Task AddAsync(CustomerSource source, CancellationToken ct = default) { Items.Add(source); return Task.CompletedTask; }
-    public Task UpdateAsync(CustomerSource source, CancellationToken ct = default) => Task.CompletedTask;
+    public List<MessageSource> Items { get; } = [];
+    public Task<IReadOnlyList<MessageSource>> ListAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<MessageSource>>(Items.ToList());
+    public Task AddAsync(MessageSource source, CancellationToken ct = default) { Items.Add(source); return Task.CompletedTask; }
+    public Task UpdateAsync(MessageSource source, CancellationToken ct = default) => Task.CompletedTask;
     public Task DeleteAsync(Guid id, CancellationToken ct = default) { Items.RemoveAll(s => s.Id == id); return Task.CompletedTask; }
 }

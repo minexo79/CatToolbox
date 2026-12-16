@@ -25,6 +25,21 @@ public sealed class SettingsViewModelTests : IAsyncLifetime
         _sut.Load();
     }
 
+    [Fact]
+    public void Terminal_text_sizes_are_saved_at_once_and_kept_in_range()
+    {
+        _sut.MonitorFontSize = 20;
+        _sut.ConsoleFontSize = 500;
+
+        Assert.Equal(20, _settings.Current.Terminals.MonitorFontSize);
+        Assert.Equal(40, _settings.Current.Terminals.ConsoleFontSize);
+        Assert.Equal(40, _sut.ConsoleFontSize);
+
+        var fresh = new SettingsViewModel(_settings);
+        fresh.Load();
+        Assert.Equal(20, fresh.MonitorFontSize);
+    }
+
     public async Task DisposeAsync()
     {
         await _f.DisposeAsync();
@@ -99,15 +114,36 @@ public sealed class MainViewModelTests : IAsyncLifetime
         Assert.Same(_sut.Home, _sut.CurrentViewModel);
 
         _sut.CurrentPage = AppPage.Todos;
-        Assert.Same(_f.List, _sut.CurrentViewModel);
-
-        _sut.CurrentPage = AppPage.Categories;
-        var page = Assert.IsType<CatToolBox.App.ViewModels.ClassificationViewModel>(_sut.CurrentViewModel);
-        Assert.Same(_f.CategoriesVm, page.Categories);
-        Assert.Same(_f.SourcesVm, page.Sources);
+        var page = Assert.IsType<CatToolBox.App.ViewModels.TodoPageViewModel>(_sut.CurrentViewModel);
+        Assert.Same(_f.List, page.Todos);
+        Assert.Same(_f.CategoriesVm, page.Classification.Categories);
+        Assert.Same(_f.SourcesVm, page.Classification.Sources);
 
         _sut.CurrentPage = AppPage.Settings;
         Assert.Same(_sut.SettingsPage, _sut.CurrentViewModel);
+    }
+
+    [Fact]
+    public void The_status_bar_follows_the_tab_of_the_todo_page()
+    {
+        _sut.CurrentPage = AppPage.Todos;
+        var todos = _sut.StatusBar.Message;
+
+        _sut.TodoPage.SelectedTab = 1;
+        Assert.Equal(CatToolBox.App.Localization.Translator.Instance.Get("Status.Categories", _f.Catalog.Items.Count, _f.SourceCatalog.Items.Count), _sut.StatusBar.Message);
+
+        _sut.TodoPage.SelectedTab = 0;
+        Assert.Equal(todos, _sut.StatusBar.Message);
+    }
+
+    [Fact]
+    public void A_request_for_the_todo_page_opens_the_list_tab()
+    {
+        _sut.TodoPage.SelectedTab = 1;
+
+        _f.Messenger.Send(new NavigateRequest(AppPage.Todos));
+
+        Assert.Equal(0, _sut.TodoPage.SelectedTab);
     }
 
     [Fact]

@@ -70,12 +70,12 @@ public static class AppHost
         s.AddSingleton<IUiDispatcher, WpfDispatcher>();
 
         s.AddSingleton<CategoryCatalog>();
-        s.AddSingleton<CustomerSourceCatalog>();
+        s.AddSingleton<MessageSourceCatalog>();
         s.AddSingleton<QuickAddViewModel>();
         s.AddSingleton<TodoEditorViewModel>();
         s.AddSingleton<TodoListViewModel>();
         s.AddSingleton<CategoriesViewModel>();
-        s.AddSingleton<CustomerSourcesViewModel>();
+        s.AddSingleton<MessageSourcesViewModel>();
         s.AddSingleton<SettingsViewModel>();
 
         // Post alerts
@@ -108,11 +108,12 @@ public static class AppHost
         s.AddSingleton<IHostKeyPrompt, MessageBoxHostKeyPrompt>();
         s.AddSingleton<ISshLoginPrompt, WindowSshLoginPrompt>();
         s.AddSingleton<SessionPump>();
+        s.AddSingleton<TerminalWindows>();
         s.AddSingleton<SerialMonitorViewModel>(sp => new SerialMonitorViewModel(
-            NewSession(sp), sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ISerialPortCatalog>(), sp.GetRequiredService<IUiDispatcher>()));
+            NewSession(sp), new TransientSettings(sp.GetRequiredService<ISettingsService>()), sp.GetRequiredService<ISerialPortCatalog>(), sp.GetRequiredService<IUiDispatcher>()));
 
         s.AddSingleton<TextConsoleViewModel>(sp => new TextConsoleViewModel(
-            NewSession(sp), sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ISerialPortCatalog>(),
+            NewSession(sp), new TransientSettings(sp.GetRequiredService<ISettingsService>()), sp.GetRequiredService<ISerialPortCatalog>(),
             sp.GetRequiredService<ISshLoginPrompt>(), sp.GetRequiredService<IUiDispatcher>()));
 
         s.AddSingleton<HomeViewModel>();

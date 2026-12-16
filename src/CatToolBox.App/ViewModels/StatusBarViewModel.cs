@@ -18,11 +18,12 @@ public sealed class StatusBarViewModel : ObservableObject
     private readonly MatchesViewModel _alerts;
     private readonly TodoListViewModel _todos;
     private readonly CategoriesViewModel _categories;
-    private readonly CustomerSourcesViewModel _sources;
+    private readonly MessageSourcesViewModel _sources;
     private readonly IReadOnlyDictionary<AppPage, IPageStatus> _pageStatus;
     private AppPage _page = AppPage.Home;
+    private bool _classification;
 
-    public StatusBarViewModel(MatchesViewModel alerts, TodoListViewModel todos, CategoriesViewModel categories, CustomerSourcesViewModel sources,
+    public StatusBarViewModel(MatchesViewModel alerts, TodoListViewModel todos, CategoriesViewModel categories, MessageSourcesViewModel sources,
         IReadOnlyDictionary<AppPage, IPageStatus>? pageStatus = null)
     {
         _pageStatus = pageStatus ?? new Dictionary<AppPage, IPageStatus>();
@@ -42,16 +43,17 @@ public sealed class StatusBarViewModel : ObservableObject
     }
 
     /// <summary>Called when the page changes: errors belong to the page they happened on.</summary>
-    public void SetPage(AppPage page)
+    public void SetPage(AppPage page, bool classificationTab = false)
     {
         _page = page;
+        _classification = classificationTab;
         Refresh();
     }
 
     private string? PageError => _page switch
     {
+        AppPage.Todos when _classification => First(_categories.ErrorMessage, _sources.ErrorMessage),
         AppPage.Todos => First(_todos.ErrorMessage, _todos.QuickAdd.ErrorMessage, _todos.Editor.ErrorMessage),
-        AppPage.Categories => First(_categories.ErrorMessage, _sources.ErrorMessage),
         _ => null,
     };
 
@@ -61,8 +63,8 @@ public sealed class StatusBarViewModel : ObservableObject
     public string Message => PageError ?? Terminal?.StatusText ?? _page switch
     {
         AppPage.Apify => _alerts.StatusText,
+        AppPage.Todos when _classification => Translator.Instance.Get("Status.Categories", _categories.Catalog.Items.Count, _sources.Catalog.Items.Count),
         AppPage.Todos => Translator.Instance.Get("Status.Todos", _todos.Items.Count),
-        AppPage.Categories => Translator.Instance.Get("Status.Categories", _categories.Catalog.Items.Count, _sources.Catalog.Items.Count),
         _ => Translator.Instance.Get("Apify.Status.Ready"),
     };
     public bool IsError => PageError is not null || Terminal?.HasError == true;

@@ -90,12 +90,12 @@ public sealed class TodoServiceTests
     }
 
     [Fact]
-    public async Task TC_CORE_TODO_07_Manual_entry_keeps_customer_source_and_customer()
+    public async Task TC_CORE_TODO_07_Manual_entry_keeps_message_source_and_note()
     {
-        var item = await _sut.CreateAsync(new NewTodo("Quote", CustomerSourceId: DefaultCustomerSources.LineId, CustomerName: " Mr. Wang "));
+        var item = await _sut.CreateAsync(new NewTodo("Quote", MessageSourceId: DefaultMessageSources.LineId, Note: " Mr. Wang "));
 
-        Assert.Equal(DefaultCustomerSources.LineId, item.CustomerSourceId);
-        Assert.Equal("Mr. Wang", item.CustomerName);
+        Assert.Equal(DefaultMessageSources.LineId, item.MessageSourceId);
+        Assert.Equal("Mr. Wang", item.Note);
     }
 
     [Fact]

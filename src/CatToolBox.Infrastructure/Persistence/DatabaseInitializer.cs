@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Logging;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Entities;
@@ -16,7 +17,7 @@ namespace CatToolBox.Infrastructure.Persistence;
 ///      A failed upgrade can then be rolled back by hand.
 ///   3. Apply migrations (creates the schema on a fresh install).
 ///   4. Switch SQLite to WAL (better behaviour for a UI + background writer).
-///   5. Seed defaults once: the default categories and customer sources. Seeding only happens into EMPTY tables, so it never
+///   5. Seed defaults once: the default categories and message sources. Seeding only happens into EMPTY tables, so it never
 ///      overwrites user data and re-running is safe.
 ///
 /// Flowchart:
@@ -49,6 +50,10 @@ public sealed class DatabaseInitializer(
 {
     private const int KeepBackups = 10;
 
+    // 0.2.0 replaced the migrations up to LastSquashedMigration with one regenerated InitialCreate (same schema).
+    private const string LastSquashedMigration = "20261215034709_RemoveMail";
+    private const string SquashedInitialCreate = "20261215153853_InitialCreate";
+
     private static readonly string[] ChineseCategoryNames = ["客戶需求", "客訴/問題", "報價/合約", "內部事務", "其他"];
     private static readonly string[] EnglishCategoryNames = ["Customer request", "Complaint / issue", "Quote / contract", "Internal", "Other"];
     private static readonly string[] DefaultColors = ["#5B8DEF", "#E5534B", "#F0A030", "#7D8590", "#57AB5A"];
@@ -66,6 +71,7 @@ public sealed class DatabaseInitializer(
             await BackupAsync(db, ct);
 
         // 3
+        await BaselineSquashedMigrationsAsync(db, ct);
         await db.Database.MigrateAsync(ct);
 
         // 4
@@ -73,6 +79,22 @@ public sealed class DatabaseInitializer(
 
         // 5
         await SeedDefaultsAsync(language, ct);
+    }
+
+    /// <summary>
+    /// A database from 0.1.1 has all the tables but knows them under the old migration ids, so EF would try to create
+    /// them again. Record the squashed InitialCreate as applied. Only done for a complete 0.1.1 history: anything
+    /// older does not have this schema.
+    /// </summary>
+    private async Task BaselineSquashedMigrationsAsync(CatToolBoxDbContext db, CancellationToken ct)
+    {
+        var applied = (await db.Database.GetAppliedMigrationsAsync(ct)).ToList();
+        if (!applied.Contains(LastSquashedMigration) || applied.Contains(SquashedInitialCreate))
+            return;
+
+        await db.Database.ExecuteSqlAsync(
+            $"INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ({SquashedInitialCreate}, {ProductInfo.GetVersion()})", ct);
+        logger.LogInformation("Database from 0.1.1 detected; recorded {Migration} as applied", SquashedInitialCreate);
     }
 
     private async Task BackupAsync(CatToolBoxDbContext db, CancellationToken ct)
@@ -97,13 +119,13 @@ public sealed class DatabaseInitializer(
             old.Delete();
     }
 
-    // Same order as DefaultCustomerSources: LINE, phone, e-mail, other.
+    // Same order as DefaultMessageSources: LINE, phone, e-mail, other.
     private static readonly Guid[] DefaultSourceIds =
-        [DefaultCustomerSources.LineId, DefaultCustomerSources.PhoneId, DefaultCustomerSources.EmailId, DefaultCustomerSources.OtherId];
+        [DefaultMessageSources.LineId, DefaultMessageSources.PhoneId, DefaultMessageSources.EmailId, DefaultMessageSources.OtherId];
     private static readonly string[] ChineseSourceNames = ["LINE", "電話", "Email", "其他"];
     private static readonly string[] EnglishSourceNames = ["LINE", "Phone", "Email", "Other"];
 
-    /// <summary>The default customer source names in the given language (anything but English → Traditional Chinese).</summary>
+    /// <summary>The default message source names in the given language (anything but English → Traditional Chinese).</summary>
     public static IReadOnlyList<string> DefaultSourceNames(string language) =>
         language == AppLanguages.English ? EnglishSourceNames : ChineseSourceNames;
 
@@ -123,11 +145,11 @@ public sealed class DatabaseInitializer(
                 db.Categories.Add(new Category { Name = names[i], ColorHex = DefaultColors[i], SortOrder = i, IsDefault = true });
         }
 
-        if (!await db.CustomerSources.AnyAsync(ct))
+        if (!await db.MessageSources.AnyAsync(ct))
         {
             var sourceNames = DefaultSourceNames(language);
             for (var i = 0; i < sourceNames.Count; i++)
-                db.CustomerSources.Add(new CustomerSource { Id = DefaultSourceIds[i], Name = sourceNames[i], SortOrder = i, IsDefault = true });
+                db.MessageSources.Add(new MessageSource { Id = DefaultSourceIds[i], Name = sourceNames[i], SortOrder = i, IsDefault = true });
         }
 
         await db.SaveChangesAsync(ct);

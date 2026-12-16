@@ -3,12 +3,12 @@ using CatToolBox.Core.Services;
 
 namespace CatToolBox.Core.Tests;
 
-public sealed class CustomerSourceServiceTests
+public sealed class MessageSourceServiceTests
 {
-    private readonly InMemoryCustomerSourceRepository _repo = new();
-    private readonly CustomerSourceService _sut;
+    private readonly InMemoryMessageSourceRepository _repo = new();
+    private readonly MessageSourceService _sut;
 
-    public CustomerSourceServiceTests() => _sut = new CustomerSourceService(_repo);
+    public MessageSourceServiceTests() => _sut = new MessageSourceService(_repo);
 
     [Fact]
     public async Task TC_CORE_SRC_01_Add_places_new_source_last_and_trims_the_name()
@@ -33,7 +33,7 @@ public sealed class CustomerSourceServiceTests
     [Fact]
     public async Task TC_CORE_SRC_02_Too_long_name_is_rejected()
     {
-        var ex = await Assert.ThrowsAsync<CatToolBoxValidationException>(() => _sut.AddAsync(new string('x', CustomerSourceService.MaxNameLength + 1)));
+        var ex = await Assert.ThrowsAsync<CatToolBoxValidationException>(() => _sut.AddAsync(new string('x', MessageSourceService.MaxNameLength + 1)));
         Assert.Equal("Err.SourceNameTooLong", ex.Key);
     }
 

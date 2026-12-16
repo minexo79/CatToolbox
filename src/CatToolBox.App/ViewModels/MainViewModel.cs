@@ -12,20 +12,21 @@ namespace CatToolBox.App.ViewModels;
 public sealed partial class MainViewModel : ObservableObject, IRecipient<NavigateRequest>
 {
     private readonly CategoryCatalog _catalog;
-    private readonly CustomerSourceCatalog _sourceCatalog;
+    private readonly MessageSourceCatalog _sourceCatalog;
     private readonly IUiDispatcher _ui;
 
     public MainViewModel(
-        HomeViewModel home, TodoListViewModel todos, CategoriesViewModel categories, CustomerSourcesViewModel sources,
+        HomeViewModel home, TodoListViewModel todos, CategoriesViewModel categories, MessageSourcesViewModel sources,
         SettingsViewModel settings,
         MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotViewModel riserbot, LauncherViewModel launcher,
-        RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, CustomerSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
+        RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, MessageSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
     {
         Home = home;
         Todos = todos;
         Categories = categories;
         Sources = sources;
         Classification = new ClassificationViewModel(categories, sources);
+        TodoPage = new TodoPageViewModel(todos, Classification);
         Settings = settings;
         SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings);
         Riserbot = riserbot;
@@ -37,6 +38,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         About = new AboutViewModel();
         StatusBar = new StatusBarViewModel(alerts, todos, categories, sources,
             new Dictionary<AppPage, IPageStatus> { [AppPage.SerialMonitor] = serialMonitor, [AppPage.TextConsole] = textConsole });
+        TodoPage.PropertyChanged += (_, _) => UpdateStatusBar();
         _catalog = catalog;
         _sourceCatalog = sourceCatalog;
         _ui = ui;
@@ -46,8 +48,9 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public HomeViewModel Home { get; }
     public TodoListViewModel Todos { get; }
     public CategoriesViewModel Categories { get; }
-    public CustomerSourcesViewModel Sources { get; }
+    public MessageSourcesViewModel Sources { get; }
     public ClassificationViewModel Classification { get; }
+    public TodoPageViewModel TodoPage { get; }
     public SettingsViewModel Settings { get; }
     public SettingsPageViewModel SettingsPage { get; }
     public MatchesViewModel Alerts { get; }
@@ -59,7 +62,10 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public AboutViewModel About { get; }
     public StatusBarViewModel StatusBar { get; }
 
-    partial void OnCurrentPageChanged(AppPage value) => StatusBar.SetPage(value);
+    partial void OnCurrentPageChanged(AppPage value) => UpdateStatusBar();
+
+    private void UpdateStatusBar() =>
+        StatusBar.SetPage(CurrentPage, TodoPage.SelectedTab == TodoPageViewModel.ClassificationTab);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentViewModel))]
@@ -67,8 +73,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
 
     public object CurrentViewModel => CurrentPage switch
     {
-        AppPage.Todos => Todos,
-        AppPage.Categories => Classification,
+        AppPage.Todos => TodoPage,
         AppPage.Settings => SettingsPage,
         AppPage.Apify => Alerts,
         AppPage.Riserbot => Riserbot,
@@ -80,9 +85,14 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         _ => Home,
     };
 
-    public void Receive(NavigateRequest message) => _ui.Post(() => CurrentPage = message.Page);
+    public void Receive(NavigateRequest message) => _ui.Post(() =>
+    {
+        if (message.Page == AppPage.Todos)
+            TodoPage.SelectedTab = TodoPageViewModel.ListTab;
+        CurrentPage = message.Page;
+    });
 
-    /// <summary>Loads categories and customer sources first (every page needs them), then the pages.</summary>
+    /// <summary>Loads categories and message sources first (every page needs them), then the pages.</summary>
     public async Task InitializeAsync()
     {
         await _catalog.ReloadAsync();

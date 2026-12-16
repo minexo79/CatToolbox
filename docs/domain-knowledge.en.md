@@ -41,6 +41,6 @@
 ## Terms
 | Term | Meaning |
 |---|---|
-| CustomerSource | LINE / phone / e-mail / other (editable); a label for marking and filtering |
+| MessageSource | LINE / phone / e-mail / other (editable); a label for marking and filtering |
 | Matches list | posts containing a keyword and no exclude word |
 | Smoke | the `CatToolBox.App.exe --smoke <file>` end-to-end self check |

@@ -4,6 +4,26 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-16 — Tabbed todo page, message source and note
+
+- "Categories & customer sources" is no longer a page of its own; it is the second tab of the **Todos** page (`TodoPageView` / `TodoPageViewModel`; `AppPage.Categories` is gone)
+- The Todos and Log pages switch with pivot tabs (text + underline, `PivotTabControl`); page titles went from 28 to 20
+- **Customer source** is now **Message source** and the **Customer** field is now **Note**. Migration `RenameMessageSourceAndNote` only renames the table and columns (`MessageSources`, `MessageSourceId`, `Note`), existing data is kept; the usual backup is taken before upgrading
+
+## 2026-12-16 — Serial monitor in xTools style, text size, multiple windows
+
+- The serial monitor shows data like xTools: one row per received packet, `[Rx 09:54:37] 50 4D 58`, with the direction and time coloured. Rows are no longer cut at line endings, so binary data is not split at `0A`
+- The text size of the serial monitor and the text console is set on the Settings page, saved in `settings.json` and applied to open windows at once
+- Right-clicking the taskbar icon offers "New serial monitor window" and "New text console window"; each window has its own connection and settings
+- Terminal and serial connection and view settings are no longer saved; they start from the defaults every time (except the text sizes)
+- The zh-TW name of the text console is now 終端機連線
+
+## 2026-12-16 — 0.2.1: fix the app not opening after upgrading from 0.1.1
+
+- 0.2.0 squashed three migrations into an `InitialCreate` with a new id, so a 0.1.1 database got `CREATE TABLE` again and startup failed. `DatabaseInitializer` now records `InitialCreate` as applied, after the backup and before migrating, for a database whose history contains `20261215034709_RemoveMail` (same schema, no data is touched)
+- An exception during startup is no longer swallowed, leaving a process with no window: `StartupGuard` logs it, shows an error (with the log folder) and exits with code 1
+- Version 0.2.1
+
 ## 2026-12-16 — Console: full-screen programs and more keys
 
 - The Text console now runs **full-screen programs** (raspi-config / whiptail, htop, vim, less, nano …): when the device switches to the alternate screen the console becomes a fixed character grid with absolute cursor positioning, scroll regions, insert / delete line and character, erase, save / restore cursor, reverse video, hidden cursor and the DEC line-drawing set (boxes). Leaving the program brings the shell lines back. Wide (CJK) characters take one cell and the mouse is not reported

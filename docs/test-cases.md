@@ -23,7 +23,7 @@
 | TC-CORE-TODO-04 | 更新待辦 | UpdatedAt 更新為現在；CreatedAt 不變 |
 | TC-CORE-TODO-05 | 標記完成／重新開啟 | 完成時 Status=Done 且 CompletedAt=現在；重開後 CompletedAt 清空 |
 | TC-CORE-TODO-06 | 刪除（軟刪除）與還原 | 刪除後預設清單看不到、垃圾桶看得到；還原後回到清單 |
-| TC-CORE-TODO-07 | 手動輸入並帶客戶來源 LINE 與客戶名稱 | `CustomerSourceId`、`CustomerName` 原樣保存 |
+| TC-CORE-TODO-07 | 手動輸入並帶訊息來源 LINE 與備註 | `MessageSourceId`、`Note` 原樣保存 |
 | TC-CORE-TODO-08 | 對不存在的 Id 做更新／刪除／完成 | 拋出 `CatToolBoxNotFoundException` |
 
 ## 2. Core — CategoryService（M1）
@@ -45,6 +45,8 @@
 | TC-INF-DB-04 | `DateTimeOffset` 存取 | 往返一致（UTC）；可正確依時間排序 |
 | TC-INF-DB-05 | Enum 儲存 | 以字串存放（以原始 SQL 驗證）；**例外：`Priority` 存整數**，才能依「緊急 > 高 > 一般 > 低」排序 |
 | TC-INF-DB-06 | 軟刪除 Query Filter | 預設查詢看不到；垃圾桶視圖看得到 |
+| TC-INF-DB-12 | 0.1.1 的資料庫（三筆舊 Migration id）；更舊的資料庫 | 0.1.1：備份後可開啟、資料保留、無待套用 Migration；更舊：不補記，history 不變 |
+| TC-APP-START-01~03 | 啟動成功；啟動丟出例外；連錯誤訊息都顯示不了 | 成功不顯示任何訊息；失敗顯示錯誤與 log 路徑並以代碼 1 結束；無法顯示時仍會結束 |
 | TC-INF-DB-08 | 分類名稱唯一；刪除分類 | 刪除後相關待辦的 `CategoryId` 變 null，待辦保留 |
 
 ## 6. Infrastructure — 查詢（M1）
@@ -53,7 +55,7 @@
 |---|---|---|
 | TC-INF-QRY-01 | 視圖：未完成／已完成／全部／垃圾桶 | 各自只回傳對應待辦 |
 | TC-INF-QRY-02 | 依優先權、分類篩選 | 結果正確；分類可篩選「未分類」 |
-| TC-INF-QRY-03 | 關鍵字搜尋 | 比對標題、描述、客戶名稱（不分大小寫） |
+| TC-INF-QRY-03 | 關鍵字搜尋 | 比對標題、描述、備註（不分大小寫） |
 | TC-INF-QRY-04 | 預設排序 | 未完成在前 → 優先權高到低 → 截止日近到遠（無截止日最後）→ 建立時間新到舊 |
 | TC-INF-QRY-05 | 組合篩選 | 多條件同時成立才回傳 |
 
@@ -212,7 +214,7 @@
 | TC-TERM-10 | 序列埠：不存在的埠乾淨地失敗、埠依自然順序排列 | `SerialTransportTests` |
 | TC-TERM-11 | SSH 主機金鑰：相同則接受、改變則直接拒絕不詢問、未知則詢問 | `SshHostKeyTests`, `HostKeyPolicyTests`, `KnownHostsStoreTests` |
 | TC-TERM-12 | SSH 密碼：每次連線都詢問、取消就不連線、不在設定檔也不在紀錄 | `SshLogTests`, `TextConsoleViewModelTests.Ssh_*` |
-| TC-TERM-13 | 設定：每個欄位立即儲存、值被正規化 | `TransportSettingsViewModelTests`, `TerminalSettingsTests` |
+| TC-TERM-13 | 設定：連線與檢視選項只留在記憶體且各視窗互不影響、文字大小跟隨設定檔 | `TransientSettingsTests`, `TransportSettingsViewModelTests`, `TerminalSettingsTests`, TC-SMOKE-17 |
 | TC-TERM-14 | 主頁快速前往開啟對應頁面 | `HomeViewModelTests`, TC-SMOKE-11 |
 | TC-TERM-15 | 全螢幕模式：替代螢幕、絕對定位、捲動區域、插入／刪除行、清除、儲存／還原游標、反白、隱藏游標、線條字元集、調整大小 | `ConsoleDocumentTests`（全螢幕）、`AnsiParserTests`、`TextConsoleViewModelTests.Resizing_*` |
 | TC-TERM-16 | 組合鍵：帶修飾鍵的方向鍵／F 鍵、Alt+字元、Ctrl+標點、應用程式游標鍵模式 | `KeyEncoderTests`、`TextConsoleViewModelTests.Arrow_keys_*` |
@@ -231,12 +233,13 @@
 | TC-SMOKE-08 | 字型皆為微軟正黑體，圖示字元用圖示字型 |
 | TC-SMOKE-09 | 中英切換，沒有未翻譯的 key |
 | TC-SMOKE-10 | 標題列與側邊欄沒有圖示 |
-| TC-SMOKE-11 | 側邊欄 11 項與頁面雙向同步，取消選取會自動選回目前頁面；主頁兩張快速前往卡片能開啟對應頁面 |
+| TC-SMOKE-11 | 側邊欄 10 項與頁面雙向同步，取消選取會自動選回目前頁面；主頁兩張快速前往卡片能開啟對應頁面 |
 | TC-SMOKE-12 | 設定變更立即寫入 `settings.json` |
 | TC-SMOKE-13 | 色輪算繪與取色 |
 | TC-SMOKE-14 | 整個過程沒有任何錯誤紀錄 |
 | TC-SMOKE-15 | 主視窗收在系統匣或最小化時，通知仍在畫面上；App 隨主視窗結束 |
 | TC-SMOKE-16 | 全螢幕程式（whiptail 樣式的方框）畫滿符合視窗的格線，方框正確 |
+| TC-SMOKE-17 | 序列埠監看／終端機連線獨立視窗：可開啟、連線設定互不影響且不儲存、文字大小會儲存、文字放大會減少欄數、關主視窗不會帶走它們 |
 
 ## 手動
 

@@ -92,7 +92,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,20,32,24">
-            <TextBlock Text="{l:Tr Home.Title}" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,16"/>
+            <TextBlock Text="{l:Tr Home.Title}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>
 
             <!-- The cat on the left at the bottom, its line of text right beside it; the weather sits top right. -->
             <Border Style="{StaticResource CatBackdrop}" Height="180" Margin="0,0,0,24" ClipToBounds="True">

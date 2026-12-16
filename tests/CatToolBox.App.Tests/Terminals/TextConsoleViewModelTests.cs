@@ -147,6 +147,18 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
         Assert.False(_sut.Document.CursorVisible);
     }
 
+    [Fact]
+    public void Font_size_is_the_console_text_size_from_settings_and_scales_the_line_height()
+    {
+        Assert.Equal(13, _sut.FontSize);
+        Assert.Equal(17, _sut.LineHeight);
+
+        _h.Settings.Update(_h.Settings.Current with { Terminals = _h.Settings.Current.Terminals with { ConsoleFontSize = 26 } });
+
+        Assert.Equal(26, _sut.FontSize);
+        Assert.Equal(34, _sut.LineHeight);
+    }
+
     private void UseSsh(SshAuth auth = SshAuth.Password)
     {
         _sut.Settings.Kind = TransportKind.Ssh;

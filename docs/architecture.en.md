@@ -98,7 +98,7 @@ There is a single migration, `InitialCreate`; this is treated as a new project w
 ```mermaid
 erDiagram
     Categories |o--o{ Todos : "SET NULL on delete"
-    CustomerSources |o--o{ Todos : "SET NULL on delete"
+    MessageSources |o--o{ Todos : "SET NULL on delete"
     Todos {
         TEXT Id PK
         TEXT Title "required, max 200"
@@ -106,8 +106,8 @@ erDiagram
         INTEGER Priority "0 Low 1 Normal 2 High 3 Urgent"
         TEXT Status "Todo InProgress Done Archived"
         TEXT CategoryId FK
-        TEXT CustomerSourceId FK
-        TEXT CustomerName
+        TEXT MessageSourceId FK
+        TEXT Note
         INTEGER DueDate "UTC ticks"
         INTEGER CreatedAt "UTC ticks"
         INTEGER UpdatedAt "UTC ticks"
@@ -121,7 +121,7 @@ erDiagram
         INTEGER SortOrder
         INTEGER IsDefault
     }
-    CustomerSources {
+    MessageSources {
         TEXT Id PK
         TEXT Name "unique NOCASE"
         INTEGER SortOrder
@@ -134,7 +134,7 @@ The migrations and `CatToolBoxDbContextModelSnapshot` are authoritative.
 ## 7. Language and shell
 
 - Texts live in `Localization/Strings.zh-TW.xaml` and `Strings.en.xaml`; XAML uses `{l:Tr Key}`, code `Translator.Instance.Get`. Switching is live and never rebuilds lists.
-- Sidebar: Todos, Categories & sources, Post alerts, Log, Settings (built in).
+- Sidebar: Todos (two tabs: the list, and Categories & sources), Post alerts, Log, Settings (built in).
 - The settings page follows Windows Settings: section headings and cards; long editors (keywords, notification text) sit in expandable cards. A new page needs an `AppPage`, view model, view, `DataTemplate` and `NavItem`.
 - The UI uses AdonisUI in its dark scheme. The small controls it lacks are in `Controls/`: `NavItem` (sidebar entry), `CommandButton` (tool bar button) and `NumberBox`; their looks are in `Controls/AppStyles.xaml`. The sidebar is a `ListBox` whose `SelectedValue` is bound to `MainViewModel.CurrentPage`.
 - Tray: Open, Check posts now, Exit. Closing the window hides it to the tray by default and the schedule keeps running.
@@ -168,4 +168,4 @@ flowchart LR
 | `SerialMonitorViewModel`, `TextConsoleViewModel`, `TransportSettingsViewModel` | App | the pages and the shared transport form (read and write `Terminals` in settings at once) |
 | `KeyEncoder`, `ConsoleDocument` | App | keys (with Shift / Alt / Ctrl) → terminal codes; the console screen: shell lines, or a full-screen grid for programs such as raspi-config and vim (cursor positioning, scroll regions, colours, line drawing) |
 
-Data: `settings.json` → `Terminals` section (transports, line ending, buffer size); `terminals\known-hosts.json` (`"host:port": "SHA256:…"`). The SSH password / passphrase is asked for in a popup (`ISshLoginPrompt`) on every connect and is never stored. Both pages feed the status bar through `IPageStatus`.
+Terminal and serial connection and view settings are **not saved** and return to the defaults on restart; only the two text sizes are set on the Settings page and saved in `settings.json`. The taskbar icon's right-click menu (jump list, `--new-monitor` / `--new-console`) opens more windows (`TerminalWindows`), each with its own connection. Also on disk: `terminals\known-hosts.json` (`"host:port": "SHA256:…"`). The SSH password / passphrase is asked for in a popup (`ISshLoginPrompt`) on every connect and is never stored. Both pages feed the status bar through `IPageStatus`.

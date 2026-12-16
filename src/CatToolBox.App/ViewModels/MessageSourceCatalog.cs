@@ -7,7 +7,7 @@ using CatToolBox.Core.Services;
 namespace CatToolBox.App.ViewModels;
 
 /// <summary>
-/// One entry of a customer-source ComboBox: a source, or the leading "(none)" entry (Id = null).
+/// One entry of a message-source ComboBox: a source, or the leading "(none)" entry (Id = null).
 /// The "(none)" label follows the UI language.
 /// </summary>
 public sealed class SourceOption : ObservableObject
@@ -15,7 +15,7 @@ public sealed class SourceOption : ObservableObject
     private readonly string? _literal;
     private readonly string? _nameKey;
 
-    public SourceOption(CustomerSource source)
+    public SourceOption(MessageSource source)
     {
         Id = source.Id;
         _literal = source.Name;
@@ -33,11 +33,11 @@ public sealed class SourceOption : ObservableObject
     public string Name => _literal ?? Translator.Instance.Get(_nameKey!);
 }
 
-/// <summary>The one shared, always-fresh list of customer sources that every screen's ComboBox binds to.</summary>
-public sealed class CustomerSourceCatalog(CustomerSourceService service)
+/// <summary>The one shared, always-fresh list of message sources that every screen's ComboBox binds to.</summary>
+public sealed class MessageSourceCatalog(MessageSourceService service)
 {
     /// <summary>The sources as stored (the management page lists these).</summary>
-    public ObservableCollection<CustomerSource> Items { get; } = [];
+    public ObservableCollection<MessageSource> Items { get; } = [];
 
     /// <summary>"(none)" followed by <see cref="Items"/>; what the todo ComboBoxes bind to.</summary>
     public ObservableCollection<SourceOption> Options { get; } = [SourceOption.None()];

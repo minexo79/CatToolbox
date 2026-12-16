@@ -7,12 +7,12 @@
         <c:SentArrowConverter x:Key="SentArrow"/>
     </UserControl.Resources>
     <DockPanel Margin="32,20,32,24">
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
             <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:Tr Log.Button.OpenFolder}"
                     Command="{Binding OpenFolderCommand}"/>
-            <TextBlock Text="{l:Tr Nav.Log}" FontSize="28" FontWeight="SemiBold"/>
+            <TextBlock Text="{l:Tr Nav.Log}" FontSize="20" FontWeight="SemiBold"/>
         </DockPanel>
-        <TabControl>
+        <TabControl Style="{StaticResource PivotTabControl}">
             <TabItem Header="{l:Tr Log.Tab.App}">
                 <!-- Long lines wrap instead of scrolling sideways. -->
                 <!-- Monospaced log: Consolas for Latin text, JhengHei picks up the Chinese characters Consolas cannot draw.
@@ -32,7 +32,7 @@
                 </ListBox>
             </TabItem>
             <TabItem Header="{l:Tr Log.Tab.Riserbot}">
-                <DockPanel DataContext="{Binding Traffic}" Margin="0,8,0,0">
+                <DockPanel DataContext="{Binding Traffic}">
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
                         <ComboBox Width="120" ItemsSource="{Binding Directions}" SelectedItem="{Binding Direction}" Margin="0,0,8,0"/>
                         <TextBox Width="200" Text="{Binding TypeFilter, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"

@@ -17,7 +17,7 @@
     </td>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/todos.png" alt="待辦事項"><br>
-      <strong>待辦事項</strong><br>記客戶訊息與工作事項，可分類、標來源、設優先權與截止日。
+      <strong>待辦事項</strong><br>記客戶訊息與工作事項，可分類、標訊息來源、寫備註、設優先權與截止日。
     </td>
   </tr>
   <tr>
@@ -36,8 +36,8 @@
       <strong>序列埠監看</strong><br>序列埠、TCP、UDP 收發，有時間戳記、HEX、過濾與存檔。
     </td>
     <td width="50%" valign="top" align="center">
-      <img src="docs/images/text-console.png" alt="文字主控台"><br>
-      <strong>文字主控台</strong><br>點一下就能打字的終端機，支援序列埠與 SSH。
+      <img src="docs/images/text-console.png" alt="終端機連線"><br>
+      <strong>終端機連線</strong><br>點一下就能打字的終端機，支援序列埠與 SSH。
     </td>
   </tr>
 </table>

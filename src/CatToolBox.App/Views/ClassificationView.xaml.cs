@@ -7,7 +7,7 @@ using CatToolBox.App.ViewModels;
 namespace CatToolBox.App.Views;
 
 /// <summary>
-/// Categories and customer sources on one page. Each list has a command bar (Add / Edit / Delete); Add and Edit
+/// Categories and message sources on one page. Each list has a command bar (Add / Edit / Delete); Add and Edit
 /// (also a double click on a row) open <see cref="ItemEditDialog"/>, which feeds the existing view models' commands.
 /// </summary>
 public partial class ClassificationView : UserControl
@@ -54,7 +54,7 @@ public partial class ClassificationView : UserControl
         });
     }
 
-    // ---- customer sources ----------------------------------------------------------------------------------------
+    // ---- message sources ----------------------------------------------------------------------------------------
 
     private void OnAddSource(object sender, RoutedEventArgs e)
     {

@@ -34,11 +34,11 @@ public interface ICategoryRepository
     Task DeleteAsync(Guid id, CancellationToken ct = default);
 }
 
-public interface ICustomerSourceRepository
+public interface IMessageSourceRepository
 {
-    Task<IReadOnlyList<CustomerSource>> ListAsync(CancellationToken ct = default);
-    Task AddAsync(CustomerSource source, CancellationToken ct = default);
-    Task UpdateAsync(CustomerSource source, CancellationToken ct = default);
+    Task<IReadOnlyList<MessageSource>> ListAsync(CancellationToken ct = default);
+    Task AddAsync(MessageSource source, CancellationToken ct = default);
+    Task UpdateAsync(MessageSource source, CancellationToken ct = default);
 
     /// <summary>Deletes the source; todos using it lose their source (they are kept).</summary>
     Task DeleteAsync(Guid id, CancellationToken ct = default);

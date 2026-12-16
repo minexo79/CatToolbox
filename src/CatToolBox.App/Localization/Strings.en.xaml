@@ -4,11 +4,18 @@
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
     <sys:String x:Key="App.Title">CatToolBox</sys:String>
+    <sys:String x:Key="Startup.Failed" xml:space="preserve">CatToolBox could not start and will close.
+
+{0}
+
+Details are in the log folder:
+{1}</sys:String>
 
     <!-- Sidebar -->
     <sys:String x:Key="Nav.Home">Home</sys:String>
     <sys:String x:Key="Nav.Todos">Todos</sys:String>
-    <sys:String x:Key="Nav.Categories">Categories &amp; sources</sys:String>
+    <sys:String x:Key="Todos.Tab.List">Todo list</sys:String>
+    <sys:String x:Key="Todos.Tab.Classification">Categories &amp; sources</sys:String>
     <sys:String x:Key="Nav.Settings">Settings</sys:String>
     <sys:String x:Key="Nav.TogglePane">Open or close the sidebar</sys:String>
 
@@ -27,12 +34,12 @@
     <sys:String x:Key="Field.Status">Status</sys:String>
     <sys:String x:Key="Field.Category">Category</sys:String>
     <sys:String x:Key="Field.DueDate">Due date</sys:String>
-    <sys:String x:Key="Field.CustomerSource">Customer source</sys:String>
-    <sys:String x:Key="Field.Customer">Customer</sys:String>
+    <sys:String x:Key="Field.MessageSource">Message source</sys:String>
+    <sys:String x:Key="Field.Note">Note</sys:String>
 
     <!-- Todo list -->
     <sys:String x:Key="Todos.QuickAddPlaceholder">Add a todo and press Enter</sys:String>
-    <sys:String x:Key="Todos.SearchTip">Search title, description, customer</sys:String>
+    <sys:String x:Key="Todos.SearchTip">Search title, description, note</sys:String>
     <sys:String x:Key="Todos.UndoDelete">Undo delete</sys:String>
     <sys:String x:Key="Todos.ToggleDoneTip">Done / reopen</sys:String>
     <sys:String x:Key="Todos.EditTitle">Edit todo</sys:String>
@@ -40,16 +47,16 @@
 
     <!-- Categories -->
     <sys:String x:Key="Cls.Categories">Categories</sys:String>
-    <sys:String x:Key="Cls.Sources">Customer sources</sys:String>
+    <sys:String x:Key="Cls.Sources">Message sources</sys:String>
     <sys:String x:Key="Cat.AddTitle">New category</sys:String>
     <sys:String x:Key="Cat.EditTitle">Edit category</sys:String>
     <sys:String x:Key="Cat.NameTip">Name</sys:String>
     <sys:String x:Key="Cat.ColorTip">Colour #RRGGBB</sys:String>
     <sys:String x:Key="Cat.ColorTitle">Colour</sys:String>
 
-    <!-- Customer sources -->
-    <sys:String x:Key="Src.AddTitle">New customer source</sys:String>
-    <sys:String x:Key="Src.EditTitle">Edit customer source</sys:String>
+    <!-- Message sources -->
+    <sys:String x:Key="Src.AddTitle">New message source</sys:String>
+    <sys:String x:Key="Src.EditTitle">Edit message source</sys:String>
     <sys:String x:Key="Cat.Brightness">Brightness</sys:String>
 
     <!-- Settings -->
@@ -108,10 +115,10 @@
     <sys:String x:Key="Err.CategoryNameDuplicate">A category with this name already exists.</sys:String>
     <sys:String x:Key="Err.ColorInvalid">The colour must be in the form #RRGGBB.</sys:String>
     <sys:String x:Key="Err.CategoryNotFound">This category was not found.</sys:String>
-    <sys:String x:Key="Err.SourceNameBlank">The customer source name must not be empty.</sys:String>
-    <sys:String x:Key="Err.SourceNameTooLong">The customer source name must not exceed {0} characters.</sys:String>
-    <sys:String x:Key="Err.SourceNameDuplicate">A customer source with this name already exists.</sys:String>
-    <sys:String x:Key="Err.SourceNotFound">This customer source was not found.</sys:String>
+    <sys:String x:Key="Err.SourceNameBlank">The message source name must not be empty.</sys:String>
+    <sys:String x:Key="Err.SourceNameTooLong">The message source name must not exceed {0} characters.</sys:String>
+    <sys:String x:Key="Err.SourceNameDuplicate">A message source with this name already exists.</sys:String>
+    <sys:String x:Key="Err.SourceNotFound">This message source was not found.</sys:String>
 
     <!-- Apify post alerts -->
     <sys:String x:Key="Nav.Apify">Post alerts</sys:String>
@@ -201,7 +208,7 @@
 
     <!-- Home -->
     <sys:String x:Key="Status.Todos">{0} to-do item(s)</sys:String>
-    <sys:String x:Key="Status.Categories">{0} categories, {1} customer sources</sys:String>
+    <sys:String x:Key="Status.Categories">{0} categories, {1} message sources</sys:String>
     <sys:String x:Key="Home.Title">Home</sys:String>
     <sys:String x:Key="Home.OpenTodos">Open todos</sys:String>
     <sys:String x:Key="Home.Alerts">Caught alerts</sys:String>
@@ -317,6 +324,12 @@
     <sys:String x:Key="Terminal.Option.Hex">HEX</sys:String>
     <sys:String x:Key="Terminal.Option.Timestamp">Time</sys:String>
     <sys:String x:Key="Terminal.Option.AutoScroll">Auto-scroll</sys:String>
+    <sys:String x:Key="Settings.SectionTerminals">Serial and terminal</sys:String>
+    <sys:String x:Key="Settings.MonitorFontTitle">Serial monitor text size</sys:String>
+    <sys:String x:Key="Settings.ConsoleFontTitle">Text console text size</sys:String>
+    <sys:String x:Key="Settings.FontDesc">8 to 40. Also applies to windows that are already open.</sys:String>
+    <sys:String x:Key="JumpList.NewMonitor">New serial monitor window</sys:String>
+    <sys:String x:Key="JumpList.NewConsole">New text console window</sys:String>
     <sys:String x:Key="Terminal.Filter.Watermark">Filter…</sys:String>
     <sys:String x:Key="Terminal.Send.Watermark">Text to send</sys:String>
     <sys:String x:Key="Terminal.Send.AsHex">Send as HEX</sys:String>
@@ -350,5 +363,5 @@
     <sys:String x:Key="Home.Go.SerialMonitor">Serial monitor</sys:String>
     <sys:String x:Key="Home.Go.SerialMonitorHint">Watch a serial, TCP or UDP connection</sys:String>
     <sys:String x:Key="Home.Go.TextConsole">Text console</sys:String>
-    <sys:String x:Key="Home.Go.TextConsoleHint">Type commands over serial, TCP, UDP or SSH</sys:String>
+    <sys:String x:Key="Home.Go.TextConsoleHint">Type commands over serial or SSH</sys:String>
 </ResourceDictionary>

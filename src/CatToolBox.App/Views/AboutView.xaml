@@ -22,7 +22,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,20,32,32" MaxWidth="960">
-            <TextBlock Text="{l:Tr Nav.About}" FontSize="28" FontWeight="SemiBold"/>
+            <TextBlock Text="{l:Tr Nav.About}" FontSize="20" FontWeight="SemiBold"/>
 
             <TextBlock Text="{l:Tr About.SectionProject}" Style="{StaticResource Section}"/>
             <Border Style="{StaticResource Card}">

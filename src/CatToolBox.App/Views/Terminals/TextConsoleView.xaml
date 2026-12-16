@@ -16,7 +16,7 @@
         </Grid.RowDefinitions>
 
         <!-- Page title, same as the other pages. -->
-        <TextBlock Grid.Row="0" Text="{l:Tr Nav.TextConsole}" FontSize="28" FontWeight="SemiBold"/>
+        <TextBlock Grid.Row="0" x:Name="PageTitle" Text="{l:Tr Nav.TextConsole}" FontSize="20" FontWeight="SemiBold"/>
 
         <!-- Tool bar 1: the transport and its settings on the left, connect / disconnect on the right (laid out like the Todos tool bar). -->
         <DockPanel Grid.Row="1" Margin="0,8,0,4">
@@ -55,8 +55,11 @@
                 <ItemsControl x:Name="Output" ItemsSource="{Binding Document.Lines}" Focusable="False" Margin="8,4">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock x:Name="Line" TextWrapping="Wrap" FontFamily="Consolas, Microsoft JhengHei UI, Microsoft JhengHei" FontSize="13"
-                                       LineHeight="17" LineStackingStrategy="BlockLineHeight" MinHeight="17" c:AnsiInlines.Runs="{Binding Runs}"/>
+                            <TextBlock x:Name="Line" TextWrapping="Wrap" FontFamily="Consolas, Microsoft JhengHei UI, Microsoft JhengHei"
+                                       FontSize="{Binding DataContext.FontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       LineStackingStrategy="BlockLineHeight"
+                                       LineHeight="{Binding DataContext.LineHeight, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       MinHeight="{Binding DataContext.LineHeight, RelativeSource={RelativeSource AncestorType=UserControl}}" c:AnsiInlines.Runs="{Binding Runs}"/>
                             <DataTemplate.Triggers>
                                 <!-- rows of the full-screen grid keep their columns lined up -->
                                 <DataTrigger Binding="{Binding NoWrap}" Value="True">

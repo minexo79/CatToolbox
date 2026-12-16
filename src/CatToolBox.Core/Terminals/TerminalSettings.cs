@@ -33,6 +33,10 @@ public sealed record TerminalSettings
     /// <summary>Rows kept on screen; the saved file is not limited by this.</summary>
     public int BufferLines { get; init; } = 10_000;
 
+    /// <summary>Text size of the rows / screen on each page.</summary>
+    public int MonitorFontSize { get; init; } = 13;
+    public int ConsoleFontSize { get; init; } = 13;
+
     /// <summary>Whether the SSH password is stored (encrypted, in the secret store). Off by default.</summary>
     public bool RememberSshPassword { get; init; }
 
@@ -80,6 +84,8 @@ public sealed record TerminalSettings
             ConsoleKind = ConsoleKind is TransportKind.Serial or TransportKind.Ssh ? ConsoleKind : TransportKind.Serial,   // the console talks over serial or SSH only
             NewLine = Enum.IsDefined(NewLine) ? NewLine : NewLineMode.CrLf,
             BufferLines = Math.Clamp(BufferLines, 1_000, 100_000),
+            MonitorFontSize = Math.Clamp(MonitorFontSize, 8, 40),
+            ConsoleFontSize = Math.Clamp(ConsoleFontSize, 8, 40),
         };
     }
 }
