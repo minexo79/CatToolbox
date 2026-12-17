@@ -258,6 +258,68 @@ public sealed class ConsoleDocumentTests
         Assert.Equal(new[] { "c", "" }, Texts());
     }
 
+    // ---- progress output that redraws several lines (docker pull, docker compose up) ----
+
+    [Fact]
+    public void Cursor_up_redraws_the_earlier_lines_in_place()
+    {
+        Rx("$ docker compose pull\r\npostgres 6.5s\r\nrunner 6.5s\r\n");
+        Rx("\e[2A\e[2Kpostgres 6.6s\r\n\e[2Krunner 6.6s\r\n");
+        Rx("\e[2A\e[2Kpostgres 6.7s\r\n\e[2Krunner 6.7s\r\n");
+        Assert.Equal(new[] { "$ docker compose pull", "postgres 6.7s", "runner 6.7s", "" }, Texts());
+    }
+
+    [Fact]
+    public void Cursor_down_returns_to_the_later_lines_and_stops_at_the_last_one()
+    {
+        Rx("a\r\nb\r\nc");
+        Rx("\e[2A\rA\e[9B\rC");
+        Assert.Equal(new[] { "A", "b", "C" }, Texts());
+    }
+
+    [Fact]
+    public void Previous_and_next_line_also_return_to_the_first_column()
+    {
+        Rx("aa\r\nbb\r\ncc");
+        Rx("\e[2FX\e[EY");
+        Assert.Equal(new[] { "Xa", "Yb", "cc" }, Texts());
+    }
+
+    [Fact]
+    public void Cursor_up_stops_at_the_top_of_the_visible_screen()
+    {
+        _sut.Resize(20, 3);
+        Rx("1\r\n2\r\n3\r\n4\r\n5");
+        Rx("\e[99A\rX");
+        Assert.Equal(new[] { "1", "2", "X", "4", "5" }, Texts());
+    }
+
+    [Fact]
+    public void Erase_below_drops_the_lines_under_the_cursor()
+    {
+        Rx("a\r\nbcd\r\ne\r\nf");
+        Rx("\e[2A\e[J");
+        Assert.Equal(new[] { "a", "b" }, Texts());
+    }
+
+    [Fact]
+    public void The_cursor_is_drawn_on_the_line_it_moved_up_to()
+    {
+        _sut.CursorVisible = true;
+        Rx("a\r\nb\r\nc\e[2A");
+        Assert.NotNull(_sut.Lines[0].CursorColumn);
+        Assert.Equal(0, _sut.CursorRow);
+    }
+
+    [Fact]
+    public void An_info_message_after_moving_up_goes_below_everything()
+    {
+        Rx("a\r\nb\e[A");
+        _sut.Append(RowDirection.Info, "lost");
+        Rx("c\r\nd");
+        Assert.Equal(new[] { "a", "b", "lost", "c", "d" }, Texts());
+    }
+
     // ---- full-screen mode (programs such as raspi-config, htop, vim) ----
 
     private void Enter(int columns = 10, int rows = 4)

@@ -4,6 +4,10 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-17 — Text console: multi-line progress output redraws in place
+
+- Fix: progress output that moves the cursor up to redraw itself (`docker pull`, `docker compose up`) printed new lines on every update. The normal screen now supports cursor up / down (`ESC [ A/B/E/F`, within the last screenful) and erase below (`ESC [ J`)
+
 ## 2026-12-16 — Two installers
 
 - Releases ship two installers: with the .NET runtime and without it (`-NoRuntime`). The portable zip is gone

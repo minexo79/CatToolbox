@@ -207,6 +207,7 @@ Each test name describes its case:
 | TC-TERM-03 | Keyword filter hides rows, history keeps them | `LogFilterTests`, `SerialMonitorViewModelTests.Filter_hides_*` |
 | TC-TERM-04 | ANSI tokenising: colours, cut sequences, control and window-title sequences | `AnsiParserTests` |
 | TC-TERM-05 | Console screen: CR / LF / BS / TAB, erase, cursor moves, wrapping, buffer limit, cursor | `ConsoleDocumentTests` |
+| TC-TERM-18 | Multi-line progress output: cursor up to redraw, down, previous / next line, erase below, never above the last screenful | `ConsoleDocumentTests.Cursor_up_*`, `Cursor_down_*`, `Erase_below_*` |
 | TC-TERM-06 | Keys become terminal codes; Enter over SSH is CR; text keys are left to text input | `KeyEncoderTests`, `TextConsoleViewModelTests` |
 | TC-TERM-07 | Paste turns line breaks into Enter; nothing is sent while disconnected | `TextConsoleViewModelTests.Paste_*`, `Nothing_is_sent_*` |
 | TC-TERM-08 | Session: rows only after Flush, trimming, history, failure, reconnect, dispose, save | `TransportSessionTests` |

@@ -237,6 +237,7 @@ public sealed class ConsoleDocument
     private ConsoleLine? _current;
     private ConsoleLine? _cursorLine;
     private int _column;
+    private int _up;   // normal screen: how many lines above the last one the cursor is (progress output moves up to redraw)
     private bool _cursorVisible;
 
     // full-screen mode
@@ -267,7 +268,7 @@ public sealed class ConsoleDocument
     public bool ApplicationCursorKeys { get; private set; }
 
     /// <summary>Index in <see cref="Lines"/> of the line the cursor is on.</summary>
-    public int CursorRow => _alt ? _row : Math.Max(0, Lines.Count - 1);
+    public int CursorRow => _alt ? _row : Math.Max(0, Lines.Count - 1 - _up);
 
     /// <summary>Whether to draw the cursor (on while connected). Turning it on makes sure there is a line to put it on.</summary>
     public bool CursorVisible
@@ -318,6 +319,7 @@ public sealed class ConsoleDocument
                 _appHidden = false;
                 _current = null;
                 _column = 0;
+                _up = 0;
                 var info = new ConsoleLine(isInfo: true);
                 Lines.Add(info);
                 foreach (var c in text) info.Write(info.Length, c, AnsiStyle.Default);
@@ -342,6 +344,7 @@ public sealed class ConsoleDocument
         _current = null;
         _cursorLine = null;
         _column = 0;
+        _up = 0;
         _dirty.Clear();
         Lines.Clear();
         if (_cursorVisible) NewLine();
@@ -406,7 +409,10 @@ public sealed class ConsoleDocument
         switch (c)
         {
             case '\r': _column = 0; break;
-            case '\n': NewLine(); break;
+            case '\n':
+                if (_up > 0) { MoveVertically(1); _column = 0; }
+                else NewLine();
+                break;
             case '\b': _column = Math.Max(0, _column - 1); break;
             case '\t': _column = Math.Min(MaxColumns, (_column / 8 + 1) * 8); break;
         }
@@ -454,12 +460,27 @@ public sealed class ConsoleDocument
                 else if (n == 2) line.EraseAll();
                 _dirty.Add(line);
                 break;
+            case 'A': MoveVertically(-count); break;
+            case 'B': MoveVertically(count); break;
+            case 'E': MoveVertically(count); _column = 0; break;
+            case 'F': MoveVertically(-count); _column = 0; break;
             case 'C': _column = Math.Min(MaxColumns, _column + count); break;
             case 'D': _column = Math.Max(0, _column - count); break;
             case 'G': _column = Math.Clamp(count - 1, 0, MaxColumns); break;
             case 'P': Line().DeleteChars(_column, count); _dirty.Add(_current!); break;
             case '@': Line().InsertBlanks(_column, count); _dirty.Add(_current!); break;
+            case 'J' when n == 0:
+                Line().EraseToEnd(_column);
+                _dirty.Add(_current!);
+                for (; _up > 0; _up--)
+                {
+                    _dirty.Remove(Lines[^1]);
+                    Lines.RemoveAt(Lines.Count - 1);
+                }
+
+                break;
             case 'J' when n is 2 or 3:
+                _up = 0;
                 Lines.Clear();
                 _dirty.Clear();
                 _current = null;
@@ -467,6 +488,14 @@ public sealed class ConsoleDocument
                 _column = 0;
                 break;
         }
+    }
+
+    /// <summary>Moves the cursor between the lines already there, staying within the last screenful as a terminal does.</summary>
+    private void MoveVertically(int delta)
+    {
+        Line();
+        _up = Math.Clamp(_up - delta, 0, Math.Min(Lines.Count, ScreenRows) - 1);
+        _current = Lines[Lines.Count - 1 - _up];
     }
 
     private void FullScreenCsi(AnsiCsi csi, Func<int, int, int> arg)
@@ -655,6 +684,7 @@ public sealed class ConsoleDocument
     {
         _current = new ConsoleLine();
         _column = 0;
+        _up = 0;
         Lines.Add(_current);
         _dirty.Add(_current);
     }

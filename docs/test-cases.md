@@ -207,6 +207,7 @@
 | TC-TERM-03 | 關鍵字過濾隱藏列，歷史仍保留 | `LogFilterTests`, `SerialMonitorViewModelTests.Filter_hides_*` |
 | TC-TERM-04 | ANSI 分詞：顏色、被切開的序列、控制與視窗標題序列 | `AnsiParserTests` |
 | TC-TERM-05 | 主控台畫面：CR／LF／BS／TAB、清除、游標移動、換行、緩衝上限、游標 | `ConsoleDocumentTests` |
+| TC-TERM-18 | 多行進度列：游標往上重畫、往下、前／後一行、清除游標以下、不超出最後一個畫面 | `ConsoleDocumentTests.Cursor_up_*`, `Cursor_down_*`, `Erase_below_*` |
 | TC-TERM-06 | 按鍵轉成終端機代碼；SSH 的 Enter 是 CR；文字鍵交給文字輸入 | `KeyEncoderTests`, `TextConsoleViewModelTests` |
 | TC-TERM-07 | 貼上時換行變成 Enter；未連線時什麼都不送 | `TextConsoleViewModelTests.Paste_*`, `Nothing_is_sent_*` |
 | TC-TERM-08 | Session：Flush 後才有列、修剪、歷史、失敗、重新連線、釋放、儲存 | `TransportSessionTests` |
