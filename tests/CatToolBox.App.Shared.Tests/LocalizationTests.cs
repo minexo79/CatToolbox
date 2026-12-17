@@ -1,10 +1,8 @@
 using System.ComponentModel;
 using System.IO;
 using System.Text.RegularExpressions;
-using System.Windows.Data;
 using System.Xml.Linq;
 using Microsoft.Extensions.Logging.Abstractions;
-using CatToolBox.App.Converters;
 using CatToolBox.App.Localization;
 using CatToolBox.App.Messages;
 using CatToolBox.App.ViewModels;
@@ -28,7 +26,11 @@ internal static class Repo
 {
     public static string Root { get; } = FindRoot();
 
-    public static string App => Path.Combine(Root, "src", "CatToolBox.App");
+    /// <summary>The source folders of the two shells and the shared layer: their XAML and code may use dictionary keys.</summary>
+    public static IEnumerable<string> UiProjects { get; } =
+        new[] { "CatToolBox.App", "CatToolBox.App.Shared", "CatToolBox.Mac" }.Select(p => Path.Combine(Root, "src", p)).Where(Directory.Exists);
+
+    public static string Dictionaries => Path.Combine(Root, "src", "CatToolBox.App.Shared", "Localization");
 
     private static string FindRoot()
     {
@@ -42,7 +44,7 @@ internal static class Repo
     public static Dictionary<string, string> ReadDictionary(string fileName)
     {
         XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
-        var doc = XDocument.Load(Path.Combine(App, "Localization", fileName));
+        var doc = XDocument.Load(Path.Combine(Dictionaries, fileName));
         return doc.Root!.Elements().Where(e => e.Attribute(x + "Key") is not null)
             .ToDictionary(e => (string)e.Attribute(x + "Key")!, e => e.Value);
     }
@@ -93,8 +95,10 @@ public sealed class LocalizationTests : IDisposable
         var known = Repo.ReadDictionary("Strings.en.xaml").Keys.ToHashSet();
         var used = new HashSet<string>();
 
-        // {l:Tr Key} in every XAML file of the app (not the vendored theme, not the dictionaries themselves)
-        foreach (var file in Directory.EnumerateFiles(Repo.App, "*.xaml", SearchOption.AllDirectories)
+        // {l:Tr Key} in every XAML file of both shells (not the vendored theme, not the dictionaries themselves)
+        foreach (var file in Repo.UiProjects
+                     .SelectMany(p => Directory.EnumerateFiles(p, "*.*", SearchOption.AllDirectories))
+                     .Where(f => f.EndsWith(".xaml", StringComparison.Ordinal) || f.EndsWith(".axaml", StringComparison.Ordinal))
                      .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}Themes{Path.DirectorySeparatorChar}")
                               && !f.Contains($"{Path.DirectorySeparatorChar}Localization{Path.DirectorySeparatorChar}")
                               && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
@@ -102,10 +106,10 @@ public sealed class LocalizationTests : IDisposable
             foreach (Match m in Regex.Matches(File.ReadAllText(file), @"\{l:Tr\s+([A-Za-z0-9_.]+)\}"))
                 used.Add(m.Groups[1].Value);
 
-        // string literals that look like a key ("Err.TitleBlank", "Tray.Open", ...) in Core and App code
+        // string literals that look like a key ("Err.TitleBlank", "Tray.Open", ...) in Core and both shells' code
         var literal = new Regex("\"((?:App|Apify|Err|Priority|View|Status|Source|Filter|Lang|Toast|Tray|Sync|Nav|Field|Common|Todos|Inbox|Cat|Settings|Terminal)(?:\\.[A-Za-z0-9]+)+)\"");
-        foreach (var file in new[] { "CatToolBox.Core", "CatToolBox.App" }
-                     .SelectMany(p => Directory.EnumerateFiles(Path.Combine(Repo.Root, "src", p), "*.cs", SearchOption.AllDirectories))
+        foreach (var file in Repo.UiProjects.Append(Path.Combine(Repo.Root, "src", "CatToolBox.Core"))
+                     .SelectMany(p => Directory.EnumerateFiles(p, "*.cs", SearchOption.AllDirectories))
                      .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                               && !f.Contains($"{Path.DirectorySeparatorChar}Themes{Path.DirectorySeparatorChar}")))
             foreach (Match m in literal.Matches(File.ReadAllText(file)))
@@ -124,6 +128,37 @@ public sealed class LocalizationTests : IDisposable
         foreach (var p in Enum.GetValues<Priority>())
             Assert.Contains($"Priority.{p}", known);
     }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("zh-TW")]
+    public void The_embedded_dictionaries_hold_every_key_of_the_source_files(string language)
+    {
+        var source = Repo.ReadDictionary($"Strings.{language}.xaml");
+
+        var loaded = XamlStringDictionary.Load(language);
+
+        Assert.Equal(source.Keys.Order(), loaded.Keys.Order());
+    }
+
+    [Fact]
+    public void Texts_follow_the_xaml_whitespace_rules_like_wpf()
+    {
+        var en = XamlStringDictionary.Load("en");
+
+        Assert.Contains("\n\n", en["Startup.Failed"]);                        // xml:space="preserve": as written
+        Assert.Equal(", ", en["Apify.Notify.ListSeparator"]);                 // preserved, so the trailing space stays
+        Assert.Equal("RX {0:N0} B TX {1:N0} B", en["Terminal.Status.Bytes"]); // runs of spaces collapse
+        Assert.DoesNotContain("\n", en["Terminal.HostKey.Message"]);          // &#10; without preserve becomes a space
+    }
+
+    [Theory]
+    [InlineData("  a \t b  ", "a b")]
+    [InlineData("中\n\n文", "中文")]     // WPF drops a two-character break between East Asian characters...
+    [InlineData("中\n文", "中 文")]      // ...but turns a single one into a space (its own rule, kept for parity)
+    [InlineData("。\n\n主", "。 主")]    // U+3002 is outside WPF's East Asian ranges
+    public void Collapse_matches_system_xaml(string raw, string expected) =>
+        Assert.Equal(expected, XamlStringDictionary.Collapse(raw));
 
     [Fact]
     public void TC_APP_LOC_06_The_app_name_is_translated()

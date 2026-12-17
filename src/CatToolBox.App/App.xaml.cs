@@ -72,7 +72,7 @@ public partial class App : Application
         paths.EnsureCreated();
 
         AppFont.Apply(this);
-        var logFeed = AppHost.ConfigureLogging(paths);
+        var logFeed = AppServices.ConfigureLogging(paths);
         DispatcherUnhandledException += (_, args) =>
         {
             Log.Error(args.Exception, "Unhandled UI exception");
@@ -106,7 +106,7 @@ public partial class App : Application
             new System.Windows.Interop.WindowInteropHelper(window).EnsureHandle();
         else
             window.Show();
-        StartPostAlerts(_host.Services);
+        AppServices.StartPostAlerts(_host.Services);
         TerminalJumpList.Register(this);
         var commands = _host.Services.GetRequiredService<AppCommandRunner>();
         if (_launchCommand is { } command)
@@ -114,13 +114,6 @@ public partial class App : Application
         if (_events is not null)
             StartActivationListener(commands);
         Log.Information("CatToolBox started. Root={Root}", paths.Root);
-    }
-
-    private static void StartPostAlerts(IServiceProvider services)
-    {
-        var matches = services.GetRequiredService<IPostStore>().Matches.Count;
-        services.GetRequiredService<ActivityLog>().Add(Translator.Instance.Get("Apify.Log.Startup", matches));
-        services.GetRequiredService<ApifyScheduler>().Launch();
     }
 
     /// <summary>

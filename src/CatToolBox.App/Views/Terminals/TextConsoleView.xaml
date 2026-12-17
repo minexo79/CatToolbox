@@ -5,7 +5,7 @@
              xmlns:adonisExtensions="clr-namespace:AdonisUI.Extensions;assembly=AdonisUI"
              xmlns:c="clr-namespace:CatToolBox.App.Controls"
              xmlns:l="clr-namespace:CatToolBox.App.Localization"
-             xmlns:msg="clr-namespace:CatToolBox.App.Messages"
+             xmlns:msg="clr-namespace:CatToolBox.App.Messages;assembly=CatToolBox.App.Shared"
              xmlns:tv="clr-namespace:CatToolBox.App.Views.Terminals">
     <Grid Margin="32,20,32,24">
         <Grid.RowDefinitions>

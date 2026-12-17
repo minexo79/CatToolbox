@@ -12,8 +12,6 @@ namespace CatToolBox.App.Terminals;
 /// The serial monitor and text console windows opened besides the main window (from the tool bar or the tray / taskbar right-click menu).
 /// Each one has its own connection, rows and settings; closing the window disconnects it.
 /// </summary>
-public enum TerminalWindowKind { SerialMonitor, TextConsole }
-
 public sealed class TerminalWindows(
     ISettingsService settings, ITransportFactory factory, ISerialPortCatalog ports, IPredefinedCommandStore commands, ISshLoginPrompt login,
     IUiDispatcher ui, TimeProvider clock, ILogger<TransportSession> logger, SessionPump pump)

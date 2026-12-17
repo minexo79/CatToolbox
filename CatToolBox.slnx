@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/CatToolBox.App/CatToolBox.App.csproj" />
+    <Project Path="src/CatToolBox.App.Shared/CatToolBox.App.Shared.csproj" />
     <Project Path="src/CatToolBox.Core/CatToolBox.Core.csproj" />
     <Project Path="src/CatToolBox.Infrastructure/CatToolBox.Infrastructure.csproj" />
     <Project Path="src/CatToolBox.Riserbot/CatToolBox.Riserbot.csproj" />
@@ -8,6 +9,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CatToolBox.App.Tests/CatToolBox.App.Tests.csproj" />
+    <Project Path="tests/CatToolBox.App.Shared.Tests/CatToolBox.App.Shared.Tests.csproj" />
     <Project Path="tests/CatToolBox.Core.Tests/CatToolBox.Core.Tests.csproj" />
     <Project Path="tests/CatToolBox.Infrastructure.Tests/CatToolBox.Infrastructure.Tests.csproj" />
     <Project Path="tests/CatToolBox.Riserbot.Tests/CatToolBox.Riserbot.Tests.csproj" />

@@ -19,7 +19,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         HomeViewModel home, TodoListViewModel todos, CategoriesViewModel categories, MessageSourcesViewModel sources,
         SettingsViewModel settings,
         MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotPageViewModel riserbot,
-        RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, MessageSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
+        RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, AboutViewModel about,
+        CategoryCatalog catalog, MessageSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui)
     {
         Home = home;
         Todos = todos;
@@ -34,7 +35,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         SerialMonitor = serialMonitor;
         TextConsole = textConsole;
         Log = log;
-        About = new AboutViewModel();
+        About = about;
         StatusBar = new StatusBarViewModel(alerts, todos, categories, sources,
             new Dictionary<AppPage, IPageStatus> { [AppPage.SerialMonitor] = serialMonitor, [AppPage.TextConsole] = textConsole });
         TodoPage.PropertyChanged += (_, _) => UpdateStatusBar();

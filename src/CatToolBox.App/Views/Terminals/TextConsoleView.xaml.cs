@@ -266,7 +266,7 @@ public partial class TextConsoleView : UserControl
             return;
         }
 
-        if (await model.SendKeyAsync(key, modifiers))
+        if (WpfKeys.ToTerminal(key) is { } terminalKey && await model.SendKeyAsync(terminalKey, WpfKeys.ToTerminal(modifiers)))
         {
             e.Handled = true;
             model.Document.ClearSelection();

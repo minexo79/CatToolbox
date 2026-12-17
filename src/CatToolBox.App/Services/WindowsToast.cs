@@ -10,13 +10,6 @@ using CatToolBox.Core.Abstractions;
 
 namespace CatToolBox.App.Services;
 
-/// <summary>Shows a short-lived notification; clicking it runs <c>onClick</c>. Safe to call from any thread.</summary>
-public interface IToastService
-{
-    /// <param name="imageUrl">Optional picture (a post photo), shown large inside the notification.</param>
-    void Show(string title, string message, Action onClick, string? imageUrl = null);
-}
-
 /// <summary>
 /// A native Windows notification (Action Center toast). A post photo is downloaded to a temporary file first,
 /// because an unpackaged desktop app cannot point a toast at an http(s) address. A notification that cannot be

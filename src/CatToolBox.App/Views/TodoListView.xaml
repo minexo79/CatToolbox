@@ -5,7 +5,7 @@
              xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
              xmlns:adonisExtensions="clr-namespace:AdonisUI.Extensions;assembly=AdonisUI"
              xmlns:c="clr-namespace:CatToolBox.App.Controls"
-             xmlns:msg="clr-namespace:CatToolBox.App.Messages"
+             xmlns:msg="clr-namespace:CatToolBox.App.Messages;assembly=CatToolBox.App.Shared"
              xmlns:l="clr-namespace:CatToolBox.App.Localization">
     <UserControl.Resources>
         <ContextMenu x:Key="RowMenu" Opened="OnRowMenuOpened">

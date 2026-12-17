@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Text;
-using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CatToolBox.App.Localization;
@@ -20,7 +19,7 @@ namespace CatToolBox.App.ViewModels.Terminals;
 public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStatus, IAsyncDisposable
 {
     private readonly ISettingsService _settings;
-    private readonly ListCollectionView _visible;
+    private readonly FilteredCollection<TerminalRow> _visible;
     private readonly EventHandler _languageChanged;
 
     public SerialMonitorViewModel(TransportSession session, ISettingsService settings, ISerialPortCatalog catalog, IUiDispatcher ui, IPredefinedCommandStore commands)
@@ -33,7 +32,7 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
         session.MaxRows = settings.Current.Terminals.BufferLines;
         session.RowPerPacket = true;
 
-        _visible = new ListCollectionView(session.Rows) { Filter = Matches };
+        _visible = new FilteredCollection<TerminalRow>(session.Rows, Matches);
         session.PropertyChanged += (_, e) => ui.Post(() => OnSessionChanged(e.PropertyName));
         settings.Changed += (_, _) => ui.Post(() => OnPropertyChanged(string.Empty));
         _languageChanged = (_, _) => ui.Post(() => { OnPropertyChanged(nameof(StatusText)); OnPropertyChanged(nameof(SendErrorText)); BumpFormat(); });
@@ -47,7 +46,7 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
     public PredefinedCommandsViewModel Predefined { get; }
 
     /// <summary>The rows the filter lets through, oldest first.</summary>
-    public ICollectionView VisibleRows => _visible;
+    public FilteredCollection<TerminalRow> VisibleRows => _visible;
 
     /// <summary>Changes whenever how a row is written changes, so the list redraws its text.</summary>
     [ObservableProperty] private int _formatVersion;
@@ -188,7 +187,7 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
         return new RowParts(row.Direction, label, time, body);
     }
 
-    private bool Matches(object item) => item is TerminalRow row && LogFilter.Matches(Format(row), FilterText);
+    private bool Matches(TerminalRow row) => LogFilter.Matches(Format(row), FilterText);
 
     private void OnSessionChanged(string? property)
     {

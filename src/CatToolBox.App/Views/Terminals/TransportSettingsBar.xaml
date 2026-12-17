@@ -6,7 +6,7 @@
              xmlns:adonisExtensions="clr-namespace:AdonisUI.Extensions;assembly=AdonisUI"
              xmlns:c="clr-namespace:CatToolBox.App.Controls"
              xmlns:l="clr-namespace:CatToolBox.App.Localization"
-             xmlns:vm="clr-namespace:CatToolBox.App.ViewModels.Terminals">
+             xmlns:vm="clr-namespace:CatToolBox.App.ViewModels.Terminals;assembly=CatToolBox.App.Shared">
     <!-- The "pick a transport and fill in its settings" part of the tool bar, same control sizes and spacing as the Todos tool bar.
          DataContext: TransportSettingsViewModel. -->
     <WrapPanel VerticalAlignment="Center">

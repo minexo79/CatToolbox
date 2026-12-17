@@ -1,21 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- The Windows shell: WPF windows, tray, jump list, toasts. View models and services come from CatToolBox.App.Shared. -->
   <ItemGroup>
-    <ProjectReference Include="..\CatToolBox.Core\CatToolBox.Core.csproj" />
-    <ProjectReference Include="..\CatToolBox.Infrastructure\CatToolBox.Infrastructure.csproj" />
-    <ProjectReference Include="..\CatToolBox.Riserbot\CatToolBox.Riserbot.csproj" />
+    <ProjectReference Include="..\CatToolBox.App.Shared\CatToolBox.App.Shared.csproj" />
     <ProjectReference Include="..\CatToolBox.Riserbot.Windows\CatToolBox.Riserbot.Windows.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="AdonisUI" Version="1.17.1" />
     <PackageReference Include="AdonisUI.ClassicTheme" Version="1.17.1" />
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="FontAwesome.Sharp" Version="6.6.0" />
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
-    <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
-    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
   </ItemGroup>
 
   <ItemGroup>

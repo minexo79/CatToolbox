@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using System.Windows.Input;
 using CatToolBox.App.Localization;
 using CatToolBox.App.Terminals;
 using CatToolBox.App.ViewModels.Terminals;
@@ -66,8 +65,8 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
     public async Task A_key_press_is_encoded_and_sent()
     {
         var t = await ConnectAsync();
-        await _sut.SendKeyAsync(Key.Enter, ModifierKeys.None);
-        await _sut.SendKeyAsync(Key.C, ModifierKeys.Control);
+        await _sut.SendKeyAsync(TerminalKey.Enter, TerminalModifiers.None);
+        await _sut.SendKeyAsync(TerminalKey.C, TerminalModifiers.Control);
         Assert.Equal(new[] { B("\r\n"), new byte[] { 3 } }, t.Sent);
     }
 
@@ -76,7 +75,7 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
     {
         UseSsh();
         var t = await ConnectAsync();
-        await _sut.SendKeyAsync(Key.Enter, ModifierKeys.None);
+        await _sut.SendKeyAsync(TerminalKey.Enter, TerminalModifiers.None);
         Assert.Equal(B("\r"), Assert.Single(t.Sent));
     }
 
@@ -84,9 +83,9 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
     public async Task A_key_that_is_not_a_control_key_sends_nothing_and_is_not_handled()
     {
         var t = await ConnectAsync();
-        Assert.False(await _sut.SendKeyAsync(Key.A, ModifierKeys.None));
+        Assert.False(await _sut.SendKeyAsync(TerminalKey.A, TerminalModifiers.None));
         Assert.Empty(t.Sent);
-        Assert.True(await _sut.SendKeyAsync(Key.Back, ModifierKeys.None));
+        Assert.True(await _sut.SendKeyAsync(TerminalKey.Back, TerminalModifiers.None));
     }
 
     [Fact]
@@ -101,7 +100,7 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
     public async Task Nothing_is_sent_while_not_connected()
     {
         await _sut.SendTextAsync("x");
-        await _sut.SendKeyAsync(Key.Enter, ModifierKeys.None);
+        await _sut.SendKeyAsync(TerminalKey.Enter, TerminalModifiers.None);
         await _sut.PasteAsync("y");
         Assert.Empty(_h.Factory.Created);
     }
@@ -245,10 +244,10 @@ public sealed class TextConsoleViewModelTests : IAsyncLifetime
     public async Task Arrow_keys_follow_the_application_cursor_mode_the_device_asked_for()
     {
         var t = await ConnectAsync();
-        await _sut.SendKeyAsync(Key.Up, ModifierKeys.None);
+        await _sut.SendKeyAsync(TerminalKey.Up, TerminalModifiers.None);
         t.Raise(B("\e[?1h"));
         _sut.Session.Flush();
-        await _sut.SendKeyAsync(Key.Up, ModifierKeys.None);
+        await _sut.SendKeyAsync(TerminalKey.Up, TerminalModifiers.None);
         Assert.Equal(new[] { B("\e[A"), B("\eOA") }, t.Sent);
     }
 }

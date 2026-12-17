@@ -7,10 +7,13 @@ using CatToolBox.TestSupport;
 
 namespace CatToolBox.App.Tests;
 
-/// <summary>Runs posted actions immediately, so view models can be tested without a WPF dispatcher.</summary>
+/// <summary>Runs posted actions immediately, so view models can be tested without a UI dispatcher.</summary>
 public sealed class ImmediateDispatcher : IUiDispatcher
 {
     public void Post(Action action) => action();
+
+    /// <summary>The terminal tests flush their sessions themselves; nothing here may start the UI timer.</summary>
+    public IDisposable StartTimer(TimeSpan interval, Action tick) => throw new NotSupportedException("No UI timer in view model tests.");
 }
 
 /// <summary>

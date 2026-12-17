@@ -3,8 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
              xmlns:c="clr-namespace:CatToolBox.App.Controls"
-             xmlns:msg="clr-namespace:CatToolBox.App.Messages"
-             xmlns:l="clr-namespace:CatToolBox.App.Localization">
+             xmlns:msg="clr-namespace:CatToolBox.App.Messages;assembly=CatToolBox.App.Shared"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization"
+             xmlns:loc="clr-namespace:CatToolBox.App.Localization;assembly=CatToolBox.App.Shared">
     <UserControl.Resources>
         <Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
             <Setter Property="FontSize" Value="14"/>
@@ -14,10 +15,10 @@
         <Style x:Key="Toggle" TargetType="ToggleButton" BasedOn="{StaticResource {x:Static adonisUi:Styles.ToggleSwitch}}">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="MinWidth" Value="76"/>
-            <Setter Property="Content" Value="{Binding [Common.Off], Source={x:Static l:Translator.Instance}}"/>
+            <Setter Property="Content" Value="{Binding [Common.Off], Source={x:Static loc:Translator.Instance}}"/>
             <Style.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                    <Setter Property="Content" Value="{Binding [Common.On], Source={x:Static l:Translator.Instance}}"/>
+                    <Setter Property="Content" Value="{Binding [Common.On], Source={x:Static loc:Translator.Instance}}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>

@@ -1,62 +1,42 @@
-﻿using System.IO;
-using System.Net.Http;
-using CatToolBox.Core.Calendar;
-using CommunityToolkit.Mvvm.Messaging;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Serilog;
-using CatToolBox.App.Apify;
 using CatToolBox.App.Diagnostics;
-using CatToolBox.App.Localization;
 using CatToolBox.App.Logging;
 using CatToolBox.App.Services;
-using CatToolBox.App.ViewModels;
-using CatToolBox.App.ViewModels.Apify;
-using CatToolBox.App.ViewModels.Riserbot;
-using CatToolBox.App.ViewModels.Terminals;
 using CatToolBox.App.Terminals;
+using CatToolBox.App.ViewModels;
+using CatToolBox.Core.Abstractions;
+using CatToolBox.Core.Apify;
 using CatToolBox.Core.Terminals;
 using CatToolBox.Riserbot;
 using CatToolBox.Riserbot.Windows;
-using CatToolBox.App.Views;
-using CatToolBox.App.Messages;
-using CatToolBox.Core.Abstractions;
-using CatToolBox.Core.Apify;
-using CatToolBox.Infrastructure;
-using CatToolBox.Infrastructure.Persistence;
 
 namespace CatToolBox.App.Startup;
 
 /// <summary>
-/// Composition root: the ONLY place that wires classes together.
+/// The Windows composition root: <see cref="AppServices"/> wires what both shells share, this adds the WPF windows,
+/// tray, toasts, prompts and the Windows RiserBot agent.
 ///
 /// Startup flow (called from App.OnStartup):
-///   1. <see cref="ConfigureLogging"/>  - Serilog writes Documents\CatToolBox\logs
-///   2. <see cref="Build"/>             - register everything in the DI container
-///   3. <see cref="PrepareAsync"/>      - migrate/seed the database, load every page's data and (outside
-///                                         smoke runs) create the tray icon
-///   4. host.StartAsync()               - starts the host
-/// 組合根：唯一負責組裝類別的地方。
+///   1. <see cref="AppServices.ConfigureLogging"/> - Serilog writes Documents\CatToolBox\logs
+///   2. <see cref="Build"/>                        - register everything in the DI container
+///   3. <see cref="PrepareAsync"/>                 - migrate/seed the database, load every page's data and (outside
+///                                                    smoke runs) create the tray icon
+///   4. host.StartAsync()                          - starts the host
+/// 組合根（Windows）：共用部分在 AppServices，這裡只加 WPF 專屬的東西。
 /// </summary>
 public static class AppHost
 {
-    public static LogFeed ConfigureLogging(IAppPaths paths)
-    {
-        var feed = new LogFeed();
-        Log.Logger = new LoggerConfiguration()
-            .MinimumLevel.Information()
-            // EF Core logs every SQL command at Information; that is noise and a privacy risk.
-            .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Warning)
-            .Enrich.FromLogContext()
-            .WriteTo.File(
-                Path.Combine(paths.LogDirectory, "cattoolbox-.log"),
-                rollingInterval: RollingInterval.Day,
-                retainedFileCountLimit: 30)
-            .WriteTo.Sink(feed)
-            .CreateLogger();
-        return feed;
-    }
+    private static readonly ThirdPartyLibrary[] WindowsLibraries =
+    [
+        new("AdonisUI", "1.17.1", "WPF theme and window chrome", "https://www.nuget.org/packages/AdonisUI"),
+        new("FontAwesome.Sharp", "6.6.0", "Icons", "https://www.nuget.org/packages/FontAwesome.Sharp"),
+        new("Hardcodet.NotifyIcon.Wpf", "2.0.1", "Tray icon", "https://www.nuget.org/packages/Hardcodet.NotifyIcon.Wpf"),
+        new("LibreHardwareMonitorLib", "0.9.6", "Hardware sensors", "https://www.nuget.org/packages/LibreHardwareMonitorLib"),
+        new("NAudio.Wasapi", "2.2.1", "Audio", "https://www.nuget.org/packages/NAudio.Wasapi"),
+    ];
 
     public static IHost Build(IAppPaths paths, LogFeed feed, bool smoke = false)
     {
@@ -65,95 +45,25 @@ public static class AppHost
         builder.Services.AddSerilog(Log.Logger, dispose: true);
 
         var s = builder.Services;
-        s.AddCatToolBox(paths);
-        s.AddSingleton(feed);
+        s.AddCatToolBoxApp(paths, feed);
 
-        s.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
         s.AddSingleton<IUiDispatcher, WpfDispatcher>();
+        s.AddSingleton(new AboutViewModel(WindowsLibraries));
 
-        s.AddSingleton<CategoryCatalog>();
-        s.AddSingleton<MessageSourceCatalog>();
-        s.AddSingleton<QuickAddViewModel>();
-        s.AddSingleton<TodoEditorViewModel>();
-        s.AddSingleton<TodoListViewModel>();
-        s.AddSingleton<CategoriesViewModel>();
-        s.AddSingleton<MessageSourcesViewModel>();
-        s.AddSingleton<SettingsViewModel>();
-
-        // Post alerts
-        s.AddSingleton<ActivityLog>();
-        s.AddSingleton<IUrlOpener>(_ => new UrlOpener());
-        s.AddSingleton<IFolderOpener, FolderOpener>();
-        s.AddSingleton(sp => new ApifyNotifier(
-            sp.GetRequiredService<IToastService>(), sp.GetRequiredService<IUrlOpener>(), sp.GetRequiredService<IApifySettingsStore>(),
-            () => sp.GetRequiredService<MainWindowController>().ShowPage(AppPage.Apify)));
-        s.AddSingleton<ApifyCoordinator>();
-        s.AddSingleton<ApifyScheduler>();
-        s.AddSingleton<MatchesViewModel>();
-        s.AddSingleton<ApifySettingsViewModel>();
-        s.AddSingleton<LogViewModel>();
-
-        // RiserBot (the connection stays off until the user turns it on)
-        s.AddSingleton<TrafficFeed>();
+        // RiserBot agent: this PC's sensors, audio, keys and power
         s.AddSingleton<ISystemSampler, WinSystemSampler>();
         s.AddSingleton<IPcControl, WinPcControl>();
         s.AddSingleton<IAppLauncher, WinAppLauncher>();
-        s.AddSingleton(_ => new AgentClient(version: typeof(AppHost).Assembly.GetName().Version?.ToString(3) ?? ""));
-        s.AddSingleton<AgentController>();
-        s.AddSingleton<RiserbotService>();
-        s.AddSingleton<RiserbotViewModel>();
-        s.AddSingleton<RiserbotSettingsViewModel>();
-        s.AddSingleton<LauncherViewModel>();
-        s.AddSingleton<TrafficViewModel>();
 
-        // Calendar and weather on the RiserBot
-        s.AddSingleton(sp => new CalendarSyncService(sp.GetServices<ICalendarSource>(), sp.GetRequiredService<ICalendarCache>(),
-            () => Translator.Instance.Get("Calendar.NoTitle"), sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<CalendarSyncService>>()));
-        s.AddSingleton<ICalendarFeed>(sp => sp.GetRequiredService<CalendarSyncService>());
-        s.AddSingleton(sp => new CalendarPusher(sp.GetRequiredService<AgentClient>(), sp.GetRequiredService<ICalendarFeed>(), sp.GetRequiredService<ILogger<CalendarPusher>>()));
-        s.AddSingleton<CalendarScheduler>();
-        s.AddSingleton<CalendarViewModel>();
-        s.AddSingleton(sp =>
-        {
-            var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
-            return new WeatherViewModel(new PiWeatherClient(sp.GetRequiredService<CatToolBox.Core.Riserbot.IRiserbotSettingsStore>(), http),
-                new GeocodingClient(http));
-        });
-        s.AddSingleton<RiserbotPageViewModel>();
-
-        // Serial monitor and text console: one session (connection + rows) per page, drained by one 50 ms pump
+        // Terminals: the dialogs and the extra windows
         s.AddSingleton<IHostKeyPrompt, MessageBoxHostKeyPrompt>();
         s.AddSingleton<ISshLoginPrompt, WindowSshLoginPrompt>();
-        s.AddSingleton<SessionPump>();
         s.AddSingleton<TerminalWindows>();
-        s.AddSingleton<SerialMonitorViewModel>(sp =>
-        {
-            var own = new TransientSettings(sp.GetRequiredService<ISettingsService>(), TerminalWindowKind.SerialMonitor);
-            return new SerialMonitorViewModel(NewSession(sp), own, sp.GetRequiredService<ISerialPortCatalog>(), sp.GetRequiredService<IUiDispatcher>(), sp.GetRequiredService<IPredefinedCommandStore>())
-            {
-                SaveSettings = own.Save,
-                OpenNewWindow = () => sp.GetRequiredService<TerminalWindows>().Open(TerminalWindowKind.SerialMonitor),
-            };
-        });
-
-        s.AddSingleton<TextConsoleViewModel>(sp =>
-        {
-            var own = new TransientSettings(sp.GetRequiredService<ISettingsService>(), TerminalWindowKind.TextConsole);
-            return new TextConsoleViewModel(NewSession(sp), own, sp.GetRequiredService<ISerialPortCatalog>(),
-                sp.GetRequiredService<ISshLoginPrompt>(), sp.GetRequiredService<IUiDispatcher>())
-            {
-                SaveSettings = own.Save,
-                OpenNewWindow = () => sp.GetRequiredService<TerminalWindows>().Open(TerminalWindowKind.TextConsole),
-            };
-        });
-
-        s.AddSingleton<HomeViewModel>();
-        s.AddSingleton<MainViewModel>();
 
         s.AddSingleton<AppExit>();
         s.AddSingleton<MainWindowController>();
         s.AddSingleton<MainWindow>();
-        s.AddSingleton<AppCommandRunner>();
+        s.AddSingleton<IAppShell, WpfShell>();
         s.AddSingleton<TrayService>();
         s.AddSingleton<IToastService, WindowsToast>();
 
@@ -169,31 +79,16 @@ public static class AppHost
         return builder.Build();
     }
 
-    private static TransportSession NewSession(IServiceProvider sp)
-    {
-        var session = new TransportSession(sp.GetRequiredService<ITransportFactory>(), sp.GetRequiredService<IUiDispatcher>(),
-            sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<TransportSession>>());
-        sp.GetRequiredService<SessionPump>().Register(session);
-        return session;
-    }
-
     public static async Task PrepareAsync(IHost host, bool withTray)
     {
         var sp = host.Services;
         ToastIdentity.Register();   // before the first notification
-        var language = sp.GetRequiredService<ISettingsService>().Current.Language;
-        Translator.Instance.SetLanguage(language);   // before any window exists, so no text is ever shown untranslated
-        await sp.GetRequiredService<DatabaseInitializer>().InitializeAsync(language);
-        await sp.GetRequiredService<MainViewModel>().InitializeAsync();
+        await AppServices.LoadAsync(sp);
         // Create (but do not show) the main window now. WPF ends the app when the LAST window closes; if a toast
         // were the only window, closing it would quit the app.
         sp.GetRequiredService<MainWindow>();
-        sp.GetRequiredService<AgentController>();
-        sp.GetRequiredService<CalendarPusher>();
-        sp.GetRequiredService<CalendarScheduler>().Start();   // fetches only while an account is linked
-        sp.GetRequiredService<RiserbotService>().Start();   // connects only when the user enabled it
+        AppServices.StartBackground(sp);
         if (withTray)
             sp.GetRequiredService<TrayService>();
     }
 }
-

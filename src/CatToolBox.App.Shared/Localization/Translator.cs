@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Globalization;
-using System.Windows;
 using CatToolBox.Core.Abstractions;
 
 namespace CatToolBox.App.Localization;
@@ -9,10 +8,10 @@ namespace CatToolBox.App.Localization;
 /// The one place that turns a string key into text in the current language.
 ///
 /// How it works:
-///   1. The texts live in WPF's built-in XAML resource dictionaries: Localization/Strings.zh-TW.xaml and
-///      Localization/Strings.en.xaml (one &lt;sys:String x:Key="..."&gt; per text).
+///   1. The texts live in XAML resource dictionaries embedded in this assembly: Localization/Strings.zh-TW.xaml and
+///      Localization/Strings.en.xaml (one &lt;sys:String x:Key="..."&gt; per text), read by <see cref="XamlStringDictionary"/>.
 ///   2. <see cref="SetLanguage"/> loads the chosen dictionary (and English as a fallback) and raises
-///      "Item[]" so every XAML binding made with <c>{l:Tr Key}</c> refreshes at once, with no restart.
+///      "Item[]" so every XAML binding made with <c>{l:Tr Key}</c> (WPF and Avalonia) refreshes at once, with no restart.
 ///   3. Code that needs a text (errors, status lines, tray menu) calls <see cref="Get"/>.
 ///   A key that is missing in both dictionaries is shown as the key itself, so a gap is visible instead of blank.
 ///
@@ -29,15 +28,15 @@ namespace CatToolBox.App.Localization;
 ///     v
 ///   return the key itself (visible gap)
 ///
-/// This is deliberately a process-wide singleton, like WPF's own resource system: static option lists and
+/// This is deliberately a process-wide singleton, like a UI framework's own resource system: static option lists and
 /// markup extensions have no other way to reach it.
-/// 字串來源：WPF 內建 XAML ResourceDictionary；切換語言時通知所有 {l:Tr} 綁定即時更新。
+/// 字串來源：內嵌的 XAML 字串字典；切換語言時通知所有 {l:Tr} 綁定即時更新。
 /// </summary>
 public sealed class Translator : INotifyPropertyChanged
 {
     private static readonly IReadOnlyDictionary<string, string> Empty = new Dictionary<string, string>();
 
-    private Func<string, IReadOnlyDictionary<string, string>> _loader = XamlDictionaryLoader.Load;
+    private Func<string, IReadOnlyDictionary<string, string>> _loader = XamlStringDictionary.Load;
     private IReadOnlyDictionary<string, string> _current = Empty;
     private IReadOnlyDictionary<string, string> _fallback = Empty;
 
@@ -57,7 +56,7 @@ public sealed class Translator : INotifyPropertyChanged
     /// <summary>Replaces how dictionaries are loaded and clears what was loaded (null = the real XAML files). Tests use this; the app never does.</summary>
     public void UseLoader(Func<string, IReadOnlyDictionary<string, string>>? loader)
     {
-        _loader = loader ?? XamlDictionaryLoader.Load;
+        _loader = loader ?? XamlStringDictionary.Load;
         _current = Empty;       // back to a pristine "nothing loaded" state
         _fallback = Empty;
         Language = "";
@@ -104,20 +103,5 @@ public sealed class Translator : INotifyPropertyChanged
             return text;
         try { return string.Format(CultureInfo.CurrentCulture, text, args); }
         catch (FormatException) { return text; }
-    }
-}
-
-/// <summary>Reads Strings.&lt;code&gt;.xaml (a WPF ResourceDictionary of strings) from the app's resources.</summary>
-internal static class XamlDictionaryLoader
-{
-    public static IReadOnlyDictionary<string, string> Load(string language)
-    {
-        var dictionary = new ResourceDictionary
-        {
-            Source = new Uri($"/CatToolBox.App;component/Localization/Strings.{language}.xaml", UriKind.Relative),
-        };
-        return dictionary.Keys.Cast<object>()
-            .Where(k => k is string && dictionary[k] is string)
-            .ToDictionary(k => (string)k, k => (string)dictionary[k]);
     }
 }

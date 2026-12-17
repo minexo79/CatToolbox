@@ -1,5 +1,4 @@
 using System.Text;
-using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CatToolBox.App.Localization;
@@ -128,7 +127,7 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
     /// Sends the code for a key press. Returns true when the key is a terminal key (so the page should swallow it),
     /// false when it is ordinary text that the text input event will deliver.
     /// </summary>
-    public async Task<bool> SendKeyAsync(Key key, ModifierKeys modifiers)
+    public async Task<bool> SendKeyAsync(TerminalKey key, TerminalModifiers modifiers)
     {
         var bytes = KeyEncoder.Encode(key, modifiers, _connectedKind == TransportKind.Ssh, NewLine, Document.ApplicationCursorKeys);
         if (bytes is null) return false;

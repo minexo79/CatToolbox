@@ -8,7 +8,7 @@
              xmlns:c="clr-namespace:CatToolBox.App.Controls"
              xmlns:conv="clr-namespace:CatToolBox.App.Converters"
              xmlns:l="clr-namespace:CatToolBox.App.Localization"
-             xmlns:msg="clr-namespace:CatToolBox.App.Messages"
+             xmlns:msg="clr-namespace:CatToolBox.App.Messages;assembly=CatToolBox.App.Shared"
              xmlns:tv="clr-namespace:CatToolBox.App.Views.Terminals">
     <UserControl.Resources>
         <conv:RowPartsConverter x:Key="RowParts"/>

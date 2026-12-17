@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
         xmlns:adonisControls="clr-namespace:AdonisUI.Controls;assembly=AdonisUI"
-        xmlns:terminalVm="clr-namespace:CatToolBox.App.ViewModels.Terminals"
+        xmlns:terminalVm="clr-namespace:CatToolBox.App.ViewModels.Terminals;assembly=CatToolBox.App.Shared"
         xmlns:terminalViews="clr-namespace:CatToolBox.App.Views.Terminals"
         IconVisibility="Collapsed"
         FontFamily="{DynamicResource AppFontFamily}"

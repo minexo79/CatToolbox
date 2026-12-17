@@ -5,7 +5,7 @@
              xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
              xmlns:c="clr-namespace:CatToolBox.App.Controls"
              xmlns:l="clr-namespace:CatToolBox.App.Localization"
-             xmlns:msg="clr-namespace:CatToolBox.App.Messages">
+             xmlns:msg="clr-namespace:CatToolBox.App.Messages;assembly=CatToolBox.App.Shared">
     <UserControl.Resources>
         <!-- The cat's backdrop: a solid colour on the left fading to transparent on the right. 喜 light orange, 無 light grey, 哀 deep grey. -->
         <Style x:Key="CatBackdrop" TargetType="Border">
