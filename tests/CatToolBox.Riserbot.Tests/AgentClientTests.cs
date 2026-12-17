@@ -60,6 +60,20 @@ public sealed class AgentClientTests : IDisposable
     }
 
     [Fact]
+    public async Task Reconnects_when_the_server_stops_answering_pings()
+    {
+        _server.SilentAfterHello = true;
+        using var client = new AgentClient(new AgentTiming(TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(700), 5), "9.9");
+        var errors = new System.Collections.Concurrent.ConcurrentQueue<string?>();
+        client.StateChanged += (_, _) => errors.Enqueue(client.Error);
+        client.Open(_server.Uri, "123456789");
+        Assert.True(await _server.WaitAsync(() => client.State == AgentState.Online));
+        // No pong: the keep-alive aborts the socket, and the client must notice it and dial again.
+        Assert.True(await _server.WaitAsync(() => _server.Connections >= 2, 8000));
+        Assert.Contains("closed", errors);
+    }
+
+    [Fact]
     public async Task Retries_when_hello_is_never_acknowledged()
     {
         _server.ReplyToHello = null;

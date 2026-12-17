@@ -28,8 +28,10 @@ internal sealed class FakeRiserbotd : IDisposable
 
     public Uri Uri { get; }
     public string? ReplyToHello { get; set; } = """{"type":"hello.ack","proto":1}""";
-    /// <summary>Close the socket right after replying to hello.</summary>
+    /// <summary>Close the connection (TCP included) right after replying to hello.</summary>
     public bool DropAfterHello { get; set; }
+    /// <summary>After replying to hello, stop reading: pings go unanswered, like a Pi that lost power without closing.</summary>
+    public bool SilentAfterHello { get; set; }
     public int Connections;
     public List<JsonObject> Received { get; } = [];
     private readonly List<string> _texts = [];
@@ -68,13 +70,13 @@ internal sealed class FakeRiserbotd : IDisposable
                 if (!ctx.Request.IsWebSocketRequest) { ctx.Response.StatusCode = 400; ctx.Response.Close(); continue; }
                 var ws = (await ctx.AcceptWebSocketAsync(null)).WebSocket;
                 Interlocked.Increment(ref Connections);
-                _ = Serve(ws);
+                _ = Serve(ctx, ws);
             }
         }
         catch (Exception ex) when (ex is HttpListenerException or ObjectDisposedException or OperationCanceledException) { }
     }
 
-    private async Task Serve(WebSocket ws)
+    private async Task Serve(HttpListenerContext ctx, WebSocket ws)
     {
         _current = ws;
         var buffer = new byte[8192];
@@ -98,7 +100,14 @@ internal sealed class FakeRiserbotd : IDisposable
                         await ws.SendAsync(Encoding.UTF8.GetBytes(ReplyToHello), WebSocketMessageType.Text, true, _stop.Token);
                     if (DropAfterHello || ReplyToHello?.Contains("\"error\"") == true)
                     {
+                        // WebSocket.Abort alone leaves the TCP connection open with the managed HttpListener (macOS, Linux).
                         ws.Abort();
+                        ctx.Response.Abort();
+                        break;
+                    }
+                    if (SilentAfterHello)
+                    {
+                        await Task.Delay(Timeout.Infinite, _stop.Token);
                         break;
                     }
                 }

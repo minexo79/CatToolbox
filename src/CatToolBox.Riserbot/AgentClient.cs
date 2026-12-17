@@ -221,6 +221,12 @@ public sealed class AgentClient : IDisposable
         {
             return ("timeout", false, online);
         }
+        // The socket was aborted without a close: no pong within PongTimeout (the peer lost power or Wi-Fi), or the
+        // send pump failed. Without this the exception reached RunAsync, which stopped retrying while State stayed Online.
+        catch (OperationCanceledException) when (!cts.IsCancellationRequested)
+        {
+            return (online ? "closed" : "unreachable", false, online);
+        }
         catch (Exception ex) when (ex is WebSocketException or IOException or JsonException or HttpRequestException)
         {
             return (online ? "closed" : "unreachable", false, online);
