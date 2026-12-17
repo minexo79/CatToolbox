@@ -4,6 +4,7 @@
     <Project Path="src/CatToolBox.Core/CatToolBox.Core.csproj" />
     <Project Path="src/CatToolBox.Infrastructure/CatToolBox.Infrastructure.csproj" />
     <Project Path="src/CatToolBox.Riserbot/CatToolBox.Riserbot.csproj" />
+    <Project Path="src/CatToolBox.Riserbot.Windows/CatToolBox.Riserbot.Windows.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CatToolBox.App.Tests/CatToolBox.App.Tests.csproj" />

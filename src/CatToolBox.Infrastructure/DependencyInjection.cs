@@ -6,6 +6,7 @@ using CatToolBox.Core.Apify;
 using CatToolBox.Infrastructure.Apify;
 using CatToolBox.Core.Services;
 using CatToolBox.Infrastructure.Persistence;
+using CatToolBox.Infrastructure.Secrets;
 using CatToolBox.Infrastructure.Settings;
 
 namespace CatToolBox.Infrastructure;
@@ -39,7 +40,8 @@ public static class DependencyInjection
         services.AddSingleton<CatToolBox.Core.Riserbot.ILauncherStore, Riserbot.LauncherStore>();
         services.AddSingleton<ApifyCheckService>();
 
-        services.AddSingleton<ISecretStore, Calendar.DpapiSecretStore>();
+        services.AddSingleton(_ => SecretProtectors.ForCurrentPlatform(paths));
+        services.AddSingleton<ISecretStore, Calendar.FileSecretStore>();
         services.AddSingleton<CatToolBox.Core.Calendar.ICalendarCache, Calendar.CalendarCache>();
         services.AddSingleton<CatToolBox.Core.Calendar.ICalendarSource, Calendar.GoogleCalendarSource>();
         services.AddSingleton<CatToolBox.Core.Calendar.ICalendarSource, Calendar.OutlookCalendarSource>();

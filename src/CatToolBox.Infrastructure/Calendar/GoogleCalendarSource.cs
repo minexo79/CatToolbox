@@ -29,7 +29,7 @@ public sealed class GoogleCalendarSource(ISettingsService settings, ISecretStore
         "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
     ];
 
-    private readonly DpapiDataStore _tokens = new(secrets);
+    private readonly GoogleTokenStore _tokens = new(secrets);
     private volatile bool _needsLogin;
 
     public string Id => CalendarSourceIds.Google;
@@ -41,7 +41,7 @@ public sealed class GoogleCalendarSource(ISettingsService settings, ISecretStore
         var client = ClientSecrets() ?? throw new InvalidOperationException("Calendar.Error.MissingClient");
         // Authorised into memory first: a cancelled or failed sign-in leaves the existing link as it was.
         var memory = new MemorySecrets();
-        var credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(client, Scopes, User, ct, new DpapiDataStore(memory));
+        var credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(client, Scopes, User, ct, new GoogleTokenStore(memory));
         using var service = Service(credential);
         List<CalendarListEntry> list;
         try

@@ -124,7 +124,7 @@ public static class Choices
         new(NewLineMode.CrLf, "Terminal.NewLine.CrLf"),
     ];
 
-    public static IReadOnlyList<Option<SerialParity>> Parities { get; } =
+    private static readonly Option<SerialParity>[] AllParities =
     [
         new(SerialParity.None, "Terminal.Parity.None"),
         new(SerialParity.Odd, "Terminal.Parity.Odd"),
@@ -133,12 +133,18 @@ public static class Choices
         new(SerialParity.Space, "Terminal.Parity.Space"),
     ];
 
-    public static IReadOnlyList<Option<SerialStopBits>> StopBitChoices { get; } =
+    private static readonly Option<SerialStopBits>[] AllStopBits =
     [
         new(SerialStopBits.One, "Terminal.StopBits.One"),
         new(SerialStopBits.OnePointFive, "Terminal.StopBits.OnePointFive"),
         new(SerialStopBits.Two, "Terminal.StopBits.Two"),
     ];
+
+    /// <summary>The parities this OS's serial driver really applies (<see cref="SerialFraming"/>).</summary>
+    public static IReadOnlyList<Option<SerialParity>> Parities { get; } = [.. AllParities.Where(o => SerialFraming.IsSupported(o.Value))];
+
+    /// <summary>The stop bits this OS's serial driver really applies (<see cref="SerialFraming"/>).</summary>
+    public static IReadOnlyList<Option<SerialStopBits>> StopBitChoices { get; } = [.. AllStopBits.Where(o => SerialFraming.IsSupported(o.Value))];
 
     public static IReadOnlyList<Option<SerialFlow>> FlowControls { get; } =
     [
@@ -165,8 +171,8 @@ public static class Choices
         .Concat(CatBreeds.Select(o => o.NameKey))
         .Concat(ConsoleKinds.Select(o => o.NameKey))
         .Concat(NewLines.Select(o => o.NameKey))
-        .Concat(Parities.Select(o => o.NameKey))
-        .Concat(StopBitChoices.Select(o => o.NameKey))
+        .Concat(AllParities.Select(o => o.NameKey))
+        .Concat(AllStopBits.Select(o => o.NameKey))
         .Concat(FlowControls.Select(o => o.NameKey))
         .Concat(SshAuths.Select(o => o.NameKey))
         .Distinct();

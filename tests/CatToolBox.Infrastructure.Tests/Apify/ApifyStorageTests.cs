@@ -17,7 +17,7 @@ public sealed class ApifyStorageTests : IDisposable
     private string TokenFile => Path.Combine(_root.Paths.SecretsDirectory, "apify-token");
 
     private JsonSettingsService AppSettingsService() => new(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance);
-    private ApifySettingsStore Settings() => new(AppSettingsService(), _root.Paths, NullLogger<ApifySettingsStore>.Instance);
+    private ApifySettingsStore Settings() => new(AppSettingsService(), _root.Paths, TestSecrets.Protector, NullLogger<ApifySettingsStore>.Instance);
     private PostStore Posts() => new(_root.Paths, TimeProvider.System, NullLogger<PostStore>.Instance);
 
     private void Put(string path, string content)

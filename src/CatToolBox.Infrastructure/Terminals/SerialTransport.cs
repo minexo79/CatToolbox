@@ -4,7 +4,8 @@ using CatToolBox.Core.Terminals;
 namespace CatToolBox.Infrastructure.Terminals;
 
 /// <summary>
-/// A COM port. Opening problems become <c>PortUnavailable</c>; a port that vanishes while open becomes <c>DeviceLost</c>.
+/// A COM port (macOS: /dev/cu.*). Opening problems become <c>PortUnavailable</c>; a port that vanishes while open becomes <c>DeviceLost</c>.
+/// Line settings the driver cannot apply on this OS (<see cref="SerialFraming"/>) fail with <c>FramingUnsupported</c> before the port is touched.
 /// Parity or framing errors on the line are not a lost device and are ignored.
 /// </summary>
 public sealed class SerialTransport : TransportBase
@@ -22,6 +23,11 @@ public sealed class SerialTransport : TransportBase
         if (string.IsNullOrWhiteSpace(_options.PortName))
         {
             SetState(TransportState.Failed, "Terminal.Error.PortUnavailable");
+            return;
+        }
+        if (!SerialFraming.IsSupported(_options.Parity) || !SerialFraming.IsSupported(_options.StopBits))
+        {
+            SetState(TransportState.Failed, "Terminal.Error.FramingUnsupported");
             return;
         }
 

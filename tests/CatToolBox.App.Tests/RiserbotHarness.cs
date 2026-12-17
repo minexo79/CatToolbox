@@ -43,7 +43,7 @@ internal sealed class RiserbotHarness
         _paths = paths;
         Settings = new RiserbotSettingsStore(
             new JsonSettingsService(paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance),
-            paths, NullLogger<RiserbotSettingsStore>.Instance);
+            paths, CatToolBox.TestSupport.TestSecrets.Protector, NullLogger<RiserbotSettingsStore>.Instance);
         Launcher = new LauncherStore(paths, TimeProvider.System, NullLogger<LauncherStore>.Instance);
         Client = new AgentClient();
         Traffic = new TrafficFeed();
@@ -62,7 +62,7 @@ internal sealed class RiserbotHarness
     public RiserbotViewModel CreateStatus(CommunityToolkit.Mvvm.Messaging.IMessenger messenger) => new(Service, new ImmediateDispatcher(), messenger);
     public RiserbotPageViewModel CreatePage(CommunityToolkit.Mvvm.Messaging.IMessenger messenger)
     {
-        var secrets = new CatToolBox.Infrastructure.Calendar.DpapiSecretStore(_paths, NullLogger<CatToolBox.Infrastructure.Calendar.DpapiSecretStore>.Instance);
+        var secrets = new CatToolBox.Infrastructure.Calendar.FileSecretStore(_paths, CatToolBox.TestSupport.TestSecrets.Protector, NullLogger<CatToolBox.Infrastructure.Calendar.FileSecretStore>.Instance);
         var settings = new JsonSettingsService(_paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance);
         var sync = new CatToolBox.Core.Calendar.CalendarSyncService(
             [new CatToolBox.Infrastructure.Calendar.GoogleCalendarSource(settings, secrets), new CatToolBox.Infrastructure.Calendar.OutlookCalendarSource(settings, secrets, _paths)],

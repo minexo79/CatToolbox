@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using CatToolBox.Core.Calendar;
 using CatToolBox.Infrastructure.Calendar;
 using CatToolBox.Infrastructure.Settings;
+using CatToolBox.TestSupport;
 using Graph = Microsoft.Graph.Models;
 
 namespace CatToolBox.Infrastructure.Tests.Calendar;
@@ -14,7 +15,7 @@ public sealed class CalendarStorageTests : IDisposable
     public CalendarStorageTests() => _paths.EnsureCreated();
     public void Dispose() => Directory.Delete(_paths.Root, recursive: true);
 
-    private DpapiSecretStore Secrets() => new(_paths, NullLogger<DpapiSecretStore>.Instance);
+    private FileSecretStore Secrets() => new(_paths, TestSecrets.Protector, NullLogger<FileSecretStore>.Instance);
     private JsonSettingsService Settings() => new(_paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance);
 
     [Fact]
@@ -60,7 +61,7 @@ public sealed class CalendarStorageTests : IDisposable
     [Fact]
     public async Task The_google_token_store_is_encrypted()
     {
-        var store = new DpapiDataStore(Secrets());
+        var store = new GoogleTokenStore(Secrets());
         await store.StoreAsync("user", new Google.Apis.Auth.OAuth2.Responses.TokenResponse { RefreshToken = "1//refresh" });
         Assert.DoesNotContain(Directory.GetFiles(_paths.SecretsDirectory), f => File.ReadAllText(f).Contains("refresh"));
         Assert.Equal("1//refresh", (await store.GetAsync<Google.Apis.Auth.OAuth2.Responses.TokenResponse>("user")).RefreshToken);
@@ -108,7 +109,7 @@ public sealed class CalendarStorageTests : IDisposable
         secrets.Set("outlook-account", "me@example.com");
         var settings = Settings();
         settings.Update(settings.Current with { Calendar = settings.Current.Calendar with { OutlookClientId = Guid.NewGuid().ToString() } });
-        var source = new OutlookCalendarSource(settings, secrets, _paths);
+        var source = new OutlookCalendarSource(settings, secrets, _paths) { UnprotectedTokenCache = true };
         Assert.Equal(CalendarLink.Linked, source.Link);
         await Assert.ThrowsAsync<CalendarLoginRequiredException>(() => source.FetchAsync(DateTimeOffset.Now, DateTimeOffset.Now.AddDays(7), default));
         Assert.Equal(CalendarLink.NeedsLogin, source.Link);

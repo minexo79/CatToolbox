@@ -4,14 +4,20 @@ using CatToolBox.Core.Terminals;
 
 namespace CatToolBox.Infrastructure.Terminals;
 
-/// <summary>Lists the COM ports of this machine, COM2 before COM10.</summary>
+/// <summary>
+/// Lists the serial ports of this machine, COM2 before COM10. macOS lists every device twice (/dev/tty.* and /dev/cu.*);
+/// only the cu ("call-up") side is offered: opening tty.* waits for a carrier signal that USB adapters never raise.
+/// </summary>
 public sealed partial class SerialPortCatalog : ISerialPortCatalog
 {
     public IReadOnlyList<string> ListPorts()
     {
-        try { return NaturalSort(SerialPort.GetPortNames()).ToList(); }
+        try { return NaturalSort(ForThisPlatform(SerialPort.GetPortNames(), OperatingSystem.IsMacOS())).ToList(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { return []; }
     }
+
+    internal static IEnumerable<string> ForThisPlatform(IEnumerable<string> names, bool macOS) =>
+        macOS ? names.Where(n => n.StartsWith("/dev/cu.", StringComparison.Ordinal)) : names;
 
     internal static IEnumerable<string> NaturalSort(IEnumerable<string> names) =>
         names.OrderBy(n => TextPart(n), StringComparer.OrdinalIgnoreCase).ThenBy(NumberPart).ThenBy(n => n, StringComparer.OrdinalIgnoreCase);

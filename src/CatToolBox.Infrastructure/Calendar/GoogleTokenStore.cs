@@ -5,7 +5,7 @@ using CatToolBox.Core.Abstractions;
 namespace CatToolBox.Infrastructure.Calendar;
 
 /// <summary>Google's token store on top of <see cref="ISecretStore"/>, instead of the plain-text FileDataStore.</summary>
-internal sealed class DpapiDataStore(ISecretStore secrets) : IDataStore
+internal sealed class GoogleTokenStore(ISecretStore secrets) : IDataStore
 {
     private const string Name = "google-token";
 

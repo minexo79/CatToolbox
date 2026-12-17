@@ -360,6 +360,7 @@
     <sys:String x:Key="Terminal.Status.Bytes">RX {0:N0} B　TX {1:N0} B</sys:String>
     <sys:String x:Key="Terminal.Error.HexInvalid">不是有效的 HEX：請用成對的 0-9、A-F，例如 41 42 0D。</sys:String>
     <sys:String x:Key="Terminal.Error.PortUnavailable">無法開啟這個埠（不存在、被占用或沒有權限）。</sys:String>
+    <sys:String x:Key="Terminal.Error.FramingUnsupported">這個作業系統無法套用 Mark/Space 同位檢查或 1.5 停止位元，請改用其他設定。</sys:String>
     <sys:String x:Key="Terminal.Error.DeviceLost">裝置已被拔除或中斷。</sys:String>
     <sys:String x:Key="Terminal.Error.ConnectFailed">無法連線。</sys:String>
     <sys:String x:Key="Terminal.Error.Timeout">連線逾時。</sys:String>

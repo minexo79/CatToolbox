@@ -49,14 +49,14 @@ public sealed class CalendarViewModelTests : IDisposable
     private readonly FakeSource _outlook = new("outlook");
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 16, 2, 0, 0, TimeSpan.Zero));
     private readonly JsonSettingsService _settings;
-    private readonly DpapiSecretStore _secrets;
+    private readonly FileSecretStore _secrets;
     private readonly CalendarSyncService _sync;
 
     public CalendarViewModelTests()
     {
         _paths.EnsureCreated();
         _settings = new JsonSettingsService(_paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance);
-        _secrets = new DpapiSecretStore(_paths, NullLogger<DpapiSecretStore>.Instance);
+        _secrets = new FileSecretStore(_paths, CatToolBox.TestSupport.TestSecrets.Protector, NullLogger<FileSecretStore>.Instance);
         _sync = new CalendarSyncService([_google, _outlook], new CalendarCache(_paths, _clock, NullLogger<CalendarCache>.Instance),
             () => "-", _clock, NullLogger<CalendarSyncService>.Instance);
     }

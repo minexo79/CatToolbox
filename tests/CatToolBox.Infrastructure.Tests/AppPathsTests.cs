@@ -1,4 +1,6 @@
+using System.Runtime.Versioning;
 using CatToolBox.Infrastructure;
+using CatToolBox.TestSupport;
 
 namespace CatToolBox.Infrastructure.Tests;
 
@@ -57,13 +59,35 @@ public sealed class AppPathsTests : IDisposable
         Assert.Null(ex);
     }
 
-    [Fact]
+    [WindowsFact]
     public void CreateDefault_points_to_Documents_CatToolBox()
     {
         var paths = AppPaths.CreateDefault();
 
         var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         Assert.Equal(Path.Combine(documents, "CatToolBox"), paths.Root);
+    }
+
+    [MacFact]
+    public void CreateDefault_points_to_Application_Support_on_macOS()
+    {
+        var paths = AppPaths.CreateDefault();
+
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        Assert.Equal(Path.Combine(home, "Library", "Application Support", "CatToolBox"), paths.Root);
+    }
+
+    [UnixFact]
+    [UnsupportedOSPlatform("windows")]
+    public void EnsureCreated_makes_the_root_and_secrets_owner_only()
+    {
+        var paths = new AppPaths(_root);
+
+        paths.EnsureCreated();
+
+        const UnixFileMode ownerOnly = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+        Assert.Equal(ownerOnly, File.GetUnixFileMode(paths.Root));
+        Assert.Equal(ownerOnly, File.GetUnixFileMode(paths.SecretsDirectory));
     }
 
     [Fact]

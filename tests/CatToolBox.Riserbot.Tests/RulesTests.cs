@@ -66,7 +66,7 @@ public sealed class RulesTests : IDisposable
     private sealed class SettingsStoreBundle(IAppPaths paths)
     {
         public RiserbotSettingsStore Store { get; } = new(
-            new JsonSettingsService(paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance), paths, NullLogger<RiserbotSettingsStore>.Instance);
+            new JsonSettingsService(paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance), paths, TestSecrets.Protector, NullLogger<RiserbotSettingsStore>.Instance);
     }
 
     [Fact]

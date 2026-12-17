@@ -24,8 +24,9 @@
     <InternalsVisibleTo Include="CatToolBox.Infrastructure.Tests" />
   </ItemGroup>
 
+  <!-- Platform-neutral: secrets use DPAPI on Windows and the Keychain on macOS (Secrets/). -->
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

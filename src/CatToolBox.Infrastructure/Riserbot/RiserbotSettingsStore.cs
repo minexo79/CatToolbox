@@ -1,25 +1,26 @@
 using System.Security.Cryptography;
-using System.Text;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Riserbot;
-using CatToolBox.Infrastructure.Apify;
+using CatToolBox.Infrastructure.Secrets;
 using Microsoft.Extensions.Logging;
 
 namespace CatToolBox.Infrastructure.Riserbot;
 
 /// <summary>
 /// The settings are the <c>Riserbot</c> section of settings.json; only the token is kept apart, in
-/// secrets\riserbot-token (DPAPI, current user, Base64). A token that cannot be decrypted reads as empty.
+/// secrets\riserbot-token (encrypted by the platform's <see cref="ISecretProtector"/>, Base64). A token that cannot be decrypted reads as empty.
 /// </summary>
 public sealed class RiserbotSettingsStore : IRiserbotSettingsStore
 {
     private readonly ISettingsService _app;
+    private readonly ISecretProtector _protector;
     private readonly ILogger<RiserbotSettingsStore> _logger;
     private readonly string _tokenPath;
 
-    public RiserbotSettingsStore(ISettingsService app, IAppPaths paths, ILogger<RiserbotSettingsStore> logger)
+    public RiserbotSettingsStore(ISettingsService app, IAppPaths paths, ISecretProtector protector, ILogger<RiserbotSettingsStore> logger)
     {
         _app = app;
+        _protector = protector;
         _logger = logger;
         _tokenPath = Path.Combine(paths.SecretsDirectory, "riserbot-token");
         Token = ReadToken();
@@ -44,8 +45,7 @@ public sealed class RiserbotSettingsStore : IRiserbotSettingsStore
         if (token.Length == 0)
             File.Delete(_tokenPath);
         else
-            JsonFile.WriteText(_tokenPath,
-                Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(token), null, DataProtectionScope.CurrentUser)), _logger);
+            SecretFile.Write(_protector, _tokenPath, token, _logger);
         Changed?.Invoke(this, EventArgs.Empty);
         return true;
     }
@@ -54,10 +54,7 @@ public sealed class RiserbotSettingsStore : IRiserbotSettingsStore
     {
         try
         {
-            return File.Exists(_tokenPath)
-                ? Encoding.UTF8.GetString(ProtectedData.Unprotect(
-                    Convert.FromBase64String(File.ReadAllText(_tokenPath)), null, DataProtectionScope.CurrentUser))
-                : "";
+            return SecretFile.Read(_protector, _tokenPath) ?? "";
         }
         catch (Exception ex) when (ex is CryptographicException or FormatException or IOException or UnauthorizedAccessException)
         {

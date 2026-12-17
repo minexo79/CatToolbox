@@ -6,6 +6,7 @@ using Microsoft.Kiota.Abstractions;
 using Microsoft.Kiota.Abstractions.Authentication;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Calendar;
+using CatToolBox.Infrastructure.Secrets;
 using GraphEvent = Microsoft.Graph.Models.Event;
 using ResponseType = Microsoft.Graph.Models.ResponseType;
 
@@ -13,18 +14,22 @@ namespace CatToolBox.Infrastructure.Calendar;
 
 /// <summary>
 /// The default Outlook calendar (personal or work account), read only.
-///   ConnectAsync → system browser → MSAL cache in secrets\ (DPAPI) → remember the username as the account
+///   ConnectAsync → system browser → MSAL cache (Windows: DPAPI file in secrets\; macOS: login Keychain) → remember the username as the account
 ///   FetchAsync   → AcquireTokenSilent only; no cached account or MsalUiRequiredException → NeedsLogin, never a window
 ///                → calendarView (Graph expands recurring events), times requested in UTC
 /// </summary>
 public sealed class OutlookCalendarSource(ISettingsService settings, ISecretStore secrets, IAppPaths paths) : ICalendarSource
 {
     private const string AccountName = "outlook-account";
+    private const string CacheFile = "msal-cache.bin";
     private static readonly string[] Scopes = ["Calendars.Read"];
 
     private readonly SemaphoreSlim _appLock = new(1, 1);
     private IPublicClientApplication? _app;
     private volatile bool _needsLogin;
+
+    /// <summary>Keeps the MSAL cache as a plain file in secrets\ instead of DPAPI / the Keychain. Tests only: they must not touch the user's Keychain.</summary>
+    internal bool UnprotectedTokenCache { get; init; }
 
     public string Id => CalendarSourceIds.Outlook;
     public string Account => secrets.Get(AccountName);
@@ -49,7 +54,7 @@ public sealed class OutlookCalendarSource(ISettingsService settings, ISecretStor
         if (await AppAsync() is { } app)
             foreach (var account in await app.GetAccountsAsync())
                 await app.RemoveAsync(account);
-        File.Delete(Path.Combine(paths.SecretsDirectory, "msal-cache.bin"));
+        File.Delete(Path.Combine(paths.SecretsDirectory, CacheFile));
         secrets.Set(AccountName, "");
         _needsLogin = false;
     }
@@ -129,8 +134,11 @@ public sealed class OutlookCalendarSource(ISettingsService settings, ISecretStor
                 .WithAuthority(AadAuthorityAudience.AzureAdAndPersonalMicrosoftAccount)
                 .WithRedirectUri("http://localhost")
                 .Build();
-            var storage = new StorageCreationPropertiesBuilder("msal-cache.bin", paths.SecretsDirectory).Build();
-            (await MsalCacheHelper.CreateAsync(storage)).RegisterCache(app.UserTokenCache);
+            var builder = new StorageCreationPropertiesBuilder(CacheFile, paths.SecretsDirectory);
+            var storage = UnprotectedTokenCache
+                ? builder.WithUnprotectedFile()
+                : builder.WithMacKeyChain(SecretProtectors.KeychainService, "msal-cache");   // ignored on Windows (DPAPI file)
+            (await MsalCacheHelper.CreateAsync(storage.Build())).RegisterCache(app.UserTokenCache);
             return _app = app;
         }
         finally

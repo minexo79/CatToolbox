@@ -1,25 +1,27 @@
 using System.Security.Cryptography;
-using System.Text;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Apify;
+using CatToolBox.Infrastructure.Secrets;
 using Microsoft.Extensions.Logging;
 
 namespace CatToolBox.Infrastructure.Apify;
 
 /// <summary>
 /// The post-alert settings are the <c>Apify</c> section of settings.json (see <see cref="Settings.JsonSettingsService"/>);
-/// only the token is kept apart, in secrets\apify-token (DPAPI, current user, Base64).
+/// only the token is kept apart, in secrets\apify-token (encrypted by the platform's <see cref="ISecretProtector"/>, Base64).
 /// A token that cannot be decrypted reads as empty; the file is kept.
 /// </summary>
 public sealed class ApifySettingsStore : IApifySettingsStore
 {
     private readonly ISettingsService _app;
+    private readonly ISecretProtector _protector;
     private readonly ILogger<ApifySettingsStore> _logger;
     private readonly string _tokenPath;
 
-    public ApifySettingsStore(ISettingsService app, IAppPaths paths, ILogger<ApifySettingsStore> logger)
+    public ApifySettingsStore(ISettingsService app, IAppPaths paths, ISecretProtector protector, ILogger<ApifySettingsStore> logger)
     {
         _app = app;
+        _protector = protector;
         _logger = logger;
         _tokenPath = Path.Combine(paths.SecretsDirectory, "apify-token");
         Token = ReadToken();
@@ -41,8 +43,7 @@ public sealed class ApifySettingsStore : IApifySettingsStore
         if (Token.Length == 0)
             File.Delete(_tokenPath);
         else
-            JsonFile.WriteText(_tokenPath,
-                Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(Token), null, DataProtectionScope.CurrentUser)), _logger);
+            SecretFile.Write(_protector, _tokenPath, Token, _logger);
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -50,10 +51,7 @@ public sealed class ApifySettingsStore : IApifySettingsStore
     {
         try
         {
-            return File.Exists(_tokenPath)
-                ? Encoding.UTF8.GetString(ProtectedData.Unprotect(
-                    Convert.FromBase64String(File.ReadAllText(_tokenPath)), null, DataProtectionScope.CurrentUser))
-                : "";
+            return SecretFile.Read(_protector, _tokenPath) ?? "";
         }
         catch (Exception ex) when (ex is CryptographicException or FormatException or IOException or UnauthorizedAccessException)
         {

@@ -82,7 +82,7 @@ internal sealed class ApifyHarness : IDisposable
     {
         Settings = new ApifySettingsStore(
             new JsonSettingsService(_root.Paths, Clock, NullLogger<JsonSettingsService>.Instance),
-            _root.Paths, NullLogger<ApifySettingsStore>.Instance);
+            _root.Paths, TestSecrets.Protector, NullLogger<ApifySettingsStore>.Instance);
         Store = new PostStore(_root.Paths, Clock, NullLogger<PostStore>.Instance);
         if (complete)
         {

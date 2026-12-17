@@ -360,6 +360,7 @@ Details are in the log folder:
     <sys:String x:Key="Terminal.Status.Bytes">RX {0:N0} B   TX {1:N0} B</sys:String>
     <sys:String x:Key="Terminal.Error.HexInvalid">Not valid HEX: use pairs of 0-9 and A-F, e.g. 41 42 0D.</sys:String>
     <sys:String x:Key="Terminal.Error.PortUnavailable">The port cannot be opened (missing, busy or no permission).</sys:String>
+    <sys:String x:Key="Terminal.Error.FramingUnsupported">This system cannot apply Mark/Space parity or 1.5 stop bits; choose another setting.</sys:String>
     <sys:String x:Key="Terminal.Error.DeviceLost">The device was disconnected.</sys:String>
     <sys:String x:Key="Terminal.Error.ConnectFailed">Could not connect.</sys:String>
     <sys:String x:Key="Terminal.Error.Timeout">The connection timed out.</sys:String>

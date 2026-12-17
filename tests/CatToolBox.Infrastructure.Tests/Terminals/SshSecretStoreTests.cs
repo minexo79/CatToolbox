@@ -11,7 +11,7 @@ public sealed class SshSecretStoreTests : IDisposable
 
     public void Dispose() => _root.Dispose();
 
-    private SshSecretStore Create() => new(_root.Paths, NullLogger<SshSecretStore>.Instance);
+    private SshSecretStore Create() => new(_root.Paths, TestSecrets.Protector, NullLogger<SshSecretStore>.Instance);
 
     private IEnumerable<string> SecretFiles() =>
         Directory.Exists(_root.Paths.SecretsDirectory)
