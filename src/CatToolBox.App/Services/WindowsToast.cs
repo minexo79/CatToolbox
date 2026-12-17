@@ -1,7 +1,3 @@
-using System.IO;
-using System.Net.Http;
-using System.Security.Cryptography;
-using System.Text;
 using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
 using Windows.Data.Xml.Dom;
@@ -18,9 +14,6 @@ namespace CatToolBox.App.Services;
 /// </summary>
 public sealed class WindowsToast(ISettingsService settings, IUiDispatcher ui, ILogger<WindowsToast> logger) : IToastService
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
-    private static readonly string ImageFolder = Path.Combine(Path.GetTempPath(), "CatToolBox", "toast");
-
     // A shown toast must stay referenced until it is activated or dismissed, or its click would be lost.
     private readonly HashSet<ToastNotification> _alive = [];
 
@@ -29,7 +22,7 @@ public sealed class WindowsToast(ISettingsService settings, IUiDispatcher ui, IL
         {
             try
             {
-                var imagePath = await DownloadImageAsync(imageUrl).ConfigureAwait(false);
+                var imagePath = await NotificationImage.DownloadAsync(imageUrl, logger).ConfigureAwait(false);
                 var xml = new XmlDocument();
                 xml.LoadXml(BuildXml(title, message, imagePath));
 
@@ -65,37 +58,5 @@ public sealed class WindowsToast(ISettingsService settings, IUiDispatcher ui, IL
         if (imagePath is not null)
             binding.Add(new XElement("image", new XAttribute("placement", "hero"), new XAttribute("src", new Uri(imagePath).AbsoluteUri)));
         return new XElement("toast", new XElement("visual", binding)).ToString(SaveOptions.DisableFormatting);
-    }
-
-    // Null when there is no picture or it cannot be fetched: the notification is then shown without it.
-    private async Task<string?> DownloadImageAsync(string? url)
-    {
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
-            return null;
-        try
-        {
-            Directory.CreateDirectory(ImageFolder);
-            var path = Path.Combine(ImageFolder, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url!)))[..24] + ".jpg");
-            if (!File.Exists(path))
-                await File.WriteAllBytesAsync(path, await Http.GetByteArrayAsync(uri).ConfigureAwait(false)).ConfigureAwait(false);
-            DeleteOldImages();
-            return path;
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException)
-        {
-            logger.LogWarning("Notification picture could not be fetched: {Reason}", ex.Message);
-            return null;
-        }
-    }
-
-    private static void DeleteOldImages()
-    {
-        try
-        {
-            foreach (var file in new DirectoryInfo(ImageFolder).EnumerateFiles().Where(f => f.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-2)))
-                file.Delete();
-        }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
     }
 }

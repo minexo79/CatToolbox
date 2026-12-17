@@ -1,0 +1,89 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:CatToolBox.Mac.Controls">
+    <!-- Shared look of the macOS shell. Colours come from the theme dictionaries in App.axaml (light / dark). -->
+
+    <!-- Page title, section heading, small note -->
+    <Style Selector="TextBlock.h1">
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+    <Style Selector="TextBlock.section">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="0,24,0,8"/>
+    </Style>
+    <Style Selector="TextBlock.note">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Opacity" Value="0.65"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Margin" Value="0,4,0,0"/>
+    </Style>
+    <Style Selector="TextBlock.error">
+        <Setter Property="Foreground" Value="IndianRed"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <!-- A rounded panel (stat cards, setting rows) -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="16,12"/>
+    </Style>
+
+    <!-- One setting: title and description on the left, its control on the right (like the Windows Settings cards). -->
+    <Style Selector="c|SettingCard">
+        <Setter Property="Margin" Value="0,0,0,4"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{DynamicResource CardBrush}" CornerRadius="6" Padding="16,10" MinHeight="56">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="{TemplateBinding Title}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{TemplateBinding Description}" Classes="note" Margin="0,2,0,0"
+                                       IsVisible="{Binding $parent[c:SettingCard].Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        </StackPanel>
+                        <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}" VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- Sidebar -->
+    <Style Selector="Border.sidebar">
+        <Setter Property="Background" Value="{DynamicResource SidebarBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}"/>
+        <Setter Property="BorderThickness" Value="0,0,1,0"/>
+    </Style>
+    <Style Selector="ListBox.nav">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Padding" Value="6"/>
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Margin" Value="0,1"/>
+    </Style>
+
+    <!-- Status bar: red with white text while there is an error -->
+    <Style Selector="Border.statusBar">
+        <Setter Property="Background" Value="{DynamicResource StatusBarBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}"/>
+        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        <Setter Property="Padding" Value="12,4"/>
+    </Style>
+    <Style Selector="Border.statusBar.error">
+        <Setter Property="Background" Value="#C62828"/>
+    </Style>
+    <Style Selector="Border.statusBar.error TextBlock">
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Border.statusBar TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="TextBlock.dim">
+        <Setter Property="Opacity" Value="0.7"/>
+    </Style>
+</Styles>

@@ -23,6 +23,8 @@ Details are in the log folder:
     <sys:String x:Key="Common.Add">Add</sys:String>
     <sys:String x:Key="Common.Save">Save</sys:String>
     <sys:String x:Key="Common.Cancel">Cancel</sys:String>
+    <sys:String x:Key="Common.Yes">Yes</sys:String>
+    <sys:String x:Key="Common.No">No</sys:String>
     <sys:String x:Key="Common.Delete">Delete</sys:String>
     <sys:String x:Key="Common.Edit">Edit</sys:String>
     <sys:String x:Key="Common.Restore">Restore</sys:String>
@@ -79,6 +81,9 @@ Details are in the log folder:
     <sys:String x:Key="Settings.ToastSecondsDesc">Seconds the notification stays before it closes by itself (2–60)</sys:String>
     <sys:String x:Key="Settings.TrayTitle">Minimise to the tray on close</sys:String>
     <sys:String x:Key="Settings.TrayDesc">Keep running in the background after the window is closed; exit from the tray menu</sys:String>
+    <sys:String x:Key="Mac.TrayTitle">Keep running in the menu bar when the window closes</sys:String>
+    <sys:String x:Key="Mac.TrayDesc">The checks keep running; quit from the menu bar item or with ⌘Q</sys:String>
+    <sys:String x:Key="Mac.Quit">Quit CatToolBox</sys:String>
     <sys:String x:Key="Common.On">On</sys:String>
     <sys:String x:Key="Common.Off">Off</sys:String>
     <sys:String x:Key="Settings.NotifyTitle">Notifications</sys:String>

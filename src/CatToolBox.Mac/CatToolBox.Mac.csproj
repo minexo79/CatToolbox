@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The macOS shell (Avalonia): main window, menu bar item, Dock menu, notifications (UserNotifications through the
+    Swift helper in Native/), Keychain-backed secrets. View models and services come from CatToolBox.App.Shared.
+    Package it into CatToolBox.app with installer/macos/build-app.sh.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\CatToolBox.App.Shared\CatToolBox.App.Shared.csproj" />
+    <ProjectReference Include="..\CatToolBox.Riserbot.Mac\CatToolBox.Riserbot.Mac.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- One set of pictures for both shells: the cats live in the WPF project. -->
+    <AvaloniaResource Include="..\CatToolBox.App\Assets\Cat\*.png" Link="Assets\Cat\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>CatToolBox</AssemblyName>
+    <RootNamespace>CatToolBox.Mac</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Platform/MacNotificationCenter.cs passes function pointers to the Swift helper. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!--
+    libCatNotify.dylib (Native/CatNotify.swift) is built with swiftc on macOS only and copied next to the executable.
+    Elsewhere the project still builds; MacNotificationCenter.Start() then reports that notifications are unavailable.
+  -->
+  <PropertyGroup>
+    <CatNotifyDir>$(BaseIntermediateOutputPath)native/</CatNotifyDir>
+  </PropertyGroup>
+
+  <Target Name="BuildCatNotify" BeforeTargets="AssignTargetPaths" Condition="$([MSBuild]::IsOSPlatform('OSX'))"
+          Inputs="Native/CatNotify.swift;Native/build-native.sh" Outputs="$(CatNotifyDir)libCatNotify.dylib">
+    <Exec Command="bash &quot;$(MSBuildProjectDirectory)/Native/build-native.sh&quot; &quot;$(CatNotifyDir)&quot;" />
+  </Target>
+
+  <Target Name="CopyCatNotify" BeforeTargets="AssignTargetPaths" AfterTargets="BuildCatNotify" Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <ItemGroup>
+      <None Include="$(CatNotifyDir)libCatNotify.dylib" Link="libCatNotify.dylib" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+</Project>

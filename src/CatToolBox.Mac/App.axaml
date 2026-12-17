@@ -1,0 +1,42 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:CatToolBox.Mac"
+             x:Class="CatToolBox.Mac.App"
+             Name="CatToolBox"
+             RequestedThemeVariant="Default">
+    <!-- RequestedThemeVariant="Default" follows the system's light / dark appearance, live. -->
+    <Application.DataTemplates>
+        <!-- A page view model shows its view: HomeViewModel → Views/HomeView (see ViewLocator). -->
+        <local:ViewLocator/>
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="SidebarBrush" Color="#F1F1F3"/>
+                    <SolidColorBrush x:Key="CardBrush" Color="#F7F7F9"/>
+                    <SolidColorBrush x:Key="CardHoverBrush" Color="#ECECF0"/>
+                    <SolidColorBrush x:Key="StatusBarBrush" Color="#EAEAEE"/>
+                    <SolidColorBrush x:Key="DividerBrush" Color="#DADADF"/>
+                    <SolidColorBrush x:Key="DataSurfaceBrush" Color="#FFFFFF"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="SidebarBrush" Color="#25252A"/>
+                    <SolidColorBrush x:Key="CardBrush" Color="#2C2C31"/>
+                    <SolidColorBrush x:Key="CardHoverBrush" Color="#36363C"/>
+                    <SolidColorBrush x:Key="StatusBarBrush" Color="#202024"/>
+                    <SolidColorBrush x:Key="DividerBrush" Color="#3A3A40"/>
+                    <SolidColorBrush x:Key="DataSurfaceBrush" Color="#1B1B1E"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <!-- Terminal and log text: a monospaced face; CJK falls back to the system font. -->
+            <FontFamily x:Key="MonoFont">Menlo, SF Mono, PingFang TC</FontFamily>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme/>
+        <StyleInclude Source="avares://CatToolBox/Styles/AppStyles.axaml"/>
+    </Application.Styles>
+</Application>

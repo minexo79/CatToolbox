@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template for CatToolBox.app; build-app.sh replaces @VERSION@. The bundle id is what macOS keys the notification
+     permission, the Keychain items' access and the local-network permission to: keep it stable. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>io.github.minexo79.cattoolbox</string>
+    <key>CFBundleName</key>
+    <string>CatToolBox</string>
+    <key>CFBundleDisplayName</key>
+    <string>CatToolBox</string>
+    <key>CFBundleExecutable</key>
+    <string>CatToolBox</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>@VERSION@</string>
+    <key>CFBundleVersion</key>
+    <string>@VERSION@</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.productivity</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <!-- macOS 15+ asks before an app talks to devices on the local network (RiserBot, SSH / TCP / UDP terminals). -->
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>CatToolBox connects to your RiserBot (riserbot.local) and to the devices you open in the serial monitor and text console. 貓貓工具箱會連線到你的 RiserBot 以及你在終端機頁開啟的區域網路裝置。</string>
+</dict>
+</plist>

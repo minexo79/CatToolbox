@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:CatToolBox.Mac.Localization"
+        xmlns:vm="using:CatToolBox.App.ViewModels"
+        x:Class="CatToolBox.Mac.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{l:Tr App.Title}" Width="1120" Height="720" MinWidth="820" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <!-- Status bar: message (errors turn it red), post-alert checks and count, app version. -->
+        <Border DockPanel.Dock="Bottom" Classes="statusBar" Classes.error="{Binding StatusBar.IsError}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding StatusBar.VersionText}" ToolTip.Tip="{Binding StatusBar.VersionTip}" Classes="dim" Margin="16,0,0,0"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="16">
+                    <TextBlock Text="{Binding StatusBar.LastCheckText}" Classes="dim"/>
+                    <TextBlock Text="{Binding StatusBar.NextCheckText}" Classes="dim"/>
+                    <TextBlock Text="{Binding StatusBar.CountText}" Classes="dim"/>
+                </StackPanel>
+                <TextBlock Text="{Binding StatusBar.Message}" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Sidebar: one entry per page; the Tag is the AppPage. MainViewModel.CurrentPage stays the single source of truth. -->
+        <Border DockPanel.Dock="Left" Width="200" Classes="sidebar">
+            <ListBox x:Name="Nav" Classes="nav" SelectionMode="Single,AlwaysSelected">
+                <ListBoxItem Tag="Home" Content="{l:Tr Nav.Home}"/>
+                <ListBoxItem Tag="Todos" Content="{l:Tr Nav.Todos}"/>
+                <ListBoxItem Tag="Apify" Content="{l:Tr Nav.Apify}"/>
+                <ListBoxItem Tag="Riserbot" Content="{l:Tr Nav.Riserbot}"/>
+                <ListBoxItem Tag="SerialMonitor" Content="{l:Tr Nav.SerialMonitor}"/>
+                <ListBoxItem Tag="TextConsole" Content="{l:Tr Nav.TextConsole}"/>
+                <ListBoxItem Tag="Log" Content="{l:Tr Nav.Log}"/>
+                <ListBoxItem Tag="Settings" Content="{l:Tr Nav.Settings}"/>
+                <ListBoxItem Tag="About" Content="{l:Tr Nav.About}"/>
+            </ListBox>
+        </Border>
+
+        <ContentControl Content="{Binding CurrentViewModel}"/>
+    </DockPanel>
+</Window>

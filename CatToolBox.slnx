@@ -4,6 +4,7 @@
     <Project Path="src/CatToolBox.App.Shared/CatToolBox.App.Shared.csproj" />
     <Project Path="src/CatToolBox.Core/CatToolBox.Core.csproj" />
     <Project Path="src/CatToolBox.Infrastructure/CatToolBox.Infrastructure.csproj" />
+    <Project Path="src/CatToolBox.Mac/CatToolBox.Mac.csproj" />
     <Project Path="src/CatToolBox.Riserbot/CatToolBox.Riserbot.csproj" />
     <Project Path="src/CatToolBox.Riserbot.Mac/CatToolBox.Riserbot.Mac.csproj" />
     <Project Path="src/CatToolBox.Riserbot.Windows/CatToolBox.Riserbot.Windows.csproj" />
@@ -13,6 +14,7 @@
     <Project Path="tests/CatToolBox.App.Shared.Tests/CatToolBox.App.Shared.Tests.csproj" />
     <Project Path="tests/CatToolBox.Core.Tests/CatToolBox.Core.Tests.csproj" />
     <Project Path="tests/CatToolBox.Infrastructure.Tests/CatToolBox.Infrastructure.Tests.csproj" />
+    <Project Path="tests/CatToolBox.Mac.Tests/CatToolBox.Mac.Tests.csproj" />
     <Project Path="tests/CatToolBox.Riserbot.Mac.Tests/CatToolBox.Riserbot.Mac.Tests.csproj" />
     <Project Path="tests/CatToolBox.Riserbot.Tests/CatToolBox.Riserbot.Tests.csproj" />
     <Project Path="tests/CatToolBox.TestSupport/CatToolBox.TestSupport.csproj" />
