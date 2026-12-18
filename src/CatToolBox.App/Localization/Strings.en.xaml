@@ -433,6 +433,17 @@ Details are in the log folder:
     <sys:String x:Key="Weather.State.Searching">Searching…</sys:String>
     <sys:String x:Key="Weather.State.NoResults">No matching city.</sys:String>
     <sys:String x:Key="Weather.State.SearchFailed">Open-Meteo cannot be reached. Try again later.</sys:String>
+    <sys:String x:Key="SwUpdate.State.NoFile">Choose a .swu file first.</sys:String>
+    <sys:String x:Key="SwUpdate.State.NotSwu">That is not a .swu file.</sys:String>
+    <sys:String x:Key="SwUpdate.State.Empty">The file is empty.</sys:String>
+    <sys:String x:Key="SwUpdate.State.Uploading">Uploading…</sys:String>
+    <sys:String x:Key="SwUpdate.State.Installing">The device is installing. Do not turn it off…</sys:String>
+    <sys:String x:Key="SwUpdate.State.Success">Update complete. The device is restarting.</sys:String>
+    <sys:String x:Key="SwUpdate.State.Failed">Installation failed: {0}</sys:String>
+    <sys:String x:Key="SwUpdate.State.Rejected">The device refused the upload ({0}).</sys:String>
+    <sys:String x:Key="SwUpdate.State.Unreachable">The device cannot be reached. Check that it is on, on the same network as this PC, and that the update port is right.</sys:String>
+    <sys:String x:Key="SwUpdate.State.ConnectionLost">The connection to the device was lost; the result is unknown. Check the version after the device has restarted.</sys:String>
+    <sys:String x:Key="SwUpdate.State.Cancelled">Upload cancelled.</sys:String>
     <sys:String x:Key="Calendar.Error.ApiDisabled">The Google Calendar API is not enabled in your Google project. Enable it in Google Cloud Console, wait a minute or two, then connect again.</sys:String>
     <sys:String x:Key="Calendar.Error.Scopes">Permission to read the calendar was not granted. Connect again and tick both calendar items on Google's consent screen.</sys:String>
     <sys:String x:Key="Riserbot.Version.Title">Versions</sys:String>

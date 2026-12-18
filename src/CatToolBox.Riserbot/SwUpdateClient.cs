@@ -10,6 +10,12 @@ public enum SwUpdateOutcome { Success, Failed, Rejected, Unreachable, Connection
 /// <summary>How an update ended. <see cref="Detail"/> is a technical text for the log (swupdate's last message, an HTTP status), not for translation.</summary>
 public sealed record SwUpdateResult(SwUpdateOutcome Outcome, string Detail = "");
 
+/// <summary>What the update tab needs from the client; the view model is tested against a fake of it.</summary>
+public interface ISwUpdateClient
+{
+    Task<SwUpdateResult> UploadAsync(string path, IProgress<double> uploadFraction, IProgress<SwUpdateEvent> events, CancellationToken ct);
+}
+
 /// <summary>
 /// Installs a .swu through swupdate's web server on the Pi (no authentication, no token):
 ///   1. open the websocket /ws (progress comes from there)
@@ -18,7 +24,7 @@ public sealed record SwUpdateResult(SwUpdateOutcome Outcome, string Detail = "")
 /// After SUCCESS the device runs its post-update command and reboots, so the socket closing then is still a success.
 /// Never throws: every way it can end is an <see cref="SwUpdateOutcome"/>. The <see cref="HttpClient"/> must have no timeout.
 /// </summary>
-public sealed class SwUpdateClient(IRiserbotSettingsStore settings, HttpClient http, TimeSpan? finishTimeout = null)
+public sealed class SwUpdateClient(IRiserbotSettingsStore settings, HttpClient http, TimeSpan? finishTimeout = null) : ISwUpdateClient
 {
     private static readonly TimeSpan DefaultFinishTimeout = TimeSpan.FromMinutes(10);
 

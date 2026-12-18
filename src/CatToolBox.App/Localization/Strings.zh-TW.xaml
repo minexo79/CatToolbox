@@ -433,6 +433,17 @@
     <sys:String x:Key="Weather.State.Searching">搜尋中…</sys:String>
     <sys:String x:Key="Weather.State.NoResults">找不到符合的城市。</sys:String>
     <sys:String x:Key="Weather.State.SearchFailed">連不上 Open-Meteo，請稍後再試。</sys:String>
+    <sys:String x:Key="SwUpdate.State.NoFile">請先選擇 .swu 檔案。</sys:String>
+    <sys:String x:Key="SwUpdate.State.NotSwu">這不是 .swu 檔案。</sys:String>
+    <sys:String x:Key="SwUpdate.State.Empty">檔案是空的。</sys:String>
+    <sys:String x:Key="SwUpdate.State.Uploading">上傳中…</sys:String>
+    <sys:String x:Key="SwUpdate.State.Installing">裝置正在安裝，請不要關閉電源…</sys:String>
+    <sys:String x:Key="SwUpdate.State.Success">更新完成，裝置正在重新啟動。</sys:String>
+    <sys:String x:Key="SwUpdate.State.Failed">安裝失敗：{0}</sys:String>
+    <sys:String x:Key="SwUpdate.State.Rejected">裝置拒絕了這次上傳（{0}）。</sys:String>
+    <sys:String x:Key="SwUpdate.State.Unreachable">無法連線到裝置。請確認它已開機、與這台電腦在同一個網路，且更新服務的埠正確。</sys:String>
+    <sys:String x:Key="SwUpdate.State.ConnectionLost">與裝置的連線中斷，結果不明。請等裝置重新啟動後確認版本。</sys:String>
+    <sys:String x:Key="SwUpdate.State.Cancelled">已取消上傳。</sys:String>
     <sys:String x:Key="Calendar.Error.ApiDisabled">Google 專案還沒啟用 Google Calendar API。請到 Google Cloud Console 啟用，等一兩分鐘再按一次連結。</sys:String>
     <sys:String x:Key="Calendar.Error.Scopes">沒有取得日曆的讀取權限。請再按一次連結，並在 Google 的權限畫面把兩個日曆項目都勾選。</sys:String>
     <sys:String x:Key="Riserbot.Version.Title">版本</sys:String>
