@@ -1,9 +1,12 @@
+using System.Security.Cryptography;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Logging;
 using CatToolBox.App.Startup;
 using CatToolBox.Infrastructure;
+using CatToolBox.Infrastructure.Secrets;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 [assembly: Avalonia.Headless.AvaloniaTestApplication(typeof(CatToolBox.Mac.Tests.TestAppBuilder))]
@@ -21,10 +24,13 @@ public sealed class TestAppBuilder
 
 /// <summary>
 /// The macOS composition root over a throw-away data root: real services, real database, real view models, the same
-/// startup steps as the app up to the main window (no menus, no notifications, nothing connects).
+/// startup steps as the app up to the main window (no menus, no notifications, nothing connects). Secrets are encrypted
+/// with a test key: the app's protector keeps its key in the user's login Keychain, which tests must never touch.
 /// </summary>
 public sealed class MacShellHarness : IAsyncDisposable
 {
+    private static readonly byte[] SecretsKey = RandomNumberGenerator.GetBytes(32);
+
     private readonly AppPaths _paths = new(Path.Combine(Path.GetTempPath(), "cattoolbox-mac-tests-" + Guid.NewGuid().ToString("N")));
     private IHost? _host;
 
@@ -34,7 +40,8 @@ public sealed class MacShellHarness : IAsyncDisposable
     {
         var harness = new MacShellHarness();
         harness._paths.EnsureCreated();
-        harness._host = MacHost.Build(harness._paths, AppServices.ConfigureLogging(harness._paths));
+        harness._host = MacHost.Build(harness._paths, AppServices.ConfigureLogging(harness._paths),
+            s => s.AddSingleton<ISecretProtector>(new AesGcmSecretProtector(() => SecretsKey)));
         await AppServices.LoadAsync(harness._host.Services);
         return harness;
     }

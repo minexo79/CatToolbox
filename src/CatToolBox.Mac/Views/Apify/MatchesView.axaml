@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             xmlns:vm="using:CatToolBox.App.ViewModels.Apify"
+             x:Class="CatToolBox.Mac.Views.Apify.MatchesView"
+             x:Name="Root"
+             x:DataType="vm:MatchesViewModel">
+    <UserControl.Styles>
+        <Style Selector="ListBox#Matches">
+            <Setter Property="Background" Value="{DynamicResource DataSurfaceBrush}"/>
+        </Style>
+        <Style Selector="ListBox#Matches ListBoxItem">
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="MinHeight" Value="44"/>
+        </Style>
+        <Style Selector="TextBlock.cell">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Margin" Value="4,0"/>
+        </Style>
+    </UserControl.Styles>
+    <DockPanel Margin="32,20,32,24">
+        <TextBlock DockPanel.Dock="Top" Classes="h1" Text="{l:Tr Nav.Apify}" Margin="0,0,0,8"/>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+            <Button x:Name="CheckNow" Content="{l:Tr Apify.Button.CheckNow}" Command="{Binding CheckNowCommand}"/>
+            <Button x:Name="TogglePolling" Content="{Binding PollingButtonText}" Command="{Binding TogglePollingCommand}"/>
+            <Button x:Name="ClearList" Content="{l:Tr Apify.Button.ClearList}" Command="{Binding ClearCommand}"/>
+        </StackPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="110,150,110,*,Auto" Margin="8,0,8,4">
+            <TextBlock Classes="dim cell" Text="{l:Tr Apify.Column.PostedAt}"/>
+            <TextBlock Grid.Column="1" Classes="dim cell" Text="{l:Tr Apify.Column.Account}"/>
+            <TextBlock Grid.Column="2" Classes="dim cell" Text="{l:Tr Apify.Column.Keyword}"/>
+            <TextBlock Grid.Column="3" Classes="dim cell" Text="{l:Tr Apify.Column.Content}"/>
+        </Grid>
+        <ListBox x:Name="Matches" ItemsSource="{Binding Items}" DoubleTapped="OnRowDoubleTapped">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:MatchRow">
+                    <Grid ColumnDefinitions="110,150,110,*,Auto">
+                        <TextBlock Classes="cell" Text="{Binding PostedAtText}"/>
+                        <TextBlock Grid.Column="1" Classes="cell" Text="{Binding OwnerDisplay}"/>
+                        <TextBlock Grid.Column="2" Classes="cell" Text="{Binding Keyword}"/>
+                        <TextBlock Grid.Column="3" Classes="cell" Text="{Binding CaptionPreview}" ToolTip.Tip="{Binding Caption}"/>
+                        <Button Grid.Column="4" Content="{l:Tr Apify.Button.Open}" Padding="10,2" Margin="8,0,0,0"
+                                Command="{Binding #Root.((vm:MatchesViewModel)DataContext).OpenCommand}"
+                                CommandParameter="{Binding}"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             xmlns:vm="using:CatToolBox.App.ViewModels"
+             x:Class="CatToolBox.Mac.Views.AboutView"
+             x:DataType="vm:AboutViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.link TextBlock">
+            <Setter Property="TextDecorations" Value="Underline"/>
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel Margin="32,20,32,32" MaxWidth="960">
+            <TextBlock Classes="h1" Margin="0" Text="{l:Tr Nav.About}"/>
+
+            <TextBlock Classes="section" Text="{l:Tr About.SectionProject}"/>
+            <Border Classes="card">
+                <StackPanel>
+                    <TextBlock Text="{l:Tr App.Title}" FontSize="16" FontWeight="SemiBold"/>
+                    <TextBlock Classes="dim" Text="{Binding Version, StringFormat='v{0}'}" Margin="0,2,0,8"/>
+                    <TextBlock Text="{l:Tr About.Description}" TextWrapping="Wrap"/>
+                    <Button Classes="link" Margin="0,8,0,0" Content="{Binding Repository}" Tag="{Binding Repository}" Click="OnOpenLink"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="section" Text="{l:Tr About.SectionContributors}"/>
+            <Border Classes="card">
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="minexo79"/>
+                        <TextBlock Grid.Column="1" Classes="dim" Text="{l:Tr About.RoleDeveloper}"/>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                        <TextBlock Text="Paris @ Muse"/>
+                        <TextBlock Grid.Column="1" Classes="dim" Text="{l:Tr About.RoleCatArt}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="section" Text="{l:Tr About.SectionLibraries}"/>
+            <TextBlock Classes="note" Margin="0,0,0,8" Text="{l:Tr About.LibrariesNote}"/>
+            <ItemsControl ItemsSource="{Binding Libraries}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ThirdPartyLibrary">
+                        <Border Classes="card" Margin="0,0,0,4">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <StackPanel>
+                                    <Button Classes="link" Content="{Binding Name}" Tag="{Binding Url}" Click="OnOpenLink"/>
+                                    <TextBlock Classes="note" Text="{Binding Purpose}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Classes="dim" Text="{Binding Version}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

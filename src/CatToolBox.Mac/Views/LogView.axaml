@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="using:System"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             xmlns:vm="using:CatToolBox.App.ViewModels"
+             xmlns:rb="using:CatToolBox.App.ViewModels.Riserbot"
+             xmlns:pi="using:CatToolBox.Riserbot"
+             xmlns:v="using:CatToolBox.Mac.Views"
+             x:Class="CatToolBox.Mac.Views.LogView"
+             x:DataType="vm:LogViewModel">
+    <UserControl.Styles>
+        <Style Selector="ListBox.log ListBoxItem">
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="8,1"/>
+        </Style>
+    </UserControl.Styles>
+    <DockPanel Margin="32,20,32,24">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+            <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:Tr Log.Button.OpenFolder}"
+                    Command="{Binding OpenFolderCommand}"/>
+            <TextBlock Classes="h1" Margin="0" VerticalAlignment="Center" Text="{l:Tr Nav.Log}"/>
+        </DockPanel>
+        <TabControl x:Name="LogTabs">
+            <TabItem Header="{l:Tr Log.Tab.App}">
+                <!-- Long lines wrap. Newest first. -->
+                <ListBox x:Name="AppLog" Classes="log" Background="{DynamicResource DataSurfaceBrush}"
+                         ItemsSource="{Binding Lines}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         FontFamily="{StaticResource MonoFont}" FontSize="13">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="sys:String">
+                            <TextBlock Text="{Binding}" TextWrapping="Wrap" FontFamily="{StaticResource MonoFont}" FontSize="13"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </TabItem>
+            <TabItem Header="{l:Tr Log.Tab.Riserbot}">
+                <ContentControl Content="{Binding Traffic}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="rb:TrafficViewModel">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                                    <ComboBox Width="120" ItemsSource="{Binding Directions}" SelectedItem="{Binding Direction}"/>
+                                    <TextBox Width="200" Text="{Binding TypeFilter, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip.Tip="{l:Tr Log.Traffic.FilterHint}"/>
+                                    <CheckBox Content="{l:Tr Log.Traffic.ShowStatus}" IsChecked="{Binding ShowStatus}" VerticalAlignment="Center"/>
+                                    <Button Content="{l:Tr Log.Traffic.Clear}" Command="{Binding ClearCommand}"/>
+                                </StackPanel>
+                                <ListBox Classes="log" Background="{DynamicResource DataSurfaceBrush}" ItemsSource="{Binding Entries}"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         FontFamily="{StaticResource MonoFont}" FontSize="13">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="pi:TrafficEntry">
+                                            <TextBlock Text="{Binding Converter={x:Static v:LogView.TrafficLine}}" TextWrapping="Wrap"
+                                                       FontFamily="{StaticResource MonoFont}" FontSize="13"/>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

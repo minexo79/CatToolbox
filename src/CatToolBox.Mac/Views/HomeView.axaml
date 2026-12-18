@@ -1,0 +1,192 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             xmlns:msg="using:CatToolBox.App.Messages"
+             xmlns:vm="using:CatToolBox.App.ViewModels"
+             xmlns:rb="using:CatToolBox.App.ViewModels.Riserbot"
+             xmlns:entities="using:CatToolBox.Core.Entities"
+             xmlns:v="using:CatToolBox.Mac.Views"
+             x:Class="CatToolBox.Mac.Views.HomeView"
+             x:DataType="vm:HomeViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.cat">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="Height" Value="180"/>
+            <Setter Property="Margin" Value="0,0,0,24"/>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                        <GradientStop Color="#FFB74D" Offset="0"/>
+                        <GradientStop Color="#C0FFB74D" Offset="0.6"/>
+                        <GradientStop Color="#00FFB74D" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style Selector="Border.cat.blank">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                        <GradientStop Color="#DADEE4" Offset="0"/>
+                        <GradientStop Color="#C0DADEE4" Offset="0.6"/>
+                        <GradientStop Color="#00DADEE4" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style Selector="Border.cat.sad">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                        <GradientStop Color="#4A4F57" Offset="0"/>
+                        <GradientStop Color="#004A4F57" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style Selector="TextBlock.mood">
+            <Setter Property="Foreground" Value="#3A2A1A"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="MaxWidth" Value="380"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="24,0,0,0"/>
+        </Style>
+        <Style Selector="TextBlock.mood.blank">
+            <Setter Property="Foreground" Value="#1F1F1F"/>
+        </Style>
+        <Style Selector="TextBlock.mood.sad">
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Border.link">
+            <Setter Property="Background" Value="#B3261E"/>
+        </Style>
+        <Style Selector="Border.link.online">
+            <Setter Property="Background" Value="#2E7D32"/>
+        </Style>
+        <Style Selector="Border.link TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.go">
+            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}"/>
+            <Setter Property="MinHeight" Value="84"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+        </Style>
+        <Style Selector="Button.go:pointerover">
+            <Setter Property="Background" Value="{DynamicResource CardHoverBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="32,20,32,24">
+            <TextBlock Classes="h1" Text="{l:Tr Home.Title}"/>
+
+            <Border Classes="cat"
+                    Classes.blank="{Binding Mood, Converter={x:Static v:HomeView.IsBlank}}"
+                    Classes.sad="{Binding Mood, Converter={x:Static v:HomeView.IsSad}}">
+                <Grid>
+                    <Viewbox Height="105" HorizontalAlignment="Right" VerticalAlignment="Top" Stretch="Uniform" IsHitTestVisible="False">
+                        <Grid Width="400" Height="220">
+                            <Canvas IsVisible="{Binding Mood, Converter={x:Static v:HomeView.IsHappy}}">
+                                <Ellipse Canvas.Left="200" Canvas.Top="-30" Width="200" Height="200">
+                                    <Ellipse.Fill>
+                                        <RadialGradientBrush>
+                                            <GradientStop Color="#99FFE082" Offset="0"/>
+                                            <GradientStop Color="#00FFE082" Offset="1"/>
+                                        </RadialGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <Path Stroke="#FFD54F" StrokeThickness="5" StrokeLineCap="Round"
+                                      Data="M350,70 L368,70 M343.3,95 L358.9,104 M325,113.3 L334,128.9 M300,120 L300,138 M275,113.3 L266,128.9 M256.7,95 L241.1,104 M250,70 L232,70 M256.7,45 L241.1,36 M275,26.7 L266,11.1 M300,20 L300,2 M325,26.7 L334,11.1 M343.3,45 L358.9,36"/>
+                                <Ellipse Canvas.Left="262" Canvas.Top="32" Width="76" Height="76" Fill="#FFCA28"/>
+                            </Canvas>
+                            <Canvas IsVisible="{Binding Mood, Converter={x:Static v:HomeView.IsBlank}}">
+                                <Ellipse Canvas.Left="90" Canvas.Top="40" Width="160" Height="90" Fill="#9AA5B5" Opacity="0.9"/>
+                                <Ellipse Canvas.Left="180" Canvas.Top="20" Width="200" Height="110" Fill="#B4BDCA" Opacity="0.95"/>
+                                <Ellipse Canvas.Left="250" Canvas.Top="70" Width="120" Height="70" Fill="#CBD2DC" Opacity="0.95"/>
+                            </Canvas>
+                            <Canvas IsVisible="{Binding Mood, Converter={x:Static v:HomeView.IsSad}}">
+                                <Path Stroke="#8EC5FF" StrokeThickness="3" StrokeLineCap="Round" Opacity="0.85"
+                                      Data="M150,140 l-8,20 M186,140 l-8,20 M222,140 l-8,20 M258,140 l-8,20 M294,140 l-8,20 M330,140 l-8,20 M366,140 l-8,20"/>
+                                <Ellipse Canvas.Left="140" Canvas.Top="10" Width="220" Height="110" Fill="#5E6877"/>
+                                <Ellipse Canvas.Left="220" Canvas.Top="30" Width="160" Height="80" Fill="#7B8696"/>
+                            </Canvas>
+                        </Grid>
+                    </Viewbox>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                        <Image Height="130" VerticalAlignment="Bottom" Stretch="Uniform"
+                               Source="{Binding CatImage, Converter={x:Static v:HomeView.CatPicture}}"/>
+                        <TextBlock Classes="mood" Text="{Binding MoodText}"
+                                   Classes.blank="{Binding Mood, Converter={x:Static v:HomeView.IsBlank}}"
+                                   Classes.sad="{Binding Mood, Converter={x:Static v:HomeView.IsSad}}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid ColumnDefinitions="3*,16,2*">
+                <UniformGrid Columns="3">
+                    <Border Classes="card" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Classes="dim" Text="{l:Tr Home.OpenTodos}"/>
+                            <TextBlock Text="{Binding OpenCount}" FontSize="40" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card" Margin="8,0,8,0">
+                        <StackPanel>
+                            <TextBlock Classes="dim" Text="{l:Tr Home.Alerts}"/>
+                            <TextBlock Text="{Binding AlertCount}" FontSize="40" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="card link" Margin="8,0,0,0" DataContext="{Binding Riserbot}" x:DataType="rb:RiserbotViewModel"
+                            Classes.online="{Binding IsOnline}">
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Nav.Riserbot}" Opacity="0.85"/>
+                            <TextBlock Text="{Binding StatusText}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" MinHeight="48" Margin="0,6,0,0"/>
+                            <StackPanel IsVisible="{Binding IsOnline}" Opacity="0.85" Spacing="0" Margin="0,4,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock FontSize="12" Text="{l:Tr Riserbot.Version.Frontend}"/>
+                                    <TextBlock FontSize="12" Text="{Binding FrontendVersionText}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock FontSize="12" Text="{l:Tr Riserbot.Version.Backend}"/>
+                                    <TextBlock FontSize="12" Text="{Binding BackendVersionText}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+                <UniformGrid Grid.Column="2" Columns="2">
+                    <Button x:Name="GoSerial" Classes="go" Margin="0,0,8,0"
+                            Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.SerialMonitor}"
+                            ToolTip.Tip="{l:Tr Home.Go.SerialMonitorHint}">
+                        <TextBlock Text="{l:Tr Home.Go.SerialMonitor}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    </Button>
+                    <Button x:Name="GoText" Classes="go" Margin="8,0,0,0"
+                            Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.TextConsole}"
+                            ToolTip.Tip="{l:Tr Home.Go.TextConsoleHint}">
+                        <TextBlock Text="{l:Tr Home.Go.TextConsole}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    </Button>
+                </UniformGrid>
+            </Grid>
+
+            <TextBlock Text="{l:Tr Home.Upcoming}" FontSize="18" FontWeight="SemiBold" Margin="0,24,0,8"/>
+            <ItemsControl ItemsSource="{Binding Preview}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="entities:TodoItem">
+                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" Margin="0,3"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="dim" Text="{l:Tr Home.NoTodos}" IsVisible="{Binding !HasOpenTodos}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

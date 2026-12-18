@@ -1,0 +1,166 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:CatToolBox.Mac.Controls"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             xmlns:msg="using:CatToolBox.App.Messages"
+             xmlns:vm="using:CatToolBox.App.ViewModels"
+             x:Class="CatToolBox.Mac.Views.SettingsPageView"
+             x:DataType="vm:SettingsPageViewModel">
+    <UserControl.Styles>
+        <Style Selector="NumericUpDown">
+            <Setter Property="Width" Value="140"/>
+            <Setter Property="FormatString" Value="0"/>
+            <Setter Property="Increment" Value="1"/>
+        </Style>
+        <Style Selector="ToggleSwitch">
+            <Setter Property="MinWidth" Value="76"/>
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Laid out like the Windows Settings page: title, section headings, one card per setting.
+         There is no Save button: a change is applied at once; text boxes save when they lose focus.
+         macOS has no toast duration (the system keeps the banner) and the close option hides to the menu bar. -->
+    <ScrollViewer>
+        <StackPanel Margin="32,20,32,32" MaxWidth="960">
+            <TextBlock x:Name="PageTitle" Classes="h1" Margin="0" Text="{l:Tr Nav.Settings}"/>
+
+            <TextBlock Classes="section" Text="{l:Tr Settings.SectionGeneral}"/>
+            <c:SettingCard Title="{l:Tr Settings.LanguageTitle}" Description="{l:Tr Settings.LanguageDesc}">
+                <ComboBox x:Name="Language" Width="200" ItemsSource="{x:Static msg:Choices.Languages}"
+                          DisplayMemberBinding="{ReflectionBinding Name}" SelectedValueBinding="{ReflectionBinding Value}"
+                          SelectedValue="{Binding General.Language}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Settings.LayoutTitle}" Description="{l:Tr Settings.LayoutDesc}">
+                <ComboBox Width="200" ItemsSource="{x:Static msg:Choices.Layouts}"
+                          DisplayMemberBinding="{ReflectionBinding Name}" SelectedValueBinding="{ReflectionBinding Value}"
+                          SelectedValue="{Binding General.TodoLayout}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Settings.CatTitle}" Description="{l:Tr Settings.CatDesc}">
+                <ComboBox Width="200" ItemsSource="{x:Static msg:Choices.CatBreeds}"
+                          DisplayMemberBinding="{ReflectionBinding Name}" SelectedValueBinding="{ReflectionBinding Value}"
+                          SelectedValue="{Binding General.CatBreed}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Mac.TrayTitle}" Description="{l:Tr Mac.TrayDesc}">
+                <ToggleSwitch IsChecked="{Binding General.CloseToTray}"
+                              OnContent="{l:Tr Common.On}" OffContent="{l:Tr Common.Off}"/>
+            </c:SettingCard>
+
+            <TextBlock Classes="section" Text="{l:Tr Settings.SectionTerminals}"/>
+            <c:SettingCard Title="{l:Tr Settings.MonitorFontTitle}" Description="{l:Tr Settings.FontDesc}">
+                <NumericUpDown Minimum="8" Maximum="40" Value="{Binding General.MonitorFontSize}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Settings.ConsoleFontTitle}" Description="{l:Tr Settings.FontDesc}">
+                <NumericUpDown Minimum="8" Maximum="40" Value="{Binding General.ConsoleFontSize}"/>
+            </c:SettingCard>
+
+            <TextBlock Classes="section" Text="{l:Tr Settings.NotifyTitle}"/>
+            <TextBlock x:Name="NotifyDuration" Classes="note" Margin="0,0,0,8" Text="{l:Tr Mac.NotifyDuration}"/>
+            <c:SettingCard Title="{l:Tr Apify.Settings.NotifyEnabled}">
+                <ToggleSwitch IsChecked="{Binding Alerts.NotificationsEnabled}"
+                              OnContent="{l:Tr Common.On}" OffContent="{l:Tr Common.Off}"/>
+            </c:SettingCard>
+            <Border Classes="card" Margin="0,0,0,4">
+                <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Apify.Settings.Template}"/>
+                            <TextBlock Classes="note" Text="{l:Tr Apify.Settings.TemplateDesc}"/>
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel Margin="0,8,0,0">
+                        <TextBlock Text="{l:Tr Apify.Settings.NotifyTitle}"/>
+                        <TextBox Margin="0,4,0,0" Text="{Binding Alerts.TitleTemplate, UpdateSourceTrigger=LostFocus}"/>
+                        <TextBlock Text="{l:Tr Apify.Settings.NotifyBody}" Margin="0,12,0,0"/>
+                        <TextBox Margin="0,4,0,0" Height="60" AcceptsReturn="True" TextWrapping="Wrap"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 Text="{Binding Alerts.BodyTemplate, UpdateSourceTrigger=LostFocus}"/>
+                        <TextBlock Classes="note" Text="{l:Tr Apify.Settings.NotifyHint}"/>
+                        <Button Margin="0,12,0,0" HorizontalAlignment="Left" Content="{l:Tr Apify.Button.TestNotify}"
+                                Command="{Binding Alerts.TestNotificationCommand}"/>
+                    </StackPanel>
+                </Expander>
+            </Border>
+
+            <TextBlock Classes="section" Text="{l:Tr Apify.Settings.SectionSource}"/>
+            <c:SettingCard Title="{l:Tr Apify.Field.Token}" Description="{l:Tr Apify.Settings.TokenHint}">
+                <StackPanel Width="260">
+                    <TextBox x:Name="TokenBox" PasswordChar="•" IsUndoEnabled="False" LostFocus="OnTokenLostFocus"/>
+                    <TextBlock Classes="note" Text="{l:Tr Apify.Settings.TokenSet}" IsVisible="{Binding Alerts.HasToken}"/>
+                </StackPanel>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Apify.Settings.SourceKind}" Description="{l:Tr Apify.Settings.SourceKindHint}">
+                <ComboBox Width="200" ItemsSource="{Binding Alerts.SourceKinds}" SelectedItem="{Binding Alerts.SourceKind}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Apify.Settings.SourceId}" Description="{l:Tr Apify.Settings.SourceIdHint}">
+                <TextBox Width="260" Text="{Binding Alerts.SourceId, UpdateSourceTrigger=LostFocus}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Apify.Settings.Interval}">
+                <NumericUpDown Minimum="5" Maximum="10080" Value="{Binding Alerts.PollIntervalMinutes}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Apify.Settings.Runs}" Description="{l:Tr Apify.Settings.RunsHint}">
+                <NumericUpDown Minimum="1" Maximum="20" Value="{Binding Alerts.RunsToCheck}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Apify.Settings.AutoStart}">
+                <ToggleSwitch IsChecked="{Binding Alerts.AutoStartPolling}"
+                              OnContent="{l:Tr Common.On}" OffContent="{l:Tr Common.Off}"/>
+            </c:SettingCard>
+
+            <TextBlock Classes="section" Text="{l:Tr Apify.Settings.SectionMatch}"/>
+            <Border Classes="card" Margin="0,0,0,4">
+                <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Apify.Settings.Keywords}"/>
+                            <TextBlock Classes="note" Text="{l:Tr Apify.Settings.KeywordsHint}"/>
+                        </StackPanel>
+                    </Expander.Header>
+                    <TextBox Margin="0,8,0,0" Height="200" AcceptsReturn="True"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             Text="{Binding Alerts.KeywordsText, UpdateSourceTrigger=LostFocus}"/>
+                </Expander>
+            </Border>
+            <Border Classes="card" Margin="0,0,0,4">
+                <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Apify.Settings.Excludes}"/>
+                            <TextBlock Classes="note" Text="{l:Tr Apify.Settings.ExcludesHint}"/>
+                        </StackPanel>
+                    </Expander.Header>
+                    <TextBox Margin="0,8,0,0" Height="120" AcceptsReturn="True"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             Text="{Binding Alerts.ExcludeKeywordsText, UpdateSourceTrigger=LostFocus}"/>
+                </Expander>
+            </Border>
+
+            <TextBlock Classes="section" Text="{l:Tr Nav.Riserbot}"/>
+            <c:SettingCard Title="{l:Tr Riserbot.Settings.Enabled}" Description="{l:Tr Riserbot.Settings.EnabledHint}">
+                <ToggleSwitch IsChecked="{Binding Riserbot.Enabled}"
+                              OnContent="{l:Tr Common.On}" OffContent="{l:Tr Common.Off}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Riserbot.Settings.Host}">
+                <TextBox Width="260" Text="{Binding Riserbot.Host, UpdateSourceTrigger=LostFocus}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Riserbot.Settings.Port}">
+                <NumericUpDown Minimum="1" Maximum="65535" Value="{Binding Riserbot.Port}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Riserbot.Settings.Token}" Description="{l:Tr Riserbot.Settings.TokenHint}">
+                <StackPanel Width="260">
+                    <TextBox x:Name="RiserbotTokenBox" PasswordChar="•" IsUndoEnabled="False" LostFocus="OnRiserbotTokenLostFocus"/>
+                    <TextBlock Classes="note" Text="{l:Tr Apify.Settings.TokenSet}" IsVisible="{Binding Riserbot.HasToken}"/>
+                </StackPanel>
+            </c:SettingCard>
+            <TextBlock Classes="error" Text="{Binding Riserbot.Error}" Margin="0,4,0,0"
+                       IsVisible="{Binding Riserbot.Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            <TextBlock Classes="note" Text="{l:Tr Riserbot.Settings.Warning}"/>
+
+            <TextBlock Classes="section" Text="{l:Tr Apify.Settings.SectionData}"/>
+            <c:SettingCard Title="{l:Tr Apify.Settings.DataFolder}">
+                <Button Content="{l:Tr Apify.Button.OpenFolder}" Command="{Binding Alerts.OpenFolderCommand}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{l:Tr Apify.Button.ResetSeen}" Description="{l:Tr Apify.Settings.ResetHint}">
+                <Button Content="{l:Tr Apify.Button.Reset}" Command="{Binding Alerts.ResetSeenCommand}"/>
+            </c:SettingCard>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

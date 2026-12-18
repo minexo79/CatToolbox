@@ -30,7 +30,8 @@ public static class MacHost
         new("Microsoft.Identity.Client.Extensions.Msal", "4.93.0", "Keychain access (secrets key, Outlook token cache)", "https://www.nuget.org/packages/Microsoft.Identity.Client.Extensions.Msal"),
     ];
 
-    public static IHost Build(IAppPaths paths, LogFeed feed)
+    /// <param name="replace">Registrations that replace the app's own (the headless tests swap the Keychain-backed secret protector).</param>
+    public static IHost Build(IAppPaths paths, LogFeed feed, Action<IServiceCollection>? replace = null)
     {
         var builder = Host.CreateApplicationBuilder();
         builder.Logging.ClearProviders();
@@ -58,6 +59,7 @@ public static class MacHost
         s.AddSingleton<MacToast>();
         s.AddSingleton<IToastService>(sp => sp.GetRequiredService<MacToast>());
 
+        replace?.Invoke(s);
         return builder.Build();
     }
 }

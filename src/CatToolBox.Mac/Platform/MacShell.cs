@@ -66,6 +66,8 @@ public sealed class MacShell(ISettingsService settings, IMessenger messenger, Ma
 
     public void Exit()
     {
+        if (IsExiting)
+            return;
         IsExiting = true;
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             desktop.Shutdown();

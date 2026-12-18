@@ -84,9 +84,15 @@ Details are in the log folder:
     <sys:String x:Key="Mac.TrayTitle">Keep running in the menu bar when the window closes</sys:String>
     <sys:String x:Key="Mac.TrayDesc">The checks keep running; quit from the menu bar item or with ⌘Q</sys:String>
     <sys:String x:Key="Mac.Quit">Quit CatToolBox</sys:String>
+    <sys:String x:Key="Mac.About">About CatToolBox</sys:String>
+    <sys:String x:Key="Mac.Settings">Settings…</sys:String>
+    <sys:String x:Key="Mac.Menu.Hide">Hide CatToolBox</sys:String>
+    <sys:String x:Key="Mac.Menu.HideOthers">Hide Others</sys:String>
+    <sys:String x:Key="Mac.Menu.ShowAll">Show All</sys:String>
     <sys:String x:Key="Mac.Riserbot.Limits">On macOS, remote keystrokes and power commands from the Pi are disabled. Temperature readings, CPU clock speed and screen brightness are unavailable.</sys:String>
     <sys:String x:Key="Mac.Launcher.Path">App (.app), program on PATH or URI (steam://…)</sys:String>
     <sys:String x:Key="Mac.Launcher.Browse">Browse…</sys:String>
+    <sys:String x:Key="Mac.NotifyDuration">macOS decides how long notifications stay on screen: System Settings → Notifications → CatToolBox.</sys:String>
     <sys:String x:Key="Common.On">On</sys:String>
     <sys:String x:Key="Common.Off">Off</sys:String>
     <sys:String x:Key="Settings.NotifyTitle">Notifications</sys:String>

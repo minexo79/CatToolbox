@@ -21,6 +21,8 @@ internal static partial class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            // Avalonia's Hide / Quit entries are English only; MacMenus adds them in the app's language.
+            .With(new MacOSPlatformOptions { DisableDefaultApplicationMenuItems = true })
             .LogToTrace();
 
     /// <summary>

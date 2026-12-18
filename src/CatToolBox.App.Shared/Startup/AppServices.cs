@@ -62,7 +62,9 @@ public static class AppServices
         s.AddCatToolBox(paths);
         s.AddSingleton(feed);
 
-        s.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
+        // One messenger per container, not the process-wide Default: the headless UI tests build a host per test, and a
+        // message from one must not reach the view models of another (they would reload into views that are gone).
+        s.AddSingleton<IMessenger>(_ => new WeakReferenceMessenger());
 
         s.AddSingleton<CategoryCatalog>();
         s.AddSingleton<MessageSourceCatalog>();

@@ -24,6 +24,13 @@
     <string>6.0</string>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
+    <!-- The app's own languages. macOS gives an app the locale of the first preferred language its bundle declares, so
+         without zh-Hant a Chinese Mac would start CatToolBox in English and show the system's menu entries in English. -->
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>en</string>
+        <string>zh-Hant</string>
+    </array>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSApplicationCategoryType</key>

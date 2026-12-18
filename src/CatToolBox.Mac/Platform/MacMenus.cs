@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -14,9 +15,13 @@ namespace CatToolBox.Mac.Platform;
 /// The three macOS menus, all built from the shared <see cref="AppMenu"/> and relabelled when the language changes:
 ///   menu bar item (the Windows tray): every entry; a click opens the menu (macOS has no double-click on it);
 ///   Dock menu (the Windows jump list): the entries that have a command-line switch; the Dock adds Show and Quit itself;
-///   app menu (next to the Apple menu): About and Settings… (⌘,).
+///   app menu (next to the Apple menu): About CatToolBox, Settings… (⌘,), Hide (⌘H), Hide Others (⌥⌘H), Show All,
+///   Quit (⌘Q). Avalonia's own standard entries are English only, so Program turns them off and they are built here;
+///   the Services submenu is left out because Avalonia keeps the flag that marks it internal. App.axaml declares that
+///   menu: Avalonia exports the application's menu once at startup and never notices a replacement set later, so the
+///   entries go into the declared menu.
 /// </summary>
-public static class MacMenus
+public static partial class MacMenus
 {
     public static void Install(Application app, AppCommandRunner commands, IAppShell shell)
     {
@@ -46,12 +51,15 @@ public static class MacMenus
                 dockMenu.Add(Item(key, () => commands.Run(command)));
         NativeDock.SetMenu(app, dockMenu);
 
-        var appMenu = new NativeMenu
-        {
-            Item("Nav.About", () => shell.ShowPage(AppPage.About)),
-            Item("Nav.Settings", () => shell.ShowPage(AppPage.Settings), new KeyGesture(Key.OemComma, KeyModifiers.Meta)),
-        };
-        NativeMenu.SetMenu(app, appMenu);
+        var appMenu = NativeMenu.GetMenu(app) ?? throw new InvalidOperationException("App.axaml declares the app menu.");
+        appMenu.Add(Item("Mac.About", () => shell.ShowPage(AppPage.About)));
+        appMenu.Add(Item("Mac.Settings", () => shell.ShowPage(AppPage.Settings), new KeyGesture(Key.OemComma, KeyModifiers.Meta)));
+        appMenu.Add(new NativeMenuItemSeparator());
+        appMenu.Add(Item("Mac.Menu.Hide", () => SendToApplication("hide:"), new KeyGesture(Key.H, KeyModifiers.Meta)));
+        appMenu.Add(Item("Mac.Menu.HideOthers", () => SendToApplication("hideOtherApplications:"), new KeyGesture(Key.H, KeyModifiers.Meta | KeyModifiers.Alt)));
+        appMenu.Add(Item("Mac.Menu.ShowAll", () => SendToApplication("unhideAllApplications:")));
+        appMenu.Add(new NativeMenuItemSeparator());
+        appMenu.Add(Item("Mac.Quit", shell.Exit, new KeyGesture(Key.Q, KeyModifiers.Meta)));
 
         void Relabel()
         {
@@ -62,6 +70,27 @@ public static class MacMenus
         Relabel();
         Translator.Instance.LanguageChanged += (_, _) => Relabel();
     }
+
+    /// <summary>Sends an NSApplication action (hide:, hideOtherApplications:, unhideAllApplications:). Menu clicks arrive on the main thread.</summary>
+    private static void SendToApplication(string action)
+    {
+        var application = MessageSend(GetClass("NSApplication"), RegisterSelector("sharedApplication"));
+        MessageSend(application, RegisterSelector(action), IntPtr.Zero);
+    }
+
+    private const string ObjC = "/usr/lib/libobjc.A.dylib";
+
+    [LibraryImport(ObjC, EntryPoint = "objc_getClass", StringMarshalling = StringMarshalling.Utf8)]
+    private static partial IntPtr GetClass(string name);
+
+    [LibraryImport(ObjC, EntryPoint = "sel_registerName", StringMarshalling = StringMarshalling.Utf8)]
+    private static partial IntPtr RegisterSelector(string name);
+
+    [LibraryImport(ObjC, EntryPoint = "objc_msgSend")]
+    private static partial IntPtr MessageSend(IntPtr receiver, IntPtr selector);
+
+    [LibraryImport(ObjC, EntryPoint = "objc_msgSend")]
+    private static partial void MessageSend(IntPtr receiver, IntPtr selector, IntPtr sender);
 
     /// <summary>The menu bar picture: the toolbox with the cat's head cut out, as an 18 pt template image (36 px for Retina).</summary>
     private static WindowIcon MenuBarIcon()

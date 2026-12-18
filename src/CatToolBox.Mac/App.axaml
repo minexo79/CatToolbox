@@ -5,6 +5,11 @@
              Name="CatToolBox"
              RequestedThemeVariant="Default">
     <!-- RequestedThemeVariant="Default" follows the system's light / dark appearance, live. -->
+    <!-- The app menu next to the Apple menu, empty here: MacMenus fills it (Avalonia exports this menu once at startup;
+         without it Avalonia would export its own "About Avalonia" menu and keep it). -->
+    <NativeMenu.Menu>
+        <NativeMenu/>
+    </NativeMenu.Menu>
     <Application.DataTemplates>
         <!-- A page view model shows its view: HomeViewModel → Views/HomeView (see ViewLocator). -->
         <local:ViewLocator/>

@@ -81,6 +81,10 @@ public partial class App : Application
         await _host.StartAsync();
 
         var shell = sp.GetRequiredService<MacShell>();
+        // SIGTERM (kill, an updater) stops the host through its console lifetime: quit with it, or the windows would stay
+        // up with every background service stopped. On a normal quit this fires inside Stop, after the UI loop has ended,
+        // so the posted exit never runs.
+        sp.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.Register(() => Dispatcher.UIThread.Post(shell.Exit));
         MacMenus.Install(this, sp.GetRequiredService<AppCommandRunner>(), shell);
         // The Dock icon clicked while no window is visible: show the main window again.
         if (this.TryGetFeature<IActivatableLifetime>() is { } activation)
