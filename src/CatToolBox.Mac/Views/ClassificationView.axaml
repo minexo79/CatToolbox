@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             xmlns:vm="using:CatToolBox.App.ViewModels"
+             xmlns:entities="using:CatToolBox.Core.Entities"
+             x:Class="CatToolBox.Mac.Views.ClassificationView" x:DataType="vm:ClassificationViewModel">
+    <UserControl.Styles>
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="{DynamicResource DataSurfaceBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="4,0"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+    </UserControl.Styles>
+    <Grid RowDefinitions="*,*" RowSpacing="16">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                    <Button x:Name="AddCategory" Content="{l:Tr Common.Add}" Click="OnAddCategory"/>
+                    <Button Content="{l:Tr Common.Edit}" Click="OnEditCategory"
+                            IsEnabled="{Binding Categories.Selected, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    <Button Content="{l:Tr Common.Delete}" Command="{Binding Categories.DeleteCommand}"/>
+                </StackPanel>
+                <TextBlock Classes="section" Text="{l:Tr Cls.Categories}"/>
+            </DockPanel>
+            <ListBox ItemsSource="{Binding Categories.Catalog.Items}" SelectedItem="{Binding Categories.Selected, Mode=TwoWay}"
+                     DoubleTapped="OnCategoryDoubleTapped">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="entities:Category">
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="2,4">
+                            <Ellipse Width="12" Height="12" Fill="{Binding ColorHex}"/>
+                            <TextBlock Text="{Binding Name}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+        <DockPanel Grid.Row="1">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                    <Button x:Name="AddSource" Content="{l:Tr Common.Add}" Click="OnAddSource"/>
+                    <Button Content="{l:Tr Common.Edit}" Click="OnEditSource"
+                            IsEnabled="{Binding Sources.Selected, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    <Button Content="{l:Tr Common.Delete}" Command="{Binding Sources.DeleteCommand}"/>
+                </StackPanel>
+                <TextBlock Classes="section" Text="{l:Tr Cls.Sources}"/>
+            </DockPanel>
+            <ListBox ItemsSource="{Binding Sources.Catalog.Items}" SelectedItem="{Binding Sources.Selected, Mode=TwoWay}"
+                     DoubleTapped="OnSourceDoubleTapped">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="entities:MessageSource">
+                        <TextBlock Text="{Binding Name}" Margin="2,4"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </Grid>
+</UserControl>

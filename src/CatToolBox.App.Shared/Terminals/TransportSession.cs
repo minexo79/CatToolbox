@@ -101,9 +101,12 @@ public sealed class TransportSession : ObservableObject, IAsyncDisposable
     /// <summary>Raised on <see cref="Flush"/> for every received packet, as received (the text console draws from this, not from rows).</summary>
     public event Action<byte[]>? Data;
 
+    /// <summary>Opens a new connection, closing the previous one first. Call on the UI thread.</summary>
     public async Task ConnectAsync(TransportOptions options, SshCredentials? credentials)
     {
-        await DropTransportAsync().ConfigureAwait(false);
+        // No ConfigureAwait(false) here or in SendAsync: the code after the await changes bound state, so it must resume on
+        // the caller's (UI) thread. Closing a TCP link, or a write that waits for socket buffer space, finishes on a pool thread.
+        await DropTransportAsync();
         ErrorKey = null;
 
         var transport = _factory.Create(options, credentials);
@@ -126,7 +129,7 @@ public sealed class TransportSession : ObservableObject, IAsyncDisposable
     public Task ResizeAsync(int columns, int rows) =>
         _transport is { } transport && IsConnected ? transport.ResizeAsync(columns, rows) : Task.CompletedTask;
 
-    /// <summary>Sends bytes and records them as a Tx row. Does nothing while not connected.</summary>
+    /// <summary>Sends bytes and records them as a Tx row. Does nothing while not connected. Call on the UI thread.</summary>
     public async Task SendAsync(byte[] data)
     {
         var transport = _transport;
@@ -134,7 +137,7 @@ public sealed class TransportSession : ObservableObject, IAsyncDisposable
 
         try
         {
-            await transport.SendAsync(data, CancellationToken.None).ConfigureAwait(false);
+            await transport.SendAsync(data, CancellationToken.None); // resumes on the UI thread for the Flush below
         }
         catch (InvalidOperationException)
         {

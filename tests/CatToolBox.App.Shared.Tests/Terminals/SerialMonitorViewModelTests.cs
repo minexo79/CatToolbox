@@ -245,10 +245,14 @@ public sealed class SerialMonitorViewModelTests : IAsyncLifetime
         t.Raise(B("one\n")); t.Raise(B("two\n"));
         _sut.Session.Flush();
         var path = Path.Combine(Path.GetTempPath(), "cattoolbox-monitor-" + Guid.NewGuid().ToString("N") + ".txt");
-        _sut.PickSavePath = () => path;
+        var picker = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _sut.PickSavePath = () => picker.Task;
         try
         {
-            await _sut.SaveCommand.ExecuteAsync(null);
+            var save = _sut.SaveCommand.ExecuteAsync(null);
+            Assert.False(save.IsCompleted);
+            picker.SetResult(path);
+            await save;
             var lines = await File.ReadAllLinesAsync(path);
             Assert.Equal(2, lines.Length);
             Assert.EndsWith("two", lines[1]);
@@ -260,7 +264,7 @@ public sealed class SerialMonitorViewModelTests : IAsyncLifetime
     public async Task Cancelling_the_save_dialog_writes_nothing()
     {
         await ConnectAsync();
-        _sut.PickSavePath = () => null;
+        _sut.PickSavePath = () => Task.FromResult<string?>(null);
         await _sut.SaveCommand.ExecuteAsync(null);
     }
 

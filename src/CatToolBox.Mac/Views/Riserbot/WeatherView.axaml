@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:CatToolBox.Mac.Controls"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             xmlns:vm="using:CatToolBox.App.ViewModels.Riserbot"
+             xmlns:pi="using:CatToolBox.Riserbot"
+             x:Class="CatToolBox.Mac.Views.Riserbot.WeatherView"
+             x:DataType="vm:WeatherViewModel"
+             Loaded="OnReload">
+    <ScrollViewer>
+        <StackPanel MaxWidth="960">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,0,0,10">
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <Button Grid.Column="1" Content="{l:Tr Weather.Button.Reload}" Click="OnReload"/>
+            </Grid>
+            <StackPanel IsEnabled="{Binding IsConnected}">
+                <c:SettingCard Title="{l:Tr Weather.Search}" Description="{l:Tr Weather.Search.Hint}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox Width="212" Text="{Binding Query}">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}"/>
+                            </TextBox.KeyBindings>
+                        </TextBox>
+                        <Button MinWidth="80" Content="{l:Tr Weather.Button.Search}" Command="{Binding SearchCommand}"/>
+                    </StackPanel>
+                </c:SettingCard>
+                <ItemsControl ItemsSource="{Binding Places}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="pi:GeoPlace">
+                            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,4" Padding="14,6"
+                                    Content="{Binding Display}" CommandParameter="{Binding}"
+                                    Command="{Binding $parent[ItemsControl].((vm:WeatherViewModel)DataContext).PickCommand}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <c:SettingCard Title="{l:Tr Weather.City}" Description="{l:Tr Weather.City.Hint}">
+                    <TextBox Width="300" Text="{Binding City, UpdateSourceTrigger=LostFocus}" KeyDown="OnTextKeyDown"/>
+                </c:SettingCard>
+                <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,4">
+                    <Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="{l:Tr Weather.Coordinates}"/>
+                            <TextBlock Classes="note" Text="{l:Tr Weather.Coordinates.Hint}"/>
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel>
+                        <TextBlock Text="{l:Tr Weather.Latitude}"/>
+                        <TextBox Margin="0,4,0,10" Text="{Binding LatText, UpdateSourceTrigger=LostFocus}" KeyDown="OnTextKeyDown"/>
+                        <TextBlock Text="{l:Tr Weather.Longitude}"/>
+                        <TextBox Margin="0,4,0,0" Text="{Binding LonText, UpdateSourceTrigger=LostFocus}" KeyDown="OnTextKeyDown"/>
+                    </StackPanel>
+                </Expander>
+                <c:SettingCard Title="{l:Tr Weather.Units}">
+                    <ComboBox Width="140" SelectedValueBinding="{ReflectionBinding Tag}" SelectedValue="{Binding Units, Mode=TwoWay}">
+                        <ComboBoxItem Tag="metric" Content="°C"/>
+                        <ComboBoxItem Tag="imperial" Content="°F"/>
+                    </ComboBox>
+                </c:SettingCard>
+                <c:SettingCard Title="{l:Tr Weather.Interval}">
+                    <ComboBox Width="140" ItemsSource="{Binding Intervals}" SelectedItem="{Binding Interval}"/>
+                </c:SettingCard>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

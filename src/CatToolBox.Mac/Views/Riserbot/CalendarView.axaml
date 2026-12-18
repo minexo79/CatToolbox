@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:CatToolBox.Mac.Controls"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             xmlns:vm="using:CatToolBox.App.ViewModels.Riserbot"
+             xmlns:cal="using:CatToolBox.Core.Calendar"
+             xmlns:v="using:CatToolBox.Mac.Views.Riserbot"
+             x:Class="CatToolBox.Mac.Views.Riserbot.CalendarView"
+             x:DataType="vm:CalendarViewModel">
+    <UserControl.Resources>
+        <DataTemplate x:Key="AccountActions" x:DataType="vm:CalendarAccountViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="{Binding ConnectText}" Command="{Binding ConnectCommand}" IsVisible="{Binding CanConnect}"/>
+                <Button Content="{l:Tr Calendar.Button.Cancel}" Command="{Binding ConnectCancelCommand}" IsVisible="{Binding ConnectCommand.IsRunning}"/>
+                <Button Content="{l:Tr Calendar.Button.Disconnect}" Command="{Binding DisconnectCommand}" IsVisible="{Binding CanDisconnect}"/>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer>
+        <StackPanel MaxWidth="960">
+            <TextBlock Classes="section" Text="Google" Margin="0,0,0,8"/>
+            <c:SettingCard Title="{Binding Google.StatusText}" Description="{l:Tr Calendar.Google.Desc}">
+                <ContentControl Content="{Binding Google}" ContentTemplate="{StaticResource AccountActions}"/>
+            </c:SettingCard>
+            <TextBlock Classes="error" Text="{Binding Google.Error}" Margin="0,0,0,4"
+                       IsVisible="{Binding Google.Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            <c:SettingCard Title="Client ID">
+                <TextBox Width="320" Text="{Binding Google.ClientId, UpdateSourceTrigger=LostFocus}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="Client Secret" Description="{l:Tr Calendar.Google.SecretHint}">
+                <StackPanel Width="320">
+                    <TextBox x:Name="SecretBox" PasswordChar="•" IsUndoEnabled="False" LostFocus="OnSecretLostFocus" KeyDown="OnSecretKeyDown"/>
+                    <TextBlock Classes="note" Text="{l:Tr Calendar.Google.SecretSet}" IsVisible="{Binding HasGoogleSecret}"/>
+                </StackPanel>
+            </c:SettingCard>
+
+            <TextBlock Classes="section" Text="Outlook"/>
+            <c:SettingCard Title="{Binding Outlook.StatusText}" Description="{l:Tr Calendar.Outlook.Desc}">
+                <ContentControl Content="{Binding Outlook}" ContentTemplate="{StaticResource AccountActions}"/>
+            </c:SettingCard>
+            <TextBlock Classes="error" Text="{Binding Outlook.Error}" Margin="0,0,0,4"
+                       IsVisible="{Binding Outlook.Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            <c:SettingCard Title="Application (client) ID">
+                <TextBox Width="320" Text="{Binding Outlook.ClientId, UpdateSourceTrigger=LostFocus}"/>
+            </c:SettingCard>
+
+            <TextBlock Classes="section" Text="{l:Tr Calendar.Section.Sync}"/>
+            <c:SettingCard Title="{l:Tr Calendar.Interval}">
+                <ComboBox Width="140" ItemsSource="{Binding Intervals}" SelectedItem="{Binding IntervalMinutes}"/>
+            </c:SettingCard>
+            <c:SettingCard Title="{Binding LastSyncText}" Description="{l:Tr Calendar.SyncDesc}">
+                <Button Content="{l:Tr Calendar.Button.SyncNow}" Command="{Binding SyncNowCommand}"/>
+            </c:SettingCard>
+
+            <TextBlock Classes="section" Text="{l:Tr Calendar.Section.Events}"/>
+            <TextBlock Classes="note" Text="{l:Tr Calendar.NoEvents}" IsVisible="{Binding !Events.Count}"/>
+            <ItemsControl ItemsSource="{Binding Events}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="cal:CalendarEvent">
+                        <Border Classes="card" Margin="0,0,0,4">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Classes="note" Text="{Binding Converter={x:Static v:CalendarView.EventTime}}"/>
+                                        <TextBlock Classes="note" Text="{l:Tr Calendar.AllDay}" IsVisible="{Binding AllDay}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Classes="dim" Text="{Binding Source}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -52,7 +52,7 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
     [ObservableProperty] private int _formatVersion;
 
     /// <summary>Set by the view: returns where to save, or null when the user cancelled.</summary>
-    public Func<string?> PickSavePath { get; set; } = () => null;
+    public Func<Task<string?>> PickSavePath { get; set; } = () => Task.FromResult<string?>(null);
 
     [ObservableProperty] private string _filterText = "";
     [ObservableProperty] private string _sendText = "";
@@ -165,7 +165,7 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
     [RelayCommand]
     private async Task SaveAsync()
     {
-        if (PickSavePath() is not { Length: > 0 } path) return;
+        if (await PickSavePath() is not { Length: > 0 } path) return;
         await Session.SaveAsync(path, Format);
     }
 

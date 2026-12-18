@@ -135,7 +135,7 @@ public partial class SerialMonitorView : UserControl
         catch (ExternalException) { }
     }
 
-    private string? PickSavePath()
+    private Task<string?> PickSavePath()
     {
         var dialog = new SaveFileDialog
         {
@@ -143,6 +143,6 @@ public partial class SerialMonitorView : UserControl
             Filter = Localization.Translator.Instance.Get("Terminal.Save.Filter"),
             FileName = $"serial-{DateTime.Now:yyyyMMdd-HHmmss}.txt",
         };
-        return dialog.ShowDialog() == true ? dialog.FileName : null;
+        return Task.FromResult(dialog.ShowDialog() == true ? dialog.FileName : null);
     }
 }

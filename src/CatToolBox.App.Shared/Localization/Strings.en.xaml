@@ -84,6 +84,9 @@ Details are in the log folder:
     <sys:String x:Key="Mac.TrayTitle">Keep running in the menu bar when the window closes</sys:String>
     <sys:String x:Key="Mac.TrayDesc">The checks keep running; quit from the menu bar item or with ⌘Q</sys:String>
     <sys:String x:Key="Mac.Quit">Quit CatToolBox</sys:String>
+    <sys:String x:Key="Mac.Riserbot.Limits">On macOS, remote keystrokes and power commands from the Pi are disabled. Temperature readings, CPU clock speed and screen brightness are unavailable.</sys:String>
+    <sys:String x:Key="Mac.Launcher.Path">App (.app), program on PATH or URI (steam://…)</sys:String>
+    <sys:String x:Key="Mac.Launcher.Browse">Browse…</sys:String>
     <sys:String x:Key="Common.On">On</sys:String>
     <sys:String x:Key="Common.Off">Off</sys:String>
     <sys:String x:Key="Settings.NotifyTitle">Notifications</sys:String>
@@ -416,6 +419,9 @@ Details are in the log folder:
     <sys:String x:Key="Calendar.SyncDesc">The next 7 days are sent to the RiserBot, up to 100 events. Nothing syncs while this PC is off.</sys:String>
     <sys:String x:Key="Calendar.LastSync">Last synced {0}, {1} events</sys:String>
     <sys:String x:Key="Calendar.NeverSynced">Not synced yet</sys:String>
+    <sys:String x:Key="Calendar.Section.Events">Event preview</sys:String>
+    <sys:String x:Key="Calendar.NoEvents">No events to show.</sys:String>
+    <sys:String x:Key="Calendar.AllDay">All day</sys:String>
     <sys:String x:Key="Calendar.Error.MissingClient">Enter the client details first (the client ID; Google also needs the client secret).</sys:String>
     <sys:String x:Key="Calendar.Error.Connect">The sign-in did not complete. Check the client details and the network, then try again.</sys:String>
     <sys:String x:Key="Weather.GeoLanguage">en</sys:String>

@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CatToolBox.App.ViewModels.Terminals"
+             xmlns:t="using:CatToolBox.App.Terminals"
+             xmlns:msg="using:CatToolBox.App.Messages"
+             xmlns:local="using:CatToolBox.Mac.Views.Terminals"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             x:Class="CatToolBox.Mac.Views.Terminals.SerialMonitorView"
+             x:DataType="vm:SerialMonitorViewModel">
+    <UserControl.Resources>
+        <local:MonitorRowConverter x:Key="MonitorRow"/>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="ListBox#Rows ListBoxItem">
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="8,1"/>
+        </Style>
+    </UserControl.Styles>
+    <DockPanel>
+        <Border x:Name="WindowStatus" DockPanel.Dock="Bottom" Classes="statusBar" Classes.error="{Binding HasError}">
+            <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis"/>
+        </Border>
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnDefinitions="*,208" ColumnSpacing="12" Margin="24,20">
+            <TextBlock x:Name="PageTitle" Grid.ColumnSpan="2" Classes="h1" Text="{l:Tr Nav.SerialMonitor}"/>
+            <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Spacing="6" Margin="8,0,0,0">
+                    <Button Content="{l:Tr Terminal.Button.NewWindow}" Command="{Binding NewWindowCommand}"/>
+                    <Button Content="{l:Tr Terminal.Button.Connect}" Command="{Binding ConnectCommand}"/>
+                    <Button Content="{l:Tr Terminal.Button.Disconnect}" Command="{Binding DisconnectCommand}"/>
+                </StackPanel>
+                <ContentControl Content="{Binding Settings}"/>
+            </DockPanel>
+            <DockPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,0,0,8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Spacing="6" Margin="8,0,0,0">
+                    <TextBlock VerticalAlignment="Center" Classes="dim" Text="{l:Tr Terminal.SettingsSaved}" IsVisible="{Binding SettingsSaved}"/>
+                    <Button Content="{l:Tr Terminal.Button.SaveSettings}" ToolTip.Tip="{l:Tr Terminal.Button.SaveSettingsTip}" Command="{Binding StoreSettingsCommand}"/>
+                    <Button Content="{l:Tr Terminal.Button.Clear}" Command="{Binding ClearCommand}"/>
+                    <Button Content="{l:Tr Terminal.Button.Save}" Command="{Binding SaveCommand}"/>
+                </StackPanel>
+                <WrapPanel ItemSpacing="10" LineSpacing="4">
+                    <TextBox x:Name="Filter" Width="190" PlaceholderText="{l:Tr Terminal.Filter.Watermark}" Text="{Binding FilterText}"/>
+                    <CheckBox x:Name="Hex" Content="{l:Tr Terminal.Option.Hex}" IsChecked="{Binding HexView}"/>
+                    <CheckBox Content="{l:Tr Terminal.Option.Timestamp}" IsChecked="{Binding ShowTimestamp}"/>
+                    <CheckBox Content="{l:Tr Terminal.Option.AutoScroll}" IsChecked="{Binding AutoScroll}"/>
+                </WrapPanel>
+            </DockPanel>
+            <ListBox Grid.Row="3" x:Name="Rows" Background="{DynamicResource DataSurfaceBrush}" ItemsSource="{Binding VisibleRows}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionMode="Multiple"
+                     FontFamily="{StaticResource MonoFont}" FontSize="{Binding FontSize}">
+                <ListBox.ContextMenu>
+                    <ContextMenu Opening="OnRowsMenuOpening">
+                        <MenuItem x:Name="CopyRowsItem" Header="{l:Tr Terminal.Console.Copy}" InputGesture="Meta+C" Click="OnCopyRows"/>
+                        <MenuItem Header="{l:Tr Terminal.Console.SelectAll}" InputGesture="Meta+A" Click="OnSelectAllRows"/>
+                    </ContextMenu>
+                </ListBox.ContextMenu>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="t:TerminalRow">
+                        <TextBlock TextWrapping="Wrap">
+                            <TextBlock.Inlines>
+                                <MultiBinding Converter="{StaticResource MonitorRow}">
+                                    <Binding/>
+                                    <Binding Path="$parent[ListBox].DataContext"/>
+                                    <Binding Path="$parent[ListBox].((vm:SerialMonitorViewModel)DataContext).FormatVersion"/>
+                                </MultiBinding>
+                            </TextBlock.Inlines>
+                        </TextBlock>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,8,0,0">
+                <TextBox x:Name="SendBox" FontFamily="{StaticResource MonoFont}" PlaceholderText="{l:Tr Terminal.Send.Watermark}" Text="{Binding SendText}">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding SendCommand}"/>
+                    </TextBox.KeyBindings>
+                </TextBox>
+                <CheckBox Grid.Column="1" Content="{l:Tr Terminal.Send.AsHex}" IsChecked="{Binding SendAsHex}"/>
+                <ComboBox Grid.Column="2" Width="130" ItemsSource="{x:Static msg:Choices.NewLines}" DisplayMemberBinding="{ReflectionBinding Name}"
+                          SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding NewLine}"/>
+                <Button Grid.Column="3" Content="{l:Tr Terminal.Button.Send}" Command="{Binding SendCommand}"/>
+            </Grid>
+            <TextBlock Grid.Row="5" Classes="error" Text="{Binding SendErrorText}"
+                       IsVisible="{Binding SendErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            <ContentControl Grid.Row="3" Grid.Column="1" Grid.RowSpan="3" Content="{Binding Predefined}"/>
+        </Grid>
+    </DockPanel>
+</UserControl>

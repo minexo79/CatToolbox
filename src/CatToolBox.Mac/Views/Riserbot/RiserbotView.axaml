@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             xmlns:vm="using:CatToolBox.App.ViewModels.Riserbot"
+             x:Class="CatToolBox.Mac.Views.Riserbot.RiserbotView"
+             x:DataType="vm:RiserbotViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.card Grid">
+            <Setter Property="ColumnSpacing" Value="16"/>
+            <Setter Property="RowSpacing" Value="4"/>
+        </Style>
+        <Style Selector="Border.card TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel MaxWidth="960">
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="dim" Text="{l:Tr Riserbot.Connection}"/>
+                        <TextBlock Text="{Binding StatusText}" FontSize="20" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" VerticalAlignment="Center" Content="{l:Tr Riserbot.Button.Settings}"
+                            Command="{Binding OpenSettingsCommand}"/>
+                </Grid>
+            </Border>
+            <TextBlock Classes="note" Text="{l:Tr Mac.Riserbot.Limits}"/>
+
+            <TextBlock Classes="section" Text="{l:Tr Riserbot.Version.Title}"/>
+            <Border Classes="card">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                    <TextBlock Classes="dim" Text="{l:Tr Riserbot.Version.Frontend}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding FrontendVersionText}"/>
+                    <TextBlock Grid.Row="1" Classes="dim" Text="{l:Tr Riserbot.Version.Backend}"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BackendVersionText}"/>
+                </Grid>
+            </Border>
+
+            <TextBlock Classes="section" Text="{l:Tr Riserbot.ThisPc}"/>
+            <Border Classes="card">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                    <TextBlock Classes="dim" Text="{l:Tr Riserbot.Pc.Name}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding PcName}"/>
+                    <TextBlock Grid.Row="1" Classes="dim" Text="CPU"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PcCpu}"/>
+                    <TextBlock Grid.Row="2" Classes="dim" Text="GPU"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding PcGpu}"/>
+                    <TextBlock Grid.Row="3" Classes="dim" Text="{l:Tr Riserbot.Pc.Os}"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding PcOs}"/>
+                </Grid>
+            </Border>
+
+            <TextBlock Classes="section" Text="{l:Tr Riserbot.Now}"/>
+            <Border Classes="card">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                    <TextBlock Classes="dim" Text="CPU"/>
+                    <TextBlock Grid.Column="1" Text="{Binding CpuText}"/>
+                    <TextBlock Grid.Row="1" Classes="dim" Text="GPU"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding GpuText}"/>
+                    <TextBlock Grid.Row="2" Classes="dim" Text="RAM"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding RamText}"/>
+                    <TextBlock Grid.Row="3" Classes="dim" Text="{l:Tr Riserbot.Disk}"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding DiskText}"/>
+                    <TextBlock Grid.Row="4" Classes="dim" Text="{l:Tr Riserbot.Down}"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DownText}"/>
+                    <TextBlock Grid.Row="5" Classes="dim" Text="{l:Tr Riserbot.Up}"/>
+                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding UpText}"/>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

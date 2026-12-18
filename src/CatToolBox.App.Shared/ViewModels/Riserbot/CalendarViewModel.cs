@@ -38,6 +38,13 @@ public sealed partial class CalendarViewModel : ObservableObject
     public CalendarAccountViewModel Outlook { get; }
     public IReadOnlyList<int> Intervals => CalendarSettings.Intervals;
 
+    /// <summary>Gets the merged events in the current preview, in the same order as the Pi receives them.</summary>
+    public IReadOnlyList<CalendarEvent> Events
+    {
+        get;
+        private set => SetProperty(ref field, value);
+    } = [];
+
     [ObservableProperty] private int _intervalMinutes;
     [ObservableProperty] private bool _hasGoogleSecret;
     [ObservableProperty] private string _lastSyncText = "";
@@ -66,8 +73,9 @@ public sealed partial class CalendarViewModel : ObservableObject
         Google.Refresh();
         Outlook.Refresh();
         var t = Translator.Instance;
+        Events = _sync.Snapshot()?.Events ?? [];
         LastSyncText = _sync.LastSuccess is { } when
-            ? t.Get("Calendar.LastSync", when.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), _sync.Snapshot()?.Events.Count ?? 0)
+            ? t.Get("Calendar.LastSync", when.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), Events.Count)
             : t.Get("Calendar.NeverSynced");
     }
 }

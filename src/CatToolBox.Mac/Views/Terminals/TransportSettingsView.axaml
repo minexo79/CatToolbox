@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CatToolBox.App.ViewModels.Terminals"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             x:Class="CatToolBox.Mac.Views.Terminals.TransportSettingsView"
+             x:DataType="vm:TransportSettingsViewModel">
+    <UserControl.Styles>
+        <Style Selector="NumericUpDown">
+            <Setter Property="Width" Value="116"/>
+            <Setter Property="FormatString" Value="0"/>
+            <Setter Property="Increment" Value="1"/>
+            <Setter Property="Maximum" Value="65535"/>
+        </Style>
+    </UserControl.Styles>
+    <WrapPanel ItemSpacing="8" LineSpacing="6">
+        <ComboBox Width="110" ItemsSource="{Binding Kinds}" DisplayMemberBinding="{ReflectionBinding Name}"
+                  SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding Kind}"/>
+
+        <ComboBox Width="162" IsEditable="True" IsVisible="{Binding IsSerial}" ToolTip.Tip="{l:Tr Terminal.Field.Port}"
+                  ItemsSource="{Binding Ports}" Text="{Binding PortName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"/>
+        <Button Width="34" IsVisible="{Binding IsSerial}" Content="↻" HorizontalContentAlignment="Center"
+                ToolTip.Tip="{l:Tr Terminal.Button.RefreshPorts}" Command="{Binding RefreshPortsCommand}"/>
+        <ComboBox Width="110" IsEditable="True" IsVisible="{Binding IsSerial}" ToolTip.Tip="{l:Tr Terminal.Field.Baud}"
+                  ItemsSource="{x:Static vm:TransportSettingsViewModel.BaudRates}" Text="{Binding BaudRate, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"/>
+        <Button Content="…" IsVisible="{Binding IsSerial}" ToolTip.Tip="{l:Tr Terminal.Button.MoreSerial}">
+            <Button.Flyout>
+                <Flyout>
+                    <Grid ColumnDefinitions="Auto,160" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+                        <TextBlock Text="{l:Tr Terminal.Field.DataBits}" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{x:Static vm:TransportSettingsViewModel.DataBitChoices}" SelectedItem="{Binding DataBits}"/>
+                        <TextBlock Grid.Row="1" Text="{l:Tr Terminal.Field.Parity}" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{x:Static vm:TransportSettingsViewModel.Parities}"
+                                  DisplayMemberBinding="{ReflectionBinding Name}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding Parity}"/>
+                        <TextBlock Grid.Row="2" Text="{l:Tr Terminal.Field.StopBits}" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{x:Static vm:TransportSettingsViewModel.StopBitChoices}"
+                                  DisplayMemberBinding="{ReflectionBinding Name}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding StopBits}"/>
+                        <TextBlock Grid.Row="3" Text="{l:Tr Terminal.Field.Flow}" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{x:Static vm:TransportSettingsViewModel.FlowControls}"
+                                  DisplayMemberBinding="{ReflectionBinding Name}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding Flow}"/>
+                    </Grid>
+                </Flyout>
+            </Button.Flyout>
+        </Button>
+
+        <TextBox Width="200" IsVisible="{Binding IsTcp}" PlaceholderText="{l:Tr Terminal.Field.Host}" ToolTip.Tip="{l:Tr Terminal.Field.Host}"
+                 Text="{Binding TcpHost, UpdateSourceTrigger=LostFocus}"/>
+        <NumericUpDown IsVisible="{Binding IsTcp}" Minimum="1" ToolTip.Tip="{l:Tr Terminal.Field.TcpPort}" Value="{Binding TcpPort, Mode=TwoWay}"/>
+
+        <NumericUpDown IsVisible="{Binding IsUdp}" Minimum="0" ToolTip.Tip="{l:Tr Terminal.Field.LocalPort}" Value="{Binding UdpLocalPort, Mode=TwoWay}"/>
+        <TextBox Width="180" IsVisible="{Binding IsUdp}" PlaceholderText="{l:Tr Terminal.Field.RemoteHost}" ToolTip.Tip="{l:Tr Terminal.Field.RemoteHost}"
+                 Text="{Binding UdpRemoteHost, UpdateSourceTrigger=LostFocus}"/>
+        <NumericUpDown IsVisible="{Binding IsUdp}" Minimum="0" ToolTip.Tip="{l:Tr Terminal.Field.RemotePort}" Value="{Binding UdpRemotePort, Mode=TwoWay}"/>
+
+        <TextBox Width="180" IsVisible="{Binding IsSsh}" PlaceholderText="{l:Tr Terminal.Field.Host}" ToolTip.Tip="{l:Tr Terminal.Field.Host}"
+                 Text="{Binding SshHost, UpdateSourceTrigger=LostFocus}"/>
+        <NumericUpDown IsVisible="{Binding IsSsh}" Minimum="1" ToolTip.Tip="{l:Tr Terminal.Field.TcpPort}" Value="{Binding SshPort, Mode=TwoWay}"/>
+        <TextBox Width="120" IsVisible="{Binding IsSsh}" PlaceholderText="{l:Tr Terminal.Field.User}" ToolTip.Tip="{l:Tr Terminal.Field.User}"
+                 Text="{Binding SshUser, UpdateSourceTrigger=LostFocus}"/>
+        <ComboBox Width="125" IsVisible="{Binding IsSsh}" ItemsSource="{x:Static vm:TransportSettingsViewModel.SshAuths}"
+                  DisplayMemberBinding="{ReflectionBinding Name}" SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding SshAuthMode}"/>
+        <TextBox Width="220" IsVisible="{Binding IsSshKey}" PlaceholderText="{l:Tr Terminal.Field.KeyFile}" ToolTip.Tip="{l:Tr Terminal.Field.KeyFile}"
+                 Text="{Binding SshKeyFile, UpdateSourceTrigger=LostFocus}"/>
+    </WrapPanel>
+</UserControl>

@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CatToolBox.App.ViewModels.Terminals"
+             xmlns:t="using:CatToolBox.App.Terminals"
+             xmlns:msg="using:CatToolBox.App.Messages"
+             xmlns:local="using:CatToolBox.Mac.Views.Terminals"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             x:Class="CatToolBox.Mac.Views.Terminals.TextConsoleView"
+             x:DataType="vm:TextConsoleViewModel">
+    <UserControl.Resources>
+        <local:AnsiRunsConverter x:Key="AnsiRuns"/>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Border#Screen:focus">
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.line">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="TextBlock.line.grid">
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+        </Style>
+        <Style Selector="TextBlock.line.info">
+            <Setter Property="Foreground" Value="IndianRed"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+        </Style>
+    </UserControl.Styles>
+    <DockPanel>
+        <Border x:Name="WindowStatus" DockPanel.Dock="Bottom" Classes="statusBar" Classes.error="{Binding HasError}">
+            <TextBlock Text="{Binding StatusText}" TextTrimming="CharacterEllipsis"/>
+        </Border>
+        <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="24,20">
+            <TextBlock x:Name="PageTitle" Classes="h1" Text="{l:Tr Nav.TextConsole}"/>
+            <DockPanel Grid.Row="1" Margin="0,0,0,8">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Spacing="6" Margin="8,0,0,0">
+                    <Button Content="{l:Tr Terminal.Button.NewWindow}" Command="{Binding NewWindowCommand}"/>
+                    <Button Content="{l:Tr Terminal.Button.Connect}" Command="{Binding ConnectCommand}"/>
+                    <Button Content="{l:Tr Terminal.Button.Disconnect}" Command="{Binding DisconnectCommand}"/>
+                </StackPanel>
+                <ContentControl Content="{Binding Settings}"/>
+            </DockPanel>
+            <WrapPanel Grid.Row="2" HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="4" Margin="0,0,0,8">
+                <ComboBox Width="150" ItemsSource="{x:Static msg:Choices.NewLines}" DisplayMemberBinding="{ReflectionBinding Name}"
+                          SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding NewLine}" IsVisible="{Binding Settings.IsNotSsh}"
+                          ToolTip.Tip="{l:Tr Terminal.Console.NewLineTip}"/>
+                <TextBlock Classes="dim" VerticalAlignment="Center" Text="{l:Tr Terminal.SettingsSaved}" IsVisible="{Binding SettingsSaved}"/>
+                <Button Content="{l:Tr Terminal.Button.SaveSettings}" ToolTip.Tip="{l:Tr Terminal.Button.SaveSettingsTip}" Command="{Binding StoreSettingsCommand}"/>
+                <Button Content="{l:Tr Terminal.Button.Clear}" Command="{Binding ClearCommand}"/>
+            </WrapPanel>
+            <Border Grid.Row="3" x:Name="Screen" Focusable="True" BorderThickness="1" Background="{DynamicResource DataSurfaceBrush}"
+                    ToolTip.Tip="{l:Tr Terminal.Console.Hint}" KeyDown="OnScreenKeyDown" TextInput="OnScreenTextInput"
+                    PointerPressed="OnPointerDown" PointerMoved="OnSelectionMove" PointerReleased="OnSelectionEnd"
+                    PointerCaptureLost="OnCaptureLost">
+                <Border.ContextMenu>
+                    <ContextMenu Opening="OnMenuOpening">
+                        <MenuItem x:Name="CopyItem" Header="{l:Tr Terminal.Console.Copy}" InputGesture="Meta+C" Click="OnCopy"/>
+                        <MenuItem x:Name="PasteItem" Header="{l:Tr Terminal.Console.Paste}" InputGesture="Meta+V" Click="OnPaste"/>
+                        <MenuItem Header="{l:Tr Terminal.Console.SelectAll}" Click="OnSelectAll"/>
+                        <Separator/>
+                        <MenuItem Header="{l:Tr Terminal.Console.ClearScreen}" Command="{Binding ClearCommand}"/>
+                    </ContextMenu>
+                </Border.ContextMenu>
+                <Grid ClipToBounds="True">
+                    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Focusable="False" SizeChanged="OnScreenSizeChanged">
+                        <ItemsControl x:Name="Output" ItemsSource="{Binding Document.Lines}" Margin="8,4" Focusable="False"
+                                      FontFamily="{StaticResource MonoFont}" FontSize="{Binding FontSize}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="t:ConsoleLine">
+                                    <TextBlock Classes="line" Classes.grid="{Binding NoWrap}" Classes.info="{Binding IsInfo}"
+                                               LineHeight="{Binding $parent[ItemsControl].((vm:TextConsoleViewModel)DataContext).LineHeight}"
+                                               MinHeight="{Binding $parent[ItemsControl].((vm:TextConsoleViewModel)DataContext).LineHeight}"
+                                               Inlines="{Binding Runs, Converter={StaticResource AnsiRuns}}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <Canvas IsHitTestVisible="False">
+                        <TextBlock x:Name="Preedit" FontFamily="{StaticResource MonoFont}" FontSize="{Binding FontSize}"
+                                   Background="{DynamicResource DataSurfaceBrush}" TextDecorations="Underline"/>
+                    </Canvas>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

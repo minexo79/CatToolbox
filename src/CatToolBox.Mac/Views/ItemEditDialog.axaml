@@ -1,0 +1,61 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:CatToolBox.Mac.Localization"
+        xmlns:views="using:CatToolBox.Mac.Views"
+        x:Class="CatToolBox.Mac.Views.ItemEditDialog" x:DataType="views:ItemEditDialog"
+        CanResize="False" SizeToContent="WidthAndHeight" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <StackPanel x:Name="Form" Width="300" Margin="20">
+        <TextBlock Text="{l:Tr Cat.NameTip}"/>
+        <TextBox x:Name="NameBox" Margin="0,4,0,0"/>
+        <StackPanel x:Name="ColorPanel" Margin="0,12,0,0">
+            <TextBlock Text="{l:Tr Cat.ColorTitle}"/>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                <Button x:Name="ColorButton" ToolTip.Tip="{l:Tr Cat.ColorTip}" Padding="10,6">
+                    <Rectangle x:Name="Swatch" Width="22" Height="22" RadiusX="4" RadiusY="4"/>
+                    <Button.Flyout>
+                        <Flyout Placement="Bottom">
+                            <StackPanel Width="212">
+                                <!-- Hue runs counterclockwise from red on the right. White fades to transparent at the rim. -->
+                                <Grid x:Name="Wheel" Width="200" Height="200" Background="Transparent" Cursor="Cross"
+                                      PointerPressed="OnPress" PointerMoved="OnMove" PointerReleased="OnRelease">
+                                    <Ellipse>
+                                        <Ellipse.Fill>
+                                            <ConicGradientBrush Angle="90">
+                                                <GradientStop Offset="0" Color="Red"/>
+                                                <GradientStop Offset="0.166667" Color="Magenta"/>
+                                                <GradientStop Offset="0.333333" Color="Blue"/>
+                                                <GradientStop Offset="0.5" Color="Cyan"/>
+                                                <GradientStop Offset="0.666667" Color="Lime"/>
+                                                <GradientStop Offset="0.833333" Color="Yellow"/>
+                                                <GradientStop Offset="1" Color="Red"/>
+                                            </ConicGradientBrush>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <Ellipse>
+                                        <Ellipse.Fill>
+                                            <RadialGradientBrush>
+                                                <GradientStop Offset="0" Color="White"/>
+                                                <GradientStop Offset="1" Color="#00FFFFFF"/>
+                                            </RadialGradientBrush>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <Ellipse x:Name="Dimmer" Fill="Black"/>
+                                    <Ellipse x:Name="Thumb" Width="14" Height="14" StrokeThickness="2" Stroke="White"
+                                             HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"/>
+                                </Grid>
+                                <TextBlock Text="{l:Tr Cat.Brightness}" Margin="0,10,0,0"/>
+                                <Slider x:Name="Brightness" Minimum="0" Maximum="1" SmallChange="0.02" LargeChange="0.1" Value="1"/>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+                <TextBox x:Name="HexBox" Width="110" VerticalAlignment="Center" ToolTip.Tip="{l:Tr Cat.ColorTip}"/>
+            </StackPanel>
+        </StackPanel>
+        <TextBlock x:Name="ErrorBlock" Classes="error" Margin="0,12,0,0" IsVisible="False"/>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,20,0,0">
+            <Button x:Name="SaveItem" Content="{l:Tr Common.Save}" Classes="accent" IsDefault="True" Click="OnSave" HorizontalAlignment="Stretch"/>
+            <Button Grid.Column="1" Content="{l:Tr Common.Cancel}" IsCancel="True" Click="OnCancel" HorizontalAlignment="Stretch"/>
+        </Grid>
+    </StackPanel>
+</Window>

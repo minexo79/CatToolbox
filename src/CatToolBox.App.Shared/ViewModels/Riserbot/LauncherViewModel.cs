@@ -103,14 +103,17 @@ public sealed partial class LauncherViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Import()
+    private void Import() => ImportFrom(_importPath);
+
+    /// <summary>Merges a launcher.json selected by the shell or found in the old desktop app's data directory.</summary>
+    public void ImportFrom(string path)
     {
-        if (!System.IO.File.Exists(_importPath))
+        if (!System.IO.File.Exists(path))
         {
             Message = Translator.Instance.Get("Riserbot.Launcher.NoImport");
             return;
         }
-        Message = Translator.Instance.Get("Riserbot.Launcher.Imported", _store.ImportFrom(_importPath));
+        Message = Translator.Instance.Get("Riserbot.Launcher.Imported", _store.ImportFrom(path));
     }
 
     private void Move(int by)
@@ -142,6 +145,9 @@ public sealed partial class LauncherViewModel : ObservableObject
 
     private void Reload()
     {
+        // A queued Changed notification after Commit must not clear the freshly selected card.
+        if (Items.SequenceEqual(_store.Apps))
+            return;
         Items.Clear();
         foreach (var a in _store.Apps)
             Items.Add(a);

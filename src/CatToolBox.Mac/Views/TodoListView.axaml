@@ -1,0 +1,239 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:CatToolBox.Mac.Localization"
+             xmlns:vm="using:CatToolBox.App.ViewModels"
+             xmlns:msg="using:CatToolBox.App.Messages"
+             xmlns:entities="using:CatToolBox.Core.Entities"
+             xmlns:views="using:CatToolBox.Mac.Views"
+             x:Class="CatToolBox.Mac.Views.TodoListView" x:DataType="vm:TodoListViewModel">
+    <UserControl.Resources>
+        <!-- Both layouts use the same four chips. Bind the priority label to the live localized option. -->
+        <DataTemplate x:Key="PriorityChip" x:DataType="entities:TodoItem">
+            <Grid Classes="chip" ToolTip.Tip="{l:Tr Field.Priority}">
+                <Border Background="{Binding Priority, Converter={x:Static views:TodoListView.PriorityBrush}}"/>
+                <TextBlock DataContext="{Binding Priority, Converter={x:Static views:TodoListView.PriorityOption}}"
+                           Text="{ReflectionBinding Name, StringFormat='#{0}'}"
+                           Foreground="{ReflectionBinding Value, Converter={x:Static views:TodoListView.PriorityBrush}}"/>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="CategoryChip" x:DataType="entities:Category">
+            <Grid Classes="chip">
+                <Border Background="{Binding ColorHex}"/>
+                <TextBlock Text="{Binding Name, StringFormat='#{0}'}" Foreground="{Binding ColorHex}"/>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="DateChip" x:DataType="entities:TodoItem">
+            <Grid Classes="chip" ToolTip.Tip="{l:Tr Field.DueDate}" IsVisible="{Binding DueDate, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Border Background="{DynamicResource DividerBrush}"/>
+                <TextBlock Text="{Binding DueDate, Converter={x:Static views:TodoListView.ShortDate}}"/>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="NoteChip" x:DataType="entities:TodoItem">
+            <Grid Classes="chip" ToolTip.Tip="{l:Tr Field.Note}" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <Border Background="{DynamicResource DividerBrush}"/>
+                <TextBlock Text="{Binding Note, StringFormat='#{0}'}" ToolTip.Tip="{Binding Note}"/>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="CardFields" x:DataType="entities:TodoItem">
+            <StackPanel Spacing="6">
+                <TextBlock Classes="title" Classes.done="{Binding Status, Converter={x:Static views:TodoListView.IsDone}}" Text="{Binding Title}"/>
+                <WrapPanel>
+                    <ContentControl Content="{Binding Category}" ContentTemplate="{StaticResource CategoryChip}"
+                                    IsVisible="{Binding Category, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PriorityChip}"/>
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DateChip}"/>
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NoteChip}"/>
+                </WrapPanel>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="TableFields" x:DataType="entities:TodoItem">
+            <Grid ColumnDefinitions="2*,92,116,84,*">
+                <TextBlock Classes="title" Text="{Binding Title}"/>
+                <ContentControl Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource PriorityChip}"/>
+                <ContentControl Grid.Column="2" Content="{Binding Category}" ContentTemplate="{StaticResource CategoryChip}"
+                                IsVisible="{Binding Category, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                <ContentControl Grid.Column="3" Content="{Binding}" ContentTemplate="{StaticResource DateChip}"/>
+                <ContentControl Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource NoteChip}"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Grid.chip">
+            <Setter Property="Margin" Value="0,0,6,3"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Grid.chip > Border">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Opacity" Value="0.2"/>
+        </Style>
+        <Style Selector="Grid.chip > TextBlock">
+            <Setter Property="Margin" Value="8,2"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+        <Style Selector="TextBlock.title.done">
+            <Setter Property="TextDecorations" Value="Strikethrough"/>
+            <Setter Property="Opacity" Value="0.55"/>
+        </Style>
+        <Style Selector="Grid.table">
+            <Setter Property="MinWidth" Value="600"/>
+            <Setter Property="Background" Value="{DynamicResource DataSurfaceBrush}"/>
+        </Style>
+        <Style Selector="ListBox#TodoRows ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+        <Style Selector="Border.row">
+            <Setter Property="Background" Value="{DynamicResource DataSurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style Selector="Grid.table Border.row">
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+        <Style Selector="Grid.table Border.row.done">
+            <Setter Property="Opacity" Value="0.55"/>
+        </Style>
+        <Style Selector="ListBoxItem:pointerover Border.row">
+            <Setter Property="Background" Value="{DynamicResource CardHoverBrush}"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected Border.row">
+            <Setter Property="Background" Value="#335B8DEF"/>
+            <Setter Property="BorderBrush" Value="#5B8DEF"/>
+        </Style>
+        <Style Selector="ContentControl.fields">
+            <Setter Property="ContentTemplate" Value="{StaticResource CardFields}"/>
+        </Style>
+        <Style Selector="Grid.table ContentControl.fields">
+            <Setter Property="ContentTemplate" Value="{StaticResource TableFields}"/>
+        </Style>
+        <Style Selector="StackPanel.form > :is(TemplatedControl)">
+            <Setter Property="Margin" Value="0,2,0,8"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        </Style>
+    </UserControl.Styles>
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,*">
+        <WrapPanel Grid.Column="0" Margin="0,4,0,8" ItemSpacing="8" LineSpacing="6">
+            <TextBox Width="220" PlaceholderText="{l:Tr Todos.SearchTip}" Text="{Binding SearchText, Mode=TwoWay}"/>
+            <ComboBox x:Name="ViewFilter" Width="110" ItemsSource="{x:Static msg:Choices.Views}"
+                      DisplayMemberBinding="{ReflectionBinding Name}" SelectedValueBinding="{ReflectionBinding Value}"
+                      SelectedValue="{Binding SelectedView, Mode=TwoWay}"/>
+            <ComboBox Width="140" ItemsSource="{x:Static msg:Choices.PriorityFilters}" PlaceholderText="{l:Tr Priority.All}"
+                      DisplayMemberBinding="{ReflectionBinding Name}" SelectedValueBinding="{ReflectionBinding Value}"
+                      SelectedValue="{Binding PriorityFilter, Mode=TwoWay}"/>
+            <ComboBox x:Name="CategoryFilter" Width="150" ItemsSource="{Binding CategoryFilters}"
+                      DisplayMemberBinding="{ReflectionBinding Name}" SelectedItem="{Binding CategoryFilter, Mode=TwoWay}"/>
+            <Button x:Name="AddButton" Content="{l:Tr Common.Add}" Command="{Binding QuickAdd.OpenCommand}"/>
+            <Button Content="{l:Tr Todos.UndoDelete}" Command="{Binding UndoDeleteCommand}"/>
+        </WrapPanel>
+
+        <!-- One virtualized selection and action strip. Only the fields change layout; the table header
+             scrolls horizontally with the rows when the editor leaves too little room for the columns. -->
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <Grid RowDefinitions="Auto,*" Classes.table="{Binding IsTableLayout}" Width="{Binding $parent[ScrollViewer].Bounds.Width}">
+                <Grid IsVisible="{Binding IsTableLayout}" ColumnDefinitions="44,2*,92,116,84,*,84" Margin="0,8">
+                    <TextBlock Grid.Column="1" Text="{l:Tr Field.Title}"/>
+                    <TextBlock Grid.Column="2" Text="{l:Tr Field.Priority}"/>
+                    <TextBlock Grid.Column="3" Text="{l:Tr Field.Category}"/>
+                    <TextBlock Grid.Column="4" Text="{l:Tr Field.DueDate}"/>
+                    <TextBlock Grid.Column="5" Text="{l:Tr Field.Note}"/>
+                </Grid>
+                <ListBox x:Name="TodoRows" Grid.Row="1" Background="Transparent" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ItemsSource="{Binding Items}" SelectedItem="{Binding Selected, Mode=TwoWay}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="entities:TodoItem">
+                            <Border Classes="row" Classes.done="{Binding Status, Converter={x:Static views:TodoListView.IsDone}}"
+                                    ContextRequested="OnRowContextRequested">
+                                <Grid ColumnDefinitions="44,*,84">
+                                    <Button Content="✓" ToolTip.Tip="{l:Tr Todos.ToggleDoneTip}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            Command="{Binding $parent[views:TodoListView].((vm:TodoListViewModel)DataContext).ToggleDoneCommand}" CommandParameter="{Binding}"/>
+                                    <ContentControl Classes="fields" Grid.Column="1" Content="{Binding}" VerticalContentAlignment="Center"/>
+                                    <Button x:Name="RestoreTodo" Grid.Column="2" Content="{l:Tr Common.Restore}" IsVisible="{Binding IsDeleted}"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            Command="{Binding $parent[views:TodoListView].((vm:TodoListViewModel)DataContext).RestoreCommand}" CommandParameter="{Binding}"/>
+                                    <Button x:Name="DeleteTodo" Grid.Column="2" Content="{l:Tr Common.Delete}" IsVisible="{Binding !IsDeleted}"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            Command="{Binding $parent[views:TodoListView].((vm:TodoListViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Opening either form closes the other. Both pass plain dates to the shared DateInput conversion. -->
+        <ScrollViewer Grid.Column="1" Grid.RowSpan="2" Width="300" Margin="16,0,0,0" IsVisible="{Binding QuickAdd.IsOpen}">
+            <StackPanel Classes="form" DataContext="{Binding QuickAdd}" x:DataType="vm:QuickAddViewModel">
+                <TextBlock Classes="section" Margin="0,0,0,8" Text="{l:Tr Todos.AddTitle}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                    <Button Content="{l:Tr Common.Save}" Command="{Binding AddCommand}"/>
+                    <Button Content="{l:Tr Common.Cancel}" Command="{Binding CancelCommand}"/>
+                </StackPanel>
+                <TextBlock Text="{l:Tr Field.Title}"/>
+                <TextBox x:Name="AddTitle" PlaceholderText="{l:Tr Todos.QuickAddPlaceholder}" Text="{Binding Title}" KeyDown="OnAddTitleKeyDown"/>
+                <TextBlock Text="{l:Tr Field.Description}"/>
+                <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"/>
+                <TextBlock Text="{l:Tr Field.Priority}"/>
+                <ComboBox x:Name="AddPriority" ItemsSource="{x:Static msg:Choices.Priorities}" DisplayMemberBinding="{ReflectionBinding Name}"
+                          SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding Priority, Mode=TwoWay}"/>
+                <TextBlock Text="{l:Tr Field.Status}"/>
+                <ComboBox ItemsSource="{x:Static msg:Choices.Statuses}" DisplayMemberBinding="{ReflectionBinding Name}"
+                          SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding Status, Mode=TwoWay}"/>
+                <TextBlock Text="{l:Tr Field.Category}"/>
+                <ComboBox ItemsSource="{Binding Catalog.Options}" DisplayMemberBinding="{ReflectionBinding Name}" PlaceholderText="{l:Tr Source.None}"
+                          SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding CategoryId, Mode=TwoWay}"/>
+                <TextBlock Text="{l:Tr Field.DueDate}"/>
+                <CalendarDatePicker x:Name="AddDueDate" SelectedDate="{Binding DueDate, Mode=TwoWay}"/>
+                <TextBlock Text="{l:Tr Field.MessageSource}"/>
+                <ComboBox ItemsSource="{Binding Sources.Options}" DisplayMemberBinding="{ReflectionBinding Name}" PlaceholderText="{l:Tr Source.None}"
+                          SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding MessageSourceId, Mode=TwoWay}"/>
+                <TextBlock Text="{l:Tr Field.Note}"/>
+                <TextBox Text="{Binding Note}"/>
+            </StackPanel>
+        </ScrollViewer>
+        <ScrollViewer Grid.Column="1" Grid.RowSpan="2" Width="300" Margin="16,0,0,0" IsVisible="{Binding Editor.IsOpen}">
+            <StackPanel Classes="form" DataContext="{Binding Editor}" x:DataType="vm:TodoEditorViewModel">
+                <TextBlock Classes="section" Margin="0,0,0,8" Text="{l:Tr Todos.EditTitle}"/>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+                    <Button x:Name="SaveEdit" Content="{l:Tr Common.Save}" Command="{Binding SaveCommand}"/>
+                    <Button Content="{l:Tr Common.Cancel}" Click="OnCancelEdit"/>
+                </StackPanel>
+                <TextBlock Text="{l:Tr Field.Title}"/>
+                <TextBox x:Name="EditTitle" Text="{Binding Title}"/>
+                <TextBlock Text="{l:Tr Field.Description}"/>
+                <TextBox Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"/>
+                <TextBlock Text="{l:Tr Field.Priority}"/>
+                <ComboBox ItemsSource="{x:Static msg:Choices.Priorities}" DisplayMemberBinding="{ReflectionBinding Name}"
+                          SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding Priority, Mode=TwoWay}"/>
+                <TextBlock Text="{l:Tr Field.Status}"/>
+                <ComboBox ItemsSource="{x:Static msg:Choices.Statuses}" DisplayMemberBinding="{ReflectionBinding Name}"
+                          SelectedValueBinding="{ReflectionBinding Value}" SelectedValue="{Binding Status, Mode=TwoWay}"/>
+                <TextBlock Text="{l:Tr Field.Category}"/>
+                <ComboBox ItemsSource="{Binding Catalog.Options}" DisplayMemberBinding="{ReflectionBinding Name}" PlaceholderText="{l:Tr Source.None}"
+                          SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding CategoryId, Mode=TwoWay}"/>
+                <TextBlock Text="{l:Tr Field.DueDate}"/>
+                <CalendarDatePicker x:Name="EditDueDate" SelectedDate="{Binding DueDate, Mode=TwoWay}"/>
+                <TextBlock Text="{l:Tr Field.MessageSource}"/>
+                <ComboBox ItemsSource="{Binding Sources.Options}" DisplayMemberBinding="{ReflectionBinding Name}" PlaceholderText="{l:Tr Source.None}"
+                          SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding MessageSourceId, Mode=TwoWay}"/>
+                <TextBlock Text="{l:Tr Field.Note}"/>
+                <TextBox Text="{Binding Note}"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
