@@ -245,7 +245,7 @@
 | TC-MAC-04 | RiserBot：四個分頁、天氣欄位按 Enter 或離開才送出、日曆預覽、快速啟動卡片 | `RiserbotTests` |
 | TC-MAC-05 | 終端機：ANSI 顏色、游標、替代螢幕、⌘C／⌘V、Ctrl+C 送給裝置、過濾、HEX、自動捲動、常用封包快捷鍵、連線列；送出與重新連線在別的執行緒完成時，列表與錯誤仍在 UI 執行緒更新 | `TerminalViewTests` |
 | TC-MAC-06 | 首頁數字與捷徑、貼文提醒清單與清除 | `HomeApifyViewTests` |
-| TC-MAC-07 | 設定（沒有通知秒數、改成 macOS 說明）、Token 離開欄位才存並清空、紀錄頁、關於頁的套件清單 | `SettingsLogAboutViewTests` |
+| TC-MAC-07 | 設定（沒有通知秒數、改成 macOS 說明；Token 說明是鑰匙圈而不是 DPAPI）、Token 離開欄位才存並清空、紀錄頁、關於頁的套件清單與選單列介紹 | `SettingsLogAboutViewTests` |
 | TC-MAC-08 | RiserBot macOS 實作：CPU／RAM 計算、啟動 App 的判斷、拒絕按鍵與電源指令、讀真機的數值範圍 | `SampleMathTests`、`AppLauncherTests`、`PcControlTests`、`MachineSmokeTests` |
 | TC-MAC-09 | 秘密：AES-GCM 加解密、金鑰讀取失敗後可再試；macOS 的資料根目錄與 0700 權限；序列埠只列 `/dev/cu.*`、拒絕 Mark／Space／1.5 | `SecretProtectorTests`、`AppPathsTests`、`SerialTransportTests`、`SerialFramingTests` |
 

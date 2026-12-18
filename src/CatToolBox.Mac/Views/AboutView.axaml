@@ -27,7 +27,7 @@
                 <StackPanel>
                     <TextBlock Text="{l:Tr App.Title}" FontSize="16" FontWeight="SemiBold"/>
                     <TextBlock Classes="dim" Text="{Binding Version, StringFormat='v{0}'}" Margin="0,2,0,8"/>
-                    <TextBlock Text="{l:Tr About.Description}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{l:Tr Mac.AboutDescription}" TextWrapping="Wrap"/>
                     <Button Classes="link" Margin="0,8,0,0" Content="{Binding Repository}" Tag="{Binding Repository}" Click="OnOpenLink"/>
                 </StackPanel>
             </Border>

@@ -13,6 +13,7 @@ Format: date, newest first. Add an entry for every milestone or significant deci
 - RiserBot on macOS: the Pi's remote keys and power commands are refused (the link is unauthenticated; pending human review); temperatures, CPU clock and brightness have no public API and are not reported
 - Fixes (Windows too): when the Pi lost power or Wi-Fi without closing the link, RiserBot stopped retrying while still showing online; it now dials again. A terminal TCP / UDP send that waited for buffer space, or a reconnect that took a while to close the old link, changed the rows and the error state off the UI thread; it now always resumes on the UI thread
 - CI: a new macOS job runs the tests that run on macOS and builds an ad-hoc signed DMG (build artifact, not released); the Windows job builds the Mac projects but does not run their tests
+- The macOS settings token note and the About page no longer say "Windows DPAPI" or "Windows tray": the token key is in the login Keychain, and About says menu bar. The Windows wording is unchanged
 
 ## 2026-12-16 — Two installers
 

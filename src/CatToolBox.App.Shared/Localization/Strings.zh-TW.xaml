@@ -93,6 +93,8 @@
     <sys:String x:Key="Mac.Launcher.Path">應用程式（.app）、PATH 中的程式或 URI（steam://…）</sys:String>
     <sys:String x:Key="Mac.Launcher.Browse">瀏覽…</sys:String>
     <sys:String x:Key="Mac.NotifyDuration">通知顯示多久由 macOS 決定：系統設定 → 通知 → CatToolBox。</sys:String>
+    <sys:String x:Key="Mac.TokenHint">Apify Console → Settings → API &amp; Integrations。以 AES-GCM 加密存放，金鑰在登入鑰匙圈，只有你的帳號能解開。</sys:String>
+    <sys:String x:Key="Mac.AboutDescription">放在選單列的個人小工具箱：待辦、Apify 貼文提醒與 Riserbot。資料都存在自己的電腦。</sys:String>
     <sys:String x:Key="Common.On">開</sys:String>
     <sys:String x:Key="Common.Off">關</sys:String>
     <sys:String x:Key="Settings.NotifyTitle">提醒</sys:String>

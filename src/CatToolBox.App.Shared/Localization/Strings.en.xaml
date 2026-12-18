@@ -93,6 +93,8 @@ Details are in the log folder:
     <sys:String x:Key="Mac.Launcher.Path">App (.app), program on PATH or URI (steam://…)</sys:String>
     <sys:String x:Key="Mac.Launcher.Browse">Browse…</sys:String>
     <sys:String x:Key="Mac.NotifyDuration">macOS decides how long notifications stay on screen: System Settings → Notifications → CatToolBox.</sys:String>
+    <sys:String x:Key="Mac.TokenHint">Apify Console → Settings → API &amp; Integrations. Stored with AES-GCM; the key is in the login Keychain, and only your account can decrypt it.</sys:String>
+    <sys:String x:Key="Mac.AboutDescription">A small personal toolbox that lives in the menu bar: todos, post alerts from Apify, and Riserbot. Your data stays on your own computer.</sys:String>
     <sys:String x:Key="Common.On">On</sys:String>
     <sys:String x:Key="Common.Off">Off</sys:String>
     <sys:String x:Key="Settings.NotifyTitle">Notifications</sys:String>

@@ -13,6 +13,7 @@
 - RiserBot 在 macOS：拒絕 Pi 送來的遠端按鍵與電源指令（連線未驗證，待人工審查）；溫度、CPU 時脈與亮度沒有公開 API，不回報
 - 修正（Windows 也受影響）：Pi 斷電或斷 Wi-Fi 而沒有關閉連線時，RiserBot 不再停止重試卻仍顯示連線中，會重新撥號。終端機的 TCP／UDP 送出要等緩衝區、或重新連線時關閉舊連線比較久時，列表與錯誤狀態會在背景執行緒被修改，現在一律回到 UI 執行緒
 - CI：新增 macOS job，跑能在 macOS 跑的測試並產生 ad-hoc 簽章的 DMG（build artifact，不發布）；Windows job 會建置 Mac 專案，但不跑它們的測試
+- macOS 設定頁的 Token 說明與關於頁不再寫「Windows DPAPI／系統匣」：Token 金鑰在登入鑰匙圈，關於頁寫選單列。Windows 的原文不變
 
 ## 2026-12-16 — 兩種安裝檔
 

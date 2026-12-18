@@ -82,7 +82,7 @@
             </Border>
 
             <TextBlock Classes="section" Text="{l:Tr Apify.Settings.SectionSource}"/>
-            <c:SettingCard Title="{l:Tr Apify.Field.Token}" Description="{l:Tr Apify.Settings.TokenHint}">
+            <c:SettingCard Title="{l:Tr Apify.Field.Token}" Description="{l:Tr Mac.TokenHint}">
                 <StackPanel Width="260">
                     <TextBox x:Name="TokenBox" PasswordChar="•" IsUndoEnabled="False" LostFocus="OnTokenLostFocus"/>
                     <TextBlock Classes="note" Text="{l:Tr Apify.Settings.TokenSet}" IsVisible="{Binding Alerts.HasToken}"/>

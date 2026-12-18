@@ -245,7 +245,7 @@ Manual (needs real accounts and a Pi; not covered by the automated tests):
 | TC-MAC-04 | RiserBot: the four tabs, weather fields committed on Enter or focus loss, calendar preview, quick-launch cards | `RiserbotTests` |
 | TC-MAC-05 | Terminals: ANSI colours, cursor, alternate screen, ⌘C / ⌘V, Ctrl+C to the device, filter, HEX, auto-scroll, predefined-command keys, connection bar; a send or reconnect finished on another thread still updates the rows and the error on the UI thread | `TerminalViewTests` |
 | TC-MAC-06 | Home counts and shortcuts, the post-alert list and Clear | `HomeApifyViewTests` |
-| TC-MAC-07 | Settings (no notification seconds, a macOS note instead), tokens saved on focus loss and cleared, the Log page, the About page's packages | `SettingsLogAboutViewTests` |
+| TC-MAC-07 | Settings (no notification seconds, a macOS note instead; the token note says Keychain, not DPAPI), tokens saved on focus loss and cleared, the Log page, the About page's packages and menu-bar description | `SettingsLogAboutViewTests` |
 | TC-MAC-08 | RiserBot on macOS: CPU / RAM arithmetic, launch rules, refused keys and power commands, value ranges read from the real machine | `SampleMathTests`, `AppLauncherTests`, `PcControlTests`, `MachineSmokeTests` |
 | TC-MAC-09 | Secrets: AES-GCM round trip, a failed key read can be retried; the macOS data root and mode 0700; serial lists only `/dev/cu.*` and refuses Mark / Space / 1.5 | `SecretProtectorTests`, `AppPathsTests`, `SerialTransportTests`, `SerialFramingTests` |
 

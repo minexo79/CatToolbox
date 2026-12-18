@@ -51,7 +51,8 @@ public sealed class SettingsLogAboutViewTests
         var settings = Assert.Single(window.GetVisualDescendants().OfType<SettingsPageView>());
 
         Assert.Equal(text["Mac.NotifyDuration"], Named<TextBlock>(window, "NotifyDuration").Text);
-        Assert.DoesNotContain(Labels(window), t => t == text["Settings.ToastSecondsTitle"] || t == text["Settings.ToastSecondsDesc"]);
+        Assert.Contains(Labels(window), t => t == text["Mac.TokenHint"]);
+        Assert.DoesNotContain(Labels(window), t => t == text["Apify.Settings.TokenHint"] || t == text["Settings.ToastSecondsTitle"] || t == text["Settings.ToastSecondsDesc"]);
         // Font sizes, poll interval, runs and the RiserBot port. The toast-seconds box is not one of them.
         Assert.Equal(5, settings.GetVisualDescendants().OfType<NumericUpDown>().Count());
         foreach (var expander in settings.GetVisualDescendants().OfType<Expander>())
@@ -147,6 +148,9 @@ public sealed class SettingsLogAboutViewTests
         var labels = Labels(window).ToList();
         var avalonia = Assert.Single(about.Libraries, library => library.Name == "Avalonia");
 
+        var text = XamlStringDictionary.Load(Translator.Instance.Language);
+        Assert.Contains(labels, t => t == text["Mac.AboutDescription"]);
+        Assert.DoesNotContain(labels, t => t == text["About.Description"]);
         Assert.Contains(labels, t => t == "v" + about.Version);
         Assert.Contains(labels, t => t == avalonia.Purpose);
         Assert.Contains(labels, t => t == avalonia.Version);

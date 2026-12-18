@@ -71,7 +71,7 @@ By hand on the running app (a display must be awake; unchecked items are unknown
 - [ ] Settings → language: the window, the menu bar item, the Dock menu and the app menu are relabelled at once
 - [ ] System Settings → Appearance light / dark: the window follows without a restart
 - [ ] The first launch asks for notification permission once; Settings → test notification shows a banner with the picture; clicking it opens the page
-- [ ] Saving a secret (Apify token) creates one Keychain item `CatToolBox` / `secrets-key`; the token survives a restart; `secrets/` is mode 700
+- [x] Saving a secret (Apify token) creates one Keychain item `CatToolBox` / `secrets-key`; the token survives a restart; `secrets/` is mode 700 (2026-12-18, isolated `CATTOOLBOX_ROOT`; the item and the temp root were removed afterwards)
 - [ ] V3b on macOS: a USB-serial adapter appears as `/dev/cu.*`; SSH to a host; `htop` / `nano` in the text console; ⌘C / ⌘V; an input method (Zhuyin) types into the console
 
 ## When a check fails
