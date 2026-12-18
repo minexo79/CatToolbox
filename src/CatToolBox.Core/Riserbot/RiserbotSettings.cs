@@ -11,15 +11,19 @@ public sealed partial record RiserbotSettings
 {
     public const string DefaultHost = "riserbot.local";
     public const int DefaultPort = 8000;
+    /// <summary>The port of swupdate's web server on the Pi (the firmware update tab).</summary>
+    public const int DefaultSwUpdatePort = 8080;
 
     public bool Enabled { get; init; }
     public string Host { get; init; } = DefaultHost;
     public int Port { get; init; } = DefaultPort;
+    public int SwUpdatePort { get; init; } = DefaultSwUpdatePort;
 
     public RiserbotSettings Normalize() => this with
     {
         Host = string.IsNullOrWhiteSpace(Host) ? DefaultHost : Host.Trim(),
         Port = Math.Clamp(Port, 1, 65535),
+        SwUpdatePort = Math.Clamp(SwUpdatePort, 1, 65535),
     };
 
     /// <summary>8–63 printable ASCII characters, no spaces (agent.schema.json).</summary>

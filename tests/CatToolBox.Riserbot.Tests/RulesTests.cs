@@ -52,6 +52,21 @@ public sealed class RulesTests : IDisposable
     }
 
     [Fact]
+    public void The_swupdate_port_defaults_to_8080_and_is_clamped()
+    {
+        Assert.Equal(8080, new RiserbotSettings().SwUpdatePort);
+        Assert.Equal(1, new RiserbotSettings { SwUpdatePort = 0 }.Normalize().SwUpdatePort);
+        Assert.Equal(65535, new RiserbotSettings { SwUpdatePort = 70000 }.Normalize().SwUpdatePort);
+    }
+
+    [Fact]
+    public void The_swupdate_port_survives_a_save_and_load()
+    {
+        Settings().Store.Update(new RiserbotSettings { SwUpdatePort = 9090 });
+        Assert.Equal(9090, Settings().Store.Current.SwUpdatePort);
+    }
+
+    [Fact]
     public void Launcher_entries_are_checked()
     {
         Assert.True(new LauncherApp("calc", "Calc", "calc", "calc.exe").IsValid);
