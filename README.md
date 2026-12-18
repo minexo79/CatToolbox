@@ -65,6 +65,7 @@
 | 序列埠／SSH | 序列埠、TCP、UDP、SSH 連線 | System.IO.Ports 10.0.14、SSH.NET 2026.0.1 |
 | RiserBot | 電腦狀態與音量、亮度控制 | LibreHardwareMonitorLib 0.9.6、NAudio.Wasapi 2.2.1 |
 | Log | 每日滾動，保留 30 天 | Serilog.Extensions.Hosting 10.0.0、Serilog.Sinks.File 7.0.0 |
+| macOS 外殼（試作） | Avalonia（Fluent，淺色／深色跟著系統）、選單列項目、透過 Swift 小程式庫使用 UserNotifications、秘密金鑰存在鑰匙圈 | Avalonia 12.2.2、Avalonia.Desktop 12.2.2、Avalonia.Themes.Fluent 12.2.2、Microsoft.Identity.Client.Extensions.Msal 4.93.0 |
 
 ## 建置與執行
 
@@ -83,6 +84,18 @@ dotnet run --project src/CatToolBox.App
 ```
 
 端到端檢查（拋棄式資料夾、假的 Apify，不連網、不碰 Documents）見 [VERIFY.md](VERIFY.md)。
+
+### macOS（試作，分支 `spike/macos-avalonia`）
+
+需求：macOS 14 以上、.NET 10 SDK、Xcode 命令列工具（`swiftc` 用來編譯通知用的小程式庫）。`dotnet test CatToolBox.slnx` 會連 WPF 的測試一起跑，所以要指定能在 macOS 跑的專案：
+
+```bash
+for p in Core Infrastructure Riserbot Riserbot.Mac App.Shared Mac; do dotnet test tests/CatToolBox.$p.Tests; done
+dotnet run --project src/CatToolBox.Mac
+installer/macos/build-app.sh --dmg      # publish/macos/CatToolBox.app 與 DMG
+```
+
+沒有加 `--sign "Developer ID Application: …"` 時是 ad-hoc 簽章：別台 Mac 會拒絕開啟，而且每次重新建置後，macOS 可能會再問一次通知與鑰匙圈權限。請從 `publish/macos` 或「應用程式」資料夾執行。資料放在 `~/Library/Application Support/CatToolBox/`。
 
 ## 製作安裝檔
 
@@ -103,7 +116,7 @@ dotnet run --project src/CatToolBox.App
 
 ## CI 與發布
 
-[.github/workflows/ci.yml](.github/workflows/ci.yml)：推到 `main`／`master` 或發 PR 時，跑測試（警告視為錯誤、行覆蓋率至少 65%）、smoke，並把兩個安裝檔存成 build artifact。
+[.github/workflows/ci.yml](.github/workflows/ci.yml)：推到 `main`／`master` 或發 PR 時，跑測試（警告視為錯誤、行覆蓋率至少 65%）、smoke，並把兩個安裝檔存成 build artifact。另有一個 macOS job 跑能在 macOS 跑的測試，並把 ad-hoc 簽章的 DMG 存成 build artifact（不發布）。
 
 發布新版：推一個 `vX.Y.Z` 標籤，版本號取自標籤；GitHub Release 會附上含與不含執行環境的兩個安裝檔，以及 `SHA256SUMS.txt`。
 

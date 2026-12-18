@@ -7,7 +7,7 @@
 ## Conventions
 
 - ID format: `TC-<layer>-<module>-<number>`.
-- Layers: `CORE` (CatToolBox.Core.Tests), `INF` (CatToolBox.Infrastructure.Tests), `APP` (CatToolBox.App.Tests), `SMOKE` (`--smoke` end-to-end), `MAN` (manual).
+- Layers: `CORE` (CatToolBox.Core.Tests), `INF` (CatToolBox.Infrastructure.Tests), `APP` (CatToolBox.App.Shared.Tests; colours, NumberBox and the XAML string comparison stay in the Windows-only CatToolBox.App.Tests), `MAC` (CatToolBox.Mac.Tests, CatToolBox.Riserbot.Mac.Tests, run on macOS only), `SMOKE` (`--smoke` end-to-end), `MAN` (manual).
 - Every test uses temp directories and SQLite in-memory; **never** the user's real `Documents\CatToolBox`.
 - Time always comes from an injected `TimeProvider` (`FakeTimeProvider`).
 
@@ -232,6 +232,24 @@ Manual (needs real accounts and a Pi; not covered by the automated tests):
 - [ ] No token, secret or event title in `settings.json` or `logs\`
 - [ ] Add a quick-launch entry with a Chinese name: it shows on the Pi
 - [ ] Search for 臺中 and pick a result: city and coordinates change in the Pi's Settings > Weather
+
+## macOS shell (TC-MAC)
+
+`CatToolBox.Mac.Tests` runs the real composition root (`MacHost`) and every page on Avalonia's headless platform over a temp data folder; `BindingErrors` collects binding errors and any one fails the test. macOS only (the CI macOS job).
+
+| ID | Check | Tests |
+|---|---|---|
+| TC-MAC-01 | Every page shows its own view without binding errors; a navigation request selects the sidebar entry | `ShellTests.Every_page_*`, `A_navigation_request_*` |
+| TC-MAC-02 | A language switch relabels the open window and the settings page at once | `ShellTests.Switching_the_language_*`, `SettingsLogAboutViewTests` |
+| TC-MAC-03 | Todos: quick add with Enter, cards / table, editor, trash and restore, category from the row menu, category colour, message sources | `TodoViewTests` |
+| TC-MAC-04 | RiserBot: the four tabs, weather fields committed on Enter or focus loss, calendar preview, quick-launch cards | `RiserbotTests` |
+| TC-MAC-05 | Terminals: ANSI colours, cursor, alternate screen, ⌘C / ⌘V, Ctrl+C to the device, filter, HEX, auto-scroll, predefined-command keys, connection bar; a send or reconnect finished on another thread still updates the rows and the error on the UI thread | `TerminalViewTests` |
+| TC-MAC-06 | Home counts and shortcuts, the post-alert list and Clear | `HomeApifyViewTests` |
+| TC-MAC-07 | Settings (no notification seconds, a macOS note instead), tokens saved on focus loss and cleared, the Log page, the About page's packages | `SettingsLogAboutViewTests` |
+| TC-MAC-08 | RiserBot on macOS: CPU / RAM arithmetic, launch rules, refused keys and power commands, value ranges read from the real machine | `SampleMathTests`, `AppLauncherTests`, `PcControlTests`, `MachineSmokeTests` |
+| TC-MAC-09 | Secrets: AES-GCM round trip, a failed key read can be retried; the macOS data root and mode 0700; serial lists only `/dev/cu.*` and refuses Mark / Space / 1.5 | `SecretProtectorTests`, `AppPathsTests`, `SerialTransportTests`, `SerialFramingTests` |
+
+By hand (the running `.app`, steps in [VERIFY.md](../VERIFY.md) V5): menu bar item, Dock menu, app menu, close and reopen, language and light / dark, notifications, Keychain, a real serial port and an input method.
 
 ## Smoke (`--smoke`)
 

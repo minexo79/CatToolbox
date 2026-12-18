@@ -11,6 +11,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+    <!-- Built everywhere (a shared-code change must still compile for the Mac shell), run on macOS only (the CI macos job). -->
+    <IsTestProject Condition="!$([MSBuild]::IsOSPlatform('OSX'))">false</IsTestProject>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,6 +1,7 @@
 name: CI
 
-# Push / pull request: tests + coverage gate, smoke test, both installers as a build artifact.
+# Push / pull request: tests + coverage gate, smoke test, both installers as a build artifact; on macOS the tests that
+# run there and CatToolBox.app (ad-hoc signed, in a DMG) as a build artifact.
 # Push a tag vX.Y.Z: the same, then a GitHub release with both installers (with / without the .NET runtime) and checksums.
 on:
   push:
@@ -169,6 +170,36 @@ jobs:
         with:
           name: CatToolBox-${{ needs.version.outputs.version }}-win-x64
           path: publish/installer/*
+
+  # ------------------------- macOS shell: tests that run there + CatToolBox.app
+  # The Windows test job builds the Mac projects but skips their tests (IsTestProject is false off macOS).
+  # The DMG is ad-hoc signed (Gatekeeper rejects it on other Macs) and is not part of a release.
+  macos:
+    runs-on: macos-latest
+    needs: version
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Tests (warnings fail the build)
+        run: |
+          for project in Core Infrastructure Riserbot Riserbot.Mac App.Shared Mac; do
+            dotnet test "tests/CatToolBox.$project.Tests" -c Release --logger trx \
+              --results-directory "$RUNNER_TEMP/results" \
+              -p:TreatWarningsAsErrors=true -p:Version=${{ needs.version.outputs.version }}
+          done
+      - name: Build CatToolBox.app and DMG
+        run: installer/macos/build-app.sh --version "${{ needs.version.outputs.version }}" --dmg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-test-results
+          path: ${{ runner.temp }}/results/**/*.trx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CatToolBox-${{ needs.version.outputs.version }}-macos-arm64
+          path: publish/macos/*.dmg
 
   # ------------------------------------------------------ GitHub release
   release:

@@ -7,7 +7,7 @@
 ## 約定
 
 - 編號格式：`TC-<層>-<模組>-<序號>`。
-- 層：`CORE`（CatToolBox.Core.Tests）、`INF`（CatToolBox.Infrastructure.Tests）、`APP`（CatToolBox.App.Tests）、`SMOKE`（`--smoke` 端到端）、`MAN`（手動）。
+- 層：`CORE`（CatToolBox.Core.Tests）、`INF`（CatToolBox.Infrastructure.Tests）、`APP`（CatToolBox.App.Shared.Tests；顏色、NumberBox 與 XAML 字串比對留在 Windows 專用的 CatToolBox.App.Tests）、`MAC`（CatToolBox.Mac.Tests、CatToolBox.Riserbot.Mac.Tests，只在 macOS 執行）、`SMOKE`（`--smoke` 端到端）、`MAN`（手動）。
 - 所有測試使用暫存目錄與 SQLite in-memory，**不得**碰使用者真實的 `Documents\CatToolBox`。
 - 時間一律由 `TimeProvider`（`FakeTimeProvider`）注入。
 
@@ -232,6 +232,24 @@
 - [ ] `settings.json` 與 `logs\` 裡找不到 token、secret、行程標題
 - [ ] 快速啟動加一個中文名稱的項目，Pi 上看得到
 - [ ] 搜尋「臺中」選一筆，Pi 設定 > 天氣的城市與經緯度跟著變
+
+## macOS 外殼（TC-MAC）
+
+`CatToolBox.Mac.Tests` 在 Avalonia 的 headless 平台上跑真正的組合根（`MacHost`）與每一頁，資料放在暫存資料夾；`BindingErrors` 收集繫結錯誤，有任何一筆就算失敗。只在 macOS 執行（CI 的 macOS job）。
+
+| ID | 檢查 | 測試 |
+|---|---|---|
+| TC-MAC-01 | 每個頁面都有自己的畫面，沒有繫結錯誤；導覽請求會選到側邊欄 | `ShellTests.Every_page_*`、`A_navigation_request_*` |
+| TC-MAC-02 | 切換語言時，開著的視窗與設定頁立即換字 | `ShellTests.Switching_the_language_*`、`SettingsLogAboutViewTests` |
+| TC-MAC-03 | 待辦：Enter 快速新增、卡片／表格、編輯、垃圾桶與還原、右鍵改分類、分類顏色、訊息來源 | `TodoViewTests` |
+| TC-MAC-04 | RiserBot：四個分頁、天氣欄位按 Enter 或離開才送出、日曆預覽、快速啟動卡片 | `RiserbotTests` |
+| TC-MAC-05 | 終端機：ANSI 顏色、游標、替代螢幕、⌘C／⌘V、Ctrl+C 送給裝置、過濾、HEX、自動捲動、常用封包快捷鍵、連線列；送出與重新連線在別的執行緒完成時，列表與錯誤仍在 UI 執行緒更新 | `TerminalViewTests` |
+| TC-MAC-06 | 首頁數字與捷徑、貼文提醒清單與清除 | `HomeApifyViewTests` |
+| TC-MAC-07 | 設定（沒有通知秒數、改成 macOS 說明）、Token 離開欄位才存並清空、紀錄頁、關於頁的套件清單 | `SettingsLogAboutViewTests` |
+| TC-MAC-08 | RiserBot macOS 實作：CPU／RAM 計算、啟動 App 的判斷、拒絕按鍵與電源指令、讀真機的數值範圍 | `SampleMathTests`、`AppLauncherTests`、`PcControlTests`、`MachineSmokeTests` |
+| TC-MAC-09 | 秘密：AES-GCM 加解密、金鑰讀取失敗後可再試；macOS 的資料根目錄與 0700 權限；序列埠只列 `/dev/cu.*`、拒絕 Mark／Space／1.5 | `SecretProtectorTests`、`AppPathsTests`、`SerialTransportTests`、`SerialFramingTests` |
+
+手動（`.app` 實際執行，步驟見 [VERIFY.md](../VERIFY.md) V5）：選單列項目、Dock 選單、App 選單、關閉與重新開啟、語言與深淺色、通知、鑰匙圈、實體序列埠與輸入法。
 
 ## Smoke（`--smoke`）
 

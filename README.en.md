@@ -66,6 +66,7 @@ All data stays on your machine (`Documents\CatToolBox\`). The interface switches
 | Serial / SSH | Serial, TCP, UDP and SSH links | System.IO.Ports 10.0.14, SSH.NET 2026.0.1 |
 | RiserBot | PC stats, volume and brightness control | LibreHardwareMonitorLib 0.9.6, NAudio.Wasapi 2.2.1 |
 | Log | Daily rolling, 30 days | Serilog.Extensions.Hosting 10.0.0, Serilog.Sinks.File 7.0.0 |
+| macOS shell (spike) | Avalonia (Fluent, light / dark as the system), menu bar item, UserNotifications through a Swift helper, secrets key in the Keychain | Avalonia 12.2.2, Avalonia.Desktop 12.2.2, Avalonia.Themes.Fluent 12.2.2, Microsoft.Identity.Client.Extensions.Msal 4.93.0 |
 
 ## Build and run
 
@@ -84,6 +85,18 @@ dotnet run --project src/CatToolBox.App
 ```
 
 The end-to-end check (throw-away folder, fake Apify, no network, Documents untouched) is in [VERIFY.md](VERIFY.md).
+
+### macOS (spike, branch `spike/macos-avalonia`)
+
+Needs macOS 14 or later, the .NET 10 SDK and the Xcode command line tools (`swiftc` builds the notification helper). `dotnet test CatToolBox.slnx` also tries the WPF tests, so name the projects that run on macOS:
+
+```bash
+for p in Core Infrastructure Riserbot Riserbot.Mac App.Shared Mac; do dotnet test tests/CatToolBox.$p.Tests; done
+dotnet run --project src/CatToolBox.Mac
+installer/macos/build-app.sh --dmg      # publish/macos/CatToolBox.app and the DMG
+```
+
+The app is ad-hoc signed unless you pass `--sign "Developer ID Application: …"`: other Macs refuse it, and macOS may ask for the notification and Keychain permissions again after each rebuild. Run it from `publish/macos` or `/Applications`. Data lives in `~/Library/Application Support/CatToolBox/`.
 
 ## Building the installer
 
@@ -104,7 +117,7 @@ It installs to `%LOCALAPPDATA%\Programs\CatToolBox` without administrator rights
 
 ## CI and releases
 
-[.github/workflows/ci.yml](.github/workflows/ci.yml): a push to `main` / `master` or a pull request runs the tests (warnings are errors, line coverage at least 65%) and the smoke test, and keeps both installers as a build artifact.
+[.github/workflows/ci.yml](.github/workflows/ci.yml): a push to `main` / `master` or a pull request runs the tests (warnings are errors, line coverage at least 65%) and the smoke test, and keeps both installers as a build artifact. A macOS job runs the tests that run there and keeps an ad-hoc signed DMG as a build artifact (not released).
 
 To release, push a tag `vX.Y.Z`. The version comes from the tag, and the GitHub release gets both installers (with and without the runtime) and `SHA256SUMS.txt`.
 

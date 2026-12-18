@@ -4,6 +4,16 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-18 — macOS spike: Avalonia shell (branch `spike/macos-avalonia`)
+
+- New macOS shell `CatToolBox.Mac` (Avalonia 12): every page of the sidebar; the Windows taskbar splits into the **menu bar item** (the tray) and the **Dock menu** (the jump list), plus the app menu (About, Settings… ⌘,); closing the window can keep the app in the menu bar, clicking the Dock icon shows it again, ⌘Q quits; notifications carry a picture and open the page on click; light / dark follows the system. Packaging: `installer/macos/build-app.sh` (`.app`, icon, signing, DMG)
+- New shared layer `CatToolBox.App.Shared`: view models, post alerts, terminals, the menu definition and the strings are shared by both shells; `CatToolBox.App` is the Windows shell only. Core, Infrastructure and Riserbot target net10.0; RiserBot's Windows implementation moved to `CatToolBox.Riserbot.Windows`, the macOS one is `CatToolBox.Riserbot.Mac`
+- Secrets go through `ISecretProtector`: still DPAPI on Windows (same file format); on macOS AES-256-GCM with the key in the login Keychain. Outlook's token cache also uses the Keychain on macOS. macOS data lives in `~/Library/Application Support/CatToolBox/`
+- Serial: macOS lists only `/dev/cu.*`; Mark / Space parity and 1.5 stop bits are hidden and refused off Windows (.NET silently changes them on Unix)
+- RiserBot on macOS: the Pi's remote keys and power commands are refused (the link is unauthenticated; pending human review); temperatures, CPU clock and brightness have no public API and are not reported
+- Fixes (Windows too): when the Pi lost power or Wi-Fi without closing the link, RiserBot stopped retrying while still showing online; it now dials again. A terminal TCP / UDP send that waited for buffer space, or a reconnect that took a while to close the old link, changed the rows and the error state off the UI thread; it now always resumes on the UI thread
+- CI: a new macOS job runs the tests that run on macOS and builds an ad-hoc signed DMG (build artifact, not released); the Windows job builds the Mac projects but does not run their tests
+
 ## 2026-12-16 — Two installers
 
 - Releases ship two installers: with the .NET runtime and without it (`-NoRuntime`). The portable zip is gone

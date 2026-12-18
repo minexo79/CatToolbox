@@ -2,6 +2,7 @@
 
 - Baseline **2026-12-16** (.NET SDK 10.0.405): build 0 warnings; tests Core 148, Infrastructure 124, Riserbot 109, App 330, 0 skipped; smoke `SMOKE PASS`.
 - Not covered by the above: the real Apify API, the real Google, Microsoft and Open-Meteo APIs, a real Pi, the tray menu, clicking a notification, multiple monitors and DPI scaling.
+- macOS shell (V5), baseline **2026-12-18** on macOS 26.7.3 arm64 (.NET SDK 10.0.402, Swift 6.4.4): both shells build with 0 warnings; tests Core 156, Infrastructure 133 + 2 skipped (Windows-only), Riserbot 115, Riserbot.Mac 29, App.Shared 309, Mac 27. The Windows counts above predate the split; WPF tests (CatToolBox.App.Tests) were not run on macOS.
 
 ## V1: Build and tests
 
@@ -43,6 +44,35 @@ Set `CATTOOLBOX_ROOT` to a temp folder, start the exe, confirm it stays alive an
 ## V4: Manual
 
 The manual list in [docs/test-cases.en.md](docs/test-cases.en.md). Unchecked items are unknown, not passed.
+
+## V5: macOS shell (spike branch `spike/macos-avalonia`)
+
+Build both shells and run the tests that run on macOS (the WPF tests need Windows):
+
+```bash
+dotnet build src/CatToolBox.Mac -p:TreatWarningsAsErrors=true
+dotnet build src/CatToolBox.App -p:EnableWindowsTargeting=true -p:TreatWarningsAsErrors=true
+for p in Core Infrastructure Riserbot Riserbot.Mac App.Shared Mac; do dotnet test tests/CatToolBox.$p.Tests; done
+```
+
+Expect 0 warnings and every test passing, judged by the totals per project. `CatToolBox.Mac.Tests` drives the real composition root and every page on Avalonia's headless platform, so it also runs with the screen locked; `CatToolBox.Riserbot.Mac.Tests` reads this Mac's real counters and audio devices.
+
+```bash
+installer/macos/build-app.sh
+codesign --verify --deep --strict publish/macos/CatToolBox.app
+CATTOOLBOX_ROOT="$(mktemp -d)" publish/macos/CatToolBox.app/Contents/MacOS/CatToolBox
+```
+
+By hand on the running app (a display must be awake; unchecked items are unknown, not passed):
+
+- [ ] The menu bar item shows the template icon in a light and a dark menu bar; its menu runs Open, New serial monitor window, New text console window, Check posts now, Quit CatToolBox
+- [ ] The Dock icon's menu has the three commands; with the window hidden, clicking the Dock icon shows it again
+- [ ] Red button / ⌘W: hides to the menu bar with "Keep running in the menu bar" on, quits with it off (after the last terminal window); ⌘Q quits
+- [ ] Settings → language: the window, the menu bar item, the Dock menu and the app menu are relabelled at once
+- [ ] System Settings → Appearance light / dark: the window follows without a restart
+- [ ] The first launch asks for notification permission once; Settings → test notification shows a banner with the picture; clicking it opens the page
+- [ ] Saving a secret (Apify token) creates one Keychain item `CatToolBox` / `secrets-key`; the token survives a restart; `secrets/` is mode 700
+- [ ] V3b on macOS: a USB-serial adapter appears as `/dev/cu.*`; SSH to a host; `htop` / `nano` in the text console; ⌘C / ⌘V; an input method (Zhuyin) types into the console
 
 ## When a check fails
 

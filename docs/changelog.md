@@ -4,6 +4,16 @@
 
 格式：日期（新到舊）。每次里程碑或重大決策變更都要在此新增一筆（同時更新英文版）。
 
+## 2026-12-18 — macOS 試作：Avalonia 外殼（分支 `spike/macos-avalonia`）
+
+- 新增 macOS 外殼 `CatToolBox.Mac`（Avalonia 12）：側邊欄的所有頁面；Windows 的工作列在 macOS 拆成**選單列項目**（等於系統匣）與 **Dock 選單**（等於 Jump List），另有 App 選單（關於、設定… ⌘,）；關閉視窗時可保留在選單列，點 Dock 圖示再顯示，⌘Q 結束；通知可附圖片、點擊開頁面；淺色／深色跟著系統。打包用 `installer/macos/build-app.sh`（`.app`、圖示、簽章、DMG）
+- 新增共用層 `CatToolBox.App.Shared`：ViewModel、貼文提醒、終端機、選單定義與字串都由兩個外殼共用；`CatToolBox.App` 只剩 Windows 外殼。Core、Infrastructure、Riserbot 改為 net10.0；RiserBot 的 Windows 實作搬到 `CatToolBox.Riserbot.Windows`，macOS 實作在 `CatToolBox.Riserbot.Mac`
+- 秘密改經過 `ISecretProtector`：Windows 仍是 DPAPI（檔案格式不變）；macOS 是 AES-256-GCM，金鑰存在登入鑰匙圈。Outlook 的 token 快取在 macOS 也放鑰匙圈。macOS 的資料在 `~/Library/Application Support/CatToolBox/`
+- 序列埠：macOS 只列出 `/dev/cu.*`；Mark／Space 同位檢查與 1.5 停止位元在 Windows 以外隱藏並拒絕（.NET 在 Unix 上會默默改掉它們）
+- RiserBot 在 macOS：拒絕 Pi 送來的遠端按鍵與電源指令（連線未驗證，待人工審查）；溫度、CPU 時脈與亮度沒有公開 API，不回報
+- 修正（Windows 也受影響）：Pi 斷電或斷 Wi-Fi 而沒有關閉連線時，RiserBot 不再停止重試卻仍顯示連線中，會重新撥號。終端機的 TCP／UDP 送出要等緩衝區、或重新連線時關閉舊連線比較久時，列表與錯誤狀態會在背景執行緒被修改，現在一律回到 UI 執行緒
+- CI：新增 macOS job，跑能在 macOS 跑的測試並產生 ad-hoc 簽章的 DMG（build artifact，不發布）；Windows job 會建置 Mac 專案，但不跑它們的測試
+
 ## 2026-12-16 — 兩種安裝檔
 
 - Release 提供兩個安裝檔：含 .NET 執行環境、不含執行環境（`-NoRuntime`）。不再提供免安裝 zip
