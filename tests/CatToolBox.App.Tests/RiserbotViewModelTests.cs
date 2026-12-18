@@ -63,6 +63,17 @@ public sealed class RiserbotViewModelTests : IDisposable
     }
 
     [Fact]
+    public void The_swupdate_port_is_edited_and_stored_and_other_edits_keep_it()
+    {
+        var vm = R.CreateSettings();
+        Assert.Equal(8080, vm.SwUpdatePort);
+        vm.SwUpdatePort = 9090;
+        Assert.Equal(9090, R.Settings.Current.SwUpdatePort);
+        vm.Host = "192.168.1.9";   // a Persist() that forgot the swupdate port would reset it
+        Assert.Equal(9090, R.Settings.Current.SwUpdatePort);
+    }
+
+    [Fact]
     public void Traffic_hides_status_until_asked_and_filters_without_losing_entries()
     {
         var vm = R.CreateTraffic();

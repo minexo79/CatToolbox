@@ -18,6 +18,9 @@
             <TabItem Header="{l:Tr Riserbot.Tab.Weather}">
                 <v:WeatherView DataContext="{Binding Weather}"/>
             </TabItem>
+            <TabItem Header="{l:Tr Riserbot.Tab.SwUpdate}">
+                <v:SwUpdateView DataContext="{Binding SwUpdate}"/>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </UserControl>

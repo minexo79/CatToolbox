@@ -71,7 +71,8 @@ internal sealed class RiserbotHarness
         var http = new System.Net.Http.HttpClient();
         return new(CreateStatus(messenger), CreateLauncher(),
             new CalendarViewModel(sync, settings, secrets, new ImmediateDispatcher(), NullLogger<CalendarViewModel>.Instance),
-            new WeatherViewModel(new PiWeatherClient(Settings, http), new GeocodingClient(http)));
+            new WeatherViewModel(new PiWeatherClient(Settings, http), new GeocodingClient(http)),
+            new SwUpdateViewModel(new SwUpdateClient(Settings, http), Settings, new WpfSwUpdateDialogs(), new ImmediateDispatcher()));
     }
 
     public RiserbotSettingsViewModel CreateSettings() => new(Settings);

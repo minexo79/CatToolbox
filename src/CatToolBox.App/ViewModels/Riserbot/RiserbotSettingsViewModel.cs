@@ -16,6 +16,7 @@ public sealed partial class RiserbotSettingsViewModel : ObservableObject
     [ObservableProperty] private bool _enabled;
     [ObservableProperty] private string _host = "";
     [ObservableProperty] private int _port;
+    [ObservableProperty] private int _swUpdatePort;
     [ObservableProperty] private bool _hasToken;
     [ObservableProperty] private string? _error;
 
@@ -43,12 +44,13 @@ public sealed partial class RiserbotSettingsViewModel : ObservableObject
     partial void OnEnabledChanged(bool value) => Persist();
     partial void OnHostChanged(string value) => Persist();
     partial void OnPortChanged(int value) => Persist();
+    partial void OnSwUpdatePortChanged(int value) => Persist();
 
     private void Persist()
     {
         if (_loading)
             return;
-        var next = new RiserbotSettings { Enabled = Enabled, Host = Host, Port = Port }.Normalize();
+        var next = new RiserbotSettings { Enabled = Enabled, Host = Host, Port = Port, SwUpdatePort = SwUpdatePort }.Normalize();
         if (next.AgentUri is null)
         {
             Error = Translator.Instance.Get("Riserbot.Error.Host");
@@ -66,6 +68,7 @@ public sealed partial class RiserbotSettingsViewModel : ObservableObject
         Enabled = s.Enabled;
         Host = s.Host;
         Port = s.Port;
+        SwUpdatePort = s.SwUpdatePort;
         _loading = false;
     }
 }

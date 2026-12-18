@@ -127,6 +127,9 @@
             <c:SettingCard Icon="Hashtag" Title="{l:Tr Riserbot.Settings.Port}">
                 <c:NumberBox Width="140" Minimum="1" Maximum="65535" Value="{Binding Riserbot.Port}"/>
             </c:SettingCard>
+            <c:SettingCard Icon="Hashtag" Title="{l:Tr Riserbot.Settings.SwUpdatePort}" Description="{l:Tr Riserbot.Settings.SwUpdatePortHint}">
+                <c:NumberBox Width="140" Minimum="1" Maximum="65535" Value="{Binding Riserbot.SwUpdatePort}"/>
+            </c:SettingCard>
             <c:SettingCard Icon="Key" Title="{l:Tr Riserbot.Settings.Token}" Description="{l:Tr Riserbot.Settings.TokenHint}">
                 <StackPanel Width="260">
                     <PasswordBox x:Name="RiserbotTokenBox" LostFocus="OnRiserbotTokenLostFocus"/>

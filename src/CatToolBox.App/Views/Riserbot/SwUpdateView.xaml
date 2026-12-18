@@ -1,0 +1,50 @@
+<UserControl x:Class="CatToolBox.App.Views.Riserbot.SwUpdateView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:CatToolBox.App.Controls"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization">
+    <UserControl.Resources>
+        <Style x:Key="Note" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.65"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="960" HorizontalAlignment="Stretch">
+            <TextBlock Text="{l:Tr SwUpdate.Warning}" Style="{StaticResource Note}"/>
+
+            <c:SettingCard Icon="FileArrowUp" Title="{l:Tr SwUpdate.File}">
+                <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsIdle}">
+                    <TextBox Width="300" IsReadOnly="True" Text="{Binding FilePath, Mode=OneWay}" ToolTip="{Binding FilePath}"/>
+                    <Button Margin="8,0,0,0" MinWidth="100" Content="{l:Tr SwUpdate.Browse}" Command="{Binding BrowseCommand}"/>
+                </StackPanel>
+            </c:SettingCard>
+
+            <StackPanel Orientation="Horizontal" Margin="0,4,0,10">
+                <Button MinWidth="120" Content="{l:Tr SwUpdate.Start}" Command="{Binding StartCommand}"/>
+                <Button Margin="8,0,0,0" MinWidth="120" Content="{l:Tr SwUpdate.Cancel}" Command="{Binding CancelCommand}"/>
+            </StackPanel>
+
+            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,0,0,10" MinHeight="20"/>
+
+            <TextBlock Text="{l:Tr SwUpdate.Upload}"/>
+            <ProgressBar Minimum="0" Maximum="100" Height="8" Margin="0,4,0,10" Value="{Binding UploadPercent, Mode=OneWay}"/>
+            <StackPanel Visibility="{Binding HasInstall, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{l:Tr SwUpdate.Install}"/>
+                <ProgressBar Minimum="0" Maximum="100" Height="8" Margin="0,4,0,10" Value="{Binding InstallPercent, Mode=OneWay}"/>
+            </StackPanel>
+
+            <TextBlock Text="{l:Tr SwUpdate.Log}" Margin="0,6,0,4"/>
+            <!-- Monospaced like the Log page: Consolas for Latin text, JhengHei for the Chinese it cannot draw. -->
+            <ListBox Height="220" ItemsSource="{Binding Log}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" FontFamily="Consolas, Microsoft JhengHei UI, Microsoft JhengHei" FontSize="13"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

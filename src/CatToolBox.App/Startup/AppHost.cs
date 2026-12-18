@@ -119,6 +119,11 @@ public static class AppHost
             return new WeatherViewModel(new PiWeatherClient(sp.GetRequiredService<CatToolBox.Core.Riserbot.IRiserbotSettingsStore>(), http),
                 new GeocodingClient(http));
         });
+        // Firmware update: its own HttpClient, because an upload of a system image takes far longer than any timeout
+        s.AddSingleton<ISwUpdateDialogs, WpfSwUpdateDialogs>();
+        s.AddSingleton<ISwUpdateClient>(sp => new SwUpdateClient(sp.GetRequiredService<CatToolBox.Core.Riserbot.IRiserbotSettingsStore>(),
+            new HttpClient { Timeout = Timeout.InfiniteTimeSpan }));
+        s.AddSingleton<SwUpdateViewModel>();
         s.AddSingleton<RiserbotPageViewModel>();
 
         // Serial monitor and text console: one session (connection + rows) per page, drained by one 50 ms pump

@@ -41,13 +41,15 @@ public sealed partial class SwUpdateViewModel : ObservableObject
     public ObservableCollection<string> Log { get; } = [];
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(FileName))] private string _filePath = "";
-    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(StartCommand))] private bool _isBusy;
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(StartCommand)), NotifyPropertyChangedFor(nameof(IsIdle))] private bool _isBusy;
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(CancelCommand))] private bool _canCancel;
     /// <summary>0–100.</summary>
     [ObservableProperty] private double _uploadPercent;
     /// <summary>0–100 of the step the device is on; -1 until the install begins (the bar is hidden).</summary>
-    [ObservableProperty] private int _installPercent = -1;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasInstall))] private int _installPercent = -1;
 
+    public bool IsIdle => !IsBusy;
+    public bool HasInstall => InstallPercent >= 0;
     public string FileName => Path.GetFileName(FilePath);
     public string StatusText => _stateKey is null ? "" : Translator.Instance.Get(_stateKey, _stateDetail);
 
