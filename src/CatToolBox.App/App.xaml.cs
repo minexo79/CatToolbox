@@ -107,6 +107,7 @@ public partial class App : Application
         else
             window.Show();
         StartPostAlerts(_host.Services);
+        _host.Services.GetRequiredService<CatToolBox.App.Updates.UpdateScheduler>().Launch();
         TerminalJumpList.Register(this);
         var commands = _host.Services.GetRequiredService<AppCommandRunner>();
         if (_launchCommand is { } command)

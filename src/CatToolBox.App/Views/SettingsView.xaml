@@ -52,6 +52,9 @@
             <c:SettingCard Icon="WindowMinimize" Title="{l:Tr Settings.TrayTitle}" Description="{l:Tr Settings.TrayDesc}">
                 <ToggleButton Style="{StaticResource Toggle}" IsChecked="{Binding General.CloseToTray}"/>
             </c:SettingCard>
+            <c:SettingCard Icon="CloudArrowDown" Title="{l:Tr Settings.UpdateTitle}" Description="{l:Tr Settings.UpdateDesc}">
+                <ToggleButton Style="{StaticResource Toggle}" IsChecked="{Binding General.CheckForUpdates}"/>
+            </c:SettingCard>
 
             <!-- Serial monitor and text console -->
             <TextBlock Text="{l:Tr Settings.SectionTerminals}" Style="{StaticResource Section}"/>

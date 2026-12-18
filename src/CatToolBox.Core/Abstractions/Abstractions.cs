@@ -90,6 +90,12 @@ public sealed record AppSettings
     public int ToastSeconds { get; init; } = 6;
     public bool CloseToTray { get; init; } = true;
 
+    /// <summary>Look on GitHub for a newer release at start-up and once a day, and say so in a notification.</summary>
+    public bool CheckForUpdates { get; init; } = true;
+
+    /// <summary>The release tag the user was last told about, so one release is announced once.</summary>
+    public string LastNotifiedUpdate { get; init; } = "";
+
     /// <summary>The post-alert tool. The token is not here; it is stored encrypted on its own.</summary>
     public ApifySettings Apify { get; init; } = new();
 

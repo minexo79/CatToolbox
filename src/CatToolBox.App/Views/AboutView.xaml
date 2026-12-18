@@ -36,6 +36,18 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Text="{l:Tr About.SectionUpdate}" Style="{StaticResource Section}"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Button MinWidth="120" Content="{l:Tr About.Update.Check}" Command="{Binding CheckCommand}"/>
+                        <Button Margin="8,0,0,0" MinWidth="120" Content="{l:Tr About.Update.Download}" Command="{Binding DownloadCommand}"
+                                Visibility="{Binding CanDownload, Converter={StaticResource BoolToVisibility}}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding UpdateText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
             <TextBlock Text="{l:Tr About.SectionContributors}" Style="{StaticResource Section}"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>

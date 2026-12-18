@@ -247,6 +247,17 @@
 - [ ] 設定頁把更新服務埠改錯：顯示無法連線；改回 8080 恢復
 - [ ] 切換語言：狀態文字立即換語言
 
+## 新版本通知（TC-UPD）
+
+自動測試：`UpdateCheckTests`（版本解析與比較、`Available／UpToDate／Failed`、不是版本號的標籤算失敗）、`GitHubReleaseSourceTests`（解析、404、錯誤狀態、不是 Release 的回應、非 https／非 github.com 的網址改用 Releases 頁、不帶 Authorization）、`UpdateNotifierTests`（同一版只通知一次且重啟後仍是、更新版本再通知、開關關閉不送請求、查不到不通知且下次重試）、`UpdateSchedulerTests`（15 秒後、之後每 24 小時）、`AboutUpdateTests`、`SettingsViewModelTests`（開關儲存且不洗掉已通知的版本）。
+
+手動（需要網路與一個比目前版本新的 Release）：
+
+- [ ] 啟動後約 15 秒跳出「有新版本」通知，點擊用預設瀏覽器開啟該 Release 頁面
+- [ ] 重新啟動：同一版本不再通知
+- [ ] 設定關掉「自動檢查新版本」後重新啟動：不通知；關於頁的「檢查更新」仍可用
+- [ ] 關於頁「檢查更新」：有新版本時顯示版本並出現「前往下載」；已是最新時顯示「目前已是最新版本」；斷網時顯示無法檢查
+
 ## Smoke（`--smoke`）
 
 | ID | 檢查 |

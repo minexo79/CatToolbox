@@ -247,6 +247,17 @@ Manual (needs a real device):
 - [ ] A wrong update port on the settings page: cannot reach; back to 8080 recovers
 - [ ] Switch language: the status text changes at once
 
+## New-version notification (TC-UPD)
+
+Automated: `UpdateCheckTests` (version parsing and comparison, `Available / UpToDate / Failed`, a tag that is not a version fails), `GitHubReleaseSourceTests` (parsing, 404, error statuses, an answer that is not a release, a non-https or non-github.com address falls back to the Releases page, no Authorization), `UpdateNotifierTests` (one announcement per version, also after a restart; a later version is announced; off sends no request; a failed check says nothing and is retried), `UpdateSchedulerTests` (after 15 s, then every 24 h), `AboutUpdateTests`, `SettingsViewModelTests` (the switch is saved and keeps the announced version).
+
+Manual (needs the network and a Release newer than the running version):
+
+- [ ] About 15 seconds after start-up a "new version" notification appears; clicking it opens that Release page in the default browser
+- [ ] Restart: the same version is not announced again
+- [ ] Switch "Check for new versions" off and restart: no notification; "Check for updates" on the About page still works
+- [ ] About page "Check for updates": a newer version shows its number and "Download"; up to date shows "You have the latest version."; offline shows that it could not check
+
 ## Smoke (`--smoke`)
 
 | ID | Check |

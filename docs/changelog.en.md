@@ -4,6 +4,12 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-19 — New-version notification
+
+- 15 seconds after start-up and every 24 hours after that, GitHub is asked for the newest Release (`/releases/latest`: never a draft or a pre-release). If it is newer than the running version, one notification appears; clicking it opens that Release page in the default browser. A version is announced once (kept as `LastNotifiedUpdate` in `settings.json`)
+- The settings page has "Check for new versions" (on by default); off sends no request at all. The About page has a "Check for updates" button that asks at once and offers "Download" when something newer exists; it ignores the switch and does not use up the notification
+- The request carries only the fixed client name `CatToolBox`: no token, nothing about the user. The page address from the answer is opened only when it is `https://github.com/…`, otherwise the Releases page is. A check that cannot be made (offline, rate limited) is only logged; a tag that is not a version counts as failed, never as "up to date"
+
 ## 2026-12-19 — RiserBot: firmware update (SWU)
 
 - The RiserBot page has a fifth tab, **Firmware update**: pick a `.swu` and install it through swupdate's web server on the Pi (`POST /upload`; progress and the result come from the websocket `/ws`). It shows an upload bar, an install bar and what the device reports, and the upload can be cancelled. A confirmation (default No) always comes first

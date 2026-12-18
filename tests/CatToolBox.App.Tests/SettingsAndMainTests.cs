@@ -40,6 +40,16 @@ public sealed class SettingsViewModelTests : IAsyncLifetime
         Assert.Equal(20, fresh.MonitorFontSize);
     }
 
+    [Fact]
+    public void Update_checking_is_on_by_default_saved_at_once_and_keeps_what_was_announced()
+    {
+        Assert.True(_sut.CheckForUpdates);
+        _settings.Update(_settings.Current with { LastNotifiedUpdate = "v0.3.2" });
+        _sut.CheckForUpdates = false;
+        Assert.False(_settings.Current.CheckForUpdates);
+        Assert.Equal("v0.3.2", _settings.Current.LastNotifiedUpdate);   // saving another setting must not make it announce again
+    }
+
     public async Task DisposeAsync()
     {
         await _f.DisposeAsync();
@@ -78,7 +88,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
         _f = await AppFixture.CreateAsync();
         var settings = new SettingsViewModel(
             new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance));
-        _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.Riserbot.CreatePage(_f.Messenger), _apify.Riserbot.CreateSettings(), new Terminals.TerminalHarness().NewMonitor(), new Terminals.TerminalHarness().NewConsole(new Terminals.FakeLoginPrompt()), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui);
+        _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.Riserbot.CreatePage(_f.Messenger), _apify.Riserbot.CreateSettings(), new Terminals.TerminalHarness().NewMonitor(), new Terminals.TerminalHarness().NewConsole(new Terminals.FakeLoginPrompt()), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui, new CatToolBox.App.ViewModels.AboutViewModel(new CatToolBox.Core.Updates.UpdateCheckService(new NoRelease(), "0.3.0"), new CatToolBox.App.Apify.UrlOpener(_ => { })));
     }
 
     public async Task DisposeAsync()

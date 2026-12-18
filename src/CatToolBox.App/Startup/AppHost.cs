@@ -16,6 +16,9 @@ using CatToolBox.App.ViewModels.Apify;
 using CatToolBox.App.ViewModels.Riserbot;
 using CatToolBox.App.ViewModels.Terminals;
 using CatToolBox.App.Terminals;
+using CatToolBox.App.Updates;
+using CatToolBox.Core.Updates;
+using CatToolBox.Infrastructure.Updates;
 using CatToolBox.Core.Terminals;
 using CatToolBox.Riserbot;
 using CatToolBox.Riserbot.Windows;
@@ -79,6 +82,13 @@ public static class AppHost
         s.AddSingleton<CategoriesViewModel>();
         s.AddSingleton<MessageSourcesViewModel>();
         s.AddSingleton<SettingsViewModel>();
+
+        // New-version check (GitHub releases): at start-up and once a day, plus a button on the About page
+        s.AddSingleton<IReleaseSource>(_ => new GitHubReleaseSource(new HttpClient { Timeout = TimeSpan.FromSeconds(10) }));
+        s.AddSingleton(sp => new UpdateCheckService(sp.GetRequiredService<IReleaseSource>(), AppVersion.Current));
+        s.AddSingleton<UpdateNotifier>();
+        s.AddSingleton<UpdateScheduler>();
+        s.AddSingleton<AboutViewModel>();
 
         // Post alerts
         s.AddSingleton<ActivityLog>();

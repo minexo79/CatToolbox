@@ -211,3 +211,12 @@ flowchart LR
 | `KeyEncoder`, `ConsoleDocument` | App | keys (with Shift / Alt / Ctrl) → terminal codes; the console screen: shell lines, or a full-screen grid for programs such as raspi-config and vim (cursor positioning, scroll regions, colours, line drawing) |
 
 Terminal and serial connection and view settings are per window; "Save settings" writes them to `settings.json` as the starting values from then on (the monitor and the console are saved separately). The two text sizes are set on the Settings page. The "New window" button or the taskbar icon's right-click menu (`AppMenu`) opens more windows (`TerminalWindows`), each with its own connection. Also on disk: `terminals\known-hosts.json` (`"host:port": "SHA256:… SHA256:…"`, several devices can share an address). The SSH password / passphrase is asked for in a popup (`ISshLoginPrompt`) on every connect and is never stored. Both pages feed the status bar through `IPageStatus`.
+
+## 10. New-version notification
+
+| Class | Project | Job |
+|---|---|---|
+| `ReleaseVersion`, `UpdateCheckService`, `IReleaseSource` | Core | Version comparison (the leading `v`, `+build` and `-suffix` are ignored; numbers, not text); asks the source and answers `Available / UpToDate / Failed`, never throws |
+| `GitHubReleaseSource` | Infrastructure | `GET /repos/minexo79/CatToolbox/releases/latest`; 404 = no Release yet; a page address is accepted only on `https://github.com`, otherwise the Releases page is used |
+| `UpdateNotifier`, `UpdateScheduler` | App | Setting on and a newer version not announced yet → one notification (click opens the page); checks 15 s after start-up and every 24 h |
+| `AboutViewModel` | App | The About page's "Check for updates" and "Download"; ignores the switch |

@@ -211,3 +211,12 @@ flowchart LR
 | `KeyEncoder`、`ConsoleDocument` | App | 按鍵（含 Shift／Alt／Ctrl）→ 終端機代碼；主控台畫面：shell 的行，或給 raspi-config、vim 這類程式用的全螢幕格線（游標定位、捲動區域、顏色、線條字元） |
 
 終端機與序列埠的連線與檢視設定在每個視窗各自獨立，按「儲存設定」後寫入 `settings.json`，作為之後開啟時的初始值（監看與終端機各存各的）；兩個文字大小在設定頁調整。工具列「新視窗」或工作列圖示右鍵（`AppMenu`）可再開獨立視窗（`TerminalWindows`），每個視窗有自己的連線。另外落地的資料是 `terminals\known-hosts.json`（`"host:port": "SHA256:… SHA256:…"`，同一位址可以信任多台裝置）。SSH 密碼／密語每次連線都由彈出視窗（`ISshLoginPrompt`）詢問，不會儲存。兩頁都經 `IPageStatus` 更新狀態列。
+
+## 10. 新版本通知
+
+| 類別 | 專案 | 職責 |
+|---|---|---|
+| `ReleaseVersion`、`UpdateCheckService`、`IReleaseSource` | Core | 版本比較（略過開頭 `v`、`+建置碼`、`-後綴`，數字比較）；問來源、判斷 `Available／UpToDate／Failed`，不丟例外 |
+| `GitHubReleaseSource` | Infrastructure | `GET /repos/minexo79/CatToolbox/releases/latest`；404＝尚無 Release；頁面網址只接受 `https://github.com`，否則改 Releases 頁 |
+| `UpdateNotifier`、`UpdateScheduler` | App | 設定開啟且有沒通知過的新版本 → 一則通知（點擊開頁面）；啟動後 15 秒、之後每 24 小時各查一次 |
+| `AboutViewModel` | App | 關於頁的「檢查更新」與「前往下載」；不受開關影響 |
