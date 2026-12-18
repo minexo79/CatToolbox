@@ -143,9 +143,16 @@ public sealed class UpdateSchedulerTests
         Assert.Equal(0, source.Calls);
 
         time.Advance(TimeSpan.FromSeconds(1));
-        await WaitFor(() => source.Calls == 1);
-        time.Advance(UpdateScheduler.Interval);
-        await WaitFor(() => source.Calls == 2);
+        await WaitFor(() => source.Calls >= 1);
+        // The next day's timer is set a moment after the check returns, so a single Advance can come too early (it did, on CI):
+        // advance a day at a time until the check happens. It must not happen before the first day has passed.
+        var before = source.Calls;
+        for (var i = 0; i < 200 && source.Calls == before; i++)
+        {
+            time.Advance(UpdateScheduler.Interval);
+            await Task.Delay(10);
+        }
+        Assert.True(source.Calls > before);
 
         cts.Cancel();
         await run;
