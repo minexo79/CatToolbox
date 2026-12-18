@@ -4,6 +4,14 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-19 — RiserBot: firmware update (SWU)
+
+- The RiserBot page has a fifth tab, **Firmware update**: pick a `.swu` and install it through swupdate's web server on the Pi (`POST /upload`; progress and the result come from the websocket `/ws`). It shows an upload bar, an install bar and what the device reports, and the upload can be cancelled. A confirmation (default No) always comes first
+- This channel is neither encrypted nor authenticated, and the RiserBot token is not sent. If swupdate has Digest authentication on, the tab reports "refused by the device (HTTP 401)"; it is not supported yet
+- Success is swupdate's `status: SUCCESS`. The device then runs its post-update command and restarts, so the connection closing afterwards is not a failure; closing before it shows "result unknown"
+- The settings page has a new "Update service port" (8080 by default), apart from the RiserBot port
+- The file is streamed (never held in memory) through an `HttpClient` with no timeout. The file name sent is always `update.swu`; the multipart field and file names are quoted by hand because swupdate's parser was written for what browsers and curl send
+
 ## 2026-12-17 — Text console: multi-line progress output redraws in place
 
 - Fix: progress output that moves the cursor up to redraw itself (`docker pull`, `docker compose up`) printed new lines on every update. The normal screen now supports cursor up / down (`ESC [ A/B/E/F`, within the last screenful) and erase below (`ESC [ J`)

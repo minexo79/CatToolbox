@@ -234,6 +234,19 @@ Manual (needs real accounts and a Pi; not covered by the automated tests):
 - [ ] Add a quick-launch entry with a Chinese name: it shows on the Pi
 - [ ] Search for 臺中 and pick a result: city and coordinates change in the Pi's Settings > Weather
 
+## RiserBot firmware update (TC-SWU)
+
+Automated: `SwUpdateMessagesTests` (parsing; `DONE` is not a result, percent as text or number, garbage), `SwUpdateClientTests` (against a fake swupdate server: multipart field and file name, no Authorization, event order, a close after SUCCESS is still success, FAILURE, HTTP 400/401/500, nothing listening, missing file, a close without a result = connection lost, a bare 200 is not success, cancel, a 96 MB file streams without growing memory, progress never goes back, a Chinese path), `SwUpdateViewModelTests` (file checks, confirmation, one message per outcome, cancel only while uploading, a double start uploads once, log capped at 200 lines), `RiserbotViewModelTests` (the update port survives other edits).
+
+Manual (needs a real device):
+
+- [ ] Pick a `.swu` → the confirmation shows host, file name and size; No sends nothing
+- [ ] Yes: the upload bar reaches 100%, the install bar follows what the device reports, swupdate's messages fill the log, and "Update complete. The device is restarting." shows at the end
+- [ ] Cancel half way through the upload: shows cancelled and can be started again; during the install the cancel button is disabled
+- [ ] Cut the device's network half way through: shows cannot reach / connection lost, and the buttons work again
+- [ ] A wrong update port on the settings page: cannot reach; back to 8080 recovers
+- [ ] Switch language: the status text changes at once
+
 ## Smoke (`--smoke`)
 
 | ID | Check |

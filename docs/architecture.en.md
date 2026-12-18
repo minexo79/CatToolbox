@@ -166,6 +166,25 @@ flowchart LR
 | `CalendarFrames`, `CalendarPusher` | Riserbot | frames cut by bytes, 100 ms apart, one batch per connection |
 | `PiWeatherClient`, `GeocodingClient` | Riserbot | the `weather.*` part of `/api/config`; city search with Open-Meteo (Chinese names are tried as 台/臺 and with 市) |
 
+### Firmware update (SWU)
+
+```mermaid
+flowchart LR
+    V[SwUpdateViewModel] --> C[SwUpdateClient]
+    V --> D[ISwUpdateDialogs<br/>pick, confirm]
+    C -->|POST /upload<br/>streamed multipart| S[swupdate :8080]
+    S -->|WebSocket /ws<br/>step · message · status| C
+    C --> M[SwUpdateMessages.Parse]
+```
+
+| Class | Project | Job |
+|---|---|---|
+| `SwUpdateMessages` | Riserbot | Parses swupdate's websocket JSON (every value is a string) into a `SwUpdateEvent`; the result is `status SUCCESS` or `FAILURE`, `DONE` is not one |
+| `SwUpdateClient`, `ProgressFileContent` | Riserbot | Opens `/ws`, streams `POST /upload`, waits for the result; never throws, answers a `SwUpdateOutcome` (Success, Failed, Rejected, Unreachable, ConnectionLost, Cancelled) |
+| `SwUpdateViewModel`, `ISwUpdateDialogs` | App | Checks the file (exists, `.swu`, not empty) → confirms → uploads; progress returns to the UI through `IUiDispatcher`; only the upload can be cancelled |
+
+Why not the agent channel: it is a JSON text protocol with 4096 bytes per message, which cannot carry an image. After `SUCCESS` the device restarts and the socket closes, so `SUCCESS` ends the run without waiting for the close. The channel has no encryption or authentication; the "Update service port" (8080 by default) on the settings page is separate from the RiserBot port.
+
 ## 9. Terminals (serial monitor and text console)
 
 ```mermaid

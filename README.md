@@ -137,6 +137,10 @@ dotnet run --project src/CatToolBox.App
 
 在天氣分頁搜尋城市並選一筆結果即可。城市搜尋使用 [Open-Meteo](https://open-meteo.com/)，不需要帳號或 API key（免費方案限非商業用途）。天氣資料由 Pi 上的 riserbotd 抓取，riserbotd 也要改用 Open-Meteo
 
+## 使用 RiserBot 的韌體更新
+
+前提：Pi 上的 swupdate 以網頁伺服器模式執行（預設埠 8080）。先在**設定**頁填好 RiserBot 主機（更新服務埠預設 8080），再到 **RiserBot** 頁的「韌體更新」分頁，選 `.swu` 檔、按「開始更新」並確認。上傳與安裝各有一條進度條；完成後裝置會自己重新啟動。這個通道沒有加密也沒有認證，請只在信任的網路使用，安裝期間不要關閉裝置電源。
+
 ## 從舊版升級
 
 舊資料庫第一次開啟時會先備份到 `data\backups\`，再移除收件匣與信箱相關的表。詳見 [docs/architecture.md](docs/architecture.md) §5。

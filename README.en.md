@@ -138,6 +138,10 @@ Enable the RiserBot connection on the **Settings** page first (host and token), 
 
 Search for a city on the Weather tab and pick a result. The search uses [Open-Meteo](https://open-meteo.com/): no account or API key (the free tier is for non-commercial use). The weather itself is fetched by riserbotd on the Pi, which has to use Open-Meteo too
 
+## Using the RiserBot firmware update
+
+Needs swupdate on the Pi running as a web server (port 8080 by default). Set the RiserBot host on the **Settings** page (the update service port defaults to 8080), then open the **Firmware update** tab on the **RiserBot** page, choose a `.swu` file, press "Start update" and confirm. The upload and the install each have a progress bar; the device restarts by itself when it is done. This channel is neither encrypted nor authenticated: use it only on a network you trust, and do not switch the device off while it installs.
+
 ## Upgrading from the old apps
 
 The first launch over an old database backs it up to `data\backups\` and then drops the inbox and mail tables. See [docs/architecture.en.md](docs/architecture.en.md) §5.

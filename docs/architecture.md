@@ -166,6 +166,25 @@ flowchart LR
 | `CalendarFrames`、`CalendarPusher` | Riserbot | 依 bytes 切 frame、100 ms 間隔、一批只屬於一條連線 |
 | `PiWeatherClient`、`GeocodingClient` | Riserbot | `/api/config` 的 `weather.*`；Open-Meteo 城市搜尋（中文會試台／臺與加「市」的寫法） |
 
+### 韌體更新（SWU）
+
+```mermaid
+flowchart LR
+    V[SwUpdateViewModel] --> C[SwUpdateClient]
+    V --> D[ISwUpdateDialogs<br/>選檔、確認]
+    C -->|POST /upload<br/>multipart 串流| S[swupdate :8080]
+    S -->|WebSocket /ws<br/>step · message · status| C
+    C --> M[SwUpdateMessages.Parse]
+```
+
+| 類別 | 專案 | 職責 |
+|---|---|---|
+| `SwUpdateMessages` | Riserbot | 把 swupdate 的 WebSocket JSON（值全是字串）解析成 `SwUpdateEvent`；`status SUCCESS／FAILURE` 才是結果，`DONE` 不是 |
+| `SwUpdateClient`、`ProgressFileContent` | Riserbot | 先連 `/ws`，再串流 `POST /upload`，等結果；不丟例外，回 `SwUpdateOutcome`（Success、Failed、Rejected、Unreachable、ConnectionLost、Cancelled） |
+| `SwUpdateViewModel`、`ISwUpdateDialogs` | App | 驗檔（存在、`.swu`、非空）→ 確認 → 上傳；進度經 `IUiDispatcher` 回到 UI；只有上傳階段可取消 |
+
+為什麼不走 agent 通道：它是 JSON 文字協定，單則上限 4096 bytes，傳不了映像檔。`SUCCESS` 之後裝置會重新啟動並斷線，所以收到 `SUCCESS` 就結束，不等連線關閉。通道沒有加密也沒有認證，設定頁的「更新服務埠」（預設 8080）與 RiserBot 埠分開。
+
 ## 9. 終端機（序列埠監看與終端機連線）
 
 ```mermaid
