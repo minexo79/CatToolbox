@@ -60,6 +60,62 @@ public sealed class AgentClientTests : IDisposable
     }
 
     [Fact]
+    public async Task Reconnects_when_the_send_side_gives_up_first()
+    {
+        // A failing write ends the attempt from the pump side (it cancels the attempt); that must lead to a retry,
+        // not to a client that still says Online but has stopped sending. A real socket write cannot be made to fail first on demand, so the Traffic hook (called just before the write)
+        // throws the same WebSocketException; this covers the pump's cancel path, not the socket itself.
+        var failed = false;
+        _client.Traffic += (sent, text) =>
+        {
+            if (sent && !failed && text.Contains("\"status\""))
+            {
+                failed = true;
+                throw new System.Net.WebSockets.WebSocketException("the Pi is gone");
+            }
+        };
+        _client.Open(_server.Uri, "123456789");
+        Assert.True(await OnlineAsync());
+        _client.Send(new JsonObject { ["type"] = "status" });
+        Assert.True(await _server.WaitAsync(() => _server.Connections >= 2 && _client.State == AgentState.Online),
+            $"stuck in {_client.State} (connections {_server.Connections}) after a failed send");
+        Assert.True(_client.Send(new JsonObject { ["type"] = "status" }));
+    }
+
+    [Fact]
+    public async Task Reconnects_when_an_event_subscriber_throws()
+    {
+        var thrown = false;
+        _client.Traffic += (sent, text) =>
+        {
+            if (!sent && !thrown && text.Contains("hello.ack"))
+            {
+                thrown = true;
+                throw new InvalidOperationException("a subscriber failed");
+            }
+        };
+        _client.Open(_server.Uri, "123456789");
+        Assert.True(await _server.WaitAsync(() => _server.Connections >= 2 && _client.State == AgentState.Online),
+            $"stopped retrying in {_client.State} (connections {_server.Connections})");
+    }
+
+    [Fact]
+    public async Task Notices_a_link_that_went_silent_without_closing_and_reconnects()
+    {
+        // Pulling the Pi's power sends neither FIN nor RST: the socket just stops answering.
+        using var proxy = new FreezableProxy(_server.Uri.Port);
+        using var client = new AgentClient(new AgentTiming(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2), 5), "9.9");
+        client.Open(new Uri($"ws://127.0.0.1:{proxy.Port}/ws/agent"), "123456789");
+        Assert.True(await _server.WaitAsync(() => client.State == AgentState.Online), $"never online via proxy: {client.State} {client.Error} conns={_server.Connections}");
+        proxy.Frozen = true;
+        Assert.True(await _server.WaitAsync(() => client.State != AgentState.Online, 8000), "still Online on a dead link");
+        proxy.Frozen = false;
+        // the old half-dead connection is gone; a new attempt must get through
+        Assert.True(await _server.WaitAsync(() => client.State == AgentState.Online && _server.Connections >= 2, 8000),
+            $"no reconnect (state {client.State}, error {client.Error}, connections {_server.Connections})");
+    }
+
+    [Fact]
     public async Task Retries_when_hello_is_never_acknowledged()
     {
         _server.ReplyToHello = null;

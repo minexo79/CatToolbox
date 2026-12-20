@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Channels;
+using Microsoft.Extensions.Logging;
 
 namespace CatToolBox.Riserbot;
 
@@ -36,11 +37,13 @@ public sealed class AgentClient : IDisposable
     private long _connection;
     // Per connection: whether a status with cpuMHz was queued, and whether riserbotd then answered bad_args.
     private bool _clockSent, _clockRejected;
+    private readonly ILogger<AgentClient>? _log;
 
-    public AgentClient(AgentTiming? timing = null, string version = "")
+    public AgentClient(AgentTiming? timing = null, string version = "", ILogger<AgentClient>? log = null)
     {
         _timing = timing ?? AgentTiming.Default;
         _version = version;
+        _log = log;
     }
 
     public AgentState State { get; private set; }
@@ -132,7 +135,7 @@ public sealed class AgentClient : IDisposable
         {
             while (!cts.IsCancellationRequested)
             {
-                var (error, stop, wasOnline) = await AttemptAsync(url, token, cts);
+                var (error, stop, wasOnline) = await AttemptSafelyAsync(url, token, cts);
                 if (cts.IsCancellationRequested)
                     return;
                 if (stop)
@@ -148,6 +151,23 @@ public sealed class AgentClient : IDisposable
             }
         }
         catch (OperationCanceledException) { }
+    }
+
+    /// <summary>
+    /// One attempt; an unexpected exception (for example from an event subscriber) counts as a dead link, so the retry
+    /// loop goes on instead of ending with the state still Online.
+    /// </summary>
+    private async Task<(string Error, bool Stop, bool WasOnline)> AttemptSafelyAsync(Uri url, string token, CancellationTokenSource cts)
+    {
+        try
+        {
+            return await AttemptAsync(url, token, cts);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _log?.LogWarning(ex, "RiserBot link: the attempt failed unexpectedly; retrying");
+            return ("closed", false, false);
+        }
     }
 
     private async Task<(string Error, bool Stop, bool WasOnline)> AttemptAsync(Uri url, string token, CancellationTokenSource cts)
@@ -221,6 +241,12 @@ public sealed class AgentClient : IDisposable
         {
             return ("timeout", false, online);
         }
+        catch (OperationCanceledException) when (!cts.IsCancellationRequested)
+        {
+            // The send side gave up (PumpAsync cancels the attempt when a write fails). That is a dead link, not a stop:
+            // report it so RunAsync retries instead of ending with the state still Online.
+            return (online ? "closed" : "unreachable", false, online);
+        }
         catch (Exception ex) when (ex is WebSocketException or IOException or JsonException or HttpRequestException)
         {
             return (online ? "closed" : "unreachable", false, online);
@@ -245,7 +271,9 @@ public sealed class AgentClient : IDisposable
         }
         catch (Exception ex) when (ex is OperationCanceledException or WebSocketException or ObjectDisposedException)
         {
-            attemptCts.Cancel();
+            // The attempt may already be over and its CTS disposed; cancelling then would throw out of this catch.
+            try { attemptCts.Cancel(); }
+            catch (ObjectDisposedException) { }
         }
     }
 
@@ -283,6 +311,8 @@ public sealed class AgentClient : IDisposable
 
     private void SetState(AgentState state, string? error)
     {
+        if (state != State || error != Error)
+            _log?.LogInformation("RiserBot link: {Old} -> {New}{Error}", State, state, error is null ? "" : $" ({error})");
         State = state;
         Error = error;
         StateChanged?.Invoke(this, EventArgs.Empty);

@@ -18,6 +18,7 @@ public sealed class RiserbotService : IDisposable
     private readonly ILogger _log;
     private readonly CancellationTokenSource _stop = new();
     private readonly TimeSpan _interval;
+    private readonly Lock _applyGate = new();   // settings changes and a resume can call Apply from different threads
     private bool _invalid;
 
     public RiserbotService(IRiserbotSettingsStore settings, AgentClient client, AgentController controller, ISystemSampler sampler,
@@ -52,26 +53,39 @@ public sealed class RiserbotService : IDisposable
 
     public void Apply()
     {
-        var s = _settings.Current;
-        _client.Close();
-        _invalid = false;
-        if (!s.Enabled)
+        lock (_applyGate)
         {
-            Updated?.Invoke(this, EventArgs.Empty);
-            return;
+            var s = _settings.Current;
+            _client.Close();
+            _invalid = false;
+            if (!s.Enabled)
+            {
+                Updated?.Invoke(this, EventArgs.Empty);
+                return;
+            }
+            if (s.AgentUri is not { } uri || !RiserbotSettings.IsValidToken(_settings.Token))
+            {
+                _invalid = true;
+                _log.LogWarning("RiserBot: not connecting; the host or the token is not valid");
+                Updated?.Invoke(this, EventArgs.Empty);
+                return;
+            }
+            Info ??= SafeInfo();
+            if (Info is not null)
+                _client.SetPcInfo(Info);
+            _log.LogInformation("RiserBot: connecting to {Host}:{Port}", s.Host, s.Port);
+            _client.Open(uri, _settings.Token);
         }
-        if (s.AgentUri is not { } uri || !RiserbotSettings.IsValidToken(_settings.Token))
-        {
-            _invalid = true;
-            _log.LogWarning("RiserBot: not connecting; the host or the token is not valid");
-            Updated?.Invoke(this, EventArgs.Empty);
-            return;
-        }
-        Info ??= SafeInfo();
-        if (Info is not null)
-            _client.SetPcInfo(Info);
-        _log.LogInformation("RiserBot: connecting to {Host}:{Port}", s.Host, s.Port);
-        _client.Open(uri, _settings.Token);
+    }
+
+    /// <summary>
+    /// The PC woke from sleep or hibernation. A link made before it went down can look Online while the Pi has long
+    /// forgotten it, so drop it and connect afresh (a disabled or invalid setting still stays unconnected).
+    /// </summary>
+    public void OnResume()
+    {
+        _log.LogInformation("RiserBot: the PC resumed (link was {State}); reconnecting", _client.State);
+        Apply();
     }
 
     public void Dispose()

@@ -108,7 +108,8 @@ public static class AppHost
         s.AddSingleton<ISystemSampler, WinSystemSampler>();
         s.AddSingleton<IPcControl, WinPcControl>();
         s.AddSingleton<IAppLauncher, WinAppLauncher>();
-        s.AddSingleton(_ => new AgentClient(version: typeof(AppHost).Assembly.GetName().Version?.ToString(3) ?? ""));
+        s.AddSingleton(sp => new AgentClient(version: typeof(AppHost).Assembly.GetName().Version?.ToString(3) ?? "",
+            log: sp.GetRequiredService<ILogger<AgentClient>>()));
         s.AddSingleton<AgentController>();
         s.AddSingleton<RiserbotService>();
         s.AddSingleton<RiserbotViewModel>();
@@ -206,7 +207,15 @@ public static class AppHost
         sp.GetRequiredService<AgentController>();
         sp.GetRequiredService<CalendarPusher>();
         sp.GetRequiredService<CalendarScheduler>().Start();   // fetches only while an account is linked
-        sp.GetRequiredService<RiserbotService>().Start();   // connects only when the user enabled it
+        var riserbot = sp.GetRequiredService<RiserbotService>();
+        riserbot.Start();   // connects only when the user enabled it
+        // After sleep/hibernation the old link may be dead without anyone noticing; connect afresh on resume.
+        // Static event, never unsubscribed: the service lives as long as the process.
+        Microsoft.Win32.SystemEvents.PowerModeChanged += (_, e) =>
+        {
+            if (e.Mode == Microsoft.Win32.PowerModes.Resume)
+                riserbot.OnResume();
+        };
         if (withTray)
             sp.GetRequiredService<TrayService>();
     }

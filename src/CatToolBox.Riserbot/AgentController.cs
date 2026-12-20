@@ -62,7 +62,8 @@ public sealed class AgentController
         }
         if (apps.Count < _launcher.Apps.Count)
             _log.LogWarning("RiserBot: the launcher list is too long for one message; only the first {Count} entries are sent", apps.Count);
-        _client.Send(message);
+        var queued = _client.Send(message);
+        _log.LogInformation("RiserBot: launcher.catalog with {Count} app(s) {Result}", apps.Count, queued ? "queued" : "NOT queued");
     }
 
     internal void OnMessage(JsonObject msg)
