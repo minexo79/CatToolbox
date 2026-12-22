@@ -61,6 +61,39 @@
                 </c:SettingCard>
             </StackPanel>
 
+            <TextBlock Text="CalDAV" Style="{StaticResource Section}"/>
+            <TextBlock Text="{l:Tr Calendar.CalDav.Desc}" Style="{StaticResource Note}" Margin="0,0,0,8"/>
+            <StackPanel DataContext="{Binding CalDav}">
+                <ItemsControl ItemsSource="{Binding Accounts}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <c:SettingCard Icon="CalendarDays" Title="{Binding Title}" Description="{Binding Description}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                    <Button Content="{l:Tr Calendar.CalDav.Remove}" Command="{Binding RemoveCommand}"/>
+                                </StackPanel>
+                            </c:SettingCard>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{l:Tr Calendar.CalDav.AddTitle}" Style="{StaticResource Note}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                <c:SettingCard Icon="IdCard" Title="{l:Tr Calendar.CalDav.Name}">
+                    <TextBox Width="320" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+                </c:SettingCard>
+                <c:SettingCard Icon="Link" Title="{l:Tr Calendar.CalDav.Server}" Description="{l:Tr Calendar.CalDav.ServerHint}">
+                    <TextBox Width="320" Text="{Binding ServerUrl, UpdateSourceTrigger=PropertyChanged}"/>
+                </c:SettingCard>
+                <c:SettingCard Icon="IdCard" Title="{l:Tr Calendar.CalDav.Username}">
+                    <TextBox Width="320" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"/>
+                </c:SettingCard>
+                <c:SettingCard Icon="Key" Title="{l:Tr Calendar.CalDav.Password}" Description="{l:Tr Calendar.Google.SecretHint}">
+                    <PasswordBox x:Name="CalDavPasswordBox" Width="320" KeyDown="OnCalDavPasswordKeyDown"/>
+                </c:SettingCard>
+                <TextBlock Text="{Binding Error}" Foreground="IndianRed" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                <Button Content="{l:Tr Calendar.CalDav.Add}" Click="OnCalDavAdd" HorizontalAlignment="Left" Margin="0,4,0,0"
+                        IsEnabled="{Binding CanAdd}"/>
+            </StackPanel>
+
             <TextBlock Text="{l:Tr Calendar.Section.Sync}" Style="{StaticResource Section}"/>
             <c:SettingCard Icon="Stopwatch" Title="{l:Tr Calendar.Interval}">
                 <ComboBox Width="140" ItemsSource="{Binding Intervals}" SelectedItem="{Binding IntervalMinutes}"/>

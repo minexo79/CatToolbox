@@ -24,6 +24,12 @@ public sealed class ControllerTests : IDisposable
         public bool Open(string path, IReadOnlyList<string> args) => path != "broken";
     }
 
+    private sealed class Media : IMediaControl
+    {
+        public List<MediaAction> Calls { get; } = [];
+        public Task<bool> ControlAsync(MediaAction action) { lock (Calls) Calls.Add(action); return Task.FromResult(true); }
+    }
+
     private sealed class Store(params LauncherApp[] apps) : ILauncherStore
     {
         public IReadOnlyList<LauncherApp> Apps { get; set; } = apps;
@@ -36,10 +42,11 @@ public sealed class ControllerTests : IDisposable
     private readonly AgentClient _client = new();
     private readonly Control _control = new();
     private readonly Store _store = new(new("ok", "Ok", "apps", "calc.exe"), new("gone", "Gone", "apps", "missing"), new("bad", "Bad", "apps", "broken"));
+    private readonly Media _media = new();
     private readonly AgentController _controller;
 
     public ControllerTests() =>
-        _controller = new AgentController(_client, _control, _store, new Apps(), NullLogger<AgentController>.Instance);
+        _controller = new AgentController(_client, _control, _store, new Apps(), _media, NullLogger<AgentController>.Instance);
 
     public void Dispose()
     {
@@ -63,6 +70,28 @@ public sealed class ControllerTests : IDisposable
         var apps = Last("launcher.catalog")!["apps"]!.AsArray();
         Assert.Equal(3, apps.Count);
         Assert.Null(apps[0]!["path"]);
+    }
+
+    [Theory]
+    [InlineData("playPause", MediaAction.PlayPause)]
+    [InlineData("next", MediaAction.Next)]
+    [InlineData("previous", MediaAction.Previous)]
+    public async Task Media_control_reaches_the_player(string action, MediaAction expected)
+    {
+        await ConnectAsync();
+        await _server.SendAsync($$"""{"type":"media.control","action":"{{action}}"}""");
+        Assert.True(await _server.WaitAsync(() => { lock (_media.Calls) return _media.Calls.SequenceEqual([expected]); }));
+    }
+
+    [Fact]
+    public async Task An_unknown_media_action_is_ignored()
+    {
+        await ConnectAsync();
+        await _server.SendAsync("""{"type":"media.control","action":"stop"}""");
+        await _server.SendAsync("""{"type":"media.control"}""");
+        await _server.SendAsync("""{"type":"media.control","action":"next"}""");
+        Assert.True(await _server.WaitAsync(() => { lock (_media.Calls) return _media.Calls.Count > 0; }));
+        Assert.Equal([MediaAction.Next], _media.Calls);
     }
 
     [Theory]

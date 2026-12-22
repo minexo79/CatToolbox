@@ -9,6 +9,8 @@ public static class CalendarSourceIds
 {
     public const string Google = "google";
     public const string Outlook = "outlook";
+    /// <summary>Every CalDAV account (Nextcloud, Synology, …) is merged under this one kind.</summary>
+    public const string CalDav = "caldav";
 }
 
 /// <summary>One calendar account. Implementations never open a browser from <see cref="FetchAsync"/>.</summary>

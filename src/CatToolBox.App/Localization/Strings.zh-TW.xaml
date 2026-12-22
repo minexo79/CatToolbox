@@ -78,7 +78,8 @@
     <sys:String x:Key="Settings.ToastSecondsTitle">提醒顯示時間</sys:String>
     <sys:String x:Key="Settings.ToastSecondsDesc">提醒視窗自動關閉前顯示的秒數（2–60）</sys:String>
     <sys:String x:Key="Settings.TrayTitle">關閉視窗時縮到系統匣</sys:String>
-    <sys:String x:Key="Settings.TrayDesc">關閉主視窗後仍在背景執行；要結束請用系統匣選單的「結束」</sys:String>
+    <sys:String x:Key="Settings.TrayDesc">關閉主視窗後仍在背景執行；要結束請用系統匣選單的「結束」</sys:String>
+
     <sys:String x:Key="Settings.UpdateTitle">自動檢查新版本</sys:String>
     <sys:String x:Key="Settings.UpdateDesc">啟動時與每天一次，檢查 GitHub 上有沒有新版本，有的話跳出通知；點通知會開啟下載頁面。</sys:String>
     <sys:String x:Key="About.SectionUpdate">更新</sys:String>
@@ -415,6 +416,19 @@
     <sys:String x:Key="Calendar.Google.SecretHint">加密存在這台電腦，不會送到 Pi。</sys:String>
     <sys:String x:Key="Calendar.Google.SecretSet">已設定。輸入新的值可以取代。</sys:String>
     <sys:String x:Key="Calendar.Outlook.Desc">唯讀。同步帳號的預設行事曆。</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Desc">唯讀。可新增任意數量的 CalDAV 帳號（Nextcloud、ownCloud、Synology、QNAP 或其他標準 CalDAV 伺服器），每個帳號都會同步它底下所有的日曆。</sys:String>
+    <sys:String x:Key="Calendar.CalDav.AddTitle">新增帳號</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Name">名稱（選填）</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Server">伺服器網址</sys:String>
+    <sys:String x:Key="Calendar.CalDav.ServerHint">必須是 https。例如 https://cloud.example.com/remote.php/dav/</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Username">帳號</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Password">密碼 / App Password</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Add">新增並測試連線</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Remove">移除</sys:String>
+    <sys:String x:Key="Calendar.Error.CalDavUrl">伺服器網址必須是 https:// 開頭的完整網址，且不能夾帶帳號密碼。</sys:String>
+    <sys:String x:Key="Calendar.Error.CalDavLogin">帳號或密碼不正確（有開兩步驟驗證的服務請使用 App Password）。</sys:String>
+    <sys:String x:Key="Calendar.Error.CalDavServer">連不上這個伺服器，或它不是 CalDAV 伺服器。請檢查網址與網路。</sys:String>
+    <sys:String x:Key="Calendar.Error.CalDavNoCalendar">登入成功，但這個網址底下找不到可用的日曆。</sys:String>
     <sys:String x:Key="Calendar.Section.Sync">同步</sys:String>
     <sys:String x:Key="Calendar.Interval">同步間隔（分鐘）</sys:String>
     <sys:String x:Key="Calendar.SyncDesc">未來 7 天的行程會送到 RiserBot，最多 100 筆。電腦關機時不會同步。</sys:String>

@@ -18,7 +18,7 @@ RiserBot 目前只顯示 Google 與 Outlook 的行程，並由 RiserBot 端依 `
 - 不寫回任何服務（不把 Google / Outlook 行程寫進 Nextcloud 或 Notion）。
 - 不接 Notion Calendar 應用程式本身。它沒有公開 API（未上網確認），它顯示的內容來自 Google / iCloud 與 Notion 資料庫，前者已有來源，後者由 `NotionCalendarSource` 負責。
 - 不做通用 ICS 訂閱網址來源（記為後續想法）。
-- 不支援同一種來源的多個帳號（見「限制」）。
+- ~~不支援同一種來源的多個帳號~~ 2026-12-22 更新：CalDAV 已改為支援任意數量帳號（全部併在 `caldav` 之下，見 changelog）；Notion 仍是單一帳號。
 
 ## 反目標
 

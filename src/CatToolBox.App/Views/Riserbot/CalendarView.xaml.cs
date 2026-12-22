@@ -23,4 +23,21 @@ public partial class CalendarView : UserControl
         (DataContext as CalendarViewModel)?.SaveGoogleSecret(SecretBox.Password);
         SecretBox.Clear();
     }
+
+    private void OnCalDavPasswordKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+            OnCalDavAdd(sender, e);
+    }
+
+    // The password is read once, handed to the view model and cleared at once whatever the result.
+    private async void OnCalDavAdd(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not CalendarViewModel vm)
+            return;
+        var password = CalDavPasswordBox.Password;
+        CalDavPasswordBox.Clear();
+        if (!await vm.CalDav.AddAsync(password))
+            CalDavPasswordBox.Password = password;   // keep what was typed so only the wrong part needs fixing
+    }
 }

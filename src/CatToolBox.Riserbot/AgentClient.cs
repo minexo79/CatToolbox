@@ -20,12 +20,13 @@ public sealed record AgentTiming(
 /// WebSocket client of riserbotd (agent.schema.json v1).
 ///   Open → connect → hello (≤ 5 s to hello.ack) → Online (info sent once) → status/levels/… until the link drops
 ///   → retry after 0.5, 1, 2, 5 s (then 5 s).
-/// auth_failed and proto_mismatch (and bad_args / too_large before hello.ack) stop the retries: State is Idle and Error says why,
-/// until the next Open. Every attempt uses a new socket; a failure of one attempt is handled once. Events come from background threads.
+/// proto_mismatch (and bad_args / too_large before hello.ack) stop the retries: State is Idle and Error says why,
+/// until the next Open. auth_failed also leaves State Idle with the error, but is retried every 5 s (the token may be fixed on the Pi). Every attempt uses a new socket; a failure of one attempt is handled once. Events come from background threads.
 /// </summary>
 public sealed class AgentClient : IDisposable
 {
     private static readonly int[] BackoffMs = [500, 1000, 2000, 5000];
+    private const int AuthRetryMs = 5000;
 
     private readonly AgentTiming _timing;
     private readonly string _version;
@@ -141,7 +142,11 @@ public sealed class AgentClient : IDisposable
                 if (stop)
                 {
                     Finish(cts, AgentState.Idle, error);
-                    return;
+                    if (error != "auth_failed")
+                        return;
+                    // A wrong token may be fixed on the Pi's side: stay Idle with the error shown, and try again every 5 s.
+                    await Task.Delay(AuthRetryMs * _timing.BackoffScalePercent / 100, cts.Token);
+                    continue;
                 }
                 if (wasOnline)
                     attempt = 0;

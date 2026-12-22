@@ -78,7 +78,8 @@ Details are in the log folder:
     <sys:String x:Key="Settings.ToastSecondsTitle">Notification duration</sys:String>
     <sys:String x:Key="Settings.ToastSecondsDesc">Seconds the notification stays before it closes by itself (2–60)</sys:String>
     <sys:String x:Key="Settings.TrayTitle">Minimise to the tray on close</sys:String>
-    <sys:String x:Key="Settings.TrayDesc">Keep running in the background after the window is closed; exit from the tray menu</sys:String>
+    <sys:String x:Key="Settings.TrayDesc">Keep running in the background after the window is closed; exit from the tray menu</sys:String>
+
     <sys:String x:Key="Settings.UpdateTitle">Check for new versions</sys:String>
     <sys:String x:Key="Settings.UpdateDesc">At start-up and once a day, look on GitHub for a newer version and show a notification; clicking it opens the download page.</sys:String>
     <sys:String x:Key="About.SectionUpdate">Updates</sys:String>
@@ -415,6 +416,19 @@ Details are in the log folder:
     <sys:String x:Key="Calendar.Google.SecretHint">Stored encrypted on this PC; never sent to the Pi.</sys:String>
     <sys:String x:Key="Calendar.Google.SecretSet">A secret is set. Type a new one to replace it.</sys:String>
     <sys:String x:Key="Calendar.Outlook.Desc">Read only. Syncs the account's default calendar.</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Desc">Read only. Add as many CalDAV accounts as you like (Nextcloud, ownCloud, Synology, QNAP or any standard CalDAV server); every calendar under an account is synced.</sys:String>
+    <sys:String x:Key="Calendar.CalDav.AddTitle">Add an account</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Name">Name (optional)</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Server">Server address</sys:String>
+    <sys:String x:Key="Calendar.CalDav.ServerHint">Must be https, for example https://cloud.example.com/remote.php/dav/</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Username">User name</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Password">Password / app password</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Add">Add and test connection</sys:String>
+    <sys:String x:Key="Calendar.CalDav.Remove">Remove</sys:String>
+    <sys:String x:Key="Calendar.Error.CalDavUrl">The server address must be a full address starting with https:// and must not contain a user name or password.</sys:String>
+    <sys:String x:Key="Calendar.Error.CalDavLogin">The user name or password is wrong (use an app password if the service has two-step verification).</sys:String>
+    <sys:String x:Key="Calendar.Error.CalDavServer">Could not reach this server, or it is not a CalDAV server. Check the address and the network.</sys:String>
+    <sys:String x:Key="Calendar.Error.CalDavNoCalendar">The login worked, but no calendar was found at this address.</sys:String>
     <sys:String x:Key="Calendar.Section.Sync">Sync</sys:String>
     <sys:String x:Key="Calendar.Interval">Sync every (minutes)</sys:String>
     <sys:String x:Key="Calendar.SyncDesc">The next 7 days are sent to the RiserBot, up to 100 events. Nothing syncs while this PC is off.</sys:String>

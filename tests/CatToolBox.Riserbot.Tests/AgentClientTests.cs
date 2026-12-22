@@ -37,17 +37,26 @@ public sealed class AgentClientTests : IDisposable
         Assert.Single(_server.Messages, m => (string?)m["type"] == "info");
     }
 
-    [Theory]
-    [InlineData("auth_failed")]
-    [InlineData("proto_mismatch")]
-    public async Task A_refusal_stops_retrying_and_says_why(string code)
+    [Fact]
+    public async Task A_protocol_mismatch_stops_retrying_and_says_why()
     {
-        _server.ReplyToHello = $$"""{"type":"error","code":"{{code}}"}""";
+        _server.ReplyToHello = """{"type":"error","code":"proto_mismatch"}""";
         _client.Open(_server.Uri, "123456789");
-        Assert.True(await _server.WaitAsync(() => _client.Error == code));
+        Assert.True(await _server.WaitAsync(() => _client.Error == "proto_mismatch"));
         Assert.Equal(AgentState.Idle, _client.State);
         await Task.Delay(800);
         Assert.Equal(1, _server.Connections);
+    }
+
+    [Fact]
+    public async Task A_wrong_token_says_why_and_is_retried()
+    {
+        _server.ReplyToHello = """{"type":"error","code":"auth_failed"}""";
+        _client.Open(_server.Uri, "123456789");
+        Assert.True(await _server.WaitAsync(() => _client.Error == "auth_failed"));
+        Assert.Equal(AgentState.Idle, _client.State);
+        Assert.True(await _server.WaitAsync(() => _server.Connections >= 2));
+        Assert.Equal("auth_failed", _client.Error);
     }
 
     [Fact]

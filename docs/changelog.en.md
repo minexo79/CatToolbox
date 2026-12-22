@@ -4,6 +4,20 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-22 — Todos pushed to the RiserBot
+
+- While connected to the RiserBot, CatToolbox pushes the **open todos** (to do and in progress) to riserbotd in a new `todo.list` message: only title, priority, status and due time, at most 50, titles cut to 80 characters, already ordered by priority and due date; descriptions, notes, categories and sources are not sent. At most 4096 bytes a message, 100 ms apart, with the calendar's rules: the whole list replaces the old one, `last:true` makes it take effect, a reconnect resends from seq 0
+- About 500 ms after a todo is added, edited, completed or deleted the list is read again (changes in a burst are merged); nothing is sent when what the Pi shows is unchanged (e.g. only a note was edited). An older riserbotd answering `bad_type` does not end the connection
+- To do: riserbotd and the Pi UI must implement it and the contract must gain the message, see [riserbot-todo-frontend.md](riserbot-todo-frontend.md) (Chinese); there is no switch to turn the sending off yet
+
+## 2026-12-22 — Calendar: CalDAV source (any number of accounts)
+
+- The RiserBot calendar tab has a new "CalDAV" block: add **any number** of CalDAV accounts (Nextcloud, ownCloud, Synology, QNAP or any standard CalDAV server) by entering a name (optional), the server address, the user name and the password / app password, then "Add and test connection"; an account is saved only when the login works, and each one can be removed on its own. Read only: nothing is written back
+- Different from the 2026-12-19 design: not "one account per kind". All CalDAV accounts sit under one source `caldav`, so `ICalendarSource` and the sync service are unchanged and the Pi only learns one new `source` value, `caldav`. When an account is added, every calendar under it that can hold events is found and synced (to change the choice, remove the account and add it again)
+- Passwords are encrypted by `DpapiSecretStore` (one entry per account) and never reach `settings.json`, the log or an error message. Only https addresses without a user name or password are accepted; redirects are followed only within the same host so the password goes nowhere else; there is no option to skip certificate checks
+- Fetching: one `REPORT calendar-query` per calendar (with the time range); recurring events are expanded here with Ical.Net (servers differ in their `expand` support, so it is not relied on); cancelled events and ones the user declined are left out. An account that fails keeps the events it last returned; a rejected password (401/403) marks only that account as needing a new login; only when every account fails does the round count as failed (the old data stays)
+- Open: `calendar.schema.json` and `agent.schema.json` in `external/contracts` still allow only `google` and `outlook` for `source`, so riserbotd must add `caldav` before it can accept these events; the Notion source is not built yet
+
 ## 2026-12-19 — New-version notification
 
 - 15 seconds after start-up and every 24 hours after that, GitHub is asked for the newest Release (`/releases/latest`: never a draft or a pre-release). If it is newer than the running version, one notification appears; clicking it opens that Release page in the default browser. A version is announced once (kept as `LastNotifiedUpdate` in `settings.json`)

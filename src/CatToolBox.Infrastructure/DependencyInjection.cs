@@ -43,6 +43,9 @@ public static class DependencyInjection
         services.AddSingleton<CatToolBox.Core.Calendar.ICalendarCache, Calendar.CalendarCache>();
         services.AddSingleton<CatToolBox.Core.Calendar.ICalendarSource, Calendar.GoogleCalendarSource>();
         services.AddSingleton<CatToolBox.Core.Calendar.ICalendarSource, Calendar.OutlookCalendarSource>();
+        services.AddSingleton<CatToolBox.Core.Calendar.ICalendarSource>(sp => new Calendar.CalDavCalendarSource(
+            sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ISecretStore>(), sp.GetRequiredService<TimeProvider>()));
+        services.AddSingleton(sp => sp.GetServices<CatToolBox.Core.Calendar.ICalendarSource>().OfType<Calendar.CalDavCalendarSource>().Single());
 
         services.AddSingleton<CatToolBox.Core.Terminals.IKnownHostsStore, Terminals.KnownHostsStore>();
         services.AddSingleton<CatToolBox.Core.Terminals.IPredefinedCommandStore, Terminals.PredefinedCommandStore>();

@@ -11,6 +11,7 @@ namespace CatToolBox.Riserbot;
 ///   Poll() (each 1 s) → levels changed → send levels
 ///   launcher changed  → send launcher.catalog (the oldest entries first if it would exceed 4096 bytes)
 ///   volume / brightness / mic / micMute / keys / power → check the arguments, act, report levels at once
+///   media.control     → playPause / next / previous on the current player (the new state goes out as media.now)
 ///   app.launch        → unknown_id / not_found / spawn_failed / ok → app.launch.result
 /// A message with an unknown type or bad arguments is ignored (and logged). Messages are only handled while Online.
 /// </summary>
@@ -20,15 +21,17 @@ public sealed class AgentController
     private readonly IPcControl _control;
     private readonly ILauncherStore _launcher;
     private readonly IAppLauncher _appLauncher;
+    private readonly IMediaControl _media;
     private readonly ILogger _log;
     private Levels? _last;
 
-    public AgentController(AgentClient client, IPcControl control, ILauncherStore launcher, IAppLauncher appLauncher, ILogger<AgentController> log)
+    public AgentController(AgentClient client, IPcControl control, ILauncherStore launcher, IAppLauncher appLauncher, IMediaControl media, ILogger<AgentController> log)
     {
         _client = client;
         _control = control;
         _launcher = launcher;
         _appLauncher = appLauncher;
+        _media = media;
         _log = log;
         client.StateChanged += (_, _) => { if (client.State == AgentState.Online) { _last = null; SendLevels(); SendCatalog(); } };
         client.MessageReceived += OnMessage;
@@ -82,6 +85,9 @@ public sealed class AgentController
                 _log.LogInformation("RiserBot: power action from the Pi: {Action}", action);
                 _control.Power(action);
                 break;
+            case "media.control" when MediaActionOf(Text(msg["action"])) is { } media:
+                _ = ControlMediaAsync(media);
+                return;
             case "app.launch":
                 Launch(Text(msg["id"]) ?? "");
                 return;
@@ -101,6 +107,24 @@ public sealed class AgentController
             : null;
         _client.Send(AgentMessages.LaunchResult(id, error));
     }
+
+    private async Task ControlMediaAsync(MediaAction action)
+    {
+        try
+        {
+            if (!await _media.ControlAsync(action))
+                _log.LogWarning("RiserBot: no player took the media action {Action}", action);
+        }
+        catch (Exception ex)
+        {
+            _log.LogWarning("RiserBot: the media action {Action} failed ({Error})", action, ex.GetType().Name);
+        }
+    }
+
+    private static MediaAction? MediaActionOf(string? name) => name switch
+    {
+        "playPause" => MediaAction.PlayPause, "next" => MediaAction.Next, "previous" => MediaAction.Previous, _ => null,
+    };
 
     private static PowerAction? PowerOf(string? name) => name switch
     {

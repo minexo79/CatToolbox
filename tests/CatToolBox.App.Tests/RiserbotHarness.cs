@@ -30,6 +30,11 @@ internal sealed class RiserbotHarness
         public void Power(PowerAction action) => Calls.Add($"power {action}");
     }
 
+    public sealed class FakeMediaControl : IMediaControl
+    {
+        public Task<bool> ControlAsync(MediaAction action) => Task.FromResult(true);
+    }
+
     public sealed class FakeAppLauncher : IAppLauncher
     {
         public bool Exists(string path) => path != "missing";
@@ -47,7 +52,7 @@ internal sealed class RiserbotHarness
         Launcher = new LauncherStore(paths, TimeProvider.System, NullLogger<LauncherStore>.Instance);
         Client = new AgentClient();
         Traffic = new TrafficFeed();
-        Controller = new AgentController(Client, Control, Launcher, new FakeAppLauncher(), NullLogger<AgentController>.Instance);
+        Controller = new AgentController(Client, Control, Launcher, new FakeAppLauncher(), new FakeMediaControl(), NullLogger<AgentController>.Instance);
         Service = new RiserbotService(Settings, Client, Controller, new FakeSampler(), Traffic, NullLogger<RiserbotService>.Instance);
     }
 

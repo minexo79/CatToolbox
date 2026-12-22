@@ -4,6 +4,20 @@
 
 格式：日期（新到舊）。每次里程碑或重大決策變更都要在此新增一筆（同時更新英文版）。
 
+## 2026-12-22 — 代辦推送到 RiserBot
+
+- 連上 RiserBot 後，CatToolbox 會把**未完成的代辦**（待辦與進行中）用新訊息 `todo.list` 推給 riserbotd：只含標題、優先度、狀態、到期時間，最多 50 筆、標題 80 字，依優先度與到期日排好；描述、備註、分類、來源不送。每則 ≤ 4096 bytes、間隔 100 ms，與日曆同一套「整份取代、`last:true` 生效、重連從 seq 0 重送」規則
+- 新增、編輯、完成、刪除代辦後約 500 ms 合併重讀；Pi 上看得到的內容沒變（例如只改備註）就不送。舊版 riserbotd 回 `bad_type` 時連線不中斷
+- 待辦：riserbotd 與 Pi UI 需要實作並加入契約，做法見 [riserbot-todo-frontend.md](riserbot-todo-frontend.md)；目前沒有「是否送出代辦」的開關
+
+## 2026-12-22 — 日曆：CalDAV 來源（可新增任意數量帳號）
+
+- RiserBot 日曆分頁新增「CalDAV」區：可新增**任意數量**的 CalDAV 帳號（Nextcloud、ownCloud、Synology、QNAP 或其他標準 CalDAV 伺服器），填入名稱（選填）、伺服器網址、帳號、密碼 / App Password，按「新增並測試連線」，登入成功才會存下；每個帳號可個別移除。唯讀，不會寫回任何行程
+- 與 2026-12-19 設計不同處：不是「一種來源一個帳號」，而是所有 CalDAV 帳號合併在同一個來源 `caldav` 之下，`ICalendarSource` 與同步服務不用改，推給 Pi 的 `source` 只多一個值 `caldav`。每個帳號新增時找出底下所有「可放行程」的日曆並全數同步（要改選擇請移除後重加）
+- 密碼用 `DpapiSecretStore` 加密（每個帳號各一筆），不進 `settings.json`、記錄檔或錯誤訊息。網址只收 https 且不可夾帶帳號密碼；轉址只跟隨同一個主機，密碼不會送到別處；不提供略過憑證驗證
+- 抓取：每個日曆發一次 `REPORT calendar-query`（帶時間範圍），重複行程用 Ical.Net 在本機展開（各家伺服器對 `expand` 支援不一，不依賴它）；剔除已取消與自己已拒絕的行程。單一帳號失敗沿用它上次的行程，密碼失效（401/403）只讓該帳號變成「需要重新登入」，全部帳號都失敗才當作這輪失敗（沿用舊資料）
+- 待辦：`external/contracts` 的 `calendar.schema.json` 與 `agent.schema.json` 的 `source` 還只允許 `google`、`outlook`，riserbotd 端需加入 `caldav` 才收得下；Notion 來源尚未實作
+
 ## 2026-12-19 — 新版本通知
 
 - 啟動 15 秒後與之後每 24 小時，向 GitHub 查詢最新的 Release（`/releases/latest`，不含草稿與預先發行）；比目前版本新就跳出一則通知，點擊用預設瀏覽器開啟該 Release 頁面下載。同一個版本只通知一次（記在 `settings.json` 的 `LastNotifiedUpdate`）

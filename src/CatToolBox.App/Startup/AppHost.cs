@@ -122,6 +122,15 @@ public static class AppHost
             () => Translator.Instance.Get("Calendar.NoTitle"), sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<CalendarSyncService>>()));
         s.AddSingleton<ICalendarFeed>(sp => sp.GetRequiredService<CalendarSyncService>());
         s.AddSingleton(sp => new CalendarPusher(sp.GetRequiredService<AgentClient>(), sp.GetRequiredService<ICalendarFeed>(), sp.GetRequiredService<ILogger<CalendarPusher>>()));
+        s.AddSingleton<TodoFeed>();
+        s.AddSingleton<CatToolBox.Core.Riserbot.ITodoFeed>(sp => sp.GetRequiredService<TodoFeed>());
+        s.AddSingleton(sp => new TodoPusher(sp.GetRequiredService<AgentClient>(), sp.GetRequiredService<CatToolBox.Core.Riserbot.ITodoFeed>(), sp.GetRequiredService<ILogger<TodoPusher>>()));
+        s.AddSingleton<WindowsMediaSource>();
+        s.AddSingleton<CatToolBox.Core.Riserbot.IMediaSource>(sp => sp.GetRequiredService<WindowsMediaSource>());
+        s.AddSingleton<CatToolBox.Core.Riserbot.IMediaControl>(sp => sp.GetRequiredService<WindowsMediaSource>());
+        s.AddSingleton<MediaFeed>();
+        s.AddSingleton<CatToolBox.Core.Riserbot.IMediaFeed>(sp => sp.GetRequiredService<MediaFeed>());
+        s.AddSingleton(sp => new MediaPusher(sp.GetRequiredService<AgentClient>(), sp.GetRequiredService<CatToolBox.Core.Riserbot.IMediaFeed>(), sp.GetRequiredService<ILogger<MediaPusher>>()));
         s.AddSingleton<CalendarScheduler>();
         s.AddSingleton<CalendarViewModel>();
         s.AddSingleton(sp =>
@@ -206,6 +215,10 @@ public static class AppHost
         sp.GetRequiredService<MainWindow>();
         sp.GetRequiredService<AgentController>();
         sp.GetRequiredService<CalendarPusher>();
+        sp.GetRequiredService<TodoPusher>();
+        sp.GetRequiredService<TodoFeed>().Start();   // the open todos go to the Pi like the calendar does
+        sp.GetRequiredService<MediaPusher>();
+        sp.GetRequiredService<MediaFeed>().Start();   // what is playing goes to the Pi too
         sp.GetRequiredService<CalendarScheduler>().Start();   // fetches only while an account is linked
         var riserbot = sp.GetRequiredService<RiserbotService>();
         riserbot.Start();   // connects only when the user enabled it

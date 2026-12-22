@@ -200,6 +200,7 @@
                 <Style TargetType="ListBoxItem">
                     <Setter Property="Margin" Value="0,0,0,8"/>
                     <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Foreground" Value="{DynamicResource {x:Static adonisUi:Brushes.ForegroundBrush}}"/>
                     <Setter Property="ContextMenu" Value="{StaticResource RowMenu}"/>
                     <Setter Property="Template">
                         <Setter.Value>
@@ -240,7 +241,7 @@
                         <StackPanel Grid.Column="2" Margin="12,0,0,0">
                             <TextBlock Text="{Binding Title}" FontSize="14" TextTrimming="CharacterEllipsis">
                                 <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding Status}" Value="Done">
                                                 <Setter Property="TextDecorations" Value="Strikethrough"/>
