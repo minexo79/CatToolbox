@@ -324,6 +324,10 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         var list = FindAll<System.Windows.Controls.ListBox>(Find<Views.Photos.ReviewView>(window)!).First(x => x.ItemsSource == groups);
         var virtualized = Find<System.Windows.Controls.VirtualizingStackPanel>(list) is not null
             && Find<System.Windows.Controls.ScrollViewer>(list)?.CanContentScroll == true;
+        // The group headings are read like any other text on the dark background.
+        var heading = FindAll<System.Windows.Controls.TextBlock>(list).First(x => x.Text == groups[0].Header);
+        var ink = (heading.Foreground as SolidColorBrush)?.Color ?? System.Windows.Media.Colors.Black;
+        var readable = ink.R > 160 && ink.G > 160 && ink.B > 160 && heading.Opacity == 1;
         await SavePngAsync(window, $"{resultFile}.photos-review.png");
 
         // The selected state, photographed in Chinese.
@@ -351,8 +355,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         var viewer = await CheckPhotoViewerAsync(window, resultFile);
         vm.CurrentPage = AppPage.Home;
 
-        Record(viewer.Ok && archived && graded && pictures == 5 && virtualized && removed && restored && undone, "TC-SMOKE-21",
-            $"archived={archived}, graded={graded}, thumbnails={pictures}, virtualized={virtualized}, {viewer.Detail}, removed={removed}, restored={restored}, undone={undone}");
+        Record(viewer.Ok && archived && graded && pictures == 5 && virtualized && readable && removed && restored && undone, "TC-SMOKE-21",
+            $"archived={archived}, graded={graded}, thumbnails={pictures}, virtualized={virtualized}, heading={ink} at {heading.Opacity}, {viewer.Detail}, removed={removed}, restored={restored}, undone={undone}");
     }
 
     // A picture larger than the window that claims 72 dpi, as camera files often do: full size must still mean one

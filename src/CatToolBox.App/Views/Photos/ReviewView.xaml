@@ -82,6 +82,8 @@
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="Focusable" Value="False"/>
+                            <!-- Without it the rows write in the system's black. -->
+                            <Setter Property="Foreground" Value="{DynamicResource {x:Static adonisUi:Brushes.ForegroundBrush}}"/>
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
@@ -95,7 +97,7 @@
                         <DataTemplate>
                             <StackPanel Margin="0,0,0,24">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <TextBlock Text="{Binding Header}" FontSize="12" Opacity="0.65" Margin="0,0,16,0"/>
+                                    <TextBlock Text="{Binding Header}" FontSize="12" Margin="0,0,16,0"/>
                                     <TextBlock FontSize="12">
                                         <Hyperlink Foreground="#5B8DEF" CommandParameter="{Binding}"
                                                    Command="{Binding DataContext.KeepGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
