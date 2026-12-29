@@ -19,12 +19,14 @@ public static class ArchivePlanner
         PlanInto(unit, Path.Combine(outputRoot, DateFolder(info.Local), unit.IsVideo ? VideoFolder : PhotoFolder), exists, sameContent);
 
     /// <summary>
-    /// Tries the own names, then _1, _2 …: all targets hold the same content → duplicate; all free → take them.
+    /// Tries the own names, then _1, _2 …: all targets hold the same content → duplicate; the base name is free → take them.
+    /// Free means no file at all carries it: sharing a name would make two shots one unit, removed together.
     /// The suffix goes on every file, so a unit never splits up.
     /// </summary>
     public static ArchivePlan PlanInto(PhotoUnit unit, string targetDirectory,
         Func<string, bool> exists, Func<string, string, bool> sameContent)
     {
+        var present = Directory.Exists(targetDirectory) ? Directory.GetFiles(targetDirectory) : [];
         for (var n = 0; ; n++)
         {
             var moves = unit.Files
@@ -32,9 +34,21 @@ public static class ArchivePlanner
                 .ToList();
             if (moves.All(m => exists(m.Target) && sameContent(m.Source, m.Target)))
                 return new ArchivePlan([], true);
-            if (!moves.Any(m => exists(m.Target)))
+            if (!moves.Any(m => exists(m.Target)) && !moves.Any(m => present.Any(f => SameStem(f, m.Target))))
                 return new ArchivePlan(moves, false);
         }
+    }
+
+    // "IMG_1.xmp" and "IMG_1.CR2.xmp" both use the name IMG_1.
+    private static bool SameStem(string present, string target) =>
+        Stems(present).Intersect(Stems(target), StringComparer.OrdinalIgnoreCase).Any();
+
+    private static IEnumerable<string> Stems(string path)
+    {
+        var stem = Path.GetFileNameWithoutExtension(path);
+        yield return stem;
+        if (Path.GetExtension(path).Equals(".xmp", StringComparison.OrdinalIgnoreCase) && Path.GetExtension(stem).Length is > 1 and <= 6)
+            yield return Path.GetFileNameWithoutExtension(stem);
     }
 
     // IMG_1.CR2.xmp → IMG_1_1.CR2.xmp: the suffix goes on the base name, before every extension it carries.

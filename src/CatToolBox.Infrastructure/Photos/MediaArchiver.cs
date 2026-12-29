@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
 using CatToolBox.Core.Photos;
@@ -17,7 +18,7 @@ namespace CatToolBox.Infrastructure.Photos;
 /// 先寫紀錄再搬；跨磁碟先複製驗證再刪來源；整個單位要嘛全搬、要嘛全不搬。
 /// </summary>
 public sealed class MediaArchiver(IPhotoRepository repository, TimeProvider clock, ILogger<MediaArchiver> logger,
-    Func<string, string, bool>? sameVolume = null) : IMediaArchiver
+    Func<string, string, bool>? sameVolume = null, Func<string, string, bool>? tryRename = null) : IMediaArchiver
 {
     public const string PartialSuffix = ".partial";
     public const string MoveFailedKey = "Photo.Error.Move";
@@ -25,6 +26,8 @@ public sealed class MediaArchiver(IPhotoRepository repository, TimeProvider cloc
 
     private readonly Func<string, string, bool> _sameVolume = sameVolume ?? ((a, b) =>
         string.Equals(Path.GetPathRoot(a), Path.GetPathRoot(b), StringComparison.OrdinalIgnoreCase));
+
+    private readonly Func<string, string, bool> _tryRename = tryRename ?? TryRename;
 
     public async Task<MoveOutcome> MoveUnitAsync(Guid batchId, BatchKind kind, IReadOnlyList<PlannedMove> moves, CancellationToken ct = default)
     {
@@ -36,19 +39,32 @@ public sealed class MediaArchiver(IPhotoRepository repository, TimeProvider cloc
             State = MoveState.Planned, At = clock.GetUtcNow(),
         }).ToList();
         await repository.AddMovesAsync(records, CancellationToken.None);
-        return await RunUnitAsync(records);
+        return await RunUnitAsync(records, resuming: false);
     }
 
-    public async Task ResumeAsync(CancellationToken ct = default)
+    public async Task<int> ResumeAsync(CancellationToken ct = default)
     {
+        var waiting = 0;
         foreach (var unit in (await repository.UnfinishedMovesAsync(ct)).GroupBy(m => m.UnitId))
         {
             ct.ThrowIfCancellationRequested();
-            var all = (await repository.MovesOfBatchAsync(unit.First().BatchId, ct)).Where(m => m.UnitId == unit.Key).ToList();
-            var outcome = await RunUnitAsync(all.Where(m => m.State != MoveState.Undone).ToList());
+            var all = (await repository.MovesOfBatchAsync(unit.First().BatchId, ct))
+                .Where(m => m.UnitId == unit.Key && m.State != MoveState.Undone).ToList();
+            // With a drive unplugged nothing can be judged: keep the journal as it is for a later start.
+            if (all.Any(m => !DriveThere(m.Source) || !DriveThere(m.Target)))
+            {
+                waiting++;
+                continue;
+            }
+
+            var outcome = await RunUnitAsync(all, resuming: true);
             logger.LogInformation("Resumed an interrupted photo move: success={Success}", outcome.Success);
         }
+
+        return waiting;
     }
+
+    private static bool DriveThere(string path) => Directory.Exists(Path.GetPathRoot(path));
 
     public async Task<IReadOnlyList<MoveOutcome>> UndoBatchAsync(Guid batchId, CancellationToken ct = default)
     {
@@ -78,16 +94,27 @@ public sealed class MediaArchiver(IPhotoRepository repository, TimeProvider cloc
         return outcomes;
     }
 
-    private async Task<MoveOutcome> RunUnitAsync(IReadOnlyList<MoveRecord> records)
+    // On resume the disk says where each file is; the journal only says what was intended.
+    private async Task<MoveOutcome> RunUnitAsync(IReadOnlyList<MoveRecord> records, bool resuming)
     {
-        var moved = new List<MoveRecord>();
+        // Everything already at its target must go back too if a later file fails, whatever order the lines come in.
+        var moved = resuming ? records.Where(r => File.Exists(r.Target) && !File.Exists(r.Source)).ToList() : [];
         foreach (var record in records)
         {
             try
             {
-                if (record.State != MoveState.Done)
-                    await MoveOneAsync(record);
-                moved.Add(record);
+                // A finished file whose target is there needs nothing, whatever has since appeared at its old place.
+                if (!(record.State == MoveState.Done && File.Exists(record.Target)))
+                {
+                    if (!resuming && File.Exists(record.Target))
+                        throw new IOException($"Target exists: {record.Target}");
+                    await MoveFileAsync(record.Source, record.Target, record.Id);
+                }
+
+                await repository.SetStateAsync(record.Id, MoveState.Done, CancellationToken.None);
+                await repository.RenamePhotoAsync(record.Source, record.Target, CancellationToken.None);
+                if (!moved.Contains(record))
+                    moved.Add(record);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -100,47 +127,42 @@ public sealed class MediaArchiver(IPhotoRepository repository, TimeProvider cloc
         return new MoveOutcome(true);
     }
 
-    private async Task MoveOneAsync(MoveRecord record)
+    // journalId: the line to mark Copied; null while rolling back, which must not claim anything is done.
+    private async Task MoveFileAsync(string source, string target, Guid? journalId)
     {
-        var (source, target) = (record.Source, record.Target);
         var hasSource = File.Exists(source);
         if (File.Exists(target))
         {
-            // Only a resumed move gets here with a target of its own: the copy is there and may still need finishing.
+            // The copy is there and may still need finishing.
             if (hasSource && !AreSame(source, target))
                 throw new IOException($"Target exists: {target}");
             if (hasSource)
                 Delete(source);
-        }
-        else
-        {
-            if (!hasSource)
-                throw new FileNotFoundException("Source is gone", source);
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            if (_sameVolume(source, target))
-            {
-                File.Move(source, target);
-            }
-            else
-            {
-                Copy(source, target);
-                await repository.SetStateAsync(record.Id, MoveState.Copied, CancellationToken.None);
-                try
-                {
-                    Delete(source);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    Delete(target);   // the source is still there with the same content
-                    throw;
-                }
-            }
+            return;
         }
 
-        await repository.SetStateAsync(record.Id, MoveState.Done, CancellationToken.None);
-        await repository.RenamePhotoAsync(source, target, CancellationToken.None);
+        if (!hasSource)
+            throw new FileNotFoundException("Source is gone", source);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        // Equal roots can still be two disks (a junction, a mounted folder): only the system knows.
+        if (_sameVolume(source, target) && _tryRename(source, target))
+            return;
+
+        Copy(source, target);
+        if (journalId is { } id)
+            await repository.SetStateAsync(id, MoveState.Copied, CancellationToken.None);
+        try
+        {
+            Delete(source);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Delete(target);   // the source is still there with the same content
+            throw;
+        }
     }
 
+    // Each file that went back is marked Planned at once, so that a kill in the middle still shows an unfinished unit.
     private async Task RollBackAsync(IReadOnlyList<MoveRecord> records, IReadOnlyList<MoveRecord> moved)
     {
         var stuck = new List<Guid>();
@@ -148,7 +170,9 @@ public sealed class MediaArchiver(IPhotoRepository repository, TimeProvider cloc
         {
             try
             {
-                await MoveOneAsync(record with { Source = record.Target, Target = record.Source, State = MoveState.Planned });
+                await MoveFileAsync(record.Target, record.Source, journalId: null);
+                await repository.SetStateAsync(record.Id, MoveState.Planned, CancellationToken.None);
+                await repository.RenamePhotoAsync(record.Target, record.Source, CancellationToken.None);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -157,11 +181,26 @@ public sealed class MediaArchiver(IPhotoRepository repository, TimeProvider cloc
             }
         }
 
-        foreach (var record in records)
-        {
-            await repository.SetStateAsync(record.Id, stuck.Contains(record.Id) ? MoveState.Done : MoveState.Undone, CancellationToken.None);
-        }
+        if (stuck.Count > 0)
+            await repository.SetStatesAsync(stuck, MoveState.Done, CancellationToken.None);
+        await repository.SetStatesAsync(records.Select(r => r.Id).Where(id => !stuck.Contains(id)).ToList(), MoveState.Undone,
+            CancellationToken.None);
     }
+
+    // MoveFileEx without "copy allowed": false when the two paths are not on one volume. Never overwrites.
+    private static bool TryRename(string source, string target)
+    {
+        const int NotSameDevice = 17;
+        if (MoveFileEx(Long(source), Long(target), 0))
+            return true;
+        var error = Marshal.GetLastPInvokeError();
+        return error == NotSameDevice ? false : throw new IOException($"Could not rename {source} (Windows error {error})");
+
+        static string Long(string path) => path.Length < 248 || path.StartsWith(@"\\", StringComparison.Ordinal) ? path : @"\\?\" + path;
+    }
+
+    [DllImport("kernel32.dll", EntryPoint = "MoveFileExW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool MoveFileEx(string existing, string replacement, int flags);
 
     /// <summary>Copies through a ".partial" name and checks the content before the file gets its real name.</summary>
     internal static void Copy(string source, string target)
@@ -175,6 +214,8 @@ public sealed class MediaArchiver(IPhotoRepository repository, TimeProvider cloc
             File.SetAttributes(partial, FileAttributes.Normal);
             if (!AreSame(source, partial))
                 throw new IOException($"Copy differs from the source: {source}");
+            using (var written = new FileStream(partial, FileMode.Open, FileAccess.ReadWrite))
+                written.Flush(flushToDisk: true);   // on the disk, not in a cache, before the source is deleted
             File.SetCreationTimeUtc(partial, File.GetCreationTimeUtc(source));
             File.SetLastWriteTimeUtc(partial, File.GetLastWriteTimeUtc(source));
             File.Move(partial, target);

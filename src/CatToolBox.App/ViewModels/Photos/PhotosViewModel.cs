@@ -48,6 +48,14 @@ public sealed partial class PhotosViewModel : ObservableObject
         _repository = repository;
         _logger = logger;
         Review = review;
+        review.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(ReviewViewModel.IsWorking))
+                return;
+            StartCommand.NotifyCanExecuteChanged();
+            UndoCommand.NotifyCanExecuteChanged();
+            ImportCommand.NotifyCanExecuteChanged();
+        };
         Translator.Instance.LanguageChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(StatusText));
@@ -76,16 +84,18 @@ public sealed partial class PhotosViewModel : ObservableObject
         OnPropertyChanged(nameof(StatusText));
     }
 
-    private bool Idle => !IsBusy;
-    private bool CanUndo => !IsBusy && _lastBatch is not null;
+    private bool Idle => !IsBusy && !Review.IsWorking;
+    private bool CanUndo => Idle && _lastBatch is not null;
 
     /// <summary>At start-up: finish what was interrupted, then show the current state.</summary>
     public async Task InitializeAsync()
     {
         await GuardAsync(async () =>
         {
-            await Task.Run(() => _archiver.ResumeAsync());
+            var waiting = await Task.Run(() => _archiver.ResumeAsync());
             await ReloadAsync();
+            if (waiting > 0)
+                Status("Photo.Status.ResumePending", waiting);
         });
     }
 
@@ -116,6 +126,7 @@ public sealed partial class PhotosViewModel : ObservableObject
     private async Task GuardAsync(Func<Task> action)
     {
         IsBusy = true;
+        Review.IsBlocked = true;
         try
         {
             await action();
@@ -132,6 +143,7 @@ public sealed partial class PhotosViewModel : ObservableObject
         finally
         {
             IsBusy = false;
+            Review.IsBlocked = false;
         }
     }
 

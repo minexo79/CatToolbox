@@ -555,4 +555,7 @@
     <sys:String x:Key="Photo.Settings.PhotoExtensions">照片副檔名</sys:String>
     <sys:String x:Key="Photo.Settings.VideoExtensions">影片副檔名</sys:String>
     <sys:String x:Key="Photo.Settings.ExtensionsDesc">以空白分隔，不含點</sys:String>
+    <sys:String x:Key="Photo.Error.StagingIsDrive">暫存資料夾不能是整個磁碟，請選一個子資料夾。</sys:String>
+    <sys:String x:Key="Photo.Status.ResumePending">有 {0} 個項目上次沒搬完，它的磁碟目前不在；接上後重新啟動程式即可繼續。</sys:String>
+    <sys:String x:Key="Photo.Review.RemovedWithMissing">已移動 {0} 個項目；有 {1} 個檔案找不到，未處理。</sys:String>
 </ResourceDictionary>

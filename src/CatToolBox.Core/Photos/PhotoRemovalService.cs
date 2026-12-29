@@ -1,20 +1,29 @@
 namespace CatToolBox.Core.Photos;
 
-public sealed record RemovalSummary(int Removed, IReadOnlyList<string> Failed, IReadOnlyList<string> Missing);
+public sealed record RemovalSummary(int Removed, IReadOnlyList<string> Failed, IReadOnlyList<string> Missing, string? ErrorKey = null);
 
 /// <summary>
-/// Carries out the review: the units marked Delete move to <c>_待刪除\yyMMdd\照片</c>. Nothing is ever deleted.
-/// Every reviewed photo is stamped with the batch, so it leaves the review and an undo can bring it back.
+/// Carries out the review: the units the user confirmed move to <c>_待刪除\yyMMdd\照片</c>. Nothing is ever deleted.
+/// Each photo is stamped with the batch as soon as it is settled, so it leaves the review and an undo can bring it
+/// back. A unit that could not move, and a file that is missing, stay unsettled.
 /// </summary>
 public sealed class PhotoRemovalService(IPhotoRepository repository, IMediaArchiver archiver)
 {
-    public async Task<RemovalSummary> ConfirmAsync(IReadOnlyList<string> paths, PhotoSettings settings, CancellationToken ct = default)
+    /// <param name="settle">The photos of the bursts being decided.</param>
+    /// <param name="delete">Exactly the ones the user saw listed for removal.</param>
+    public async Task<RemovalSummary> ConfirmAsync(IReadOnlyList<string> settle, IReadOnlyCollection<string> delete,
+        PhotoSettings settings, CancellationToken ct = default)
     {
+        // An unplugged or unset output folder must not look like "every photo is gone".
+        if (PhotoFolders.CheckOutput(settings) is { } error)
+            return new RemovalSummary(0, [], [], error);
+
         var photos = (await repository.PhotosAsync(ct)).ToDictionary(p => p.Path, StringComparer.OrdinalIgnoreCase);
+        var doomed = delete.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var batch = Guid.NewGuid();
         var removed = 0;
-        List<string> failed = [], missing = [], reviewed = [];
-        foreach (var path in paths)
+        List<string> failed = [], missing = [];
+        foreach (var path in settle)
         {
             if (ct.IsCancellationRequested)
                 break;
@@ -24,17 +33,18 @@ public sealed class PhotoRemovalService(IPhotoRepository repository, IMediaArchi
             if (!File.Exists(path))
             {
                 missing.Add(path);
-                reviewed.Add(path);
             }
-            else if (photo.Mark == PhotoMark.Keep)
+            else if (!doomed.Contains(path))
             {
-                reviewed.Add(path);
+                await repository.SetReviewedAsync([path], batch, CancellationToken.None);
+            }
+            // The whole unit: everything beside the JPG with the same name.
+            else if (UnitOf(path, settings) is not { } unit)
+            {
+                failed.Add(path);
             }
             else
             {
-                // The whole unit: everything beside the JPG with the same name.
-                var unit = PhotoUnitBuilder.Build(Directory.GetFiles(Path.GetDirectoryName(path)!), settings).Units
-                    .First(u => u.Files.Any(f => string.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase)));
                 var target = Path.Combine(settings.OutputFolder, ArchivePlanner.RemovedFolder,
                     ArchivePlanner.DateFolder(photo.CapturedLocal), ArchivePlanner.PhotoFolder);
                 // Never "already there": a removal that moves nothing would not be a removal.
@@ -43,7 +53,9 @@ public sealed class PhotoRemovalService(IPhotoRepository repository, IMediaArchi
                 if (outcome.Success)
                 {
                     removed++;
-                    reviewed.Add(plan.Moves.Single(m => string.Equals(m.Source, path, StringComparison.OrdinalIgnoreCase)).Target);
+                    await repository.SetReviewedAsync(
+                        [plan.Moves.Single(m => string.Equals(m.Source, path, StringComparison.OrdinalIgnoreCase)).Target],
+                        batch, CancellationToken.None);
                 }
                 else
                 {
@@ -52,9 +64,15 @@ public sealed class PhotoRemovalService(IPhotoRepository repository, IMediaArchi
             }
         }
 
-        await repository.SetReviewedAsync(reviewed, batch, CancellationToken.None);
         return new RemovalSummary(removed, failed, missing);
     }
+
+    /// <summary>The unit a photo belongs to now; null when it cannot be told (its type is no longer listed).</summary>
+    public static PhotoUnit? UnitOf(string path, PhotoSettings settings) =>
+        Path.GetDirectoryName(path) is { } folder && Directory.Exists(folder)
+            ? PhotoUnitBuilder.Build(Directory.GetFiles(folder), settings).Units
+                .FirstOrDefault(u => u.Files.Any(f => string.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase)))
+            : null;
 
     /// <summary>Puts the files of the last removal back and opens its review again.</summary>
     public async Task<IReadOnlyList<MoveOutcome>> UndoLastAsync(CancellationToken ct = default)

@@ -12,6 +12,8 @@ public sealed class PhotoAnalysisServiceTests : IDisposable
 
     private PhotoAnalysisService Service() => new(_db.Repository, _scorer, new MediaDateReader());
 
+    private PhotoSettings Here(int seconds = 2) => new() { OutputFolder = _db.Root.Paths.Root, BurstSeconds = seconds };
+
     private ArchivedUnit Unit(string name, int second, params string[] more)
     {
         var files = new[] { name }.Concat(more).Select(n =>
@@ -45,7 +47,7 @@ public sealed class PhotoAnalysisServiceTests : IDisposable
         var summary = await Service().AnalyzeAsync([Unit("r.cr2", 0), Unit("bad.jpg", 1), Unit("m.mp4", 2), Unit("good.jpg", 3)]);
 
         Assert.Equal(["r.cr2", "bad.jpg"], summary.Unanalyzable.Select(Path.GetFileName));
-        Assert.Equal(["bad.jpg", "good.jpg"], Assert.Single(await Service().GroupsAsync(new PhotoSettings())).Paths.Select(Path.GetFileName));
+        Assert.Equal(["bad.jpg", "good.jpg"], Assert.Single(await Service().GroupsAsync(Here())).Paths.Select(Path.GetFileName));
     }
 
     [Fact]
@@ -66,16 +68,18 @@ public sealed class PhotoAnalysisServiceTests : IDisposable
         var units = new[] { Unit("a.jpg", 0), Unit("b.jpg", 5) };
         await Service().AnalyzeAsync(units);
         var first = units[0].Unit.Jpeg!.Path;
+        Assert.Empty(await Service().GroupsAsync(Here()));
         await _db.Repository.SetMarkAsync(first, PhotoMark.Delete);
 
-        Assert.Empty(await Service().GroupsAsync(new PhotoSettings { BurstSeconds = 2 }));
-        Assert.Single(await Service().GroupsAsync(new PhotoSettings { BurstSeconds = 5 }));
+        // Marked for removal: still shown, even now that nothing is close enough to make a burst.
+        Assert.Equal(first, Assert.Single(Assert.Single(await Service().GroupsAsync(Here())).Paths));
+        Assert.Equal(2, Assert.Single(await Service().GroupsAsync(Here(5))).Paths.Count);
         Assert.Equal(2, _scorer.Calls);
         Assert.Equal(PhotoMark.Delete, (await _db.Repository.PhotosAsync()).Single(p => p.Path == first).Mark);
 
-        Assert.Empty(await Service().GroupsAsync(new PhotoSettings { BurstSeconds = 5, OutputFolder = Path.Combine(_db.Root.Paths.Root, "elsewhere") }));
+        Assert.Empty(await Service().GroupsAsync(Here(5) with { OutputFolder = Path.Combine(_db.Root.Paths.Root, "elsewhere") }));
         await _db.Repository.SetReviewedAsync([first], Guid.NewGuid());
-        Assert.Empty(await Service().GroupsAsync(new PhotoSettings { BurstSeconds = 5 }));
+        Assert.Empty(await Service().GroupsAsync(Here(5)));
     }
 
     private sealed class FakeScorer : ISharpnessScorer

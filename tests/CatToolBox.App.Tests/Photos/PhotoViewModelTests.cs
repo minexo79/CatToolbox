@@ -176,7 +176,7 @@ public sealed class PhotoViewModelTests : IDisposable
         await review.ToggleMarkCommand.ExecuteAsync(review.Items[0]);
 
         review.AskConfirmCommand.Execute(null);
-        Assert.Equal(["a.jpg"], review.MarkedNames);
+        Assert.Equal([Path.Combine("261225", "照片", "a.jpg")], review.MarkedNames);
         Assert.True(File.Exists(_h.Archived("a.jpg")));   // nothing moves before the confirmation
 
         await review.ConfirmCommand.ExecuteAsync(null);
@@ -187,6 +187,30 @@ public sealed class PhotoViewModelTests : IDisposable
         await review.UndoRemovalCommand.ExecuteAsync(null);
         Assert.True(File.Exists(_h.Archived("a.jpg")));
         Assert.Equal(1, review.MarkedCount);
+    }
+
+    [Fact]
+    public async Task The_confirmation_lists_every_file_that_will_move()
+    {
+        var review = await TwoBursts();
+        File.WriteAllText(_h.Archived("a.cr2"), "raw");
+        await review.ToggleMarkCommand.ExecuteAsync(review.Items[0]);
+
+        review.AskConfirmCommand.Execute(null);
+
+        Assert.Equal(["a.cr2", "a.jpg"], review.MarkedNames.Select(Path.GetFileName).Order());
+    }
+
+    [Fact]
+    public async Task Nothing_can_be_removed_while_the_page_is_moving_files()
+    {
+        var review = await TwoBursts();
+
+        review.IsBlocked = true;
+
+        Assert.False(review.ConfirmCommand.CanExecute(null));
+        Assert.False(review.AskConfirmCommand.CanExecute(null));
+        Assert.False(review.UndoRemovalCommand.CanExecute(null));
     }
 
     [Fact]

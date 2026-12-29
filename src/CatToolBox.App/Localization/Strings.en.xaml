@@ -555,4 +555,7 @@ Details are in the log folder:
     <sys:String x:Key="Photo.Settings.PhotoExtensions">Photo extensions</sys:String>
     <sys:String x:Key="Photo.Settings.VideoExtensions">Video extensions</sys:String>
     <sys:String x:Key="Photo.Settings.ExtensionsDesc">Separated by spaces, without dots</sys:String>
+    <sys:String x:Key="Photo.Error.StagingIsDrive">The staging folder cannot be a whole drive; choose a folder on it.</sys:String>
+    <sys:String x:Key="Photo.Status.ResumePending">Items left unfinished because their drive is not there: {0}. Plug it in and restart the app.</sys:String>
+    <sys:String x:Key="Photo.Review.RemovedWithMissing">Items moved: {0}. Files not found and left as they are: {1}.</sys:String>
 </ResourceDictionary>

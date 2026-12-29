@@ -38,23 +38,56 @@ public static class PhotoFolders
     public const string MissingKey = "Photo.Error.FolderMissing";
     public const string NestedKey = "Photo.Error.FolderNested";
 
+    public const string StagingIsDriveKey = "Photo.Error.StagingIsDrive";
+
     /// <summary>The error key that forbids a run, or null. Both folders must exist, apart from each other.</summary>
     public static string? Check(PhotoSettings settings)
     {
         if (settings.StagingFolder == "" || settings.OutputFolder == "")
             return NotSetKey;
-        if (!Directory.Exists(settings.StagingFolder) || !Directory.Exists(settings.OutputFolder))
+        if (!Usable(settings.StagingFolder) || !Usable(settings.OutputFolder))
             return MissingKey;
+        // A whole drive as staging would sweep every picture on it into the archive.
+        if (Path.GetPathRoot(settings.StagingFolder) is { } root && Full(root) == Full(settings.StagingFolder))
+            return StagingIsDriveKey;
         return Contains(settings.StagingFolder, settings.OutputFolder) || Contains(settings.OutputFolder, settings.StagingFolder)
             ? NestedKey
             : null;
     }
 
-    /// <summary>True when <paramref name="path"/> is the folder or lies inside it.</summary>
-    public static bool Contains(string folder, string path)
+    /// <summary>The same for work that only touches the output folder (removing).</summary>
+    public static string? CheckOutput(PhotoSettings settings) =>
+        settings.OutputFolder == "" ? NotSetKey : Usable(settings.OutputFolder) ? null : MissingKey;
+
+    /// <summary>True when <paramref name="path"/> is the folder or lies inside it, links followed.</summary>
+    public static bool Contains(string folder, string path) =>
+        Full(Real(path)).StartsWith(Full(Real(folder)), StringComparison.OrdinalIgnoreCase);
+
+    private static bool Usable(string folder) => Path.IsPathFullyQualified(folder) && Directory.Exists(folder);
+
+    private static string Full(string path)
     {
-        static string Full(string p) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(p)) + Path.DirectorySeparatorChar;
-        return Full(path).StartsWith(Full(folder), StringComparison.OrdinalIgnoreCase);
+        var full = Path.GetFullPath(path);
+        return Path.EndsInDirectorySeparator(full) ? full : full + Path.DirectorySeparatorChar;
+    }
+
+    // A junction or link anywhere on the way would hide that two folders are the same place.
+    private static string Real(string path)
+    {
+        var full = Path.GetFullPath(path);
+        var parent = Path.GetDirectoryName(full);
+        if (parent is null)
+            return full;
+        var here = Path.Combine(Real(parent), Path.GetFileName(full));
+        try
+        {
+            var link = new DirectoryInfo(here);
+            return link.Exists && link.LinkTarget is not null && link.ResolveLinkTarget(true) is { } target ? target.FullName : here;
+        }
+        catch (IOException)
+        {
+            return here;
+        }
     }
 }
 

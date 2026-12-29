@@ -9,8 +9,11 @@ public interface IMediaArchiver
     /// <summary>Moves one unit, all of it or none of it. Never overwrites.</summary>
     Task<MoveOutcome> MoveUnitAsync(Guid batchId, BatchKind kind, IReadOnlyList<PlannedMove> moves, CancellationToken ct = default);
 
-    /// <summary>Finishes (or gives up on) what was interrupted by the app stopping.</summary>
-    Task ResumeAsync(CancellationToken ct = default);
+    /// <summary>
+    /// Finishes (or takes back) what was interrupted by the app stopping. Returns how many units are still waiting
+    /// because a drive of theirs is not there.
+    /// </summary>
+    Task<int> ResumeAsync(CancellationToken ct = default);
 
     /// <summary>True when both files hold the same bytes.</summary>
     bool SameContent(string first, string second);

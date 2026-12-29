@@ -25,13 +25,20 @@ public sealed record PhotoSettings
 
     public PhotoSettings Normalize() => this with
     {
-        StagingFolder = (StagingFolder ?? "").Trim(),
-        OutputFolder = (OutputFolder ?? "").Trim(),
+        StagingFolder = Folder(StagingFolder),
+        OutputFolder = Folder(OutputFolder),
         BurstSeconds = Math.Clamp(BurstSeconds, 1, 60),
         BlurRatioPercent = Math.Clamp(BlurRatioPercent, 1, 99),
         PhotoExtensions = Clean(PhotoExtensions, DefaultPhotoExtensions),
         VideoExtensions = Clean(VideoExtensions, DefaultVideoExtensions),
     };
+
+    // "D:/photos" and "D:\\photos\\" are the same folder; a relative path is left as typed and refused by the checks.
+    private static string Folder(string? path)
+    {
+        var text = (path ?? "").Trim();
+        return Path.IsPathFullyQualified(text) ? Path.TrimEndingDirectorySeparator(Path.GetFullPath(text)) : text;
+    }
 
     private static string Clean(string? list, string fallback)
     {

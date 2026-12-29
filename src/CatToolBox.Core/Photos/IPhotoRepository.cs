@@ -5,6 +5,8 @@ public interface IPhotoRepository
     Task AddMovesAsync(IReadOnlyList<MoveRecord> moves, CancellationToken ct = default);
     Task SetStateAsync(Guid moveId, MoveState state, CancellationToken ct = default);
 
+    Task SetStatesAsync(IReadOnlyList<Guid> moveIds, MoveState state, CancellationToken ct = default);
+
     /// <summary>Moves still Planned or Copied: the app stopped in the middle of them.</summary>
     Task<IReadOnlyList<MoveRecord>> UnfinishedMovesAsync(CancellationToken ct = default);
 
@@ -16,7 +18,8 @@ public interface IPhotoRepository
 
     Task<IReadOnlyList<MoveRecord>> MovesOfBatchAsync(Guid batchId, CancellationToken ct = default);
 
-    /// <summary>Adds or refreshes a photo. The mark and review batch of an existing row are kept.</summary>
+    /// <summary>Adds or refreshes a photo. The mark and review batch of an existing row are kept while
+    /// the file is the same one (length and modification time).</summary>
     Task UpsertPhotoAsync(PhotoRecord photo, CancellationToken ct = default);
 
     Task<IReadOnlyList<PhotoRecord>> PhotosAsync(CancellationToken ct = default);

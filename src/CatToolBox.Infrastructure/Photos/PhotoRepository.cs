@@ -19,6 +19,14 @@ public sealed class PhotoRepository(IDbContextFactory<PhotoDbContext> factory) :
         await db.Moves.Where(m => m.Id == moveId).ExecuteUpdateAsync(s => s.SetProperty(m => m.State, state), ct);
     }
 
+    /// <summary>All in one statement: a unit's lines change together or not at all.</summary>
+    public async Task SetStatesAsync(IReadOnlyList<Guid> moveIds, MoveState state, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        var ids = moveIds.ToList();
+        await db.Moves.Where(m => ids.Contains(m.Id)).ExecuteUpdateAsync(s => s.SetProperty(m => m.State, state), ct);
+    }
+
     public async Task<IReadOnlyList<MoveRecord>> UnfinishedMovesAsync(CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
@@ -48,8 +56,11 @@ public sealed class PhotoRepository(IDbContextFactory<PhotoDbContext> factory) :
     {
         await using var db = await factory.CreateDbContextAsync(ct);
         var old = await db.Photos.AsNoTracking().FirstOrDefaultAsync(p => p.Path == photo.Path, ct);
-        if (old is not null)
+        // The mark and the review belong to the file, not to the name: another file under the same name starts afresh.
+        if (old is not null && old.Length == photo.Length && old.ModifiedUtc == photo.ModifiedUtc)
             db.Photos.Update(photo with { Path = old.Path, Mark = old.Mark, ReviewBatch = old.ReviewBatch });
+        else if (old is not null)
+            db.Photos.Update(photo with { Path = old.Path });
         else
             db.Photos.Add(photo);
         await db.SaveChangesAsync(ct);

@@ -67,9 +67,11 @@ public sealed class PhotoAnalysisService(IPhotoRepository repository, ISharpness
     public async Task<IReadOnlyList<PhotoGroup>> GroupsAsync(PhotoSettings settings, CancellationToken ct = default) =>
         BurstGrouper.Group(
             (await repository.PhotosAsync(ct)).Where(p => p.ReviewBatch is null && Archived(settings, p.Path))
-                .Select(p => new GroupInput(p.Path, p.CapturedLocal, p.DateUncertain, p.Camera, p.Sharpness)),
+                .Select(p => new GroupInput(p.Path, p.CapturedLocal, p.DateUncertain, p.Camera, p.Sharpness, p.Mark == PhotoMark.Delete)),
             settings);
 
+    // Inside the output folder and not already removed.
     private static bool Archived(PhotoSettings settings, string path) =>
-        settings.OutputFolder == "" || PhotoFolders.Contains(settings.OutputFolder, path);
+        settings.OutputFolder != "" && PhotoFolders.Contains(settings.OutputFolder, path)
+        && !PhotoFolders.Contains(Path.Combine(settings.OutputFolder, ArchivePlanner.RemovedFolder), path);
 }
