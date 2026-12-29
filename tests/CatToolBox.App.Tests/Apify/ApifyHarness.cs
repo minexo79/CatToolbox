@@ -107,7 +107,7 @@ internal sealed class ApifyHarness : IDisposable
     public HomeViewModel CreateHome(
         CatToolBox.Core.Services.TodoService todos, CommunityToolkit.Mvvm.Messaging.IMessenger messenger,
         CatToolBox.Core.Abstractions.ISettingsService? settings = null) =>
-        new(todos, Store, Coordinator,
+        new(todos, Store, Coordinator, new RecordingOpener(Opened),
             settings ?? new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance),
             Riserbot.CreateStatus(messenger), messenger, new ImmediateDispatcher());
 

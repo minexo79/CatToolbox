@@ -44,6 +44,52 @@ public sealed class HomeViewModelTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Clicking_an_up_next_item_asks_for_that_todo()
+    {
+        var item = await _f.Todos.CreateAsync(new(Title: "call the vet"));
+        var seen = new List<NavigateRequest>();
+        var recipient = new object();
+        _f.Messenger.Register<NavigateRequest>(recipient, (_, m) => seen.Add(m));
+
+        _sut.OpenTodoCommand.Execute(item);
+
+        Assert.Equal(new NavigateRequest(AppPage.Todos, item.Id), Assert.Single(seen));
+    }
+
+    private void Caught(string id, string? url = null) =>
+        _apify.Store.AddMatch(new ApifyPost { Id = id, Owner = "club", Caption = $"post {id}", Url = url });
+
+    [Fact]
+    public async Task Shows_the_newest_few_alerts_next_to_the_todos()
+    {
+        for (var i = 0; i < 7; i++)
+            Caught($"p{i}");
+
+        await _sut.ReloadAsync();
+
+        Assert.Equal(new[] { "p6", "p5", "p4", "p3", "p2" }, _sut.Alerts.Select(a => a.Post.Id));
+        Assert.True(_sut.HasAlerts);
+    }
+
+    [Fact]
+    public async Task Clicking_an_alert_opens_its_post_or_else_the_alerts_page()
+    {
+        Caught("without");
+        Caught("with", "https://example.com/p/1");
+        await _sut.ReloadAsync();
+        var pages = new List<AppPage>();
+        var recipient = new object();
+        _f.Messenger.Register<NavigateRequest>(recipient, (_, m) => pages.Add(m.Page));
+
+        _sut.OpenAlertCommand.Execute(_sut.Alerts[0]);
+        Assert.Equal(new[] { "https://example.com/p/1" }, _apify.Opened);
+        Assert.Empty(pages);
+
+        _sut.OpenAlertCommand.Execute(_sut.Alerts[1]);
+        Assert.Equal(new[] { AppPage.Apify }, pages);
+    }
+
+    [Fact]
     public async Task Counts_open_todos_and_shows_the_first_few()
     {
         for (var i = 0; i < 7; i++)

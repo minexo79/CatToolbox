@@ -280,6 +280,8 @@ Manual (needs the network and a Release newer than the running version):
 | TC-SMOKE-16 | A full-screen program (a whiptail-style box) fills a grid that fits the window, with the box drawn |
 | TC-SMOKE-17 | Extra serial monitor / text console windows: they open, keep their own connection settings unsaved, the text size is saved, a larger text size gives fewer columns, and closing the main window leaves them open |
 | TC-SMOKE-18 | Settings tabs: four of them, one line when narrow, a typed value is saved when another tab is clicked |
+| TC-SMOKE-19 | Clicking an Up next row on the home page opens that todo's details on the todo page |
+| TC-SMOKE-20 | The home page lists the caught post beside the todos |
 
 ## Manual
 

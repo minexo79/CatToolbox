@@ -60,7 +60,12 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public AboutViewModel About { get; }
     public StatusBarViewModel StatusBar { get; }
 
-    partial void OnCurrentPageChanged(AppPage value) => UpdateStatusBar();
+    partial void OnCurrentPageChanged(AppPage value)
+    {
+        if (value == AppPage.Home)
+            Home.RefreshAlerts();   // the alert list can be cleared on its own page, which reports nothing
+        UpdateStatusBar();
+    }
 
     private void UpdateStatusBar() =>
         StatusBar.SetPage(CurrentPage, TodoPage.SelectedTab == TodoPageViewModel.ClassificationTab);
@@ -87,6 +92,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         if (message.Page == AppPage.Todos)
             TodoPage.SelectedTab = TodoPageViewModel.ListTab;
         CurrentPage = message.Page;
+        if (message.TodoId is { } id)
+            Todos.Open(id);
     });
 
     /// <summary>Loads categories and message sources first (every page needs them), then the pages.</summary>

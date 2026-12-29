@@ -226,7 +226,6 @@
     <sys:String x:Key="Home.OpenTodos">待辦事項</sys:String>
     <sys:String x:Key="Home.Alerts">Catch 到的通知</sys:String>
     <sys:String x:Key="Home.Upcoming">接下來要做</sys:String>
-    <sys:String x:Key="Home.NoTodos">沒有待辦，可以睡午覺了。</sys:String>
     <sys:String x:Key="Home.Mood.Happy">喵~ 待辦很少，貓貓很開心。</sys:String>
     <sys:String x:Key="Home.Mood.Blank">嗯……待辦越來越多了。</sys:String>
     <sys:String x:Key="Home.Mood.Sad">待辦太多了……貓貓哭哭。</sys:String>

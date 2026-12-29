@@ -111,6 +111,22 @@ public sealed partial class TodoListViewModel : ViewModelBase, IRecipient<TodoCh
 
     private void Refresh() => _pending = ReloadAsync();
 
+    /// <summary>Opens one todo's details. The filters go back to the default view first, so that they cannot hide it.</summary>
+    public void Open(Guid id)
+    {
+        SearchText = "";
+        SelectedView = TodoView.Open;
+        PriorityFilter = null;
+        CategoryFilter = CategoryFilters[0];
+        _pending = OpenAsync(id);
+    }
+
+    private async Task OpenAsync(Guid id)
+    {
+        await ReloadAsync();
+        Selected = Items.FirstOrDefault(item => item.Id == id);
+    }
+
     public async Task ReloadAsync()
     {
         var version = ++_version;

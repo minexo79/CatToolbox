@@ -171,6 +171,57 @@ public sealed class MainViewModelTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_request_for_one_todo_opens_its_details_even_when_the_filters_would_hide_it()
+    {
+        await _f.Todos.CreateAsync(new(Title: "other"));
+        var wanted = await _f.Todos.CreateAsync(new(Title: "call the vet"));
+        _f.List.SearchText = "nothing matches this";
+        _f.List.SelectedView = CatToolBox.Core.Enums.TodoView.Done;
+        _f.List.PriorityFilter = CatToolBox.Core.Enums.Priority.Low;
+        _f.List.CategoryFilter = _f.List.CategoryFilters[1];
+        await _f.List.WhenIdle;
+        _sut.TodoPage.SelectedTab = 1;
+
+        _f.Messenger.Send(new NavigateRequest(AppPage.Todos, wanted.Id));
+        await _f.List.WhenIdle;
+
+        Assert.Equal(AppPage.Todos, _sut.CurrentPage);
+        Assert.Equal(0, _sut.TodoPage.SelectedTab);
+        Assert.Equal(wanted.Id, _f.List.Selected?.Id);
+        Assert.True(_f.List.Editor.IsOpen);
+        Assert.Equal("call the vet", _f.List.Editor.Title);
+    }
+
+    [Fact]
+    public async Task A_request_for_a_todo_that_is_gone_shows_the_list_with_nothing_open()
+    {
+        await _f.Todos.CreateAsync(new(Title: "other"));
+
+        _f.Messenger.Send(new NavigateRequest(AppPage.Todos, Guid.NewGuid()));
+        await _f.List.WhenIdle;
+
+        Assert.Equal(AppPage.Todos, _sut.CurrentPage);
+        Assert.Null(_f.List.Selected);
+        Assert.Single(_f.List.Items);
+    }
+
+    [Fact]
+    public void Coming_back_to_the_home_page_shows_the_alerts_as_they_are_now()
+    {
+        _apify.Store.AddMatch(new CatToolBox.Core.Apify.ApifyPost { Id = "a" });
+        _sut.CurrentPage = AppPage.Apify;
+        _sut.CurrentPage = AppPage.Home;
+        Assert.Single(_sut.Home.Alerts);
+
+        _sut.CurrentPage = AppPage.Apify;
+        _sut.Alerts.ClearCommand.Execute(null);
+        _apify.Store.ClearMatches();
+        _sut.CurrentPage = AppPage.Home;
+
+        Assert.Empty(_sut.Home.Alerts);
+    }
+
+    [Fact]
     public void TC_APP_MAIN_02_NavigateRequest_switches_to_the_requested_page()
     {
         _f.Messenger.Send(new NavigateRequest(AppPage.Settings));

@@ -4,6 +4,11 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-29 — Open a todo from the home page
+
+- The lower part of the home page has two columns: Up next on the left, the 5 newest post alerts on the right (a click opens the post, or the Post alerts page when it has no address); a column with nothing in it shows a white cloud
+- Every row of the "Up next" list on the home page can be clicked (or activated by keyboard): the todo page opens with that todo's details; its search and filters go back to the default so they cannot hide it
+
 ## 2026-12-29 — Settings page in tabs
 
 - The settings page is split into four tabs, General, Terminals, Post alerts and RiserBot, looking like the tabs on the other pages; values, storage and save-at-once are unchanged

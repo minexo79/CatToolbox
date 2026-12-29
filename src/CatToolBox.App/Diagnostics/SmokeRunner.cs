@@ -35,6 +35,8 @@ namespace CatToolBox.App.Diagnostics;
 ///   13 the colour wheel renders and picking a point yields the right #RRGGBB   14 nothing was logged as an error
 ///   15 a notification is on screen while the main window is hidden (tray) or minimised
 ///   18 the settings tabs: four of them, on one line when narrow, a typed value saved when another tab is clicked
+///   19 clicking an "Up next" row on the home page opens that todo's details on the todo page
+///   20 the home page lists the caught post beside the todos
 /// Result: one "PASS/FAIL TC-SMOKE-nn" line per step, then "SMOKE PASS" or "SMOKE FAIL", written to the given file;
 /// the process exit code is 0 only when everything passed. Apify is replaced by <see cref="FakeApifyClient"/>.
 /// 以真實的組裝跑完整條主流程（拋棄式資料夾），結果寫入檔案並以結束碼表示。
@@ -67,6 +69,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             await CheckLanguageSwitchAsync();
             await CheckNavigationAsync();
             await CheckSettingsTabsAsync();
+            await CheckUpNextAsync();
             await CheckTerminalWindowsAsync(resultFile);
             CheckSettingsFile();
             CheckColorWheel();
@@ -276,6 +279,39 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         Record(tabs.Count == 4 && rows == 1 && focused && switched && saved == "smoke-host" && edges.Distinct().Count() == 1, "TC-SMOKE-18",
             $"tabs={tabs.Count}, header rows when narrow={rows}, focused={focused}, switched={switched}, host saved='{saved}', left edges={string.Join('/', edges)}");
+    }
+
+    // 19 ------------------------------------------------------------------------------------------
+    private async Task CheckUpNextAsync()
+    {
+        var window = services.GetRequiredService<MainWindow>();
+        var vm = services.GetRequiredService<MainViewModel>();
+
+        vm.CurrentPage = AppPage.Home;
+        await vm.Home.ReloadAsync();
+        await Idle();
+        window.UpdateLayout();
+        // No open todo yet, one caught post: a cloud on the left only.
+        var clouds = string.Join(",", FindAll<FontAwesome.Sharp.IconBlock>(window)
+            .Where(i => i.IsVisible && i.Name.EndsWith("Cloud", StringComparison.Ordinal)).Select(i => i.Name));
+
+        await services.GetRequiredService<TodoService>().CreateAsync(new NewTodo("smoke up next"));
+        await vm.Home.ReloadAsync();
+        await Idle();
+        window.UpdateLayout();
+        var row = FindAll<System.Windows.Controls.Button>(window).FirstOrDefault(b => b.CommandParameter is TodoItem);
+        var alertRows = FindAll<System.Windows.Controls.Button>(window).Count(b => b.CommandParameter is MatchRow);
+        Record(alertRows == 1 && clouds == "NoTodosCloud", "TC-SMOKE-20", $"alert rows on the home page={alertRows}, empty-side clouds={clouds}");
+        var wanted = (row?.CommandParameter as TodoItem)?.Id;
+        row?.Command.Execute(row.CommandParameter);
+        await Idle();
+        await vm.Todos.WhenIdle;
+        await Idle();
+
+        var opened = vm.CurrentPage == AppPage.Todos && wanted is not null && vm.Todos.Selected?.Id == wanted && vm.Todos.Editor.IsOpen;
+        Record(opened, "TC-SMOKE-19", $"row found={row is not null}, page={vm.CurrentPage}, editor open={vm.Todos.Editor.IsOpen}");
+        vm.Todos.Selected = null;
+        vm.CurrentPage = AppPage.Home;
     }
 
     private static T? Find<T>(DependencyObject node) where T : DependencyObject
