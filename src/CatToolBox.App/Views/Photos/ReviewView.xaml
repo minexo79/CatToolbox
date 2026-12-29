@@ -55,117 +55,120 @@
             <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
         </DockPanel>
 
-        <Grid>
-            <TextBlock Text="{l:Tr Photo.Review.Empty}" Opacity="0.65" TextWrapping="Wrap">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding HasGroups}" Value="False">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
-
-            <DockPanel Visibility="{Binding HasGroups, Converter={StaticResource BoolToVisibility}}">
-                <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8"
-                           Visibility="{Binding HasExtras, Converter={StaticResource BoolToVisibility}}">
-                    <Hyperlink Command="{Binding SelectExtrasCommand}" Foreground="#5B8DEF"><Run Text="{Binding ExtrasText, Mode=OneWay}"/></Hyperlink>
+        <!-- A dark ground for the pictures, the same as the lists on the Organize tab. -->
+        <Border Background="{StaticResource DataSurfaceBrush}" CornerRadius="4" Padding="12">
+            <Grid>
+                <TextBlock Text="{l:Tr Photo.Review.Empty}" Opacity="0.65" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasGroups}" Value="False">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
                 </TextBlock>
 
-                <!-- Every burst, one row each. Only the rows on screen are built, so their pictures load as they scroll in. -->
-                <ListBox ItemsSource="{Binding Groups}" Background="Transparent" BorderThickness="0" Padding="0"
-                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" IsTabStop="False">
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="Focusable" Value="False"/>
-                            <!-- Without it the rows write in the system's black. -->
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static adonisUi:Brushes.ForegroundBrush}}"/>
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <ContentPresenter/>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Margin="0,0,0,24">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <TextBlock Text="{Binding Header}" FontSize="12" Margin="0,0,16,0"/>
-                                    <TextBlock FontSize="12">
-                                        <Hyperlink Foreground="#5B8DEF" CommandParameter="{Binding}"
-                                                   Command="{Binding DataContext.KeepGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                                            <Run Text="{l:Tr Photo.Review.KeepGroup}"/>
-                                        </Hyperlink>
-                                    </TextBlock>
-                                </StackPanel>
-                                <ItemsControl ItemsSource="{Binding Items}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <WrapPanel/>
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid Height="180" MinWidth="135" Margin="0,0,10,10" Background="{StaticResource DataSurfaceBrush}">
-                                                <Button Padding="0" Background="Transparent" BorderThickness="0" Click="OnOpenPhoto" ToolTip="{Binding Name}">
-                                                    <Button.Style>
-                                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsDelete}" Value="True">
-                                                                    <Setter Property="Opacity" Value="0.45"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Button.Style>
-                                                    <Image Height="180" MaxWidth="320" Stretch="Uniform"
-                                                           Source="{Binding Path, Converter={StaticResource PhotoImage}, ConverterParameter=360, IsAsync=True}"/>
-                                                </Button>
-                                                <CheckBox Style="{StaticResource TileCheck}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
-                                                          IsChecked="{Binding IsDelete, Mode=OneWay}" CommandParameter="{Binding}"
-                                                          Command="{Binding DataContext.ToggleMarkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6" IsHitTestVisible="False">
-                                                    <Border Background="#CC141418" CornerRadius="3" Padding="5,1" Margin="0,0,4,0"
-                                                            Visibility="{Binding IsSuggested, Converter={StaticResource BoolToVisibility}}">
-                                                        <TextBlock Text="{l:Tr Photo.Review.Suggested}" Foreground="#7FA8FF" FontSize="12"/>
-                                                    </Border>
-                                                    <Border Background="#CC141418" CornerRadius="3" Padding="5,1" Margin="0,0,4,0"
-                                                            Visibility="{Binding IsBlurry, Converter={StaticResource BoolToVisibility}}">
-                                                        <TextBlock Text="{l:Tr Photo.Review.Blurry}" Foreground="#F0A030" FontSize="12"/>
-                                                    </Border>
-                                                    <Border Background="#CC141418" CornerRadius="3" Padding="5,1"
-                                                            Visibility="{Binding IsMissing, Converter={StaticResource BoolToVisibility}}">
-                                                        <TextBlock Text="{l:Tr Photo.Review.Missing}" FontSize="12"/>
-                                                    </Border>
-                                                </StackPanel>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
+                <DockPanel Visibility="{Binding HasGroups, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8"
+                               Visibility="{Binding HasExtras, Converter={StaticResource BoolToVisibility}}">
+                        <Hyperlink Command="{Binding SelectExtrasCommand}" Foreground="#5B8DEF"><Run Text="{Binding ExtrasText, Mode=OneWay}"/></Hyperlink>
+                    </TextBlock>
 
-            <!-- The list to check before anything moves. -->
-            <Border Visibility="{Binding IsConfirming, Converter={StaticResource BoolToVisibility}}" Padding="16"
-                    Background="{DynamicResource {x:Static adonisUi:Brushes.Layer3BackgroundBrush}}">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{l:Tr Photo.Review.ConfirmTitle}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <Button Margin="0,0,8,0" Content="{l:Tr Photo.Review.ConfirmMove}" Command="{Binding ConfirmCommand}"/>
-                        <Button Content="{l:Tr Common.Cancel}" Command="{Binding CancelConfirmCommand}"/>
-                    </WrapPanel>
-                    <ListBox Background="{StaticResource DataSurfaceBrush}" ItemsSource="{Binding MarkedNames}"/>
+                    <!-- Every burst, one row each. Only the rows on screen are built, so their pictures load as they scroll in. -->
+                    <ListBox ItemsSource="{Binding Groups}" Background="Transparent" BorderThickness="0" Padding="0"
+                             VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" IsTabStop="False">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False"/>
+                                <!-- Without it the rows write in the system's black. -->
+                                <Setter Property="Foreground" Value="{DynamicResource {x:Static adonisUi:Brushes.ForegroundBrush}}"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,24">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock Text="{Binding Header}" FontSize="12" Margin="0,0,16,0"/>
+                                        <TextBlock FontSize="12">
+                                            <Hyperlink Foreground="#5B8DEF" CommandParameter="{Binding}"
+                                                       Command="{Binding DataContext.KeepGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                <Run Text="{l:Tr Photo.Review.KeepGroup}"/>
+                                            </Hyperlink>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <ItemsControl ItemsSource="{Binding Items}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Height="180" MinWidth="135" Margin="0,0,10,10" Background="{StaticResource DataSurfaceBrush}">
+                                                    <Button Padding="0" Background="Transparent" BorderThickness="0" Click="OnOpenPhoto" ToolTip="{Binding Name}">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsDelete}" Value="True">
+                                                                        <Setter Property="Opacity" Value="0.45"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                        <Image Height="180" MaxWidth="320" Stretch="Uniform"
+                                                               Source="{Binding Path, Converter={StaticResource PhotoImage}, ConverterParameter=360, IsAsync=True}"/>
+                                                    </Button>
+                                                    <CheckBox Style="{StaticResource TileCheck}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                                                              IsChecked="{Binding IsDelete, Mode=OneWay}" CommandParameter="{Binding}"
+                                                              Command="{Binding DataContext.ToggleMarkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6" IsHitTestVisible="False">
+                                                        <Border Background="#CC141418" CornerRadius="3" Padding="5,1" Margin="0,0,4,0"
+                                                                Visibility="{Binding IsSuggested, Converter={StaticResource BoolToVisibility}}">
+                                                            <TextBlock Text="{l:Tr Photo.Review.Suggested}" Foreground="#7FA8FF" FontSize="12"/>
+                                                        </Border>
+                                                        <Border Background="#CC141418" CornerRadius="3" Padding="5,1" Margin="0,0,4,0"
+                                                                Visibility="{Binding IsBlurry, Converter={StaticResource BoolToVisibility}}">
+                                                            <TextBlock Text="{l:Tr Photo.Review.Blurry}" Foreground="#F0A030" FontSize="12"/>
+                                                        </Border>
+                                                        <Border Background="#CC141418" CornerRadius="3" Padding="5,1"
+                                                                Visibility="{Binding IsMissing, Converter={StaticResource BoolToVisibility}}">
+                                                            <TextBlock Text="{l:Tr Photo.Review.Missing}" FontSize="12"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </DockPanel>
-            </Border>
-        </Grid>
+
+                <!-- The list to check before anything moves. -->
+                <Border Visibility="{Binding IsConfirming, Converter={StaticResource BoolToVisibility}}" Padding="16"
+                        Background="{DynamicResource {x:Static adonisUi:Brushes.Layer3BackgroundBrush}}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Photo.Review.ConfirmTitle}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                            <Button Margin="0,0,8,0" Content="{l:Tr Photo.Review.ConfirmMove}" Command="{Binding ConfirmCommand}"/>
+                            <Button Content="{l:Tr Common.Cancel}" Command="{Binding CancelConfirmCommand}"/>
+                        </WrapPanel>
+                        <ListBox Background="{StaticResource DataSurfaceBrush}" ItemsSource="{Binding MarkedNames}"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Border>
     </DockPanel>
 </UserControl>
