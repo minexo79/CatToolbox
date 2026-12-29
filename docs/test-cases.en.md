@@ -258,6 +258,10 @@ Manual (needs the network and a Release newer than the running version):
 - [ ] Switch "Check for new versions" off and restart: no notification; "Check for updates" on the About page still works
 - [ ] About page "Check for updates": a newer version shows its number and "Download"; up to date shows "You have the latest version."; offline shows that it could not check
 
+## Photo organizer (TC-PHOTO)
+
+Automated tests are in `tests/**/Photos/`; end to end is TC-SMOKE-21.
+
 ## Smoke (`--smoke`)
 
 | ID | Check |
@@ -272,16 +276,17 @@ Manual (needs the network and a Release newer than the running version):
 | TC-SMOKE-08 | All text in Microsoft JhengHei, icon glyphs in an icon font |
 | TC-SMOKE-09 | zh/en switch, no raw keys |
 | TC-SMOKE-10 | No icon in title bar or sidebar |
-| TC-SMOKE-11 | 10 sidebar items stay in sync with the page; deselecting selects the current page again; the two Home quick-launch cards open their pages |
+| TC-SMOKE-11 | 11 sidebar items stay in sync with the page; deselecting selects the current page again; the two Home quick-launch cards open their pages |
 | TC-SMOKE-12 | A settings change is in `settings.json` at once |
 | TC-SMOKE-13 | Colour wheel renders and picks |
 | TC-SMOKE-14 | Nothing is logged as an error |
 | TC-SMOKE-15 | A notification is on screen while the main window is hidden or minimised; the app ends with the main window |
 | TC-SMOKE-16 | A full-screen program (a whiptail-style box) fills a grid that fits the window, with the box drawn |
 | TC-SMOKE-17 | Extra serial monitor / text console windows: they open, keep their own connection settings unsaved, the text size is saved, a larger text size gives fewer columns, and closing the main window leaves them open |
-| TC-SMOKE-18 | Settings tabs: four of them, one line when narrow, a typed value is saved when another tab is clicked |
+| TC-SMOKE-18 | Settings tabs: five of them, one line when narrow, a typed value is saved when another tab is clicked |
 | TC-SMOKE-19 | Clicking an Up next row on the home page opens that todo's details on the todo page |
 | TC-SMOKE-20 | The home page lists the caught post beside the todos |
+| TC-SMOKE-21 | Photo organizer end to end: two generated JPGs and a RAW archived by date, burst marked, one moved to `_待刪除`, both steps undone |
 
 ## Manual
 
@@ -293,3 +298,7 @@ Manual (needs the network and a Release newer than the running version):
 - [ ] AdonisUI window: drag the title bar, double-click to maximise, snap to edges, maximised window does not cover the task bar
 - [ ] Add / edit popup on the category page: Enter saves, Esc cancels, a duplicate name keeps it open with an error
 - [ ] Number boxes: out-of-range input, text that is not a number, the arrows
+
+- [ ] Photo organizer: staging on a USB stick, output on the PC, kill the app while archiving; after a restart every file is there and no `.partial` is left
+- [ ] Photo organizer: with copies of your own photos try archiving, burst grouping, the sharpness marks, removal and both undos
+- [ ] Photo organizer: drop files and folders on the page; click a thumbnail to enlarge, click again for real size

@@ -64,6 +64,7 @@
 | 資料 | EF Core + SQLite；Apify 設定與紀錄為 JSON；Token 以 DPAPI 加密 | Microsoft.EntityFrameworkCore.Sqlite 10.0.14、System.Security.Cryptography.ProtectedData 10.0.14 |
 | 序列埠／SSH | 序列埠、TCP、UDP、SSH 連線 | System.IO.Ports 10.0.14、SSH.NET 2026.0.1 |
 | RiserBot | 電腦狀態與音量、亮度控制 | LibreHardwareMonitorLib 0.9.6、NAudio.Wasapi 2.2.1 |
+| 照片整理 | 讀拍攝時間、清晰度計算 | MetadataExtractor 2.10.0、OpenCvSharp4 4.14.0.20261127 |
 | Log | 每日滾動，保留 30 天 | Serilog.Extensions.Hosting 10.0.0、Serilog.Sinks.File 7.0.0 |
 
 ## 建置與執行
@@ -114,6 +115,15 @@ dotnet run --project src/CatToolBox.App
 3. 「啟動時自動檢查」開著時，之後每次啟動會依間隔自動檢查。系統匣選單也有「立即檢查貼文」。
 
 通知停留幾秒就消失；漏看的貼文仍在清單裡（最多 500 筆）。
+
+## 使用照片整理
+
+1. 到「設定 → 照片整理」選暫存資料夾與輸出資料夾（兩者不可相同或互相包含）。
+2. 把照片、影片放進暫存資料夾，或拖進「照片整理」頁（會複製進暫存區，原檔不動），按「開始整理」。檔案依拍攝日期搬到 `yyMMdd\照片`、`yyMMdd\影片`，同名的 JPG、RAW、XMP 一起走。
+3. 到「連拍」分頁逐組挑選。程式只做標記建議；按「檢視並確認」後，標記刪除的照片移到輸出資料夾的 `_待刪除`，**程式不會永久刪除任何檔案**，要自己清空那個資料夾。
+4. 兩個步驟都可以復原（「復原上次整理」、「復原上次移除」）。
+
+限制：連拍只依拍攝時間分組（同一台相機、相鄰 2 秒內），不比對畫面；「疑似糊」的 40% 門檻尚未用實際照片驗證；沒有拍攝時間的檔案用檔案建立時間（用檔案總管複製會讓建立時間變成複製當天）。
 
 ## 使用 RiserBot 的日曆與天氣
 

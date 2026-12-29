@@ -44,3 +44,9 @@
 | MessageSource | LINE / phone / e-mail / other (editable); a label for marking and filtering |
 | Matches list | posts containing a keyword and no exclude word |
 | Smoke | the `CatToolBox.App.exe --smoke <file>` end-to-end self check |
+
+## Photo organizer
+- MetadataExtractor cannot read MTS/M2TS, so the file creation time is used. The MP4/MOV creation time is taken as UTC; some cameras write local time there (not yet checked with real files).
+- Windows gives a copied file a new creation time; moves and copies made by the app keep the source's.
+- OpenCV cannot open paths with Chinese characters: use `File.ReadAllBytes` + `Cv2.ImDecode`.
+- Sharpness takes the sharpest 10% of blocks, so a shallow depth of field is not punished by its blurred background; scores compare only within one burst.

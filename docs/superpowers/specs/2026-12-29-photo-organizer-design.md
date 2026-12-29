@@ -180,7 +180,7 @@
 | | `SharpnessScorer` | 清晰度分數（`OpenCvSharp4`） |
 | | `PhotoRemovalService` | 移到 `_待刪除`、復原 |
 | | `PhotoDbContext`、`PhotoRepository` | `photos.db`：分析快取、審核狀態、搬移紀錄（EF Core） |
-| App | `PhotoDecoder` | 用 Windows 內建解碼器讀 JPG、轉正、縮圖 |
+| App | `PhotoImageConverter` | 用 Windows 內建解碼器讀 JPG、轉正、縮圖 |
 | | `PhotosViewModel`、`PhotosView`、審核畫面 | 介面；另有 `AppPage.Photos`、`NavItem`、`DataTemplate` |
 
 新套件：`MetadataExtractor`、`OpenCvSharp4`（含 Windows 原生執行檔）。`IAppPaths` 新增照片資料庫路徑。分析在背景執行緒，支援 `CancellationToken`。

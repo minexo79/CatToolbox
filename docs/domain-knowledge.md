@@ -44,3 +44,9 @@
 | MessageSource | 訊息來源（LINE／電話／Email／其他，可自行增刪改），僅供標示與篩選 |
 | 符合列表 | 含關鍵字且未被排除字擋掉的貼文 |
 | Smoke | `CatToolBox.App.exe --smoke <file>` 端到端自我檢查 |
+
+## 照片整理
+- MetadataExtractor 讀不到 MTS／M2TS，用檔案建立時間。MP4／MOV 的建立時間視為 UTC；部分相機直接寫當地時間（尚未用實際檔案驗證）。
+- Windows 複製檔案會給新的建立時間；程式自己搬移或複製時會保留來源的。
+- OpenCV 讀不了中文路徑：用 `File.ReadAllBytes` + `Cv2.ImDecode`。
+- 清晰度取最清晰 10% 區塊，淺景深照片才不會被大片模糊背景拉低；只能在同一組內比較。

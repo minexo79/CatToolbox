@@ -221,3 +221,42 @@ flowchart LR
 | `GitHubReleaseSource` | Infrastructure | `GET /repos/minexo79/CatToolbox/releases/latest`；404＝尚無 Release；頁面網址只接受 `https://github.com`，否則改 Releases 頁 |
 | `UpdateNotifier`、`UpdateScheduler` | App | 設定開啟且有沒通知過的新版本 → 一則通知（點擊開頁面）；啟動後 15 秒、之後每 24 小時各查一次 |
 | `AboutViewModel` | App | 關於頁的「檢查更新」與「前往下載」；不受開關影響 |
+
+## 11. 照片整理
+
+設計見 [superpowers/specs/2026-12-29-photo-organizer-design.md](superpowers/specs/2026-12-29-photo-organizer-design.md)。
+
+| 類別 | 專案 | 職責 |
+|---|---|---|
+| `PhotoUnitBuilder`、`ArchivePlanner`、`BurstGrouper` | Core | 同名檔組成單位、決定目的地與序號、依時間分組並評級 |
+| `PhotoArchiveService`、`PhotoAnalysisService`、`PhotoRemovalService` | Core | 歸檔、分析、移到 `_待刪除` 與復原的流程 |
+| `StagingScanner`、`MediaDateReader`、`MediaArchiver`、`SharpnessScorer`、`PhotoRepository` | Infrastructure | 掃描與匯入、拍攝時間、有紀錄的搬移、清晰度、`photos.db` |
+| `PhotosViewModel`、`ReviewViewModel`、`PhotoSettingsViewModel` | App | 整理頁、連拍審核、設定分頁 |
+
+搬移順序：先寫紀錄（Planned）→ 同磁碟直接改名；跨磁碟複製成 `.partial`、比對 SHA-256、改成正式檔名（Copied）→ 移除來源（Done）。一個單位任一檔失敗就把已搬的搬回。開啟程式時 `ResumeAsync` 收尾上次中斷的搬移。
+
+資料庫 `data\photos.db`（獨立的 `PhotoDbContext`；改結構用 `dotnet tool run dotnet-ef migrations add <Name> -c PhotoDbContext -p src/CatToolBox.Infrastructure -s src/CatToolBox.Infrastructure -o Photos/Migrations`）。兩張表沒有關聯：
+
+```mermaid
+erDiagram
+    Moves {
+        INTEGER Id PK
+        TEXT BatchId "一次整理／移除"
+        INTEGER Kind "Archive Remove Undo"
+        TEXT Source
+        TEXT Destination
+        INTEGER State "Planned Copied Done Undone"
+    }
+    Photos {
+        TEXT Path PK
+        INTEGER Length
+        INTEGER ModifiedUtc
+        INTEGER CapturedLocal
+        INTEGER DateUncertain
+        TEXT Camera
+        REAL Sharpness
+        INTEGER Unanalyzable
+        INTEGER Mark "Keep Delete"
+        TEXT ReviewBatch "確認過就有值"
+    }
+```

@@ -221,3 +221,42 @@ Terminal and serial connection and view settings are per window; "Save settings"
 | `GitHubReleaseSource` | Infrastructure | `GET /repos/minexo79/CatToolbox/releases/latest`; 404 = no Release yet; a page address is accepted only on `https://github.com`, otherwise the Releases page is used |
 | `UpdateNotifier`, `UpdateScheduler` | App | Setting on and a newer version not announced yet → one notification (click opens the page); checks 15 s after start-up and every 24 h |
 | `AboutViewModel` | App | The About page's "Check for updates" and "Download"; ignores the switch |
+
+## 11. Photo organizer
+
+Design (Chinese): [superpowers/specs/2026-12-29-photo-organizer-design.md](superpowers/specs/2026-12-29-photo-organizer-design.md).
+
+| Class | Project | Responsibility |
+|---|---|---|
+| `PhotoUnitBuilder`, `ArchivePlanner`, `BurstGrouper` | Core | Same-name files form a unit; destination and suffix; grouping by time and grading |
+| `PhotoArchiveService`, `PhotoAnalysisService`, `PhotoRemovalService` | Core | The flows: archive, analyse, move to `_待刪除` and undo |
+| `StagingScanner`, `MediaDateReader`, `MediaArchiver`, `SharpnessScorer`, `PhotoRepository` | Infrastructure | Scan and import, capture time, journaled moves, sharpness, `photos.db` |
+| `PhotosViewModel`, `ReviewViewModel`, `PhotoSettingsViewModel` | App | Organize page, burst review, settings tab |
+
+A move: journal it (Planned) → rename on the same drive; across drives copy to `.partial`, compare SHA-256, rename to the real name (Copied) → remove the source (Done). If one file of a unit fails, the moved ones go back. At start-up `ResumeAsync` finishes moves that were interrupted.
+
+Database `data\photos.db` (its own `PhotoDbContext`; schema changes: `dotnet tool run dotnet-ef migrations add <Name> -c PhotoDbContext -p src/CatToolBox.Infrastructure -s src/CatToolBox.Infrastructure -o Photos/Migrations`). The two tables are not related:
+
+```mermaid
+erDiagram
+    Moves {
+        INTEGER Id PK
+        TEXT BatchId "one run or removal"
+        INTEGER Kind "Archive Remove Undo"
+        TEXT Source
+        TEXT Destination
+        INTEGER State "Planned Copied Done Undone"
+    }
+    Photos {
+        TEXT Path PK
+        INTEGER Length
+        INTEGER ModifiedUtc
+        INTEGER CapturedLocal
+        INTEGER DateUncertain
+        TEXT Camera
+        REAL Sharpness
+        INTEGER Unanalyzable
+        INTEGER Mark "Keep Delete"
+        TEXT ReviewBatch "set once confirmed"
+    }
+```
