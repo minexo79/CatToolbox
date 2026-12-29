@@ -209,6 +209,7 @@ public static class AppHost
         var language = sp.GetRequiredService<ISettingsService>().Current.Language;
         Translator.Instance.SetLanguage(language);   // before any window exists, so no text is ever shown untranslated
         await sp.GetRequiredService<DatabaseInitializer>().InitializeAsync(language);
+        await sp.GetRequiredService<CatToolBox.Infrastructure.Photos.PhotoDatabaseInitializer>().InitializeAsync();
         await sp.GetRequiredService<MainViewModel>().InitializeAsync();
         // Create (but do not show) the main window now. WPF ends the app when the LAST window closes; if a toast
         // were the only window, closing it would quit the app.
