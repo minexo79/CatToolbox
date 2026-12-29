@@ -86,6 +86,9 @@ namespace CatToolBox.Infrastructure.Photos.Migrations
                     b.Property<long>("ModifiedUtc")
                         .HasColumnType("INTEGER");
 
+                    b.Property<Guid?>("ReviewBatch")
+                        .HasColumnType("TEXT");
+
                     b.Property<double?>("Sharpness")
                         .HasColumnType("REAL");
 

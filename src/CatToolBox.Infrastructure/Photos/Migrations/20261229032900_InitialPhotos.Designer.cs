@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CatToolBox.Infrastructure.Photos.Migrations
 {
     [DbContext(typeof(PhotoDbContext))]
-    [Migration("20261229032517_InitialPhotos")]
+    [Migration("20261229032900_InitialPhotos")]
     partial class InitialPhotos
     {
         /// <inheritdoc />
@@ -88,6 +88,9 @@ namespace CatToolBox.Infrastructure.Photos.Migrations
 
                     b.Property<long>("ModifiedUtc")
                         .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("ReviewBatch")
+                        .HasColumnType("TEXT");
 
                     b.Property<double?>("Sharpness")
                         .HasColumnType("REAL");

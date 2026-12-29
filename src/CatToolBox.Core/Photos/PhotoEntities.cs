@@ -32,4 +32,7 @@ public sealed record PhotoRecord
     public double? Sharpness { get; init; }
     public bool Unanalyzable { get; init; }
     public PhotoMark Mark { get; init; }
+
+    /// <summary>The confirmation that settled this photo; while set it is out of the review.</summary>
+    public Guid? ReviewBatch { get; init; }
 }

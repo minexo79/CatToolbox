@@ -13,11 +13,14 @@ public interface IPhotoRepository
 
     Task<IReadOnlyList<MoveRecord>> MovesOfBatchAsync(Guid batchId, CancellationToken ct = default);
 
-    /// <summary>Adds or refreshes a photo. The mark of an existing row is kept.</summary>
+    /// <summary>Adds or refreshes a photo. The mark and review batch of an existing row are kept.</summary>
     Task UpsertPhotoAsync(PhotoRecord photo, CancellationToken ct = default);
 
     Task<IReadOnlyList<PhotoRecord>> PhotosAsync(CancellationToken ct = default);
     Task SetMarkAsync(string path, PhotoMark mark, CancellationToken ct = default);
+
+    Task SetReviewedAsync(IReadOnlyList<string> paths, Guid batchId, CancellationToken ct = default);
+    Task ClearReviewedAsync(Guid batchId, CancellationToken ct = default);
 
     /// <summary>The file moved: its cache and mark move with it. No row for the old path: nothing happens.</summary>
     Task RenamePhotoAsync(string oldPath, string newPath, CancellationToken ct = default);

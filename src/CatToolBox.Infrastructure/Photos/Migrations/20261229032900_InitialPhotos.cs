@@ -41,7 +41,8 @@ namespace CatToolBox.Infrastructure.Photos.Migrations
                     Camera = table.Column<string>(type: "TEXT", nullable: false),
                     Sharpness = table.Column<double>(type: "REAL", nullable: true),
                     Unanalyzable = table.Column<bool>(type: "INTEGER", nullable: false),
-                    Mark = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false)
+                    Mark = table.Column<string>(type: "TEXT", maxLength: 20, nullable: false),
+                    ReviewBatch = table.Column<Guid>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
                 {

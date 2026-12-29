@@ -41,9 +41,9 @@ public sealed class PhotoRepository(IDbContextFactory<PhotoDbContext> factory) :
     public async Task UpsertPhotoAsync(PhotoRecord photo, CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
-        var mark = await db.Photos.Where(p => p.Path == photo.Path).Select(p => (PhotoMark?)p.Mark).FirstOrDefaultAsync(ct);
-        if (mark is { } kept)
-            db.Photos.Update(photo with { Mark = kept });
+        var old = await db.Photos.AsNoTracking().FirstOrDefaultAsync(p => p.Path == photo.Path, ct);
+        if (old is not null)
+            db.Photos.Update(photo with { Path = old.Path, Mark = old.Mark, ReviewBatch = old.ReviewBatch });
         else
             db.Photos.Add(photo);
         await db.SaveChangesAsync(ct);
@@ -59,6 +59,19 @@ public sealed class PhotoRepository(IDbContextFactory<PhotoDbContext> factory) :
     {
         await using var db = await factory.CreateDbContextAsync(ct);
         await db.Photos.Where(p => p.Path == path).ExecuteUpdateAsync(s => s.SetProperty(p => p.Mark, mark), ct);
+    }
+
+    public async Task SetReviewedAsync(IReadOnlyList<string> paths, Guid batchId, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        foreach (var path in paths)   // one by one: the NOCASE column compare must be used
+            await db.Photos.Where(p => p.Path == path).ExecuteUpdateAsync(s => s.SetProperty(p => p.ReviewBatch, batchId), ct);
+    }
+
+    public async Task ClearReviewedAsync(Guid batchId, CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        await db.Photos.Where(p => p.ReviewBatch == batchId).ExecuteUpdateAsync(s => s.SetProperty(p => p.ReviewBatch, (Guid?)null), ct);
     }
 
     public async Task RenamePhotoAsync(string oldPath, string newPath, CancellationToken ct = default)
