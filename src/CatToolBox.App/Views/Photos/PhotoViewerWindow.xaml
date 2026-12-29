@@ -2,9 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Background="#141418" Width="1000" Height="720" WindowStartupLocation="CenterOwner"
-        FontFamily="{DynamicResource AppFontFamily}" ShowInTaskbar="False">
-    <!-- Fits the window; a click switches to real size, to check the focus. -->
+        FontFamily="{DynamicResource AppFontFamily}" ShowInTaskbar="False" UseLayoutRounding="True">
+    <!-- Fits the window; a click switches to full size, to check the focus, and dragging moves around. -->
     <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
-        <Image x:Name="Picture" Stretch="Uniform" MouseLeftButtonUp="OnToggleSize" Cursor="Hand"/>
+        <Image x:Name="Picture" Stretch="Uniform" Cursor="Hand" RenderOptions.BitmapScalingMode="HighQuality"
+               MouseLeftButtonDown="OnPress" MouseMove="OnDrag" MouseLeftButtonUp="OnRelease"/>
     </ScrollViewer>
 </Window>

@@ -532,6 +532,7 @@
     <sys:String x:Key="Photo.Review.SelectExtras">選取所有多餘項目（共 {0} 張），並移到「待刪除」。</sys:String>
     <sys:String x:Key="Photo.Review.GroupHeader">{0}・{1} 張</sys:String>
     <sys:String x:Key="Photo.Review.KeepGroup">整組保留</sys:String>
+    <sys:String x:Key="Photo.Viewer.Hint">按一下看原尺寸，按住拖曳移動，Esc 關閉</sys:String>
     <sys:String x:Key="Photo.Review.ConfirmMove">確認</sys:String>
     <sys:String x:Key="Photo.Review.UndoRemoval">復原上次移除</sys:String>
     <sys:String x:Key="Photo.Review.Removed">已移動 {0} 個項目到「_待刪除」。</sys:String>

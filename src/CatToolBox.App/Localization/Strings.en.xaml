@@ -532,6 +532,7 @@ Details are in the log folder:
     <sys:String x:Key="Photo.Review.SelectExtras">Select all extra shots ({0}) and move them to _待刪除.</sys:String>
     <sys:String x:Key="Photo.Review.GroupHeader">{0} · {1} photos</sys:String>
     <sys:String x:Key="Photo.Review.KeepGroup">Keep this burst</sys:String>
+    <sys:String x:Key="Photo.Viewer.Hint">click for full size, drag to move, Esc to close</sys:String>
     <sys:String x:Key="Photo.Review.ConfirmMove">Confirm</sys:String>
     <sys:String x:Key="Photo.Review.UndoRemoval">Undo last removal</sys:String>
     <sys:String x:Key="Photo.Review.Removed">Items moved to _待刪除: {0}.</sys:String>

@@ -128,7 +128,7 @@
                                                 <CheckBox Style="{StaticResource TileCheck}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
                                                           IsChecked="{Binding IsDelete, Mode=OneWay}" CommandParameter="{Binding}"
                                                           Command="{Binding DataContext.ToggleMarkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6" IsHitTestVisible="False">
                                                     <Border Background="#CC141418" CornerRadius="3" Padding="5,1" Margin="0,0,4,0"
                                                             Visibility="{Binding IsSuggested, Converter={StaticResource BoolToVisibility}}">
                                                         <TextBlock Text="{l:Tr Photo.Review.Suggested}" Foreground="#7FA8FF" FontSize="12"/>

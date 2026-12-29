@@ -348,10 +348,49 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         await Idle();
         window.UpdateLayout();
         await SavePngAsync(window, $"{resultFile}.photos-organize.png");
+        var viewer = await CheckPhotoViewerAsync(window, resultFile);
         vm.CurrentPage = AppPage.Home;
 
-        Record(archived && graded && pictures == 5 && virtualized && removed && restored && undone, "TC-SMOKE-21",
-            $"archived={archived}, graded={graded}, thumbnails={pictures}, virtualized={virtualized}, removed={removed}, restored={restored}, undone={undone}");
+        Record(viewer.Ok && archived && graded && pictures == 5 && virtualized && removed && restored && undone, "TC-SMOKE-21",
+            $"archived={archived}, graded={graded}, thumbnails={pictures}, virtualized={virtualized}, {viewer.Detail}, removed={removed}, restored={restored}, undone={undone}");
+    }
+
+    // A picture larger than the window that claims 72 dpi, as camera files often do: full size must still mean one
+    // picture pixel on one screen pixel, and the picture must move when dragged.
+    private async Task<(bool Ok, string Detail)> CheckPhotoViewerAsync(Window owner, string resultFile)
+    {
+        const int width = 3000, height = 2000;
+        var file = Path.Combine(paths.Root, "viewer.jpg");
+        var pixels = new byte[width * height];
+        for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+                pixels[y * width + x] = (byte)((x / 4 + y / 4) % 2 == 0 ? 40 : 220);
+        var encoder = new JpegBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(width, height, 72, 72, PixelFormats.Gray8, null, pixels, width)));
+        await using (var stream = File.Create(file))
+            encoder.Save(stream);
+
+        var viewer = new Views.Photos.PhotoViewerWindow(file) { Owner = owner };
+        viewer.Show();
+        await Idle();
+        var scale = VisualTreeHelper.GetDpi(viewer).DpiScaleX;
+        var fitted = viewer.Picture.ActualWidth * scale < width;
+        viewer.ToggleSize();
+        await Idle();
+        viewer.UpdateLayout();
+        var shown = viewer.Picture.ActualWidth * scale;
+        var (x0, y0) = (viewer.Scroller.HorizontalOffset, viewer.Scroller.VerticalOffset);
+        viewer.Pan(new Vector(-120, -80));
+        viewer.UpdateLayout();
+        var (dx, dy) = (viewer.Scroller.HorizontalOffset - x0, viewer.Scroller.VerticalOffset - y0);
+        await SavePngAsync(viewer, $"{resultFile}.photos-viewer.png");
+        viewer.ToggleSize();
+        await Idle();
+        var back = viewer.Picture.ActualWidth * scale < width;
+        viewer.Close();
+
+        return (fitted && Math.Abs(shown - width) < 1 && dx == 120 && dy == 80 && back,
+            $"viewer: fitted={fitted}, full size={shown:0} of {width} px, panned={dx:0}/{dy:0}, back={back}");
     }
 
     private static void WriteJpeg(string path, DateTime taken, bool sharp)
