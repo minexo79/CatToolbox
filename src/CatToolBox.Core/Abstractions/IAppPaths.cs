@@ -25,6 +25,9 @@ public interface IAppPaths
     string DatabasePath { get; }
     string SettingsPath { get; }
 
+    /// <summary>Database of the photo organizer: move journal and analysis cache.</summary>
+    string PhotoDatabasePath { get; }
+
     /// <summary>Creates every directory above if it does not exist yet.</summary>
     void EnsureCreated();
 }

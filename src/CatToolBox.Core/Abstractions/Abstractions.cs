@@ -108,6 +108,9 @@ public sealed record AppSettings
     /// <summary>Calendar accounts shown on the RiserBot. Secrets and tokens are stored encrypted on their own.</summary>
     public CatToolBox.Core.Calendar.CalendarSettings Calendar { get; init; } = new();
 
+    /// <summary>The photo organizer.</summary>
+    public CatToolBox.Core.Photos.PhotoSettings Photos { get; init; } = new();
+
     /// <summary>Returns a copy with every value forced into its allowed range.</summary>
     public AppSettings Normalize() => this with
     {
@@ -119,6 +122,7 @@ public sealed record AppSettings
         Riserbot = (Riserbot ?? new()).Normalize(),
         Terminals = (Terminals ?? new()).Normalize(),
         Calendar = (Calendar ?? new()).Normalize(),
+        Photos = (Photos ?? new()).Normalize(),
     };
 }
 
