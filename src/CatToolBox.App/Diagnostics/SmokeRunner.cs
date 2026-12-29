@@ -241,6 +241,16 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         var view = Find<SettingsView>(window)!;
         var tabs = view.Tabs.Items.OfType<System.Windows.Controls.TabItem>().ToList();
 
+        // Page title, first tab header and first card start at the same x.
+        double Left(FrameworkElement element) => Math.Round(element.TranslatePoint(new Point(), view).X);
+        var titleText = Translator.Instance.Get("Nav.Settings");
+        var edges = new[]
+        {
+            Left(FindAll<System.Windows.Controls.TextBlock>(view).First(t => t.Text == titleText)),
+            Left(FindAll<System.Windows.Controls.TextBlock>(tabs[0]).First()),
+            Left(FindAll<Controls.SettingCard>(view).First()),
+        };
+
         // Too narrow for the English headers: they must stay on one line (the strip scrolls).
         translator.SetLanguage(AppLanguages.English);
         view.Tabs.Width = 200;
@@ -264,8 +274,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         store.Update(store.Current with { Host = host });
         vm.CurrentPage = AppPage.Home;
 
-        Record(tabs.Count == 4 && rows == 1 && focused && switched && saved == "smoke-host", "TC-SMOKE-18",
-            $"tabs={tabs.Count}, header rows when narrow={rows}, focused={focused}, switched={switched}, host saved='{saved}'");
+        Record(tabs.Count == 4 && rows == 1 && focused && switched && saved == "smoke-host" && edges.Distinct().Count() == 1, "TC-SMOKE-18",
+            $"tabs={tabs.Count}, header rows when narrow={rows}, focused={focused}, switched={switched}, host saved='{saved}', left edges={string.Join('/', edges)}");
     }
 
     private static T? Find<T>(DependencyObject node) where T : DependencyObject

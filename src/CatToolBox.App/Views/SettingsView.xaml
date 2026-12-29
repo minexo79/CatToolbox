@@ -35,7 +35,7 @@
         <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Settings}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
         <TabControl x:Name="Tabs" Style="{StaticResource PivotTabControl}" SelectedIndex="{Binding SelectedTab}">
             <TabItem Header="{l:Tr Settings.Tab.General}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
                     <StackPanel Margin="0,0,0,32">
                     <!-- General -->
                     <TextBlock Text="{l:Tr Settings.SectionGeneral}" Style="{StaticResource Section}"/>
@@ -81,7 +81,7 @@
                 </ScrollViewer>
             </TabItem>
             <TabItem Header="{l:Tr Settings.Tab.Terminals}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
                     <StackPanel Margin="0,0,0,32">
                     <!-- Serial monitor and text console -->
                     <c:SettingCard Icon="Microchip" Title="{l:Tr Settings.MonitorFontTitle}" Description="{l:Tr Settings.FontDesc}">
@@ -94,7 +94,7 @@
                 </ScrollViewer>
             </TabItem>
             <TabItem Header="{l:Tr Nav.Apify}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
                     <StackPanel Margin="0,0,0,32">
                     <!-- Post alerts: where the posts come from -->
                     <TextBlock Text="{l:Tr Apify.Settings.SectionSource}" Style="{StaticResource Section}"/>
@@ -142,7 +142,7 @@
                 </ScrollViewer>
             </TabItem>
             <TabItem Header="{l:Tr Nav.Riserbot}">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
                     <StackPanel Margin="0,0,0,32">
                     <!-- RiserBot -->
                     <c:SettingCard Icon="Plug" Title="{l:Tr Riserbot.Settings.Enabled}" Description="{l:Tr Riserbot.Settings.EnabledHint}">

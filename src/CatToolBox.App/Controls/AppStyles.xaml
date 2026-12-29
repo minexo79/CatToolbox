@@ -105,7 +105,7 @@
                     <DockPanel KeyboardNavigation.TabNavigation="Local">
                         <!-- One line of tabs: when the window is too narrow the strip scrolls sideways instead of wrapping. -->
                         <ScrollViewer DockPanel.Dock="Top" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                                      Focusable="False" Margin="-8,0,0,12" KeyboardNavigation.TabIndex="1">
+                                      Focusable="False" Padding="0" Margin="-8,0,0,12" KeyboardNavigation.TabIndex="1">
                             <TabPanel IsItemsHost="True"/>
                         </ScrollViewer>
                         <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" KeyboardNavigation.TabIndex="2"/>
