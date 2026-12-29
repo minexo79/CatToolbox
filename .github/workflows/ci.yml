@@ -2,6 +2,7 @@ name: CI
 
 # Push / pull request: tests + coverage gate, smoke test, both installers as a build artifact.
 # Push a tag vX.Y.Z: the same, then a GitHub release with both installers (with / without the .NET runtime) and checksums.
+# The release body is release-notes/<tag>.md (copy release-notes/TEMPLATE.md); the run fails early without it.
 on:
   push:
     branches: [main, master]
@@ -42,6 +43,9 @@ jobs:
             version="${GITHUB_REF#refs/tags/v}"
             if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
               echo "::error::Tag must look like v1.2.3 (got $GITHUB_REF_NAME)"; exit 1
+            fi
+            if [[ ! -f "release-notes/$GITHUB_REF_NAME.md" ]]; then
+              echo "::error::release-notes/$GITHUB_REF_NAME.md is missing (copy release-notes/TEMPLATE.md)"; exit 1
             fi
             echo "is_release=true" >> "$GITHUB_OUTPUT"
           else
@@ -178,6 +182,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: CatToolBox-${{ needs.version.outputs.version }}-win-x64
@@ -185,4 +190,4 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
-          generate_release_notes: true
+          body_path: release-notes/${{ github.ref_name }}.md
