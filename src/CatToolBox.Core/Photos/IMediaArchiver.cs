@@ -12,6 +12,9 @@ public interface IMediaArchiver
     /// <summary>Finishes (or gives up on) what was interrupted by the app stopping.</summary>
     Task ResumeAsync(CancellationToken ct = default);
 
+    /// <summary>True when both files hold the same bytes.</summary>
+    bool SameContent(string first, string second);
+
     /// <summary>Puts the units of a batch back; one outcome per unit.</summary>
     Task<IReadOnlyList<MoveOutcome>> UndoBatchAsync(Guid batchId, CancellationToken ct = default);
 }

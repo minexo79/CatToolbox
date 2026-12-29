@@ -107,7 +107,7 @@ public sealed class MediaArchiver(IPhotoRepository repository, TimeProvider cloc
         if (File.Exists(target))
         {
             // Only a resumed move gets here with a target of its own: the copy is there and may still need finishing.
-            if (hasSource && !SameContent(source, target))
+            if (hasSource && !AreSame(source, target))
                 throw new IOException($"Target exists: {target}");
             if (hasSource)
                 Delete(source);
@@ -173,7 +173,7 @@ public sealed class MediaArchiver(IPhotoRepository repository, TimeProvider cloc
         {
             File.Copy(source, partial);
             File.SetAttributes(partial, FileAttributes.Normal);
-            if (!SameContent(source, partial))
+            if (!AreSame(source, partial))
                 throw new IOException($"Copy differs from the source: {source}");
             File.SetCreationTimeUtc(partial, File.GetCreationTimeUtc(source));
             File.SetLastWriteTimeUtc(partial, File.GetLastWriteTimeUtc(source));
@@ -186,7 +186,9 @@ public sealed class MediaArchiver(IPhotoRepository repository, TimeProvider cloc
         }
     }
 
-    internal static bool SameContent(string first, string second)
+    bool IMediaArchiver.SameContent(string first, string second) => AreSame(first, second);
+
+    internal static bool AreSame(string first, string second)
     {
         if (new FileInfo(first).Length != new FileInfo(second).Length)
             return false;
