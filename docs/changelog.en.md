@@ -7,7 +7,7 @@ Format: date, newest first. Add an entry for every milestone or significant deci
 ## 2026-12-29 — Photo organizer
 
 - New "Photo Organizer" page and settings tab: photos and videos in the staging folder are archived by capture date to `yyMMdd\照片` / `影片`, RAW/JPG/XMP together, with undo
-- Bursts are grouped by capture time and marked "Suggested" / "Possibly blurry"; after confirmation photos move to `_待刪除`, with undo. The app never deletes a file permanently
+- Bursts are grouped by capture time and marked "Suggested" / "Possibly blurry"; all bursts are listed, you tick the photos to remove, and after confirmation they move to `_待刪除`, with undo. The app never deletes a file permanently
 - Not in this version: AI models (no picture comparison), judging single photos as blurry, RAW decoding; the sharpness threshold has not been checked against real photos
 - New database `data\photos.db`; new packages MetadataExtractor and OpenCvSharp4
 

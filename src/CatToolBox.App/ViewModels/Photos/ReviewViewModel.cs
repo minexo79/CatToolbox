@@ -9,7 +9,7 @@ using CatToolBox.Core.Photos;
 
 namespace CatToolBox.App.ViewModels.Photos;
 
-/// <summary>One picture of the burst on screen.</summary>
+/// <summary>One picture of a burst.</summary>
 public sealed partial class ReviewItem : ObservableObject
 {
     public ReviewItem(string path, bool suggested, bool blurry, bool delete)
@@ -30,18 +30,36 @@ public sealed partial class ReviewItem : ObservableObject
     public bool IsMissing { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(MarkText))]
     private bool _isDelete;
 
-    public string MarkText => Translator.Instance.Get(IsMissing ? "Photo.Review.Missing" : IsDelete ? "Photo.Review.Delete" : "Photo.Review.Keep");
+}
 
-    public void Relabel() => OnPropertyChanged(nameof(MarkText));
+/// <summary>One burst, a row of the list. The suggested shot comes first.</summary>
+public sealed class ReviewGroup : ObservableObject
+{
+    private readonly DateTime? _taken;
+
+    public ReviewGroup(IReadOnlyList<ReviewItem> items, DateTime? taken)
+    {
+        Items = items;
+        _taken = taken;
+    }
+
+    public IReadOnlyList<ReviewItem> Items { get; }
+
+    public string Header => Translator.Instance.Get("Photo.Review.GroupHeader", _taken?.ToString("yyyy/MM/dd HH:mm:ss") ?? "", Items.Count);
+
+    /// <summary>Everything but the suggested shot; none when there is no suggestion to keep.</summary>
+    public IEnumerable<ReviewItem> Extras =>
+        Items.Any(i => i.IsSuggested && !i.IsMissing) ? Items.Where(i => !i.IsSuggested && !i.IsMissing) : [];
+
+    public void Relabel() => OnPropertyChanged(nameof(Header));
 }
 
 /// <summary>
-/// The review of the bursts, one at a time. Everything is kept until marked; a mark is saved at once, so closing the app
-/// loses nothing. Confirming moves the marked units to _待刪除 and settles the bursts that were looked at (or hold a
-/// mark); bursts never looked at stay for later.
+/// The review of the bursts, all of them in one list. Everything is kept until selected; a selection is saved at once,
+/// so closing the app loses nothing. Confirming moves the selected units to _待刪除 and settles the bursts they are in;
+/// the others stay until selected or kept as a whole.
 /// </summary>
 public sealed partial class ReviewViewModel : ObservableObject
 {
@@ -50,10 +68,7 @@ public sealed partial class ReviewViewModel : ObservableObject
     private readonly PhotoRemovalService _removal;
     private readonly IPhotoRepository _repository;
     private readonly ILogger? _logger;
-    private readonly HashSet<string> _seen = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _marked = new(StringComparer.OrdinalIgnoreCase);
-    private IReadOnlyList<PhotoGroup> _groups = [];
-    private int _index;
     private (string Key, object[] Args)? _result;
 
     public ReviewViewModel(ISettingsService settings, PhotoAnalysisService analysis, PhotoRemovalService removal, IPhotoRepository repository,
@@ -66,13 +81,13 @@ public sealed partial class ReviewViewModel : ObservableObject
         _repository = repository;
         Translator.Instance.LanguageChanged += (_, _) =>
         {
-            foreach (var item in Items)
-                item.Relabel();
+            foreach (var group in Groups)
+                group.Relabel();
             RaiseTexts();
         };
     }
 
-    public ObservableCollection<ReviewItem> Items { get; } = [];
+    public ObservableCollection<ReviewGroup> Groups { get; } = [];
 
     /// <summary>File names listed in the confirmation.</summary>
     public ObservableCollection<string> MarkedNames { get; } = [];
@@ -80,142 +95,139 @@ public sealed partial class ReviewViewModel : ObservableObject
     [ObservableProperty]
     private bool _isConfirming;
 
-    /// <summary>Set by the page while it archives, undoes or imports: files are moving, so nothing is removed.</summary>
+    /// <summary>Set by the page while it archives, undoes or imports: files are moving, so nothing is marked or removed.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(AskConfirmCommand), nameof(ConfirmCommand), nameof(UndoRemovalCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ToggleMarkCommand), nameof(ClearSelectionCommand), nameof(SelectExtrasCommand),
+        nameof(KeepGroupCommand), nameof(AskConfirmCommand), nameof(ConfirmCommand), nameof(UndoRemovalCommand))]
     private bool _isBlocked;
 
-    /// <summary>A removal or its undo is running; the page waits for it.</summary>
+    /// <summary>Files or many marks are being written; the page waits for it.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(AskConfirmCommand), nameof(ConfirmCommand), nameof(UndoRemovalCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ToggleMarkCommand), nameof(ClearSelectionCommand), nameof(SelectExtrasCommand),
+        nameof(KeepGroupCommand), nameof(AskConfirmCommand), nameof(ConfirmCommand), nameof(UndoRemovalCommand))]
     private bool _isWorking;
 
     private bool Free => !IsBlocked && !IsWorking;
-    private bool CanAsk => HasGroups && Free;
+    private bool CanUseSelection => MarkedCount > 0 && Free;
+    private bool CanSelectExtras => ExtraCount > 0 && Free;
 
-    public bool HasGroups => _groups.Count > 0;
+    private IEnumerable<ReviewItem> AllItems => Groups.SelectMany(g => g.Items);
+
+    public bool HasGroups => Groups.Count > 0;
     public int MarkedCount => _marked.Count;
-    public string GroupText => HasGroups ? Translator.Instance.Get("Photo.Review.Group", _index + 1, _groups.Count, Items.Count) : "";
-    public string MarkedText => Translator.Instance.Get("Photo.Review.Marked", MarkedCount);
-    public string ConfirmText => Translator.Instance.Get(MarkedCount == 0 ? "Photo.Review.ConfirmNone" : "Photo.Review.ConfirmTitle");
+    public int ExtraCount => Groups.Sum(g => g.Extras.Count());
+    public bool HasSelection => MarkedCount > 0;
+    public bool HasExtras => ExtraCount > 0;
+    public string SelectedText => Translator.Instance.Get("Photo.Review.Selected", MarkedCount);
+    public string ExtrasText => Translator.Instance.Get("Photo.Review.SelectExtras", ExtraCount);
     public string ResultText => _result is { } r ? Translator.Instance.Get(r.Key, r.Args) : "";
 
     public async Task LoadAsync()
     {
-        var keep = Items.FirstOrDefault()?.Path;
-        _groups = await _analysis.GroupsAsync(_settings.Current.Photos);
+        var found = await _analysis.GroupsAsync(_settings.Current.Photos);
         var photos = (await _repository.PhotosAsync()).ToDictionary(p => p.Path, StringComparer.OrdinalIgnoreCase);
         _marked.Clear();
-        _marked.UnionWith(_groups.SelectMany(g => g.Paths)
+        _marked.UnionWith(found.SelectMany(g => g.Paths)
             .Where(p => photos.TryGetValue(p, out var photo) && photo.Mark == PhotoMark.Delete && File.Exists(p)));
-        var at = keep is null ? -1 : Enumerable.Range(0, _groups.Count).FirstOrDefault(i => _groups[i].Paths.Contains(keep), -1);
-        _index = at >= 0 ? at : Math.Clamp(_index, 0, Math.Max(0, _groups.Count - 1));
         IsConfirming = false;
-        Show();
-    }
-
-    private void Show()
-    {
-        Items.Clear();
-        if (HasGroups)
+        Groups.Clear();
+        foreach (var group in found)
         {
-            var group = _groups[_index];
-            foreach (var path in group.Paths)
-            {
-                _seen.Add(path);
-                Items.Add(new ReviewItem(path, path == group.Suggested, group.Blurry.Contains(path), _marked.Contains(path)));
-            }
+            var items = group.Paths.OrderByDescending(p => p == group.Suggested)   // stable: the rest stay in time order
+                .Select(p => new ReviewItem(p, p == group.Suggested, group.Blurry.Contains(p), _marked.Contains(p)))
+                .ToList();
+            Groups.Add(new ReviewGroup(items, photos.TryGetValue(group.Paths[0], out var first) ? first.CapturedLocal : null));
         }
 
         RaiseTexts();
-        PreviousCommand.NotifyCanExecuteChanged();
-        NextCommand.NotifyCanExecuteChanged();
-        KeepSuggestedOnlyCommand.NotifyCanExecuteChanged();
     }
 
     private void RaiseTexts()
     {
         OnPropertyChanged(nameof(HasGroups));
         OnPropertyChanged(nameof(MarkedCount));
-        OnPropertyChanged(nameof(GroupText));
-        OnPropertyChanged(nameof(MarkedText));
+        OnPropertyChanged(nameof(ExtraCount));
+        OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(HasExtras));
+        OnPropertyChanged(nameof(SelectedText));
+        OnPropertyChanged(nameof(ExtrasText));
         OnPropertyChanged(nameof(ResultText));
-        OnPropertyChanged(nameof(ConfirmText));
+        ClearSelectionCommand.NotifyCanExecuteChanged();
+        SelectExtrasCommand.NotifyCanExecuteChanged();
         AskConfirmCommand.NotifyCanExecuteChanged();
     }
 
-    private async Task MarkAsync(ReviewItem item, bool delete)
+    // The screen first, then one write for all of them.
+    private async Task MarkAsync(IEnumerable<ReviewItem> items, bool delete)
     {
-        if (item.IsMissing)
-            return;
-        item.IsDelete = delete;
-        if (delete)
-            _marked.Add(item.Path);
-        else
-            _marked.Remove(item.Path);
-        await _repository.SetMarkAsync(item.Path, delete ? PhotoMark.Delete : PhotoMark.Keep);
-        RaiseTexts();
-    }
-
-    [RelayCommand]
-    private Task ToggleMark(ReviewItem item) => MarkAsync(item, !item.IsDelete);
-
-    private bool CanKeepSuggested => Items.Any(i => i.IsSuggested && !i.IsMissing);
-
-    [RelayCommand(CanExecute = nameof(CanKeepSuggested))]
-    private async Task KeepSuggestedOnly()
-    {
-        foreach (var item in Items.ToList())
-            await MarkAsync(item, !item.IsSuggested);
-    }
-
-    [RelayCommand]
-    private async Task KeepAll()
-    {
-        foreach (var item in Items.ToList())
-            await MarkAsync(item, false);
-    }
-
-    private bool CanGoBack => _index > 0;
-    private bool CanGoOn => _index < _groups.Count - 1;
-
-    [RelayCommand(CanExecute = nameof(CanGoBack))]
-    private void Previous()
-    {
-        _index--;
-        Show();
-    }
-
-    [RelayCommand(CanExecute = nameof(CanGoOn))]
-    private void Next()
-    {
-        _index++;
-        Show();
-    }
-
-    [RelayCommand(CanExecute = nameof(CanAsk))]
-    private void AskConfirm()
-    {
-        // Every file that will move, so a RAW or sidecar never goes unannounced.
-        var settings = _settings.Current.Photos;
-        MarkedNames.Clear();
-        foreach (var path in _groups.SelectMany(g => g.Paths).Where(_marked.Contains))
+        var changed = items.Where(i => !i.IsMissing).ToList();
+        foreach (var item in changed)
         {
-            var files = PhotoRemovalService.UnitOf(path, settings)?.Files.Select(f => f.Path) ?? [path];
-            foreach (var file in files)
-                MarkedNames.Add(Path.GetRelativePath(settings.OutputFolder is "" ? Path.GetDirectoryName(file)! : settings.OutputFolder, file));
+            item.IsDelete = delete;
+            if (delete)
+                _marked.Add(item.Path);
+            else
+                _marked.Remove(item.Path);
         }
 
+        RaiseTexts();
+        var paths = changed.Select(i => i.Path).ToList();
+        await Task.Run(() => _repository.SetMarksAsync(paths, delete ? PhotoMark.Delete : PhotoMark.Keep));
+    }
+
+    [RelayCommand(CanExecute = nameof(Free))]
+    private Task ToggleMark(ReviewItem item) => MarkAsync([item], !item.IsDelete);
+
+    [RelayCommand(CanExecute = nameof(CanUseSelection))]
+    private Task ClearSelection() => WorkAsync(() => MarkAsync(AllItems.Where(i => i.IsDelete), false));
+
+    /// <summary>Selects everything but the suggested shots, then shows the same confirmation as usual.</summary>
+    [RelayCommand(CanExecute = nameof(CanSelectExtras))]
+    private Task SelectExtras() => WorkAsync(async () =>
+    {
+        await MarkAsync(Groups.SelectMany(g => g.Extras), true);
+        await ListMarkedAsync();
+    });
+
+    /// <summary>Keeps every shot of one burst and takes it off the list. No file moves.</summary>
+    [RelayCommand(CanExecute = nameof(Free))]
+    private Task KeepGroup(ReviewGroup group) => WorkAsync(async () =>
+    {
+        await MarkAsync(group.Items, false);
+        var paths = group.Items.Select(i => i.Path).ToList();
+        var settings = _settings.Current.Photos;
+        var summary = await Task.Run(() => _removal.ConfirmAsync(paths, [], settings));
+        _result = summary.ErrorKey is { } error ? (error, []) : null;
+        if (summary.ErrorKey is null)
+            Groups.Remove(group);
+        RaiseTexts();
+    });
+
+    [RelayCommand(CanExecute = nameof(CanUseSelection))]
+    private Task AskConfirm() => WorkAsync(ListMarkedAsync);
+
+    // Every file that will move, so a RAW or sidecar never goes unannounced.
+    private async Task ListMarkedAsync()
+    {
+        var settings = _settings.Current.Photos;
+        var marked = AllItems.Where(i => i.IsDelete).Select(i => i.Path).ToList();
+        var names = await Task.Run(() => marked
+            .SelectMany(path => PhotoRemovalService.UnitOf(path, settings)?.Files.Select(f => f.Path) ?? [path])
+            .Select(file => Path.GetRelativePath(settings.OutputFolder is "" ? Path.GetDirectoryName(file)! : settings.OutputFolder, file))
+            .ToList());
+        MarkedNames.Clear();
+        foreach (var name in names)
+            MarkedNames.Add(name);
         IsConfirming = true;
     }
 
     [RelayCommand]
     private void CancelConfirm() => IsConfirming = false;
 
-    [RelayCommand(CanExecute = nameof(Free))]
+    [RelayCommand(CanExecute = nameof(CanUseSelection))]
     private Task Confirm() => WorkAsync(async () =>
     {
-        var paths = _groups.Where(g => g.Paths.Any(p => _seen.Contains(p) || _marked.Contains(p))).SelectMany(g => g.Paths).ToList();
+        var paths = Groups.Where(g => g.Items.Any(i => i.IsDelete)).SelectMany(g => g.Items).Select(i => i.Path).ToList();
         var delete = paths.Where(_marked.Contains).ToList();
         var settings = _settings.Current.Photos;
         IsConfirming = false;
@@ -232,9 +244,6 @@ public sealed partial class ReviewViewModel : ObservableObject
             : summary.Missing.Count > 0
                 ? ("Photo.Review.RemovedWithMissing", [summary.Removed, summary.Missing.Count])
                 : ("Photo.Review.Removed", [summary.Removed]);
-        _seen.Clear();
-        _index = 0;
-        Items.Clear();
         await LoadAsync();
     });
 
@@ -245,7 +254,6 @@ public sealed partial class ReviewViewModel : ObservableObject
         _result = outcomes.Count == 0 ? ("Photo.Review.NothingToUndo", [])
             : outcomes.All(o => o.Success) ? ("Photo.Review.Restored", [outcomes.Count])
             : ("Photo.Review.RestoreFailed", [outcomes.Count(o => !o.Success)]);
-        _seen.Clear();
         await LoadAsync();
     });
 

@@ -121,7 +121,7 @@ A notification disappears after a few seconds; missed posts stay in the list (up
 
 1. In **Settings → Photo Organizer** choose a staging folder and an output folder (not the same, and neither inside the other).
 2. Put photos and videos in the staging folder, or drop them on the Photo Organizer page (they are copied to staging; the originals stay), then press **Start**. Files move by capture date to `yyMMdd\照片` (photos) and `yyMMdd\影片` (videos); JPG, RAW and XMP of one name travel together.
-3. Go through the bursts on the **Bursts** tab. The app only suggests; after **Review and confirm**, the photos marked for deletion move to `_待刪除` ("to delete") in the output folder. **The app never deletes a file permanently**; empty that folder yourself.
+3. Go through the bursts on the **Bursts** tab. All of them are listed, the suggested shot first in each row. Tick the photos to remove (or use **Select all extra shots** to tick everything but the suggested ones), press **Move to _待刪除**, check the list and confirm; only then do they move to `_待刪除` ("to delete") in the output folder. **Keep this burst** keeps a whole row. **The app never deletes a file permanently**; empty that folder yourself.
 4. Both steps can be undone (**Undo last run**, **Undo last removal**).
 
 Limits: bursts are grouped by capture time only (same camera, 2 seconds between neighbours), pictures are not compared; the 40% "possibly blurry" threshold has not been checked against real photos; a file without a capture time is dated by its creation time (copying with Explorer makes that the day of the copy).

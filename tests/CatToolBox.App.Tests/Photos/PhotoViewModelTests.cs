@@ -103,13 +103,13 @@ public sealed class PhotoViewModelTests : IDisposable
 
         Assert.True(File.Exists(_h.Archived("a.jpg")));
         Assert.Empty(page.Pending);
-        Assert.Equal(2, page.Review.Items.Count);
+        Assert.Equal(2, Items(page.Review).Count);
         Assert.True(page.UndoCommand.CanExecute(null));
 
         await page.UndoCommand.ExecuteAsync(null);
 
         Assert.Equal(2, page.Pending.Count);
-        Assert.Empty(page.Review.Items);
+        Assert.Empty(page.Review.Groups);
         Assert.False(page.UndoCommand.CanExecute(null));
     }
 
@@ -124,8 +124,10 @@ public sealed class PhotoViewModelTests : IDisposable
 
         await page.StartCommand.ExecuteAsync(null);
 
-        Assert.Equal(2, page.Review.Items.Count);
+        Assert.Equal(2, Items(page.Review).Count);
     }
+
+    private static List<ReviewItem> Items(ReviewViewModel review) => review.Groups.SelectMany(g => g.Items).ToList();
 
     private async Task<ReviewViewModel> TwoBursts()
     {
@@ -137,52 +139,90 @@ public sealed class PhotoViewModelTests : IDisposable
         return page.Review;
     }
 
+    // The test files hold no picture, so the sharpness is written by hand.
+    private async Task Sharpen(ReviewViewModel review, string name)
+    {
+        var record = (await _h.Repository.PhotosAsync()).Single(p => p.Path == _h.Archived(name));
+        await _h.Repository.UpsertPhotoAsync(record with { Sharpness = 50, Unanalyzable = false });
+        await review.LoadAsync();
+    }
+
     [Fact]
-    public async Task Everything_is_kept_until_marked_and_marks_are_saved()
+    public async Task Every_burst_is_listed_and_nothing_is_selected_until_the_user_does()
     {
         var review = await TwoBursts();
-        Assert.Equal(0, review.MarkedCount);
-        Assert.All(review.Items, i => Assert.False(i.IsDelete));
 
-        await review.ToggleMarkCommand.ExecuteAsync(review.Items[1]);
+        Assert.Equal([["a.jpg", "b.jpg"], ["c.jpg", "d.jpg"]], review.Groups.Select(g => g.Items.Select(i => i.Name).ToArray()));
+        Assert.Equal(0, review.MarkedCount);
+        Assert.All(Items(review), i => Assert.False(i.IsDelete));
+        Assert.False(review.AskConfirmCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Marks_are_saved()
+    {
+        var review = await TwoBursts();
+
+        await review.ToggleMarkCommand.ExecuteAsync(Items(review)[1]);
         var reloaded = _h.Review();
         await reloaded.LoadAsync();
 
         Assert.Equal(1, reloaded.MarkedCount);
-        Assert.True(reloaded.Items[1].IsDelete);
+        Assert.True(Items(reloaded)[1].IsDelete);
     }
 
     [Fact]
-    public async Task Keep_suggested_only_marks_the_others_and_keep_all_takes_it_back()
+    public async Task The_suggested_shot_comes_first()
     {
         var review = await TwoBursts();
-        // the test files hold no picture, so give the first group a sharpest shot
-        var path = review.Items[1].Path;
-        var record = (await _h.Repository.PhotosAsync()).Single(p => p.Path == path);
-        await _h.Repository.UpsertPhotoAsync(record with { Sharpness = 50, Unanalyzable = false });
-        await review.LoadAsync();
 
-        await review.KeepSuggestedOnlyCommand.ExecuteAsync(null);
-        Assert.Equal([true, false], review.Items.Select(i => i.IsDelete));
+        await Sharpen(review, "b.jpg");
 
-        await review.KeepAllCommand.ExecuteAsync(null);
+        Assert.Equal(["b.jpg", "a.jpg"], review.Groups[0].Items.Select(i => i.Name));
+    }
+
+    [Fact]
+    public async Task Selecting_the_extras_marks_all_but_the_suggested_and_asks_before_moving()
+    {
+        var review = await TwoBursts();
+        await Sharpen(review, "b.jpg");
+        Assert.Equal(1, review.ExtraCount);   // the second burst has no suggestion, so none of it is extra
+
+        await review.SelectExtrasCommand.ExecuteAsync(null);
+
+        Assert.True(review.IsConfirming);
+        Assert.Equal(1, review.MarkedCount);
+        Assert.Equal([Path.Combine("261225", "照片", "a.jpg")], review.MarkedNames);
+        Assert.True(File.Exists(_h.Archived("a.jpg")));
+    }
+
+    [Fact]
+    public async Task Clearing_the_selection_unmarks_everything_and_is_saved()
+    {
+        var review = await TwoBursts();
+        await review.ToggleMarkCommand.ExecuteAsync(Items(review)[0]);
+        await review.ToggleMarkCommand.ExecuteAsync(Items(review)[2]);
+
+        await review.ClearSelectionCommand.ExecuteAsync(null);
+
         Assert.Equal(0, review.MarkedCount);
+        Assert.All((await _h.Repository.PhotosAsync()), p => Assert.NotEqual(PhotoMark.Delete, p.Mark));
     }
 
     [Fact]
-    public async Task Confirming_moves_the_marked_and_leaves_unseen_bursts_for_later()
+    public async Task Confirming_moves_the_marked_and_leaves_untouched_bursts_for_later()
     {
         var review = await TwoBursts();
-        await review.ToggleMarkCommand.ExecuteAsync(review.Items[0]);
+        await review.ToggleMarkCommand.ExecuteAsync(Items(review)[0]);
 
-        review.AskConfirmCommand.Execute(null);
+        await review.AskConfirmCommand.ExecuteAsync(null);
         Assert.Equal([Path.Combine("261225", "照片", "a.jpg")], review.MarkedNames);
         Assert.True(File.Exists(_h.Archived("a.jpg")));   // nothing moves before the confirmation
 
         await review.ConfirmCommand.ExecuteAsync(null);
 
         Assert.False(File.Exists(_h.Archived("a.jpg")));
-        Assert.Equal(["c.jpg", "d.jpg"], review.Items.Select(i => i.Name));
+        Assert.Equal(["c.jpg", "d.jpg"], Items(review).Select(i => i.Name));
 
         await review.UndoRemovalCommand.ExecuteAsync(null);
         Assert.True(File.Exists(_h.Archived("a.jpg")));
@@ -190,39 +230,60 @@ public sealed class PhotoViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Keeping_a_whole_burst_takes_it_off_the_list_without_moving_anything()
+    {
+        var review = await TwoBursts();
+        await review.ToggleMarkCommand.ExecuteAsync(Items(review)[0]);
+
+        await review.KeepGroupCommand.ExecuteAsync(review.Groups[0]);
+
+        Assert.Equal(["c.jpg", "d.jpg"], Items(review).Select(i => i.Name));
+        Assert.Equal(0, review.MarkedCount);
+        Assert.True(File.Exists(_h.Archived("a.jpg")));
+        var reloaded = _h.Review();
+        await reloaded.LoadAsync();
+        Assert.Single(reloaded.Groups);
+    }
+
+    [Fact]
     public async Task The_confirmation_lists_every_file_that_will_move()
     {
         var review = await TwoBursts();
         File.WriteAllText(_h.Archived("a.cr2"), "raw");
-        await review.ToggleMarkCommand.ExecuteAsync(review.Items[0]);
+        await review.ToggleMarkCommand.ExecuteAsync(Items(review)[0]);
 
-        review.AskConfirmCommand.Execute(null);
+        await review.AskConfirmCommand.ExecuteAsync(null);
 
         Assert.Equal(["a.cr2", "a.jpg"], review.MarkedNames.Select(Path.GetFileName).Order());
     }
 
     [Fact]
-    public async Task Nothing_can_be_removed_while_the_page_is_moving_files()
+    public async Task Nothing_can_be_marked_or_removed_while_the_page_is_moving_files()
     {
         var review = await TwoBursts();
+        await review.ToggleMarkCommand.ExecuteAsync(Items(review)[0]);
 
         review.IsBlocked = true;
 
         Assert.False(review.ConfirmCommand.CanExecute(null));
         Assert.False(review.AskConfirmCommand.CanExecute(null));
         Assert.False(review.UndoRemovalCommand.CanExecute(null));
+        Assert.False(review.ToggleMarkCommand.CanExecute(Items(review)[1]));
+        Assert.False(review.SelectExtrasCommand.CanExecute(null));
+        Assert.False(review.ClearSelectionCommand.CanExecute(null));
+        Assert.False(review.KeepGroupCommand.CanExecute(review.Groups[0]));
     }
 
     [Fact]
     public async Task A_missing_file_is_shown_as_missing_and_not_counted()
     {
         var review = await TwoBursts();
-        await review.ToggleMarkCommand.ExecuteAsync(review.Items[0]);
+        await review.ToggleMarkCommand.ExecuteAsync(Items(review)[0]);
         File.Delete(_h.Archived("a.jpg"));
 
         await review.LoadAsync();
 
-        Assert.True(review.Items[0].IsMissing);
+        Assert.True(Items(review)[0].IsMissing);
         Assert.Equal(0, review.MarkedCount);
     }
 
@@ -230,14 +291,13 @@ public sealed class PhotoViewModelTests : IDisposable
     public async Task Switching_language_relabels_without_reloading()
     {
         var review = await TwoBursts();
-        review.NextCommand.Execute(null);
-        var items = review.Items.ToList();
-        var chinese = review.GroupText;
+        var items = Items(review);
+        var chinese = review.SelectedText;
 
         Translator.Instance.SetLanguage(AppLanguages.English);
 
-        Assert.NotEqual(chinese, review.GroupText);
-        Assert.Equal(items, review.Items);
+        Assert.NotEqual(chinese, review.SelectedText);
+        Assert.Equal(items, Items(review));
     }
 
     [Fact]

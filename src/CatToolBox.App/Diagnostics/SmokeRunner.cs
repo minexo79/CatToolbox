@@ -300,6 +300,9 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         WriteJpeg(Path.Combine(staging, "A.jpg"), taken, sharp: true);
         WriteJpeg(Path.Combine(staging, "B.jpg"), taken.AddSeconds(1), sharp: false);
         File.WriteAllBytes(Path.Combine(staging, "A.cr2"), [1, 2, 3]);
+        // A second burst, so the review shows more than one row.
+        for (var i = 0; i < 3; i++)
+            WriteJpeg(Path.Combine(staging, $"C{i}.jpg"), taken.AddSeconds(60 + i), sharp: i == 0);
 
         vm.CurrentPage = AppPage.Photos;
         var page = vm.Photos;
@@ -310,24 +313,36 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         var archived = File.Exists(Path.Combine(day, "A.jpg")) && File.Exists(Path.Combine(day, "A.cr2"));
 
         page.SelectedTab = ViewModels.Photos.PhotosViewModel.ReviewTab;
-        var items = page.Review.Items;
-        var graded = items.Count == 2 && items[0].IsSuggested && items[1].IsBlurry;
+        var groups = page.Review.Groups;
+        var graded = groups.Count == 2 && groups[0].Items[0].IsSuggested && groups[0].Items[1].IsBlurry;
         for (var i = 0; i < 20; i++)   // the thumbnails load in the background
             await Task.Delay(100);
         await Idle();
         window.UpdateLayout();
         var pictures = FindAll<System.Windows.Controls.Image>(Find<Views.Photos.ReviewView>(window)!).Count(x => x.Source is not null);
+        // Scrolling by content is what lets the list build only the rows on screen.
+        var list = FindAll<System.Windows.Controls.ListBox>(Find<Views.Photos.ReviewView>(window)!).First(x => x.ItemsSource == groups);
+        var virtualized = Find<System.Windows.Controls.VirtualizingStackPanel>(list) is not null
+            && Find<System.Windows.Controls.ScrollViewer>(list)?.CanContentScroll == true;
         await SavePngAsync(window, $"{resultFile}.photos-review.png");
 
-        if (items.Count == 2)
-            await page.Review.ToggleMarkCommand.ExecuteAsync(items[1]);
-        page.Review.AskConfirmCommand.Execute(null);
+        // The selected state, photographed in Chinese.
+        var language = Translator.Instance.Language;
+        Translator.Instance.SetLanguage(AppLanguages.TraditionalChinese);
+        if (groups.Count == 2)
+            await page.Review.ToggleMarkCommand.ExecuteAsync(groups[0].Items[1]);
+        await Idle();
+        window.UpdateLayout();
+        await SavePngAsync(window, $"{resultFile}.photos-selected.png");
+        Translator.Instance.SetLanguage(language);
+
+        await page.Review.AskConfirmCommand.ExecuteAsync(null);
         await page.Review.ConfirmCommand.ExecuteAsync(null);
         var removed = File.Exists(Path.Combine(output, "_待刪除", "261225", "照片", "B.jpg")) && !File.Exists(Path.Combine(day, "B.jpg"));
         await page.Review.UndoRemovalCommand.ExecuteAsync(null);
         var restored = File.Exists(Path.Combine(day, "B.jpg"));
         await page.UndoCommand.ExecuteAsync(null);
-        var undone = File.Exists(Path.Combine(staging, "A.cr2")) && page.Pending.Count == 3;
+        var undone = File.Exists(Path.Combine(staging, "A.cr2")) && page.Pending.Count == 6;
 
         page.SelectedTab = ViewModels.Photos.PhotosViewModel.OrganizeTab;
         await Idle();
@@ -335,8 +350,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         await SavePngAsync(window, $"{resultFile}.photos-organize.png");
         vm.CurrentPage = AppPage.Home;
 
-        Record(archived && graded && pictures == 2 && removed && restored && undone, "TC-SMOKE-21",
-            $"archived={archived}, graded={graded}, thumbnails={pictures}, removed={removed}, restored={restored}, undone={undone}");
+        Record(archived && graded && pictures == 5 && virtualized && removed && restored && undone, "TC-SMOKE-21",
+            $"archived={archived}, graded={graded}, thumbnails={pictures}, virtualized={virtualized}, removed={removed}, restored={restored}, undone={undone}");
     }
 
     private static void WriteJpeg(string path, DateTime taken, bool sharp)
