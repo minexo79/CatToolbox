@@ -157,6 +157,20 @@ public sealed class MainViewModelTests : IAsyncLifetime
     }
 
     [Fact]
+    public void The_settings_page_stays_on_the_tab_it_was_left_on()
+    {
+        Assert.Equal(SettingsPageViewModel.GeneralTab, _sut.SettingsPage.SelectedTab);
+
+        _sut.CurrentPage = AppPage.Settings;
+        _sut.SettingsPage.SelectedTab = SettingsPageViewModel.RiserbotTab;
+        _sut.CurrentPage = AppPage.Home;
+        _sut.CurrentPage = AppPage.Settings;
+
+        var page = Assert.IsType<SettingsPageViewModel>(_sut.CurrentViewModel);
+        Assert.Equal(SettingsPageViewModel.RiserbotTab, page.SelectedTab);
+    }
+
+    [Fact]
     public void TC_APP_MAIN_02_NavigateRequest_switches_to_the_requested_page()
     {
         _f.Messenger.Send(new NavigateRequest(AppPage.Settings));
