@@ -1,7 +1,7 @@
 # CatToolBox：照片整理設計
 
 - 日期：2026-12-29
-- 狀態：待審閱（第 2 節有 5 項待決定，內文先照建議寫）
+- 狀態：第 2 節 5 項已決定
 - 來源：使用者撰寫的《照片整理與設定頁分頁設計》，併入已確認的決定與對照原始碼後的修正
 - 設定頁分頁已在 v0.4.1 完成（[2026-12-29-settings-tabs-design.md](2026-12-29-settings-tabs-design.md)），本文不再包含
 
@@ -19,7 +19,7 @@
 
 **這一版不做**
 
-- RAW 解碼。照片一定是 JPG 與 RAW 一起，分析只看同名 JPG，RAW 跟著 JPG 歸檔與刪除
+- RAW 解碼。照片一定是 JPG 與 RAW 一起，分析只看同名 JPG，RAW 跟著 JPG 歸檔與移除
 - HEIC
 - 影片內容分析（只歸檔）
 - 人臉清晰度、閉眼偵測、美感評分
@@ -31,42 +31,15 @@
 - 搬移中斷造成檔案遺失
 - RAW 與 JPG 被拆開，只處理到其中一個
 
-## 2. 待你決定
+## 2. 已決定事項
 
-### D1. 刪除的做法
-
-原設計用 `FileSystem.DeleteFile` + `SendToRecycleBin`。網路磁碟、回收筒停用或檔案超過回收筒容量時，Windows 會直接永久刪除。只加 Shell API 的 `FOFX_RECYCLEONDELETE` 旗標也擋不住；要加 `FOF_WANTNUKEWARNING` 才會先跳出詢問。
-
-| 做法 | 優點 | 缺點 |
-|---|---|---|
-| **A（建議）** 本機固定磁碟進回收筒（Shell `IFileOperation` + `FOF_WANTNUKEWARNING`），其他磁碟移到 `_待刪除` | 符合原設計的使用習慣；最壞情況是 Windows 跳出詢問，不會默默永久刪除 | 要寫 COM 介接；需在實機手動驗證詢問視窗 |
-| B 一律移到 `_待刪除`，由使用者自己清 | 最安全、程式最少、程式內可復原 | 空間不會立刻釋放 |
-
-### D2. 資料庫位置
-
-| 做法 | 優點 | 缺點 |
-|---|---|---|
-| **A（建議）** 現有 `Documents\CatToolBox\data\cattoolbox.db`，新增資料表，用 EF Core | 符合專案規則；沿用既有的備份與 Migration | Documents 有 OneDrive 同步時，分析快取也會同步（每張約 2 KB） |
-| B `%LocalAppData%\CatToolBox\`（原設計） | 不同步 | 違反「資料放 Documents\CatToolBox」的規則，要多一套資料庫與路徑 |
-
-### D3. MTS／M2TS 的拍攝日期
-
-`MetadataExtractor` 不支援 MPEG-TS（`.mts`、`.m2ts`）。MP4、MOV、AVI、MKV 有支援。
-
-| 做法 | 優點 | 缺點 |
-|---|---|---|
-| **A（建議）** 用檔案修改時間，標「日期不確定」 | 不增加相依套件；相機寫入的修改時間通常就是拍攝時間 | 檔案被改過就不準 |
-| B 隨程式附上 ExifTool | 讀得到相機寫入的拍攝時間 | 安裝檔變大，多一個外部程式 |
-
-### D4. 清晰度計算
-
-**建議自己寫**（灰階、高斯模糊、分區 Laplacian 變異數，約幾十行，可完整寫單元測試），不加 `OpenCvSharp4`。另一個選項是照原設計用 `OpenCvSharp4`，安裝檔會多數十 MB。
-
-### D5. 模型檔
-
-DINOv2-small（Apache-2.0）的 ONNX：完整版約 89 MB，int8 量化版約 24 MB。
-
-**建議**：第 3 步用你的照片比兩版，量化版分組結果夠接近就用量化版。模型不放進 git，由建置腳本下載並比對固定的 SHA-256，打包進安裝檔。下載檔案時會先問你。
+| | 項目 | 決定 | 影響 |
+|---|---|---|---|
+| D1 | 刪除 | 一律移到輸出資料夾的 `_待刪除`，程式不做任何永久刪除，也不用資源回收筒 | 空間要使用者自己清 `_待刪除` 才會釋放 |
+| D2 | 資料庫 | `Documents\CatToolBox\data\` 內另開新的資料庫 `photos.db` | 獨立的 `DbContext` 與 Migration，待辦資料庫不動 |
+| D3 | 讀不到拍攝時間時（含 MTS／M2TS，`MetadataExtractor` 不支援） | 用檔案建立時間，標「日期不確定」 | 見第 5 節的限制 |
+| D4 | 清晰度計算 | `OpenCvSharp4` | 安裝檔會多數十 MB |
+| D5 | 模型 | 使用 DINOv2-small（Apache-2.0）；不放進 git 與安裝檔，在程式裡需要時下載 | 完整版（約 89 MB）或量化版（約 24 MB）在第 3 步比較後固定一個 |
 
 ## 3. 做法比較（分組方式，已決定 C）
 
@@ -113,6 +86,9 @@ DINOv2-small（Apache-2.0）的 ONNX：完整版約 89 MB，int8 量化版約 24
     照片/
     影片/
   _待刪除/
+    261225/
+      照片/
+      影片/
 ```
 
 「照片」「影片」「_待刪除」固定，不隨介面語言改變。
@@ -131,7 +107,9 @@ DINOv2-small（Apache-2.0）的 ONNX：完整版約 89 MB，int8 量化版約 24
 
 1. 照片單位：JPG 的 EXIF `DateTimeOriginal`（有 `SubSecTimeOriginal` 就一併用）；沒有 JPG 時讀 RAW 的 EXIF（只讀中繼資料，不解碼影像）
 2. 影片：容器中的建立時間。UTC 欄位轉當地時間；部分相機直接寫當地時間，需用實際檔案驗證
-3. 都沒有：檔案修改時間，標「日期不確定」
+3. 都沒有：檔案建立時間，標「日期不確定」
+
+建立時間的限制：Windows 在複製檔案時會給新檔一個新的建立時間。程式自己搬移或複製（拖進頁面、跨磁碟）時會保留來源的建立時間；使用者用檔案總管把記憶卡的檔案複製進暫存資料夾時，建立時間會是複製當天。
 
 資料夾日期以當地午夜換日。
 
@@ -159,13 +137,23 @@ DINOv2-small（Apache-2.0）的 ONNX：完整版約 89 MB，int8 量化版約 24
 
 **保留／刪除標記記在照片上**，不記在群組上，重新分組後標記不會遺失或對錯。
 
-## 7. 刪除（依 D1-A）
+## 7. 移除（不永久刪除）
 
 - 只在看過清單並確認後執行
-- 本機固定磁碟：Shell `IFileOperation` 進回收筒，帶 `FOF_WANTNUKEWARNING`
-- 網路磁碟、抽取式磁碟：移到輸出資料夾的 `_待刪除`
-- 一個照片單位先處理最大的檔案（RAW）；它被取消或失敗時，同單位其他檔案不動
+- 把整個照片單位移到 `<輸出資料夾>/_待刪除/yyMMdd/照片`，同名時加序號
+- 一個照片單位要嘛全部移動，要嘛全部留在原處：任一檔案失敗就把已移動的搬回
 - 個別單位失敗不影響其他，最後列出原因
+- 可從程式內「復原」搬回原位
+- 程式不清空 `_待刪除`，由使用者自己處理
+
+## 7.1 模型下載
+
+- 設定分頁顯示模型狀態（未下載／下載中／可用）與「下載模型」按鈕；照片整理頁在沒有模型時顯示提示與同一個按鈕
+- 只在使用者按下按鈕後下載，顯示大小與進度，可取消
+- 來源是固定版本的網址（Hugging Face `onnx-community/dinov2-small` 的指定 commit），下載後比對程式內寫死的 SHA-256，不符就丟棄
+- 先寫到暫時檔名，驗證通過才改名；存放在 `Documents\CatToolBox\models\`
+- 沒有模型仍可歸檔與檢查清晰度，只停用相似分組
+- 這是照片整理唯一的對外連線，照片不上傳
 
 ## 8. 設定
 
@@ -180,6 +168,7 @@ DINOv2-small（Apache-2.0）的 ONNX：完整版約 89 MB，int8 量化版約 24
 | 組內模糊比例 | 40% |
 | 單張模糊門檻 | 第 3 步校正後決定 |
 | 照片／影片副檔名 | 見第 5 節 |
+| 相似度模型 | 狀態與下載按鈕（見 7.1） |
 
 暫存與輸出資料夾不可相同或互相包含。
 
@@ -203,25 +192,27 @@ DINOv2-small（Apache-2.0）的 ONNX：完整版約 89 MB，int8 量化版約 24
 | Core `Photos/` | `PhotoUnitBuilder` | 檔案清單組成照片單位 |
 | | `ArchivePlanner` | 決定每個單位的目的地與序號 |
 | | `BurstGrouper` | 時間分批與相似度分組 |
-| | `SharpnessScorer` | 灰階像素算清晰度分數 |
 | | `PhotoAnalysisService` | 流程協調，透過介面使用下列實作 |
 | Infrastructure `Photos/` | `StagingScanner` | 掃描暫存區、判斷檔案是否穩定 |
 | | `MediaDateReader` | 拍攝時間與可信度（`MetadataExtractor`） |
 | | `MediaArchiver` | 搬移、驗證、紀錄、復原 |
+| | `SharpnessScorer` | 清晰度分數（`OpenCvSharp4`） |
+| | `ModelDownloader` | 下載、驗證模型檔 |
 | | `OnnxFeatureExtractor` | DINOv2 特徵向量（`Microsoft.ML.OnnxRuntime`） |
-| | `PhotoDeletionService` | 回收筒或 `_待刪除` |
-| | `PhotoRepository` | 分析快取、審核狀態、搬移紀錄（EF Core） |
+| | `PhotoRemovalService` | 移到 `_待刪除`、復原 |
+| | `PhotoDbContext`、`PhotoRepository` | `photos.db`：分析快取、審核狀態、搬移紀錄（EF Core） |
 | App | `PhotoDecoder` | 用 Windows 內建解碼器讀 JPG、轉正、縮圖 |
 | | `PhotosViewModel`、`PhotosView`、審核畫面 | 介面；另有 `AppPage.Photos`、`NavItem`、`DataTemplate` |
 
-新套件：`MetadataExtractor`、`Microsoft.ML.OnnxRuntime`。分析在背景執行緒，支援 `CancellationToken`。
+新套件：`MetadataExtractor`、`Microsoft.ML.OnnxRuntime`、`OpenCvSharp4`（含 Windows 原生執行檔）。`IAppPaths` 新增照片資料庫路徑與模型資料夾。分析在背景執行緒，支援 `CancellationToken`。
 
 ## 10. 錯誤處理
 
 | 情況 | 處理方式 |
 |---|---|
 | 圖片損毀或無法解碼 | 照常歸檔，列「無法分析」 |
-| 模型檔遺失或載入失敗 | 仍可歸檔與檢查模糊，停用相似分組並提示 |
+| 模型檔遺失或載入失敗 | 仍可歸檔與檢查模糊，停用相似分組並提示下載 |
+| 模型下載失敗、取消或雜湊不符 | 不留下半成品，可重試 |
 | 磁碟空間不足 | 不開始跨磁碟搬移 |
 | 程式中途關閉 | 下次啟動依紀錄繼續或復原 |
 | 審核前檔案被外部移走 | 標示遺失，不當作已刪除 |
@@ -245,7 +236,8 @@ DINOv2-small（Apache-2.0）的 ONNX：完整版約 89 MB，int8 量化版約 24
 - [ ] 連拍照片分在同一組，時間相近但場景不同的會分開
 - [ ] 淺景深但主體清晰的照片不會只因背景模糊被標記
 - [ ] 未確認前不刪除任何檔案
-- [ ] 無法進回收筒的檔案不會被默默永久刪除
+- [ ] 移除只會移到 `_待刪除`，程式不永久刪除任何照片
+- [ ] 沒有模型時可歸檔與檢查模糊；按下載後相似分組可用
 - [ ] 分析期間 UI 可操作並可取消
 
 **專案**
