@@ -136,6 +136,7 @@ erDiagram
 - 字串在 `Localization/Strings.zh-TW.xaml`、`Strings.en.xaml`；XAML 用 `{l:Tr Key}`，程式用 `Translator.Instance.Get`。切換語言即時生效，不重建清單。
 - 側邊欄：待辦（內含「待辦清單」與「分類與訊息來源」兩個分頁）、貼文提醒、紀錄、設定（內建）。
 - 設定頁仿 Windows 設定：區段標題＋卡片；長內容（關鍵字、通知範本）收在可展開的卡片。新增一頁要加 `AppPage`、ViewModel、View、`DataTemplate`、`NavItem`。
+- 設定頁分四個分頁（`PivotTabControl`）：一般（含提醒）、終端機、貼文提醒、RiserBot；新增設定要放進對應的分頁，新類別再加分頁。選取的分頁在程式執行期間記住，不寫入設定檔。分頁列放不下時橫向捲動，不換行（所有分頁頁面共用）。
 - 介面用 AdonisUI 深色主題。它沒有的小控制項在 `Controls/`：`NavItem`（側邊欄項目）、`CommandButton`（工具列按鈕）、`NumberBox`，外觀在 `Controls/AppStyles.xaml`。側邊欄是 `ListBox`，`SelectedValue` 直接綁 `MainViewModel.CurrentPage`。
 - 系統匣選單：開啟、新增序列埠監看視窗、新增終端機連線視窗、立即檢查貼文、結束。工作列圖示（Jump List）是同一份定義（`AppMenu`）去掉「開啟」與「結束」。關閉視窗預設縮到系統匣，排程繼續。
 

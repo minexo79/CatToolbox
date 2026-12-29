@@ -18,6 +18,7 @@ using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Apify;
 using CatToolBox.Core.Entities;
 using CatToolBox.Core.Enums;
+using CatToolBox.Core.Riserbot;
 using CatToolBox.Core.Services;
 using CatToolBox.Infrastructure;
 
@@ -33,6 +34,7 @@ namespace CatToolBox.App.Diagnostics;
 ///   11 sidebar <-> CurrentPage stay in sync   12 settings.json exists and every change is saved at once
 ///   13 the colour wheel renders and picking a point yields the right #RRGGBB   14 nothing was logged as an error
 ///   15 a notification is on screen while the main window is hidden (tray) or minimised
+///   18 the settings tabs: four of them, on one line when narrow, a typed value saved when another tab is clicked
 /// Result: one "PASS/FAIL TC-SMOKE-nn" line per step, then "SMOKE PASS" or "SMOKE FAIL", written to the given file;
 /// the process exit code is 0 only when everything passed. Apify is replaced by <see cref="FakeApifyClient"/>.
 /// 以真實的組裝跑完整條主流程（拋棄式資料夾），結果寫入檔案並以結束碼表示。
@@ -64,6 +66,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             await CheckPagesRenderAsync(resultFile);
             await CheckLanguageSwitchAsync();
             await CheckNavigationAsync();
+            await CheckSettingsTabsAsync();
             await CheckTerminalWindowsAsync(resultFile);
             CheckSettingsFile();
             CheckColorWheel();
@@ -169,22 +172,33 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
                 await SnapshotAsync("todos-classification", page);
                 vm.TodoPage.SelectedTab = TodoPageViewModel.ListTab;
             }
-            if (page != AppPage.Settings || Find<System.Windows.Controls.ScrollViewer>(Find<SettingsView>(window)!) is not { } scroller)
+            if (page != AppPage.Settings || Find<SettingsView>(window) is not { } settingsView)
                 continue;
-            // The settings page is long: open every expandable card and picture it screen by screen.
-            foreach (var card in FindAll<Controls.SettingExpander>(window))
-                card.IsExpanded = true;
-            await Idle();
-            window.UpdateLayout();
-            var step = scroller.ViewportHeight * 0.9;
-            for (var part = 1; part * step < scroller.ExtentHeight; part++)
+            // Every tab, its expandable cards open, screen by screen.
+            foreach (var (index, name) in new[]
+                     {
+                         (SettingsPageViewModel.GeneralTab, "general"), (SettingsPageViewModel.TerminalsTab, "terminals"),
+                         (SettingsPageViewModel.PostAlertsTab, "postalerts"), (SettingsPageViewModel.RiserbotTab, "riserbot"),
+                     })
             {
-                scroller.ScrollToVerticalOffset(part * step);
-                await SnapshotAsync($"settings-{part}", page);
+                vm.SettingsPage.SelectedTab = index;
+                await Idle();
+                window.UpdateLayout();
+                foreach (var card in FindAll<Controls.SettingExpander>(window))
+                    card.IsExpanded = true;
+                await SnapshotAsync($"settings-{name}", page);
+                var scroller = (System.Windows.Controls.ScrollViewer)((System.Windows.Controls.TabItem)settingsView.Tabs.Items[index]).Content;
+                var step = scroller.ViewportHeight * 0.9;
+                for (var part = 1; step > 0 && part * step < scroller.ExtentHeight; part++)
+                {
+                    scroller.ScrollToVerticalOffset(part * step);
+                    await SnapshotAsync($"settings-{name}-{part}", page);
+                }
+                scroller.ScrollToTop();
+                foreach (var card in FindAll<Controls.SettingExpander>(window))
+                    card.IsExpanded = false;
             }
-            scroller.ScrollToTop();
-            foreach (var card in FindAll<Controls.SettingExpander>(window))
-                card.IsExpanded = false;
+            vm.SettingsPage.SelectedTab = SettingsPageViewModel.GeneralTab;
         }
 
         async Task SnapshotAsync(string name, AppPage page)
@@ -209,6 +223,49 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         // 08: every visible text element uses Microsoft JhengHei (FontAwesome icons are the only exception).
         Record(fontOffenders.Count == 0, "TC-SMOKE-08",
             fontOffenders.Count == 0 ? "all text uses Microsoft JhengHei" : "other fonts: " + string.Join("; ", fontOffenders));
+    }
+
+    // 18 ------------------------------------------------------------------------------------------
+    private async Task CheckSettingsTabsAsync()
+    {
+        var window = services.GetRequiredService<MainWindow>();
+        var vm = services.GetRequiredService<MainViewModel>();
+        var store = services.GetRequiredService<IRiserbotSettingsStore>();
+        var translator = Translator.Instance;
+        var original = translator.Language;
+
+        vm.CurrentPage = AppPage.Settings;
+        window.Activate();
+        await Idle();
+        window.UpdateLayout();
+        var view = Find<SettingsView>(window)!;
+        var tabs = view.Tabs.Items.OfType<System.Windows.Controls.TabItem>().ToList();
+
+        // Too narrow for the English headers: they must stay on one line (the strip scrolls).
+        translator.SetLanguage(AppLanguages.English);
+        view.Tabs.Width = 200;
+        await Idle();
+        window.UpdateLayout();
+        var rows = tabs.Select(t => Math.Round(t.TranslatePoint(new Point(), view.Tabs).Y)).Distinct().Count();
+        view.Tabs.Width = double.NaN;
+        translator.SetLanguage(original);
+
+        // Type, then focus another tab header, which is what a click on it does.
+        var host = store.Current.Host;
+        vm.SettingsPage.SelectedTab = SettingsPageViewModel.RiserbotTab;
+        await Idle();
+        window.UpdateLayout();
+        var focused = view.RiserbotHostBox.Focus();
+        view.RiserbotHostBox.Text = "smoke-host";
+        tabs[SettingsPageViewModel.GeneralTab].Focus();
+        await Idle();
+        var saved = store.Current.Host;
+        var switched = vm.SettingsPage.SelectedTab == SettingsPageViewModel.GeneralTab;
+        store.Update(store.Current with { Host = host });
+        vm.CurrentPage = AppPage.Home;
+
+        Record(tabs.Count == 4 && rows == 1 && focused && switched && saved == "smoke-host", "TC-SMOKE-18",
+            $"tabs={tabs.Count}, header rows when narrow={rows}, focused={focused}, switched={switched}, host saved='{saved}'");
     }
 
     private static T? Find<T>(DependencyObject node) where T : DependencyObject

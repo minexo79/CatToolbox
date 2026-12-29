@@ -267,7 +267,7 @@ Manual (needs the network and a Release newer than the running version):
 | TC-SMOKE-03 | Fill test token/ID/keyword and check: 1 match, 1 notification |
 | TC-SMOKE-04 | Check again: no new match, no new notification |
 | TC-SMOKE-05 | Token file exists and `apify\*.json` does not hold the token |
-| TC-SMOKE-06 | PNG of every page (settings in parts, cards expanded) |
+| TC-SMOKE-06 | PNG of every page (settings tab by tab in parts, cards expanded) |
 | TC-SMOKE-07 | Log holds no token and no post text |
 | TC-SMOKE-08 | All text in Microsoft JhengHei, icon glyphs in an icon font |
 | TC-SMOKE-09 | zh/en switch, no raw keys |
@@ -279,6 +279,7 @@ Manual (needs the network and a Release newer than the running version):
 | TC-SMOKE-15 | A notification is on screen while the main window is hidden or minimised; the app ends with the main window |
 | TC-SMOKE-16 | A full-screen program (a whiptail-style box) fills a grid that fits the window, with the box drawn |
 | TC-SMOKE-17 | Extra serial monitor / text console windows: they open, keep their own connection settings unsaved, the text size is saved, a larger text size gives fewer columns, and closing the main window leaves them open |
+| TC-SMOKE-18 | Settings tabs: four of them, one line when narrow, a typed value is saved when another tab is clicked |
 
 ## Manual
 

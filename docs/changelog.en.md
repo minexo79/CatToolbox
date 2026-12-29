@@ -4,6 +4,11 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-29 — Settings page in tabs
+
+- The settings page is split into four tabs, General, Terminals, Post alerts and RiserBot, looking like the tabs on the other pages; values, storage and save-at-once are unchanged
+- On every page a tab strip that is too wide now scrolls sideways instead of wrapping
+
 ## 2026-12-22 — Todos pushed to the RiserBot
 
 - While connected to the RiserBot, CatToolbox pushes the **open todos** (to do and in progress) to riserbotd in a new `todo.list` message: only title, priority, status and due time, at most 50, titles cut to 80 characters, already ordered by priority and due date; descriptions, notes, categories and sources are not sent. At most 4096 bytes a message, 100 ms apart, with the calendar's rules: the whole list replaces the old one, `last:true` makes it take effect, a reconnect resends from seq 0

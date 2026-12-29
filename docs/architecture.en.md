@@ -136,6 +136,7 @@ The migrations and `CatToolBoxDbContextModelSnapshot` are authoritative.
 - Texts live in `Localization/Strings.zh-TW.xaml` and `Strings.en.xaml`; XAML uses `{l:Tr Key}`, code `Translator.Instance.Get`. Switching is live and never rebuilds lists.
 - Sidebar: Todos (two tabs: the list, and Categories & sources), Post alerts, Log, Settings (built in).
 - The settings page follows Windows Settings: section headings and cards; long editors (keywords, notification text) sit in expandable cards. A new page needs an `AppPage`, view model, view, `DataTemplate` and `NavItem`.
+- The settings page has four tabs (`PivotTabControl`): General (with notifications), Terminals, Post alerts, RiserBot; a new setting goes into the matching tab, a new category gets its own. The selected tab is remembered while the app runs and is not saved. A tab strip that does not fit scrolls sideways instead of wrapping (all tabbed pages).
 - The UI uses AdonisUI in its dark scheme. The small controls it lacks are in `Controls/`: `NavItem` (sidebar entry), `CommandButton` (tool bar button) and `NumberBox`; their looks are in `Controls/AppStyles.xaml`. The sidebar is a `ListBox` whose `SelectedValue` is bound to `MainViewModel.CurrentPage`.
 - Tray menu: Open, New serial monitor window, New text console window, Check posts now, Exit. The taskbar icon (jump list) uses the same definition (`AppMenu`) without Open and Exit. Closing the window hides it to the tray by default and the schedule keeps running.
 

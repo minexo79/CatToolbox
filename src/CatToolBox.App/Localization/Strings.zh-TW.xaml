@@ -61,6 +61,8 @@
 
     <!-- Settings -->
     <sys:String x:Key="Settings.SectionGeneral">一般</sys:String>
+    <sys:String x:Key="Settings.Tab.General">一般</sys:String>
+    <sys:String x:Key="Settings.Tab.Terminals">終端機</sys:String>
     <sys:String x:Key="Settings.LanguageTitle">顯示語言</sys:String>
     <sys:String x:Key="Settings.LanguageDesc">選擇介面使用的語言，選了立即生效</sys:String>
     <sys:String x:Key="Settings.LayoutTitle">待辦顯示方式</sys:String>
@@ -152,8 +154,8 @@
     <sys:String x:Key="Apify.Field.TaskId">Task ID</sys:String>
     <sys:String x:Key="Apify.Field.ActorId">Actor ID</sys:String>
     <sys:String x:Key="Apify.Field.NeedKeyword">至少一個關鍵字</sys:String>
-    <sys:String x:Key="Apify.Settings.SectionSource">貼文提醒：來源</sys:String>
-    <sys:String x:Key="Apify.Settings.SectionMatch">貼文提醒：比對</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionSource">來源</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionMatch">比對</sys:String>
     <sys:String x:Key="Apify.Settings.TokenSet">已設定；輸入新的 Token 才會取代</sys:String>
     <sys:String x:Key="Apify.Settings.TokenHint">Apify Console → Settings → API &amp; Integrations。以 Windows DPAPI 加密存放，只有你的帳號能解開。</sys:String>
     <sys:String x:Key="Apify.Settings.SourceKind">來源類型</sys:String>
@@ -211,7 +213,7 @@
     <sys:String x:Key="Apify.Error.WithDetail">{0}：{1}</sys:String>
     <sys:String x:Key="Nav.Log">紀錄</sys:String>
     <sys:String x:Key="Log.Button.OpenFolder">開啟紀錄資料夾</sys:String>
-    <sys:String x:Key="Apify.Settings.SectionData">貼文提醒：資料</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionData">資料</sys:String>
     <sys:String x:Key="Apify.Settings.DataFolder">資料夾</sys:String>
     <sys:String x:Key="Apify.Settings.Template">通知內容</sys:String>
     <sys:String x:Key="Apify.Settings.TemplateDesc">貼文提醒通知的標題、內文與測試</sys:String>
@@ -353,7 +355,6 @@
     <sys:String x:Key="Terminal.Option.Hex">HEX</sys:String>
     <sys:String x:Key="Terminal.Option.Timestamp">時間</sys:String>
     <sys:String x:Key="Terminal.Option.AutoScroll">自動捲動</sys:String>
-    <sys:String x:Key="Settings.SectionTerminals">序列埠與終端機</sys:String>
     <sys:String x:Key="Settings.MonitorFontTitle">序列埠監看文字大小</sys:String>
     <sys:String x:Key="Settings.ConsoleFontTitle">終端機連線文字大小</sys:String>
     <sys:String x:Key="Settings.FontDesc">8 到 40，也會套用到已開啟的視窗。</sys:String>

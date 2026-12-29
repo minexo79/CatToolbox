@@ -61,6 +61,8 @@ Details are in the log folder:
 
     <!-- Settings -->
     <sys:String x:Key="Settings.SectionGeneral">General</sys:String>
+    <sys:String x:Key="Settings.Tab.General">General</sys:String>
+    <sys:String x:Key="Settings.Tab.Terminals">Terminals</sys:String>
     <sys:String x:Key="Settings.LanguageTitle">Display language</sys:String>
     <sys:String x:Key="Settings.LanguageDesc">Choose the language of the interface; it applies at once</sys:String>
     <sys:String x:Key="Settings.LayoutTitle">Todo display</sys:String>
@@ -152,8 +154,8 @@ Details are in the log folder:
     <sys:String x:Key="Apify.Field.TaskId">Task ID</sys:String>
     <sys:String x:Key="Apify.Field.ActorId">Actor ID</sys:String>
     <sys:String x:Key="Apify.Field.NeedKeyword">at least one keyword</sys:String>
-    <sys:String x:Key="Apify.Settings.SectionSource">Post alerts: source</sys:String>
-    <sys:String x:Key="Apify.Settings.SectionMatch">Post alerts: matching</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionSource">Source</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionMatch">Matching</sys:String>
     <sys:String x:Key="Apify.Settings.TokenSet">Set; type a new token to replace it</sys:String>
     <sys:String x:Key="Apify.Settings.TokenHint">Apify Console → Settings → API &amp; Integrations. Stored encrypted with Windows DPAPI; only your account can decrypt it.</sys:String>
     <sys:String x:Key="Apify.Settings.SourceKind">Source type</sys:String>
@@ -211,7 +213,7 @@ Details are in the log folder:
     <sys:String x:Key="Apify.Error.WithDetail">{0}: {1}</sys:String>
     <sys:String x:Key="Nav.Log">Log</sys:String>
     <sys:String x:Key="Log.Button.OpenFolder">Open log folder</sys:String>
-    <sys:String x:Key="Apify.Settings.SectionData">Post alerts: data</sys:String>
+    <sys:String x:Key="Apify.Settings.SectionData">Data</sys:String>
     <sys:String x:Key="Apify.Settings.DataFolder">Data folder</sys:String>
     <sys:String x:Key="Apify.Settings.Template">Notification text</sys:String>
     <sys:String x:Key="Apify.Settings.TemplateDesc">Title, body and test of the post-alert notification</sys:String>
@@ -353,7 +355,6 @@ Details are in the log folder:
     <sys:String x:Key="Terminal.Option.Hex">HEX</sys:String>
     <sys:String x:Key="Terminal.Option.Timestamp">Time</sys:String>
     <sys:String x:Key="Terminal.Option.AutoScroll">Auto-scroll</sys:String>
-    <sys:String x:Key="Settings.SectionTerminals">Serial and terminal</sys:String>
     <sys:String x:Key="Settings.MonitorFontTitle">Serial monitor text size</sys:String>
     <sys:String x:Key="Settings.ConsoleFontTitle">Text console text size</sys:String>
     <sys:String x:Key="Settings.FontDesc">8 to 40. Also applies to windows that are already open.</sys:String>
