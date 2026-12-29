@@ -11,6 +11,9 @@ public interface IPhotoRepository
     /// <summary>The newest batch of this kind that still has something done; null when there is none.</summary>
     Task<Guid?> LastBatchAsync(BatchKind kind, CancellationToken ct = default);
 
+    /// <summary>Targets of the archive moves that are in effect.</summary>
+    Task<IReadOnlyList<string>> ArchivedPathsAsync(CancellationToken ct = default);
+
     Task<IReadOnlyList<MoveRecord>> MovesOfBatchAsync(Guid batchId, CancellationToken ct = default);
 
     /// <summary>Adds or refreshes a photo. The mark and review batch of an existing row are kept.</summary>

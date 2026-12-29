@@ -79,6 +79,7 @@ public sealed class SettingsViewModelTests : IAsyncLifetime
 public sealed class MainViewModelTests : IAsyncLifetime
 {
     private readonly ApifyHarness _apify = new(complete: false);
+    private readonly Photos.PhotoHarness _photos = new();
     private AppFixture _f = null!;
     private readonly TempRoot _root = new();
     private MainViewModel _sut = null!;
@@ -88,7 +89,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
         _f = await AppFixture.CreateAsync();
         var settings = new SettingsViewModel(
             new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance));
-        _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.Riserbot.CreatePage(_f.Messenger), _apify.Riserbot.CreateSettings(), new Terminals.TerminalHarness().NewMonitor(), new Terminals.TerminalHarness().NewConsole(new Terminals.FakeLoginPrompt()), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui, new CatToolBox.App.ViewModels.AboutViewModel(new CatToolBox.Core.Updates.UpdateCheckService(new NoRelease(), "0.3.0"), new CatToolBox.App.Apify.UrlOpener(_ => { })));
+        _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.Riserbot.CreatePage(_f.Messenger), _apify.Riserbot.CreateSettings(), new Terminals.TerminalHarness().NewMonitor(), new Terminals.TerminalHarness().NewConsole(new Terminals.FakeLoginPrompt()), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui, new CatToolBox.App.ViewModels.AboutViewModel(new CatToolBox.Core.Updates.UpdateCheckService(new NoRelease(), "0.3.0"), new CatToolBox.App.Apify.UrlOpener(_ => { })), _photos.Page(), new CatToolBox.App.ViewModels.Photos.PhotoSettingsViewModel(_photos.Settings, NSubstitute.Substitute.For<CatToolBox.App.Services.IFolderPicker>()));
     }
 
     public async Task DisposeAsync()
@@ -96,6 +97,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
         await _f.DisposeAsync();
         _root.Dispose();
         _apify.Dispose();
+        _photos.Dispose();
     }
 
     [Fact]

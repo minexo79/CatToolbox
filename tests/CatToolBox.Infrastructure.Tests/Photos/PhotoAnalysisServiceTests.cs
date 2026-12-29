@@ -1,4 +1,5 @@
 using CatToolBox.Core.Photos;
+using CatToolBox.Infrastructure.Photos;
 
 namespace CatToolBox.Infrastructure.Tests.Photos;
 
@@ -9,7 +10,7 @@ public sealed class PhotoAnalysisServiceTests : IDisposable
 
     public void Dispose() => _db.Dispose();
 
-    private PhotoAnalysisService Service() => new(_db.Repository, _scorer);
+    private PhotoAnalysisService Service() => new(_db.Repository, _scorer, new MediaDateReader());
 
     private ArchivedUnit Unit(string name, int second, params string[] more)
     {

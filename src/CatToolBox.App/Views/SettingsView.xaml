@@ -169,6 +169,37 @@
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
+            <TabItem Header="{l:Tr Nav.Photos}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                    <StackPanel Margin="0,0,0,32">
+                    <c:SettingCard Icon="Inbox" Title="{l:Tr Photo.Settings.Staging}" Description="{l:Tr Photo.Settings.StagingDesc}">
+                        <StackPanel Width="320">
+                            <TextBox Text="{Binding Photos.StagingFolder}"/>
+                            <Button HorizontalAlignment="Right" Margin="0,4,0,0" Content="{l:Tr Photo.Settings.Browse}" Command="{Binding Photos.BrowseStagingCommand}"/>
+                        </StackPanel>
+                    </c:SettingCard>
+                    <c:SettingCard Icon="FolderOpen" Title="{l:Tr Photo.Settings.Output}" Description="{l:Tr Photo.Settings.OutputDesc}">
+                        <StackPanel Width="320">
+                            <TextBox Text="{Binding Photos.OutputFolder}"/>
+                            <Button HorizontalAlignment="Right" Margin="0,4,0,0" Content="{l:Tr Photo.Settings.Browse}" Command="{Binding Photos.BrowseOutputCommand}"/>
+                        </StackPanel>
+                    </c:SettingCard>
+                    <TextBlock Text="{Binding Photos.Error}" Foreground="IndianRed" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <c:SettingCard Icon="Stopwatch" Title="{l:Tr Photo.Settings.Burst}" Description="{l:Tr Photo.Settings.BurstDesc}">
+                        <c:NumberBox Width="140" Minimum="1" Maximum="60" Value="{Binding Photos.BurstSeconds}"/>
+                    </c:SettingCard>
+                    <c:SettingCard Icon="EyeSlash" Title="{l:Tr Photo.Settings.Blur}" Description="{l:Tr Photo.Settings.BlurDesc}">
+                        <c:NumberBox Width="140" Minimum="1" Maximum="99" Value="{Binding Photos.BlurRatioPercent}"/>
+                    </c:SettingCard>
+                    <c:SettingCard Icon="Image" Title="{l:Tr Photo.Settings.PhotoExtensions}" Description="{l:Tr Photo.Settings.ExtensionsDesc}">
+                        <TextBox Width="320" TextWrapping="Wrap" Text="{Binding Photos.PhotoExtensions}"/>
+                    </c:SettingCard>
+                    <c:SettingCard Icon="Film" Title="{l:Tr Photo.Settings.VideoExtensions}" Description="{l:Tr Photo.Settings.ExtensionsDesc}">
+                        <TextBox Width="320" TextWrapping="Wrap" Text="{Binding Photos.VideoExtensions}"/>
+                    </c:SettingCard>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </UserControl>

@@ -70,6 +70,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             await CheckNavigationAsync();
             await CheckSettingsTabsAsync();
             await CheckUpNextAsync();
+            await CheckPhotoOrganizerAsync(resultFile);
             await CheckTerminalWindowsAsync(resultFile);
             CheckSettingsFile();
             CheckColorWheel();
@@ -182,6 +183,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
                      {
                          (SettingsPageViewModel.GeneralTab, "general"), (SettingsPageViewModel.TerminalsTab, "terminals"),
                          (SettingsPageViewModel.PostAlertsTab, "postalerts"), (SettingsPageViewModel.RiserbotTab, "riserbot"),
+                         (SettingsPageViewModel.PhotosTab, "photos"),
                      })
             {
                 vm.SettingsPage.SelectedTab = index;
@@ -277,8 +279,89 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         store.Update(store.Current with { Host = host });
         vm.CurrentPage = AppPage.Home;
 
-        Record(tabs.Count == 4 && rows == 1 && focused && switched && saved == "smoke-host" && edges.Distinct().Count() == 1, "TC-SMOKE-18",
+        Record(tabs.Count == 5 && rows == 1 && focused && switched && saved == "smoke-host" && edges.Distinct().Count() == 1, "TC-SMOKE-18",
             $"tabs={tabs.Count}, header rows when narrow={rows}, focused={focused}, switched={switched}, host saved='{saved}', left edges={string.Join('/', edges)}");
+    }
+
+    // 21 ------------------------------------------------------------------------------------------
+    // The photo organizer end to end with generated pictures: archive by date, the burst review on screen, removal to
+    // _待刪除, then both undone.
+    private async Task CheckPhotoOrganizerAsync(string resultFile)
+    {
+        var window = services.GetRequiredService<MainWindow>();
+        var vm = services.GetRequiredService<MainViewModel>();
+        var settings = services.GetRequiredService<ISettingsService>();
+        var staging = Directory.CreateDirectory(Path.Combine(paths.Root, "photo-staging")).FullName;
+        var output = Directory.CreateDirectory(Path.Combine(paths.Root, "photo-output")).FullName;
+        settings.Update(settings.Current with { Photos = settings.Current.Photos with { StagingFolder = staging, OutputFolder = output } });
+
+        // Two real JPGs one second apart (one sharp, one flat) with a RAW beside the first.
+        var taken = new DateTime(2026, 12, 25, 10, 0, 0);
+        WriteJpeg(Path.Combine(staging, "A.jpg"), taken, sharp: true);
+        WriteJpeg(Path.Combine(staging, "B.jpg"), taken.AddSeconds(1), sharp: false);
+        File.WriteAllBytes(Path.Combine(staging, "A.cr2"), [1, 2, 3]);
+
+        vm.CurrentPage = AppPage.Photos;
+        var page = vm.Photos;
+        for (var i = 0; i < 100 && page.IsBusy; i++)
+            await Task.Delay(100);
+        await page.StartCommand.ExecuteAsync(null);
+        var day = Path.Combine(output, "261225", "照片");
+        var archived = File.Exists(Path.Combine(day, "A.jpg")) && File.Exists(Path.Combine(day, "A.cr2"));
+
+        page.SelectedTab = ViewModels.Photos.PhotosViewModel.ReviewTab;
+        var items = page.Review.Items;
+        var graded = items.Count == 2 && items[0].IsSuggested && items[1].IsBlurry;
+        for (var i = 0; i < 20; i++)   // the thumbnails load in the background
+            await Task.Delay(100);
+        await Idle();
+        window.UpdateLayout();
+        var pictures = FindAll<System.Windows.Controls.Image>(Find<Views.Photos.ReviewView>(window)!).Count(x => x.Source is not null);
+        await SavePngAsync(window, $"{resultFile}.photos-review.png");
+
+        if (items.Count == 2)
+            await page.Review.ToggleMarkCommand.ExecuteAsync(items[1]);
+        page.Review.AskConfirmCommand.Execute(null);
+        await page.Review.ConfirmCommand.ExecuteAsync(null);
+        var removed = File.Exists(Path.Combine(output, "_待刪除", "261225", "照片", "B.jpg")) && !File.Exists(Path.Combine(day, "B.jpg"));
+        await page.Review.UndoRemovalCommand.ExecuteAsync(null);
+        var restored = File.Exists(Path.Combine(day, "B.jpg"));
+        await page.UndoCommand.ExecuteAsync(null);
+        var undone = File.Exists(Path.Combine(staging, "A.cr2")) && page.Pending.Count == 3;
+
+        page.SelectedTab = ViewModels.Photos.PhotosViewModel.OrganizeTab;
+        await Idle();
+        window.UpdateLayout();
+        await SavePngAsync(window, $"{resultFile}.photos-organize.png");
+        vm.CurrentPage = AppPage.Home;
+
+        Record(archived && graded && pictures == 2 && removed && restored && undone, "TC-SMOKE-21",
+            $"archived={archived}, graded={graded}, thumbnails={pictures}, removed={removed}, restored={restored}, undone={undone}");
+    }
+
+    private static void WriteJpeg(string path, DateTime taken, bool sharp)
+    {
+        const int size = 400;
+        var pixels = new byte[size * size];
+        for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+                pixels[y * size + x] = sharp ? (byte)((x / 16 + y / 16) % 2 == 0 ? 40 : 220) : (byte)(x / 4);
+        var metadata = new BitmapMetadata("jpg");
+        metadata.SetQuery("/app1/ifd/exif/{ushort=36867}", taken.ToString("yyyy:MM:dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture));
+        var encoder = new JpegBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(size, size, 96, 96, PixelFormats.Gray8, null, pixels, size), null, metadata, null));
+        using var stream = File.Create(path);
+        encoder.Save(stream);
+    }
+
+    private static async Task SavePngAsync(Window window, string file)
+    {
+        var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(window);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        await using var stream = File.Create(file);
+        encoder.Save(stream);
     }
 
     // 19 ------------------------------------------------------------------------------------------
@@ -376,8 +459,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         var expectations = new Dictionary<string, (string[] Sidebar, string SettingsText)>
         {
-            [AppLanguages.English] = (["Home", "Todos", "Post alerts", "Serial monitor", "Text console", "Log", "Settings"], "Display language"),
-            [AppLanguages.TraditionalChinese] = (["首頁", "待辦", "貼文提醒", "序列埠監看", "終端機連線", "紀錄", "設定"], "顯示語言"),
+            [AppLanguages.English] = (["Home", "Todos", "Photo Organizer", "Post alerts", "Serial monitor", "Text console", "Log", "Settings"], "Display language"),
+            [AppLanguages.TraditionalChinese] = (["首頁", "待辦", "照片整理", "貼文提醒", "序列埠監看", "終端機連線", "紀錄", "設定"], "顯示語言"),
         };
 
         var problems = new List<string>();

@@ -32,6 +32,12 @@ public sealed class PhotoRepository(IDbContextFactory<PhotoDbContext> factory) :
             .OrderByDescending(m => m.At).Select(m => (Guid?)m.BatchId).FirstOrDefaultAsync(ct);
     }
 
+    public async Task<IReadOnlyList<string>> ArchivedPathsAsync(CancellationToken ct = default)
+    {
+        await using var db = await factory.CreateDbContextAsync(ct);
+        return await db.Moves.Where(m => m.Kind == BatchKind.Archive && m.State == MoveState.Done).Select(m => m.Target).ToListAsync(ct);
+    }
+
     public async Task<IReadOnlyList<MoveRecord>> MovesOfBatchAsync(Guid batchId, CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);

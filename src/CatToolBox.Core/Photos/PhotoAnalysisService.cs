@@ -6,8 +6,18 @@ public sealed record AnalysisSummary(IReadOnlyList<string> Unanalyzable, bool Ca
 /// Scores the archived JPGs and keeps the result, so regrouping (another burst interval) costs nothing.
 /// A unit without a JPG and a JPG that cannot be read are reported as unanalyzable; videos are not looked at.
 /// </summary>
-public sealed class PhotoAnalysisService(IPhotoRepository repository, ISharpnessScorer scorer)
+public sealed class PhotoAnalysisService(IPhotoRepository repository, ISharpnessScorer scorer, IMediaDateReader dates)
 {
+    /// <summary>Archived JPGs that were never analysed (the run was cancelled, or the app stopped).</summary>
+    public async Task<IReadOnlyList<ArchivedUnit>> LeftoversAsync(PhotoSettings settings, CancellationToken ct = default)
+    {
+        var known = (await repository.PhotosAsync(ct)).Select(p => p.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var paths = (await repository.ArchivedPathsAsync(ct))
+            .Where(p => PhotoUnitBuilder.IsJpeg(p) && !known.Contains(p) && Archived(settings, p) && File.Exists(p))
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+        return PhotoUnitBuilder.Build(paths, settings).Units.Select(u => new ArchivedUnit(u, dates.Read(u))).ToList();
+    }
+
     public async Task<AnalysisSummary> AnalyzeAsync(IReadOnlyList<ArchivedUnit> units, IProgress<PhotoProgress>? progress = null,
         CancellationToken ct = default)
     {

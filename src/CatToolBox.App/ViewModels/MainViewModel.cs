@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using CatToolBox.App.Messages;
 using CatToolBox.App.Services;
 using CatToolBox.App.ViewModels.Apify;
+using CatToolBox.App.ViewModels.Photos;
 using CatToolBox.App.ViewModels.Riserbot;
 using CatToolBox.App.ViewModels.Terminals;
 
@@ -19,7 +20,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         HomeViewModel home, TodoListViewModel todos, CategoriesViewModel categories, MessageSourcesViewModel sources,
         SettingsViewModel settings,
         MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotPageViewModel riserbot,
-        RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, MessageSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui, AboutViewModel about)
+        RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, MessageSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui, AboutViewModel about, PhotosViewModel photos, PhotoSettingsViewModel photoSettings)
     {
         Home = home;
         Todos = todos;
@@ -28,7 +29,9 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         Classification = new ClassificationViewModel(categories, sources);
         TodoPage = new TodoPageViewModel(todos, Classification);
         Settings = settings;
-        SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings);
+        Photos = photos;
+        PhotoSettings = photoSettings;
+        SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings, photoSettings);
         Riserbot = riserbot;
         Alerts = alerts;
         SerialMonitor = serialMonitor;
@@ -51,6 +54,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public ClassificationViewModel Classification { get; }
     public TodoPageViewModel TodoPage { get; }
     public SettingsViewModel Settings { get; }
+    public PhotosViewModel Photos { get; }
+    public PhotoSettingsViewModel PhotoSettings { get; }
     public SettingsPageViewModel SettingsPage { get; }
     public MatchesViewModel Alerts { get; }
     public RiserbotPageViewModel Riserbot { get; }
@@ -64,6 +69,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     {
         if (value == AppPage.Home)
             Home.RefreshAlerts();   // the alert list can be cleared on its own page, which reports nothing
+        if (value == AppPage.Photos)
+            _ = Photos.RefreshAsync();   // files may have arrived, settings may have changed
         UpdateStatusBar();
     }
 
@@ -77,6 +84,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public object CurrentViewModel => CurrentPage switch
     {
         AppPage.Todos => TodoPage,
+        AppPage.Photos => Photos,
         AppPage.Settings => SettingsPage,
         AppPage.Apify => Alerts,
         AppPage.Riserbot => Riserbot,
@@ -104,5 +112,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         await Todos.ReloadAsync();
         await Home.ReloadAsync();
         Settings.Load();
+        PhotoSettings.Load();
+        // Not awaited: finishing an interrupted move can take a while and must not hold the window back.
+        _ = Photos.InitializeAsync();
     }
 }

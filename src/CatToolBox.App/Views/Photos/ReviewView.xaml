@@ -1,0 +1,92 @@
+<UserControl x:Class="CatToolBox.App.Views.Photos.ReviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:CatToolBox.App.Converters"
+             xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization">
+    <UserControl.Resources>
+        <conv:PhotoImageConverter x:Key="PhotoImage"/>
+    </UserControl.Resources>
+    <DockPanel>
+        <!-- Bottom: what is marked, the confirmation and its undo. -->
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            <WrapPanel Margin="0,8,0,0">
+                <TextBlock Text="{Binding MarkedText}" VerticalAlignment="Center" Margin="0,0,16,8"/>
+                <Button Margin="0,0,8,8" Content="{l:Tr Photo.Review.Confirm}" Command="{Binding AskConfirmCommand}"/>
+                <Button Margin="0,0,8,8" Content="{l:Tr Photo.Review.UndoRemoval}" Command="{Binding UndoRemovalCommand}"/>
+            </WrapPanel>
+        </StackPanel>
+
+        <Grid>
+            <TextBlock Text="{l:Tr Photo.Review.Empty}" Opacity="0.65" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasGroups}" Value="False">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!-- One burst at a time. -->
+            <DockPanel Visibility="{Binding HasGroups, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock DockPanel.Dock="Top" Text="{Binding GroupText}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <Button Margin="0,0,8,8" Content="{l:Tr Photo.Review.KeepSuggested}" Command="{Binding KeepSuggestedOnlyCommand}"/>
+                    <Button Margin="0,0,24,8" Content="{l:Tr Photo.Review.KeepAll}" Command="{Binding KeepAllCommand}"/>
+                    <Button Margin="0,0,8,8" Content="{l:Tr Photo.Review.Previous}" Command="{Binding PreviousCommand}"/>
+                    <Button Margin="0,0,8,8" Content="{l:Tr Photo.Review.Next}" Command="{Binding NextCommand}"/>
+                </WrapPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="232" Margin="0,0,8,8" Padding="6" CornerRadius="4" BorderThickness="1"
+                                        BorderBrush="{DynamicResource {x:Static adonisUi:Brushes.Layer1BorderBrush}}">
+                                    <StackPanel>
+                                        <Button Height="160" Padding="0" Click="OnOpenPhoto" ToolTip="{l:Tr Photo.Review.Zoom}">
+                                            <Image Source="{Binding Path, Converter={StaticResource PhotoImage}, ConverterParameter=320, IsAsync=True}"
+                                                   Stretch="Uniform"/>
+                                        </Button>
+                                        <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+                                        <WrapPanel Height="20">
+                                            <TextBlock Text="{l:Tr Photo.Review.Suggested}" Foreground="#5B8DEF" FontSize="12" Margin="0,0,8,0"
+                                                       Visibility="{Binding IsSuggested, Converter={StaticResource BoolToVisibility}}"/>
+                                            <TextBlock Text="{l:Tr Photo.Review.Blurry}" Foreground="#F0A030" FontSize="12"
+                                                       Visibility="{Binding IsBlurry, Converter={StaticResource BoolToVisibility}}"/>
+                                        </WrapPanel>
+                                        <ToggleButton IsChecked="{Binding IsDelete, Mode=OneWay}" Content="{Binding MarkText}"
+                                                      Command="{Binding DataContext.ToggleMarkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                      CommandParameter="{Binding}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- The list to check before anything moves. -->
+            <Border Visibility="{Binding IsConfirming, Converter={StaticResource BoolToVisibility}}" Padding="16"
+                    Background="{DynamicResource {x:Static adonisUi:Brushes.Layer3BackgroundBrush}}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding ConfirmText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button Margin="0,0,8,0" Content="{l:Tr Photo.Review.ConfirmMove}" Command="{Binding ConfirmCommand}"/>
+                        <Button Content="{l:Tr Common.Cancel}" Command="{Binding CancelConfirmCommand}"/>
+                    </WrapPanel>
+                    <ListBox Background="{StaticResource DataSurfaceBrush}" ItemsSource="{Binding MarkedNames}"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

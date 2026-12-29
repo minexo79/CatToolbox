@@ -10,6 +10,7 @@ public enum AppPage
 {
     Home,
     Todos,
+    Photos,
     Apify,
     Riserbot,
     SerialMonitor,

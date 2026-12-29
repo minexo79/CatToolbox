@@ -13,6 +13,8 @@
         xmlns:apifyViews="clr-namespace:CatToolBox.App.Views.Apify"
         xmlns:riserbotVm="clr-namespace:CatToolBox.App.ViewModels.Riserbot"
         xmlns:riserbotViews="clr-namespace:CatToolBox.App.Views.Riserbot"
+        xmlns:photoVm="clr-namespace:CatToolBox.App.ViewModels.Photos"
+        xmlns:photoViews="clr-namespace:CatToolBox.App.Views.Photos"
         xmlns:terminalVm="clr-namespace:CatToolBox.App.ViewModels.Terminals"
         xmlns:terminalViews="clr-namespace:CatToolBox.App.Views.Terminals"
         IconVisibility="Collapsed"
@@ -29,6 +31,7 @@
         <DataTemplate DataType="{x:Type terminalVm:TextConsoleViewModel}"><terminalViews:TextConsoleView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:LogViewModel}"><views:LogView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:AboutViewModel}"><views:AboutView/></DataTemplate>
+        <DataTemplate DataType="{x:Type photoVm:PhotosViewModel}"><photoViews:PhotosView/></DataTemplate>
         <DataTemplate DataType="{x:Type apifyVm:MatchesViewModel}"><apifyViews:MatchesView/></DataTemplate>
     </adonisControls:AdonisWindow.Resources>
 
@@ -87,6 +90,7 @@
                 </ListBox.ItemsPanel>
                 <c:NavItem Page="Home" Icon="House" Content="{l:Tr Nav.Home}"/>
                 <c:NavItem Page="Todos" Icon="ListCheck" Content="{l:Tr Nav.Todos}"/>
+                <c:NavItem Page="Photos" Icon="Images" Content="{l:Tr Nav.Photos}"/>
                 <c:NavItem Page="Apify" Icon="Bullhorn" Content="{l:Tr Nav.Apify}"/>
                 <c:NavItem Page="Riserbot" Icon="Robot" Content="{l:Tr Nav.Riserbot}"/>
                 <c:NavItem Page="SerialMonitor" Icon="Microchip" Content="{l:Tr Nav.SerialMonitor}"/>

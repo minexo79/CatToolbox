@@ -13,6 +13,7 @@ using CatToolBox.App.Logging;
 using CatToolBox.App.Services;
 using CatToolBox.App.ViewModels;
 using CatToolBox.App.ViewModels.Apify;
+using CatToolBox.App.ViewModels.Photos;
 using CatToolBox.App.ViewModels.Riserbot;
 using CatToolBox.App.ViewModels.Terminals;
 using CatToolBox.App.Terminals;
@@ -171,6 +172,12 @@ public static class AppHost
                 OpenNewWindow = () => sp.GetRequiredService<TerminalWindows>().Open(TerminalWindowKind.TextConsole),
             };
         });
+
+        // Photo organizer
+        s.AddSingleton<IFolderPicker, WpfFolderPicker>();
+        s.AddSingleton<PhotoSettingsViewModel>();
+        s.AddSingleton<ReviewViewModel>();
+        s.AddSingleton<PhotosViewModel>();
 
         s.AddSingleton<HomeViewModel>();
         s.AddSingleton<MainViewModel>();

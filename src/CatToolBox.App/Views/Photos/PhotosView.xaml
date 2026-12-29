@@ -1,0 +1,56 @@
+<UserControl x:Class="CatToolBox.App.Views.Photos.PhotosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:CatToolBox.App.Views.Photos"
+             xmlns:l="clr-namespace:CatToolBox.App.Localization"
+             AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver" Background="Transparent">
+    <DockPanel Margin="32,20,32,24">
+        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Photos}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
+        <TabControl x:Name="Tabs" Style="{StaticResource PivotTabControl}" SelectedIndex="{Binding SelectedTab}">
+            <TabItem Header="{l:Tr Photo.Tab.Organize}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <WrapPanel>
+                            <Button Margin="0,0,8,8" Content="{l:Tr Photo.Button.Start}" Command="{Binding StartCommand}"/>
+                            <Button Margin="0,0,8,8" Content="{l:Tr Common.Cancel}" Command="{Binding CancelCommand}"/>
+                            <Button Margin="0,0,8,8" Content="{l:Tr Photo.Button.Undo}" Command="{Binding UndoCommand}"/>
+                        </WrapPanel>
+                        <TextBlock Text="{l:Tr Photo.Hint.Drop}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"/>
+                        <TextBlock Text="{l:Tr Photo.Hint.Settings}" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                        <ProgressBar Height="6" Maximum="{Binding ProgressMax}" Value="{Binding ProgressValue, Mode=OneWay}"
+                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
+                        <TextBlock Text="{Binding StatusText}" Margin="0,8,0,8" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{l:Tr Photo.Pending}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <ListBox Background="{StaticResource DataSurfaceBrush}" ItemsSource="{Binding Pending}"/>
+                        </DockPanel>
+                        <DockPanel Grid.Column="2">
+                            <TextBlock DockPanel.Dock="Top" Text="{l:Tr Photo.Issues}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <ListBox Background="{StaticResource DataSurfaceBrush}" ItemsSource="{Binding Issues}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,2">
+                                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Path}" FontSize="12" Opacity="0.7" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="{l:Tr Photo.Tab.Review}">
+                <views:ReviewView DataContext="{Binding Review}"/>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>
