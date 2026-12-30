@@ -23,6 +23,7 @@ public sealed class FakeMeeting : ISpeechModelStore, IAudioSourceFactory, ISpeec
     public int SampleRate => 16000;
     public event Action<float[]>? Samples;
     public event Action<string>? Failed { add { } remove { } }
+    public event Action? DefaultChanged { add { } remove { } }
     public void Start() => _pending = false;
     public void Stop() { }
 

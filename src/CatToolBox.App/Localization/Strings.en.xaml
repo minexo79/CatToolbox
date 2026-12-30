@@ -557,4 +557,9 @@ Details are in the log folder:
     <sys:String x:Key="Tray.MeetingStop">Stop meeting notes</sys:String>
     <sys:String x:Key="Tray.Recording">CatToolBox (recording)</sys:String>
     <sys:String x:Key="Meeting.Toast.Started">Recording started</sys:String>
+    <sys:String x:Key="Meeting.NoSummaryModel">No summary model or address is set (Settings → Meetings); only the transcript is recorded.</sys:String>
+    <sys:String x:Key="Meeting.Llm.PickModel">Now choose a summary model.</sys:String>
+    <sys:String x:Key="Meeting.SaveFailed">The finished notes could not be written; the sentences saved while recording are in: {0}</sys:String>
+    <sys:String x:Key="Meeting.Problem.AllDevices">No audio device is usable, so nothing is being recorded; stop and start again.</sys:String>
+    <sys:String x:Key="Meeting.Problem.DeviceChanged">The default audio device changed; the previous one is still being recorded. Stop and start again to use the new one.</sys:String>
 </ResourceDictionary>

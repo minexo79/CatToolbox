@@ -9,6 +9,8 @@ internal sealed class FakeSource(Speaker speaker, int sampleRate) : IAudioSource
     public int SampleRate => sampleRate;
     public event Action<float[]>? Samples;
     public event Action<string>? Failed;
+    public event Action? DefaultChanged;
+    public void SwitchDefault() => DefaultChanged?.Invoke();
     public bool Started, Stopped, Disposed, RefuseToStart;
     public FakeStream Stream { get; } = new();
 
@@ -37,9 +39,11 @@ internal sealed class FakeStream : ISpeechStream
 {
     public Queue<SpeechResult> Script { get; } = new();
     public string Tail = "";
+    public int LargestChunk;
 
     public SpeechResult Accept(float[] samples)
     {
+        LargestChunk = Math.Max(LargestChunk, samples.Length);
         lock (Script)
             return samples.Length > 0 && samples[0] == 1 && Script.Count > 0 ? Script.Dequeue() : new SpeechResult("", false);
     }

@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.IO;
 using System.Net.Http;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
@@ -127,6 +128,36 @@ public sealed class MeetingPageViewModelTests : IDisposable
         // No dictionary is loaded in unit tests, so the translator shows the key it was asked for.
         Assert.Equal("Meeting.Problem.NoDevice", vm.ProblemText);
         Assert.False(vm.IsRecording);
+    }
+
+    [Fact]
+    public void A_service_without_a_model_says_that_nothing_will_be_summarised()
+    {
+        var vm = Create();
+        Assert.Equal("Meeting.NoSummaryService", vm.SummaryHint);
+
+        _h.Settings.Update(_h.Settings.Current with { Meeting = new MeetingSettings { Provider = LlmProvider.Gemini } });
+        _h.Settings.Changed += Raise.Event();
+        Assert.Equal("Meeting.NoSummaryModel", vm.SummaryHint);
+
+        _h.Settings.Update(_h.Settings.Current with
+        {
+            Meeting = new MeetingSettings { Provider = LlmProvider.Gemini, Models = new Dictionary<LlmProvider, string> { [LlmProvider.Gemini] = "flash" } },
+        });
+        _h.Settings.Changed += Raise.Event();
+        Assert.Equal("", vm.SummaryHint);
+    }
+
+    [Fact]
+    public async Task A_failed_save_is_not_announced_as_saved()
+    {
+        var vm = Create();
+        await vm.StartCommand.ExecuteAsync(null);
+        Directory.CreateDirectory(Directory.GetFiles(_h.Folder).Single() + ".tmp");
+
+        await vm.StopCommand.ExecuteAsync(null);
+
+        Assert.Contains("Meeting.SaveFailed", vm.SavedText);
     }
 
     [Fact]

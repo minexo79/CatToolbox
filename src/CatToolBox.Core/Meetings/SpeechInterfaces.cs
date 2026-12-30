@@ -11,6 +11,9 @@ public interface IAudioSource : IDisposable
     /// <summary>The device went away while recording.</summary>
     event Action<string>? Failed;
 
+    /// <summary>Windows now uses another device by default; this one is still being recorded.</summary>
+    event Action? DefaultChanged;
+
     void Start();
     void Stop();
 }

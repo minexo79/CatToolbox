@@ -7,7 +7,8 @@ namespace CatToolBox.Core.Meetings;
 
 public enum MeetingState { Idle, Starting, Recording, Stopping }
 public enum StartResult { Started, NoModel, NoAudioDevice, Busy, Failed }
-public sealed record MeetingResult(string FilePath, bool SummaryComplete);
+/// <param name="Saved">False when the finished file could not be written; the sentences written while recording remain.</param>
+public sealed record MeetingResult(string FilePath, bool SummaryComplete, bool Saved = true);
 
 /// <summary>
 /// One meeting at a time: audio → sentences → Markdown file, with a rolling LLM summary.
@@ -26,7 +27,12 @@ public sealed class MeetingSession(
     private const string NoModelProblem = "Meeting.Problem.NoModel", NoDeviceProblem = "Meeting.Problem.NoDevice",
         StartProblem = "Meeting.Problem.Start", DeviceProblem = "Meeting.Problem.Device",
         WriteProblem = "Meeting.Problem.Write", SummaryProblem = "Meeting.Problem.Summary",
-        RecognizeProblem = "Meeting.Problem.Recognize";
+        RecognizeProblem = "Meeting.Problem.Recognize", AllDevicesProblem = "Meeting.Problem.AllDevices",
+        DeviceChangedProblem = "Meeting.Problem.DeviceChanged";
+
+    // Silence is only needed to end a sentence; a long gap (the computer slept) moves the clock on instead.
+    private const double MaxSilenceFill = 5;
+    private static readonly TimeSpan DrainTimeout = TimeSpan.FromSeconds(30);
 
     private sealed class Track(IAudioSource source, ISpeechStream stream)
     {
@@ -53,6 +59,9 @@ public sealed class MeetingSession(
     private int _covered;
     private int _generation;
     private DateTimeOffset _notBefore;
+    private string _problem = "";
+    private bool _summaryFailed;
+    private int _lost;
 
     public MeetingState State { get; private set; }
     public TimeSpan Elapsed => State is MeetingState.Recording ? clock.GetElapsedTime(_startStamp) : _duration;
@@ -62,7 +71,10 @@ public sealed class MeetingSession(
     public DateTimeOffset? SummaryAt { get; private set; }
 
     /// <summary>Localization key of the latest problem; empty when there is none.</summary>
-    public string Problem { get; private set; } = "";
+    public string Problem => _problem.Length > 0 ? _problem : _summaryFailed ? SummaryProblem : "";
+
+    /// <summary>Something about the audio the user should hear of even with no window open (a localization key).</summary>
+    public event Action<string>? Notice;
 
     /// <summary>May be raised on a background thread.</summary>
     public event EventHandler? Changed;
@@ -79,7 +91,9 @@ public sealed class MeetingSession(
         }
 
         _generation++;
-        Summary = Problem = "";
+        Summary = _problem = "";
+        _summaryFailed = false;
+        _lost = 0;
         SummaryAt = null;
         _covered = 0;
         _notBefore = default;
@@ -143,38 +157,86 @@ public sealed class MeetingSession(
             State = MeetingState.Stopping;
         }
 
-        Raise();
-        _timer?.Dispose();
-        foreach (var track in _tracks)
-            Quietly(track.Source.Stop);
-        _audio!.Writer.TryComplete();
-        await _pump;
-        foreach (var track in _tracks)
+        var complete = false;
+        var saved = false;
+        var drained = false;
+        try
         {
-            try
+            Raise();
+            _timer?.Dispose();
+            foreach (var track in _tracks)
+                Quietly(track.Source.Stop);
+            _audio!.Writer.TryComplete();
+            drained = await DrainAsync();
+            if (drained)
             {
-                Commit(track, track.Stream.Finish());
+                foreach (var track in _tracks)
+                {
+                    try
+                    {
+                        Commit(track, track.Stream.Finish());
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex, "The last sentence could not be recognised");
+                    }
+                }
             }
-            catch (Exception ex)
+
+            complete = await FinalSummaryAsync();
+            TimeSpan? notCovered = null;
+            var lines = Lines;
+            if (!complete && _covered < lines.Count)
+                notCovered = lines.Skip(_covered).Min(l => l.At);
+            saved = await SaveFinalAsync(lines, notCovered);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "The meeting could not be stopped cleanly");
+            _problem = WriteProblem;
+        }
+        finally
+        {
+            _generation++;   // a summary that is still running must not change anything any more
+            // A recognition task still running keeps using the native objects: they are left to it.
+            if (!drained)
             {
-                logger.LogError(ex, "The last sentence could not be recognised");
+                foreach (var track in _tracks)
+                    Quietly(track.Source.Dispose);
+                _tracks = [];
+                _recognizer = null;
             }
+
+            Release();
+            lock (_gate)
+                _partials.Clear();
+            State = MeetingState.Idle;
+            Raise();
         }
 
-        var complete = await FinalSummaryAsync();
-        TimeSpan? notCovered = null;
-        var lines = Lines;
-        if (!complete && _covered < lines.Count)
-            notCovered = lines.Skip(_covered).Min(l => l.At);
-        SaveFinal(lines, notCovered);
+        return new MeetingResult(_path, complete, saved);
+    }
 
-        _generation++;   // a summary that is still running must not change anything any more
-        Release();
-        lock (_gate)
-            _partials.Clear();
-        State = MeetingState.Idle;
-        Raise();
-        return new MeetingResult(_path, complete);
+    /// <returns>False when the recognition task did not finish in time.</returns>
+    private async Task<bool> DrainAsync()
+    {
+        try
+        {
+            await _pump.WaitAsync(DrainTimeout);
+        }
+        catch (TimeoutException)
+        {
+            logger.LogError("Speech recognition did not finish in time");
+            _problem = RecognizeProblem;
+            return false;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "The recognition task failed");
+            _problem = RecognizeProblem;
+        }
+
+        return true;
     }
 
     /// <summary>Summarises the lines not yet covered; joins the summary already running.</summary>
@@ -206,8 +268,8 @@ public sealed class MeetingSession(
             {
                 var progress = await new MeetingSummarizer(client, _language, _labels!).UpdateAsync(Summary, added, ct);
                 Apply(generation, progress);
-                if (generation == _generation && Problem == SummaryProblem)
-                    Problem = "";
+                if (generation == _generation)
+                    _summaryFailed = false;
                 Raise();
                 return true;
             }
@@ -216,7 +278,7 @@ public sealed class MeetingSession(
                 Apply(generation, ex.Progress);
                 if (generation == _generation)
                 {
-                    Problem = SummaryProblem;
+                    _summaryFailed = true;
                     if (ex.InnerException is LlmException { RetryAfter: { } wait })
                         _notBefore = clock.GetUtcNow() + wait;
                 }
@@ -228,7 +290,7 @@ public sealed class MeetingSession(
         {
             logger.LogWarning("The meeting summary failed: {Error}", ex.GetType().Name);
             if (generation == _generation)
-                Problem = SummaryProblem;
+                _summaryFailed = true;
         }
 
         Raise();
@@ -261,7 +323,7 @@ public sealed class MeetingSession(
         catch (Exception ex) when (ex is TimeoutException or OperationCanceledException)
         {
             logger.LogWarning("The last meeting summary took too long");
-            Problem = SummaryProblem;
+            _summaryFailed = true;
             return false;
         }
     }
@@ -273,10 +335,10 @@ public sealed class MeetingSession(
         track.Source.Failed += _ =>
         {
             logger.LogWarning("The {Speaker} audio device stopped", track.Source.Speaker);
-            Problem = DeviceProblem;
             Quietly(track.Source.Stop);
-            Raise();
+            Tell(Interlocked.Increment(ref _lost) >= _tracks.Count ? AllDevicesProblem : DeviceProblem);
         };
+        track.Source.DefaultChanged += () => Tell(DeviceChangedProblem);
         try
         {
             track.Source.Start();
@@ -284,11 +346,20 @@ public sealed class MeetingSession(
         catch (Exception ex)
         {
             logger.LogWarning("The {Speaker} audio device could not start: {Error}", track.Source.Speaker, ex.GetType().Name);
-            Problem = DeviceProblem;
+            _problem = DeviceProblem;
             _tracks.Remove(track);
             track.Stream.Dispose();
             track.Source.Dispose();
         }
+    }
+
+    private void Tell(string problem)
+    {
+        if (State is not (MeetingState.Starting or MeetingState.Recording))
+            return;
+        _problem = problem;
+        Notice?.Invoke(problem);
+        Raise();
     }
 
     private async Task PumpAsync()
@@ -311,8 +382,14 @@ public sealed class MeetingSession(
             // Loopback capture sends nothing while the computer is silent; feed silence so sentences can end.
             var elapsed = clock.GetElapsedTime(_startStamp).TotalSeconds;
             foreach (var track in _tracks)
-                if (elapsed - track.Seconds > 0.5)
-                    Feed(track, new float[(int)((elapsed - 0.2 - track.Seconds) * track.Source.SampleRate)]);
+            {
+                var gap = elapsed - 0.2 - track.Seconds;
+                if (gap <= 0.3)
+                    continue;
+                Feed(track, new float[(int)(Math.Min(gap, MaxSilenceFill) * track.Source.SampleRate)]);
+                if (gap > MaxSilenceFill)
+                    track.Seconds = elapsed - 0.2;
+            }
             if ((int)elapsed != shownSecond)
             {
                 shownSecond = (int)elapsed;
@@ -353,7 +430,7 @@ public sealed class MeetingSession(
         catch (Exception ex)
         {
             logger.LogError(ex, "Speech recognition failed");
-            Problem = RecognizeProblem;
+            _problem = RecognizeProblem;
         }
     }
 
@@ -382,13 +459,40 @@ public sealed class MeetingSession(
         File.WriteAllText(_path, MeetingDocument.Header(_title, _started, _labels!) + "\n", Encoding.UTF8);
     }
 
-    // The file written line by line stays as it is when the rewrite fails.
-    private void SaveFinal(IReadOnlyList<TranscriptLine> lines, TimeSpan? notCovered) => Write(() =>
+    // The file written line by line stays as it is when the rewrite fails. OneDrive or a virus scanner can hold
+    // it for a moment; if it stays held, the finished notes go to a second file next to it.
+    private async Task<bool> SaveFinalAsync(IReadOnlyList<TranscriptLine> lines, TimeSpan? notCovered)
     {
-        var temp = _path + ".tmp";
-        File.WriteAllText(temp, MeetingDocument.Render(_title, _started, _duration, Summary, notCovered, lines, _labels!), Encoding.UTF8);
-        File.Move(temp, _path, overwrite: true);
-    });
+        try
+        {
+            var temp = _path + ".tmp";
+            await File.WriteAllTextAsync(temp,
+                MeetingDocument.Render(_title, _started, _duration, Summary, notCovered, lines, _labels!), Encoding.UTF8);
+            for (var attempt = 0; attempt < 3; attempt++)
+            {
+                try
+                {
+                    File.Move(temp, _path, overwrite: true);
+                    return true;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    await Task.Delay(200);
+                }
+            }
+
+            var other = MeetingDocument.UniquePath(Path.GetDirectoryName(_path)!, Path.GetFileName(_path));
+            File.Move(temp, other);
+            _path = other;
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning("The meeting notes could not be written: {Error}", ex.GetType().Name);
+            _problem = WriteProblem;
+            return false;
+        }
+    }
 
     private void Write(Action write)
     {
@@ -399,7 +503,7 @@ public sealed class MeetingSession(
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             logger.LogWarning("The meeting notes could not be written: {Error}", ex.GetType().Name);
-            Problem = WriteProblem;
+            _problem = WriteProblem;
         }
     }
 
@@ -408,7 +512,7 @@ public sealed class MeetingSession(
         foreach (var track in _tracks)
             Quietly(track.Source.Stop);
         Release();
-        Problem = problem;
+        _problem = problem;
         State = MeetingState.Idle;
         Raise();
         return result;

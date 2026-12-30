@@ -160,6 +160,8 @@ public sealed partial class MeetingSettingsViewModel : ObservableObject
             Model = chosen;
             OnPropertyChanged(nameof(Model));
             TestResult = Translator.Instance.Get("Meeting.Llm.Ok", found.Count);
+            if (Model.Length == 0)
+                TestResult += " " + Translator.Instance.Get("Meeting.Llm.PickModel");
         }
         catch (Exception ex)
         {

@@ -98,6 +98,10 @@ public sealed class MeetingSettingsViewModelTests : IDisposable
         await vm.TestConnectionCommand.ExecuteAsync(null);
         Assert.Equal(["a", "b"], vm.AvailableModels);
         Assert.Equal("b", vm.Model);
+        Assert.DoesNotContain("Meeting.Llm.PickModel", vm.TestResult);
+        vm.Model = "";
+        await vm.TestConnectionCommand.ExecuteAsync(null);
+        Assert.Contains("Meeting.Llm.PickModel", vm.TestResult);
 
         _h.Llm.ListModelsAsync(Arg.Any<CancellationToken>()).ThrowsAsync(new LlmException("HTTP 401"));
         await vm.TestConnectionCommand.ExecuteAsync(null);

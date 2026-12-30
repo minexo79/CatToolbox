@@ -30,7 +30,7 @@ public sealed partial class MeetingPageViewModel : ObservableObject
     [ObservableProperty] private string _elapsedText = "00:00:00";
     [ObservableProperty] private string _summary = "";
     [ObservableProperty] private string _summaryTimeText = "";
-    [ObservableProperty] private bool _noSummaryService;
+    [ObservableProperty] private string _summaryHint = "";
     [ObservableProperty] private string _partialText = "";
     [ObservableProperty] private bool _needsModel;
     [ObservableProperty] private string _modelText = "";
@@ -78,7 +78,7 @@ public sealed partial class MeetingPageViewModel : ObservableObject
     private async Task StopAsync()
     {
         if (await _session.StopAsync() is { } result)
-            SavedText = Translator.Instance.Get("Meeting.Saved", Path.GetFileName(result.FilePath));
+            SavedText = Translator.Instance.Get(result.Saved ? "Meeting.Saved" : "Meeting.SaveFailed", Path.GetFileName(result.FilePath));
         Refresh();
     }
 
@@ -119,7 +119,7 @@ public sealed partial class MeetingPageViewModel : ObservableObject
         ElapsedText = $"{(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
         Summary = _session.Summary;
         SummaryTimeText = _session.SummaryAt is { } at ? Translator.Instance.Get("Meeting.SummaryAt", at.ToString("HH:mm")) : "";
-        NoSummaryService = _settings.Current.Meeting.Provider == LlmProvider.None;
+        SummaryHint = Hint(_settings.Current.Meeting);
         ProblemText = _session.Problem.Length > 0 ? Translator.Instance.Get(_session.Problem) : _downloadError;
         ShowLines();
 
@@ -131,6 +131,16 @@ public sealed partial class MeetingPageViewModel : ObservableObject
         StartCommand.NotifyCanExecuteChanged();
         StopCommand.NotifyCanExecuteChanged();
         SummarizeNowCommand.NotifyCanExecuteChanged();
+    }
+
+    // Without a service and a model no summary is ever made, which would otherwise only show after the meeting.
+    private static string Hint(MeetingSettings meeting)
+    {
+        if (meeting.Provider == LlmProvider.None)
+            return Translator.Instance.Get("Meeting.NoSummaryService");
+        var ready = meeting.Models.GetValueOrDefault(meeting.Provider, "").Length > 0
+            && (meeting.Provider != LlmProvider.Custom || meeting.CustomBaseUrl.Length > 0);
+        return ready ? "" : Translator.Instance.Get("Meeting.NoSummaryModel");
     }
 
     private void ShowLines()

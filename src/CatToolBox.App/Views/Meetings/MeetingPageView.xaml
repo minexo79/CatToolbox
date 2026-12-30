@@ -65,8 +65,7 @@
                         <TextBlock Text="{Binding SummaryTimeText}" Opacity="0.65" Margin="8,0,0,0"/>
                     </StackPanel>
                 </DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="{l:Tr Meeting.NoSummaryService}" Opacity="0.65" TextWrapping="Wrap"
-                           Visibility="{Binding NoSummaryService, Converter={StaticResource Visible}}"/>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding SummaryHint}" Opacity="0.65" TextWrapping="Wrap"/>
                 <!-- A read-only box so parts of the summary can be copied. -->
                 <TextBox Text="{Binding Summary, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
                          Background="{DynamicResource DataSurfaceBrush}"

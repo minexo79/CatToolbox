@@ -42,6 +42,30 @@ public sealed class MeetingCommandTests : IDisposable
     }
 
     [Fact]
+    public async Task A_meeting_started_from_the_menu_is_told_about_lost_audio()
+    {
+        var sut = Create();
+        await sut.ToggleAsync();
+
+        _h.Microphone.Failed += Raise.Event<Action<string>>("gone");
+
+        _toasts.Received(1).Show(Arg.Any<string>(), Arg.Is<string>(m => m.Contains("Meeting.Problem.AllDevices")), Arg.Any<Action>(), null);
+        await sut.ToggleAsync();
+    }
+
+    [Fact]
+    public async Task A_failed_save_from_the_menu_says_so()
+    {
+        var sut = Create();
+        await sut.ToggleAsync();
+        Directory.CreateDirectory(Directory.GetFiles(_h.Folder).Single() + ".tmp");
+
+        await sut.ToggleAsync();
+
+        _toasts.Received(1).Show(Arg.Any<string>(), Arg.Is<string>(m => m.Contains("Meeting.SaveFailed")), Arg.Any<Action>(), null);
+    }
+
+    [Fact]
     public async Task Start_without_model_opens_the_meeting_page()
     {
         _h.Models.State.Returns(ModelState.Missing);

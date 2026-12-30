@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using CatToolBox.Core.Meetings;
 using Microsoft.Extensions.Logging;
 using NAudio.CoreAudioApi;
+using NAudio.CoreAudioApi.Interfaces;
 using NAudio.Wave;
 
 namespace CatToolBox.Infrastructure.Meetings;
@@ -29,11 +30,28 @@ public sealed class WasapiAudioSourceFactory(ILogger<WasapiAudioSourceFactory> l
         }
     }
 
+    private sealed class DefaultWatcher(DataFlow flow, Role role, Action changed) : IMMNotificationClient
+    {
+        // Windows calls this on its own thread, which must not be held up or called back into.
+        public void OnDefaultDeviceChanged(DataFlow newFlow, Role newRole, string defaultDeviceId)
+        {
+            if (newFlow == flow && newRole == role)
+                ThreadPool.QueueUserWorkItem(_ => changed());
+        }
+
+        public void OnDeviceStateChanged(string deviceId, DeviceState newState) { }
+        public void OnDeviceAdded(string pwstrDeviceId) { }
+        public void OnDeviceRemoved(string deviceId) { }
+        public void OnPropertyValueChanged(string pwstrDeviceId, PropertyKey key) { }
+    }
+
     private sealed class Source : IAudioSource
     {
         private readonly IWaveIn _capture;
         private readonly BufferedWaveProvider _buffer;
         private readonly ISampleProvider _samples;
+        private readonly MMDeviceEnumerator _devices = new();
+        private readonly DefaultWatcher _watcher;
 
         public Source(Speaker speaker, IWaveIn capture)
         {
@@ -43,12 +61,17 @@ public sealed class WasapiAudioSourceFactory(ILogger<WasapiAudioSourceFactory> l
             _samples = _buffer.ToSampleProvider();
             capture.DataAvailable += OnData;
             capture.RecordingStopped += OnStopped;
+            // The roles are the ones NAudio opens its default devices with.
+            var (flow, role) = speaker == Speaker.Me ? (DataFlow.Capture, Role.Console) : (DataFlow.Render, Role.Multimedia);
+            _watcher = new DefaultWatcher(flow, role, () => DefaultChanged?.Invoke());
+            _devices.RegisterEndpointNotificationCallback(_watcher);
         }
 
         public Speaker Speaker { get; }
         public int SampleRate => _capture.WaveFormat.SampleRate;
         public event Action<float[]>? Samples;
         public event Action<string>? Failed;
+        public event Action? DefaultChanged;
 
         public void Start() => _capture.StartRecording();
         public void Stop() => _capture.StopRecording();
@@ -57,6 +80,8 @@ public sealed class WasapiAudioSourceFactory(ILogger<WasapiAudioSourceFactory> l
         {
             _capture.DataAvailable -= OnData;
             _capture.RecordingStopped -= OnStopped;
+            _devices.UnregisterEndpointNotificationCallback(_watcher);
+            _devices.Dispose();
             _capture.Dispose();
         }
 

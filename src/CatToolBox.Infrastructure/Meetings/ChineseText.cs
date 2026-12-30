@@ -20,7 +20,7 @@ public static partial class ChineseText
     private static string Fix(string text) => Regex.Replace(
         text.Replace("么", "麼").Replace("复杂", "複雜").Replace("重復", "重複").Replace("重复", "重複")
             .Replace("復雜", "複雜").Replace("干凈", "乾淨"),
-        "(?<![皇王天太])后|(?<![公英海鄰])里(?![程長])",
+        "(?<![皇王太])后|(?<![公英海鄰阿千])里(?![程長])",
         match => match.Value == "后" ? "後" : "裡");
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]

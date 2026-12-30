@@ -240,6 +240,110 @@ public sealed class MeetingSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_long_sleep_is_not_filled_with_silence_and_stop_still_works()
+    {
+        await Start();
+
+        _clock.Advance(TimeSpan.FromHours(14));
+        await Until(() => _speakers.Stream.LargestChunk > 0);
+        await Task.Delay(300);
+        _mic.Say("醒來之後");
+        await Until(() => _sut.Lines.Count == 1);
+        var result = await _sut.StopAsync().WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.True(_speakers.Stream.LargestChunk <= _speakers.SampleRate * 6);
+        Assert.InRange(_sut.Lines[0].At, TimeSpan.FromHours(13), TimeSpan.FromHours(15));
+        Assert.Equal(MeetingState.Idle, _sut.State);
+        Assert.Contains("醒來之後", File.ReadAllText(result!.FilePath));
+    }
+
+    [Fact]
+    public async Task Stop_saves_and_returns_to_idle_when_recognition_has_crashed()
+    {
+        await Start();
+        _mic.Say("壞掉之前");
+        await Until(() => _sut.Lines.Count == 1);
+        var thrown = false;
+        _sut.Changed += (_, _) =>
+        {
+            if (_sut.State != MeetingState.Recording)
+                return;
+            thrown = true;
+            throw new InvalidOperationException("pump fault");
+        };
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await Until(() => thrown);
+
+        var result = await _sut.StopAsync().WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.Equal(MeetingState.Idle, _sut.State);
+        Assert.Contains("壞掉之前", File.ReadAllText(result!.FilePath));
+    }
+
+    [Fact]
+    public async Task A_locked_file_is_saved_under_another_name()
+    {
+        await Start();
+        _mic.Say("檔案被佔用");
+        await Until(() => _sut.Lines.Count == 1);
+        var original = Assert.Single(Directory.GetFiles(_dir));
+        MeetingResult? result;
+        using (new FileStream(original, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            result = await _sut.StopAsync();
+
+        Assert.True(result!.Saved);
+        Assert.EndsWith(" (2).md", result.FilePath);
+        Assert.Contains("minutes 1", File.ReadAllText(result.FilePath));
+        Assert.Empty(Directory.GetFiles(_dir, "*.tmp"));
+    }
+
+    [Fact]
+    public async Task A_file_that_cannot_be_written_is_not_reported_as_saved()
+    {
+        await Start();
+        _mic.Say("寫不進去");
+        await Until(() => _sut.Lines.Count == 1);
+        Directory.CreateDirectory(Assert.Single(Directory.GetFiles(_dir)) + ".tmp");
+
+        var result = await _sut.StopAsync();
+
+        Assert.False(result!.Saved);
+        Assert.Equal("Meeting.Problem.Write", _sut.Problem);
+    }
+
+    [Fact]
+    public async Task Losing_a_device_is_announced_and_a_summary_does_not_hide_it()
+    {
+        var notices = new List<string>();
+        _sut.Notice += notices.Add;
+        await Start();
+        _mic.Fail();
+        _speakers.Say("還有一邊");
+        await Until(() => _sut.Lines.Count == 1);
+
+        await _sut.SummarizeNowAsync();
+        Assert.Equal("Meeting.Problem.Device", _sut.Problem);
+        _speakers.Fail();
+
+        Assert.Equal("Meeting.Problem.AllDevices", _sut.Problem);
+        Assert.Equal(["Meeting.Problem.Device", "Meeting.Problem.AllDevices"], notices);
+    }
+
+    [Fact]
+    public async Task A_new_default_device_is_announced()
+    {
+        var notices = new List<string>();
+        _sut.Notice += notices.Add;
+        await Start();
+
+        _speakers.SwitchDefault();
+
+        Assert.Equal("Meeting.Problem.DeviceChanged", _sut.Problem);
+        Assert.Equal(["Meeting.Problem.DeviceChanged"], notices);
+        Assert.False(_speakers.Stopped);
+    }
+
+    [Fact]
     public async Task A_second_meeting_starts_clean()
     {
         await Start();
