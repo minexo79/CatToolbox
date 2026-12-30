@@ -2,6 +2,7 @@ using CatToolBox.Core.Apify;
 using CatToolBox.Core.Desktop;
 using CatToolBox.Core.Entities;
 using CatToolBox.Core.Enums;
+using CatToolBox.Core.Meetings;
 
 namespace CatToolBox.Core.Abstractions;
 
@@ -115,6 +116,9 @@ public sealed record AppSettings
     /// <summary>Calendar accounts shown on the RiserBot. Secrets and tokens are stored encrypted on their own.</summary>
     public CatToolBox.Core.Calendar.CalendarSettings Calendar { get; init; } = new();
 
+    /// <summary>Meeting notes: which LLM summarises them. API keys are stored encrypted on their own.</summary>
+    public MeetingSettings Meeting { get; init; } = new();
+
     /// <summary>Returns a copy with every value forced into its allowed range.</summary>
     public AppSettings Normalize() => this with
     {
@@ -126,6 +130,7 @@ public sealed record AppSettings
         Riserbot = (Riserbot ?? new()).Normalize(),
         Terminals = (Terminals ?? new()).Normalize(),
         Calendar = (Calendar ?? new()).Normalize(),
+        Meeting = (Meeting ?? new()).Normalize(),
         FloatingButtonPosition = FloatingButtonPosition?.Normalize(),
     };
 }

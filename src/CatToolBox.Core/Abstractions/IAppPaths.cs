@@ -22,6 +22,12 @@ public interface IAppPaths
     /// <summary>Trusted SSH host fingerprints of the text console.</summary>
     string TerminalsDirectory { get; }
 
+    /// <summary>The Markdown meeting notes.</summary>
+    string MeetingsDirectory { get; }
+
+    /// <summary>The downloaded speech recognition models.</summary>
+    string ModelsDirectory { get; }
+
     string DatabasePath { get; }
     string SettingsPath { get; }
 
