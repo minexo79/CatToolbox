@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace CatToolBox.Core.Meetings;
 
@@ -45,7 +46,7 @@ public sealed class MeetingSummarizer(ILlmClient client, string languageName, Me
             try
             {
                 var user = $"<previous_minutes>\n{progress.Summary}\n</previous_minutes>\n<new_transcript>\n{batch}</new_transcript>";
-                progress = new SummaryProgress(await client.CompleteAsync(_system, user, ct), next);
+                progress = new SummaryProgress(Visible(await client.CompleteAsync(_system, user, ct)), next);
             }
             catch (LlmException ex)
             {
@@ -55,4 +56,30 @@ public sealed class MeetingSummarizer(ILlmClient client, string languageName, Me
 
         return progress;
     }
+
+    // Reasoning models put their thinking in front of the answer, and some wrap the answer in a code fence;
+    // neither belongs in the minutes. Only the start is touched: the minutes may well mention such a tag.
+    private static string Visible(string reply)
+    {
+        var text = reply.Trim();
+        while (ReasoningStart.Match(text) is { Success: true } open)
+        {
+            var close = text.IndexOf($"</{open.Groups[1].Value}>", StringComparison.OrdinalIgnoreCase);
+            if (close < 0)
+                throw new LlmException("reply stopped while still reasoning");
+            text = text[(close + open.Groups[1].Value.Length + 3)..].Trim();
+        }
+
+        // Some services drop the opening tag.
+        var stray = text.LastIndexOf("</think>", StringComparison.OrdinalIgnoreCase);
+        if (stray >= 0 && !text[..stray].Contains("<think>", StringComparison.OrdinalIgnoreCase))
+            text = text[(stray + "</think>".Length)..].Trim();
+
+        if (Fenced.Match(text) is { Success: true } fenced)
+            text = fenced.Groups[1].Value.Trim();
+        return text.Length > 0 ? text : throw new LlmException("reply had no minutes");
+    }
+
+    private static readonly Regex ReasoningStart = new("^<(think|thinking)>", RegexOptions.IgnoreCase);
+    private static readonly Regex Fenced = new(@"\A```(?:markdown|md)?[ \t]*\r?\n(.*)\n```\z", RegexOptions.Singleline | RegexOptions.IgnoreCase);
 }
