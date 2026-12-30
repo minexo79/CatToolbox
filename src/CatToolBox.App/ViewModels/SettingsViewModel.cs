@@ -23,6 +23,7 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
     [ObservableProperty] private CatBreed _catBreed = CatBreed.Orange;
     [ObservableProperty] private int _toastSeconds = 6;
     [ObservableProperty] private bool _closeToTray = true;
+    [ObservableProperty] private bool _showFloatingButton;
     [ObservableProperty] private bool _checkForUpdates = true;
     [ObservableProperty] private int _monitorFontSize = 13;
     [ObservableProperty] private int _consoleFontSize = 13;
@@ -45,6 +46,7 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
     partial void OnCatBreedChanged(CatBreed value) => Persist();
     partial void OnToastSecondsChanged(int value) => Persist();
     partial void OnCloseToTrayChanged(bool value) => Persist();
+    partial void OnShowFloatingButtonChanged(bool value) => Persist();
     partial void OnCheckForUpdatesChanged(bool value) => Persist();
     partial void OnMonitorFontSizeChanged(int value) => Persist();
     partial void OnConsoleFontSizeChanged(int value) => Persist();
@@ -62,6 +64,7 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
             CatBreed = CatBreed,
             ToastSeconds = ToastSeconds,
             CloseToTray = CloseToTray,
+            ShowFloatingButton = ShowFloatingButton,
             CheckForUpdates = CheckForUpdates,
             Terminals = settings.Current.Terminals with { MonitorFontSize = MonitorFontSize, ConsoleFontSize = ConsoleFontSize },
         });
@@ -78,6 +81,7 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
             CatBreed = s.CatBreed;
             ToastSeconds = s.ToastSeconds;
             CloseToTray = s.CloseToTray;
+            ShowFloatingButton = s.ShowFloatingButton;
             CheckForUpdates = s.CheckForUpdates;
             MonitorFontSize = s.Terminals.MonitorFontSize;
             ConsoleFontSize = s.Terminals.ConsoleFontSize;
