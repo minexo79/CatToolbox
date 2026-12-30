@@ -6,9 +6,20 @@ using SherpaOnnx;
 
 namespace CatToolBox.Infrastructure.Meetings;
 
+/// <summary>The knobs of the recognizer. Silences are in seconds.</summary>
+/// <param name="Threads">One is several times faster than real time; a second one spins while it waits for audio and
+/// costs about three cores (measured: 2.74 cores against 0.17 for two live streams).</param>
+/// <param name="SilenceBeforeSpeech">Silence that ends a sentence in which nothing was recognised yet.</param>
+/// <param name="SilenceAfterSpeech">Silence that ends a sentence with words in it.</param>
+public sealed record RecognizerOptions(int Threads = 1, float SilenceBeforeSpeech = 2.4f, float SilenceAfterSpeech = 0.8f,
+    float LongestSentence = 20f);
+
 /// <summary>Streaming Chinese/English recognition with sherpa-onnx. Used from one thread at a time.</summary>
 public sealed class SherpaRecognizerFactory(ISettingsService settings) : ISpeechRecognizerFactory
 {
+    /// <summary>Used by the next recognizer that is created.</summary>
+    public RecognizerOptions Options { get; set; } = new();
+
     public ISpeechRecognizer Create(string modelDirectory)
     {
         var config = new OnlineRecognizerConfig();
@@ -18,14 +29,12 @@ public sealed class SherpaRecognizerFactory(ISettingsService settings) : ISpeech
         config.ModelConfig.Transducer.Decoder = "decoder.onnx";
         config.ModelConfig.Transducer.Joiner = "joiner.int8.onnx";
         config.ModelConfig.Tokens = "tokens.txt";
-        // One thread is several times faster than real time; a second one spins while it waits for audio and
-        // costs about three cores (measured: 2.74 cores against 0.17 for two live streams).
-        config.ModelConfig.NumThreads = 1;
+        config.ModelConfig.NumThreads = Options.Threads;
         config.DecodingMethod = "greedy_search";
         config.EnableEndpoint = 1;
-        config.Rule1MinTrailingSilence = 2.4f;
-        config.Rule2MinTrailingSilence = 0.8f;
-        config.Rule3MinUtteranceLength = 20f;
+        config.Rule1MinTrailingSilence = Options.SilenceBeforeSpeech;
+        config.Rule2MinTrailingSilence = Options.SilenceAfterSpeech;
+        config.Rule3MinUtteranceLength = Options.LongestSentence;
         return new Recognizer(Load(config, modelDirectory), settings.Current.Language == AppLanguages.TraditionalChinese);
     }
 

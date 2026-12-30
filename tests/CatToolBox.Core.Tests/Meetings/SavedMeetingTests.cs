@@ -1,0 +1,51 @@
+using CatToolBox.Core.Meetings;
+
+namespace CatToolBox.Core.Tests.Meetings;
+
+public class SavedMeetingTests
+{
+    private static readonly MeetingLabels Labels = new("會議紀錄", "開始", "長度", "摘要", "逐字稿", "我", "其他人", "未涵蓋");
+    private static readonly IReadOnlyList<TranscriptLine> Spoken =
+        [new(TimeSpan.FromSeconds(4), Speaker.Me, "第一句"), new(TimeSpan.FromMinutes(61), Speaker.Others, "第二句")];
+
+    private static string Finished(string summary) => MeetingDocument.Render("週會", new DateTime(2026, 12, 30, 14, 0, 0),
+        TimeSpan.FromMinutes(62), summary, TimeSpan.FromSeconds(4), Spoken, Labels);
+
+    [Fact]
+    public void Reads_the_transcript_back() => Assert.Equal(Spoken, SavedMeeting.Lines(Finished("## 重點\n- 甲")));
+
+    [Fact]
+    public void Replaces_the_whole_summary_and_nothing_else()
+    {
+        var updated = SavedMeeting.WithSummary(Finished("## 重點\n- 舊的\n\n## 待辦\n- 舊的"), "## 重點\n- 新的", Labels);
+
+        Assert.Contains("## 摘要\n\n## 重點\n- 新的\n\n## 逐字稿\n\n- `00:00:04`", updated);
+        Assert.DoesNotContain("舊的", updated);
+        Assert.DoesNotContain("未涵蓋", updated);
+        Assert.StartsWith("# 會議紀錄：週會\n", updated);
+        Assert.Equal(Spoken, SavedMeeting.Lines(updated));
+    }
+
+    [Fact]
+    public void A_recording_that_never_finished_gets_the_headings()
+    {
+        var raw = MeetingDocument.Header("週會", new DateTime(2026, 12, 30, 14, 0, 0), Labels) + "\n"
+            + MeetingDocument.Line(Spoken[0], Labels) + "\n";
+
+        var updated = SavedMeeting.WithSummary(raw, "內容", Labels);
+
+        Assert.Contains("## 摘要\n\n內容\n\n## 逐字稿\n\n- `00:00:04` **我**：第一句", updated);
+    }
+
+    [Fact]
+    public void The_previous_version_is_kept_beside_the_file()
+    {
+        var path = Path.Combine(Directory.CreateTempSubdirectory().FullName, "m.md");
+        File.WriteAllText(path, "before");
+
+        SavedMeeting.Overwrite(path, "after");
+
+        Assert.Equal("after", File.ReadAllText(path));
+        Assert.Equal("before", File.ReadAllText(path + ".bak"));
+    }
+}

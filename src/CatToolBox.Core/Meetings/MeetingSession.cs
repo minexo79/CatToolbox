@@ -72,6 +72,12 @@ public sealed class MeetingSession(
     public string Summary { get; private set; } = "";
     public DateTimeOffset? SummaryAt { get; private set; }
 
+    /// <summary>How many of <see cref="Lines"/> the summary covers.</summary>
+    public int CoveredLines => _covered;
+
+    /// <summary>How long stopping waits for the last summary.</summary>
+    public TimeSpan SummaryTimeout { get; set; } = FinalSummaryTimeout;
+
     /// <summary>True while the LLM is being asked, so the screen can say it is waiting.</summary>
     public bool IsSummarizing => State != MeetingState.Idle && Volatile.Read(ref _calls) > 0;
 
@@ -329,7 +335,7 @@ public sealed class MeetingSession(
 
     private async Task<bool> FinalSummaryAsync()
     {
-        using var cancel = new CancellationTokenSource(FinalSummaryTimeout, clock);
+        using var cancel = new CancellationTokenSource(SummaryTimeout, clock);
         var generation = _generation;
         async Task<bool> Run()
         {
@@ -339,7 +345,7 @@ public sealed class MeetingSession(
 
         try
         {
-            return await Run().WaitAsync(FinalSummaryTimeout, clock);
+            return await Run().WaitAsync(SummaryTimeout, clock);
         }
         catch (Exception ex) when (ex is TimeoutException or OperationCanceledException)
         {
