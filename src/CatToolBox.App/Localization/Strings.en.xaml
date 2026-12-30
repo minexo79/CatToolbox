@@ -565,4 +565,5 @@ Details are in the log folder:
     <sys:String x:Key="Meeting.Waiting.Starting">Starting speech recognition…</sys:String>
     <sys:String x:Key="Meeting.Waiting.Summarizing">Waiting for the LLM to update the summary…</sys:String>
     <sys:String x:Key="Meeting.Waiting.Stopping">Writing the summary and saving, up to about 60 seconds…</sys:String>
+    <sys:String x:Key="Meeting.Problem.SummaryFinal">The summary was not finished (the LLM service timed out or failed) and will not be tried again; the transcript is saved in full.</sys:String>
 </ResourceDictionary>

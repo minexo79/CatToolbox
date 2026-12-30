@@ -366,6 +366,23 @@ public sealed class MeetingSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task After_stopping_a_failed_summary_does_not_promise_another_try()
+    {
+        _llm.CompleteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<string>(new TaskCanceledException()));
+        await Start();
+        _mic.Say("一句");
+        await Until(() => _sut.Lines.Count == 1);
+        await _sut.SummarizeNowAsync();
+        Assert.Equal("Meeting.Problem.Summary", _sut.Problem);
+
+        var result = await _sut.StopAsync();
+
+        Assert.False(result!.SummaryComplete);
+        Assert.Equal("Meeting.Problem.SummaryFinal", _sut.Problem);
+    }
+
+    [Fact]
     public async Task A_second_meeting_starts_clean()
     {
         await Start();

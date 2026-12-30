@@ -27,6 +27,7 @@ public sealed class MeetingSession(
     private const string NoModelProblem = "Meeting.Problem.NoModel", NoDeviceProblem = "Meeting.Problem.NoDevice",
         StartProblem = "Meeting.Problem.Start", DeviceProblem = "Meeting.Problem.Device",
         WriteProblem = "Meeting.Problem.Write", SummaryProblem = "Meeting.Problem.Summary",
+        SummaryFinalProblem = "Meeting.Problem.SummaryFinal",
         RecognizeProblem = "Meeting.Problem.Recognize", AllDevicesProblem = "Meeting.Problem.AllDevices",
         DeviceChangedProblem = "Meeting.Problem.DeviceChanged";
 
@@ -75,7 +76,9 @@ public sealed class MeetingSession(
     public bool IsSummarizing => State != MeetingState.Idle && Volatile.Read(ref _calls) > 0;
 
     /// <summary>Localization key of the latest problem; empty when there is none.</summary>
-    public string Problem => _problem.Length > 0 ? _problem : _summaryFailed ? SummaryProblem : "";
+    public string Problem => _problem.Length > 0 ? _problem
+        : !_summaryFailed ? ""
+        : State == MeetingState.Idle ? SummaryFinalProblem : SummaryProblem;
 
     /// <summary>Something about the audio the user should hear of even with no window open (a localization key).</summary>
     public event Action<string>? Notice;

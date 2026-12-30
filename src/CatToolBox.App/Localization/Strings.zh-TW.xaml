@@ -565,4 +565,5 @@
     <sys:String x:Key="Meeting.Waiting.Starting">正在啟動語音辨識…</sys:String>
     <sys:String x:Key="Meeting.Waiting.Summarizing">正在等待 LLM 更新總結…</sys:String>
     <sys:String x:Key="Meeting.Waiting.Stopping">正在產生總結並存檔，最多約 60 秒…</sys:String>
+    <sys:String x:Key="Meeting.Problem.SummaryFinal">總結沒有完成（LLM 服務逾時或失敗），會議已結束，不會再試；逐字稿已完整存檔。</sys:String>
 </ResourceDictionary>

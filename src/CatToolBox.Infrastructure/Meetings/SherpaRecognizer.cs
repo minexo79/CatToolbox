@@ -18,7 +18,9 @@ public sealed class SherpaRecognizerFactory(ISettingsService settings) : ISpeech
         config.ModelConfig.Transducer.Decoder = "decoder.onnx";
         config.ModelConfig.Transducer.Joiner = "joiner.int8.onnx";
         config.ModelConfig.Tokens = "tokens.txt";
-        config.ModelConfig.NumThreads = 2;
+        // One thread is several times faster than real time; a second one spins while it waits for audio and
+        // costs about three cores (measured: 2.74 cores against 0.17 for two live streams).
+        config.ModelConfig.NumThreads = 1;
         config.DecodingMethod = "greedy_search";
         config.EnableEndpoint = 1;
         config.Rule1MinTrailingSilence = 2.4f;
