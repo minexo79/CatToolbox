@@ -286,7 +286,7 @@ Automated tests are in `tests/**/Photos/`; end to end is TC-SMOKE-21.
 | TC-SMOKE-18 | Settings tabs: five of them, one line when narrow, a typed value is saved when another tab is clicked |
 | TC-SMOKE-19 | Clicking an Up next row on the home page opens that todo's details on the todo page |
 | TC-SMOKE-20 | The home page lists the caught post beside the todos |
-| TC-SMOKE-21 | Photo organizer end to end: two bursts (five generated JPGs) and a RAW archived by date, listed in a virtualized list, the large view at full size and dragged, one ticked and moved to `_待刪除`, both steps undone |
+| TC-SMOKE-21 | Photo organizer end to end: two bursts (five generated JPGs) and a RAW archived by date, listed in a virtualized list, the large view at full size and dragged, one ticked to keep and the other moved to `_待刪除`, both steps undone |
 
 ## Manual
 

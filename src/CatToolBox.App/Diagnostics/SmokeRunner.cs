@@ -334,7 +334,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         var language = Translator.Instance.Language;
         Translator.Instance.SetLanguage(AppLanguages.TraditionalChinese);
         if (groups.Count == 2)
-            await page.Review.ToggleMarkCommand.ExecuteAsync(groups[0].Items[1]);
+            await page.Review.ToggleKeepCommand.ExecuteAsync(groups[0].Items[0]);   // keep the sharp one
         await Idle();
         window.UpdateLayout();
         await SavePngAsync(window, $"{resultFile}.photos-selected.png");

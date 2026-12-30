@@ -525,11 +525,11 @@
     <sys:String x:Key="Photo.Review.Suggested">★ 建議</sys:String>
     <sys:String x:Key="Photo.Review.Blurry">疑似糊</sys:String>
     <sys:String x:Key="Photo.Review.Zoom">放大檢視</sys:String>
-    <sys:String x:Key="Photo.Review.ConfirmTitle">下列照片（連同同名的 RAW 與附屬檔）會移到「_待刪除」資料夾，不會刪除。有勾選照片的連拍組會從清單移除。</sys:String>
-    <sys:String x:Key="Photo.Review.Selected">{0} 已選取</sys:String>
+    <sys:String x:Key="Photo.Review.ConfirmTitle">勾選的照片會留下。下列未勾選的照片（連同同名的 RAW 與附屬檔）會移到「_待刪除」資料夾，不會刪除。沒有勾選任何照片的組不受影響。</sys:String>
+    <sys:String x:Key="Photo.Review.Selected">保留 {0} 張（已勾選），其餘 {1} 張移到待刪除</sys:String>
     <sys:String x:Key="Photo.Review.ClearSelection">取消全部選取</sys:String>
     <sys:String x:Key="Photo.Review.MoveSelected">移到待刪除</sys:String>
-    <sys:String x:Key="Photo.Review.SelectExtras">選取所有多餘項目（共 {0} 張），並移到「待刪除」。</sys:String>
+    <sys:String x:Key="Photo.Review.KeepSuggested">勾選所有建議保留的照片，其餘 {0} 張移到「待刪除」。</sys:String>
     <sys:String x:Key="Photo.Review.GroupHeader">{0}・{1} 張</sys:String>
     <sys:String x:Key="Photo.Review.KeepGroup">整組保留</sys:String>
     <sys:String x:Key="Photo.Viewer.Hint">按一下看原尺寸，按住拖曳移動，Esc 關閉</sys:String>

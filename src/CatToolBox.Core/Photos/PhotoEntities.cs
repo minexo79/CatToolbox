@@ -18,7 +18,9 @@ public sealed record MoveRecord
     public DateTimeOffset At { get; init; }
 }
 
-public enum PhotoMark { Keep, Delete }
+/// <summary>Keep: nothing decided, the photo stays. Chosen: ticked in the review as one to keep.
+/// Delete: its removal was confirmed; still set when the move failed, so it can be tried again.</summary>
+public enum PhotoMark { Keep, Delete, Chosen }
 
 /// <summary>An analysed photo: the cache (valid while length and modification time match) and the user's decision.</summary>
 public sealed record PhotoRecord

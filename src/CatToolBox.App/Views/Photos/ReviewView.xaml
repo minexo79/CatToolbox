@@ -74,7 +74,7 @@
                 <DockPanel Visibility="{Binding HasGroups, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8"
                                Visibility="{Binding HasExtras, Converter={StaticResource BoolToVisibility}}">
-                        <Hyperlink Command="{Binding SelectExtrasCommand}" Foreground="#5B8DEF"><Run Text="{Binding ExtrasText, Mode=OneWay}"/></Hyperlink>
+                        <Hyperlink Command="{Binding KeepSuggestedCommand}" Foreground="#5B8DEF"><Run Text="{Binding ExtrasText, Mode=OneWay}"/></Hyperlink>
                     </TextBlock>
 
                     <!-- Every burst, one row each. Only the rows on screen are built, so their pictures load as they scroll in. -->
@@ -120,7 +120,7 @@
                                                         <Button.Style>
                                                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                                                 <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsDelete}" Value="True">
+                                                                    <DataTrigger Binding="{Binding IsRemoving}" Value="True">
                                                                         <Setter Property="Opacity" Value="0.45"/>
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
@@ -130,8 +130,8 @@
                                                                Source="{Binding Path, Converter={StaticResource PhotoImage}, ConverterParameter=360, IsAsync=True}"/>
                                                     </Button>
                                                     <CheckBox Style="{StaticResource TileCheck}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
-                                                              IsChecked="{Binding IsDelete, Mode=OneWay}" CommandParameter="{Binding}"
-                                                              Command="{Binding DataContext.ToggleMarkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                              IsChecked="{Binding IsChecked, Mode=OneWay}" CommandParameter="{Binding}"
+                                                              Command="{Binding DataContext.ToggleKeepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6" IsHitTestVisible="False">
                                                         <Border Background="#CC141418" CornerRadius="3" Padding="5,1" Margin="0,0,4,0"
                                                                 Visibility="{Binding IsSuggested, Converter={StaticResource BoolToVisibility}}">

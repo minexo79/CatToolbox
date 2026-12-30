@@ -525,11 +525,11 @@ Details are in the log folder:
     <sys:String x:Key="Photo.Review.Suggested">★ Suggested</sys:String>
     <sys:String x:Key="Photo.Review.Blurry">Possibly blurry</sys:String>
     <sys:String x:Key="Photo.Review.Zoom">View larger</sys:String>
-    <sys:String x:Key="Photo.Review.ConfirmTitle">These photos, with their RAW and sidecar files, move to the _待刪除 folder; nothing is deleted. Bursts with a selected photo leave the list.</sys:String>
-    <sys:String x:Key="Photo.Review.Selected">{0} selected</sys:String>
+    <sys:String x:Key="Photo.Review.ConfirmTitle">Ticked photos stay. The unticked ones below, with their RAW and sidecar files, move to the _待刪除 folder; nothing is deleted. Bursts with no tick are left alone.</sys:String>
+    <sys:String x:Key="Photo.Review.Selected">Keeping {0} (ticked), moving the other {1} to _待刪除</sys:String>
     <sys:String x:Key="Photo.Review.ClearSelection">Clear selection</sys:String>
     <sys:String x:Key="Photo.Review.MoveSelected">Move to _待刪除</sys:String>
-    <sys:String x:Key="Photo.Review.SelectExtras">Select all extra shots ({0}) and move them to _待刪除.</sys:String>
+    <sys:String x:Key="Photo.Review.KeepSuggested">Tick every suggested shot and move the other {0} to _待刪除.</sys:String>
     <sys:String x:Key="Photo.Review.GroupHeader">{0} · {1} photos</sys:String>
     <sys:String x:Key="Photo.Review.KeepGroup">Keep this burst</sys:String>
     <sys:String x:Key="Photo.Viewer.Hint">click for full size, drag to move, Esc to close</sys:String>
