@@ -21,7 +21,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         SettingsViewModel settings,
         MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotPageViewModel riserbot,
         RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, MessageSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui, AboutViewModel about,
-        MeetingSettingsViewModel meetingSettings)
+        MeetingSettingsViewModel meetingSettings, MeetingPageViewModel meeting)
     {
         Home = home;
         Todos = todos;
@@ -32,6 +32,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         Settings = settings;
         SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings, meetingSettings);
         Riserbot = riserbot;
+        Meeting = meeting;
         Alerts = alerts;
         SerialMonitor = serialMonitor;
         TextConsole = textConsole;
@@ -56,6 +57,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public SettingsPageViewModel SettingsPage { get; }
     public MatchesViewModel Alerts { get; }
     public RiserbotPageViewModel Riserbot { get; }
+    public MeetingPageViewModel Meeting { get; }
     public SerialMonitorViewModel SerialMonitor { get; }
     public TextConsoleViewModel TextConsole { get; }
     public LogViewModel Log { get; }
@@ -79,6 +81,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public object CurrentViewModel => CurrentPage switch
     {
         AppPage.Todos => TodoPage,
+        AppPage.Meeting => Meeting,
         AppPage.Settings => SettingsPage,
         AppPage.Apify => Alerts,
         AppPage.Riserbot => Riserbot,

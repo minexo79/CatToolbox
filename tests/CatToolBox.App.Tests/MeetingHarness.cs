@@ -21,6 +21,15 @@ internal sealed class MeetingHarness : IDisposable
     public readonly IAppPaths Paths = Substitute.For<IAppPaths>();
     public readonly MeetingSession Session;
     private AppSettings _current = new();
+    private readonly Queue<SpeechResult> _heard = new();
+
+    /// <summary>The microphone hears one sentence.</summary>
+    public void Say(string text, bool final = true)
+    {
+        lock (_heard)
+            _heard.Enqueue(new SpeechResult(text, final));
+        Microphone.Samples += Raise.Event<Action<float[]>>(new float[1600]);
+    }
 
     public MeetingHarness()
     {
@@ -38,7 +47,11 @@ internal sealed class MeetingHarness : IDisposable
         var audio = Substitute.For<IAudioSourceFactory>();
         audio.Open().Returns([Microphone]);
         var stream = Substitute.For<ISpeechStream>();
-        stream.Accept(Arg.Any<float[]>()).Returns(new SpeechResult("", false));
+        stream.Accept(Arg.Any<float[]>()).Returns(_ =>
+        {
+            lock (_heard)
+                return _heard.Count > 0 ? _heard.Dequeue() : new SpeechResult("", false);
+        });
         stream.Finish().Returns("");
         var recognizer = Substitute.For<ISpeechRecognizer>();
         recognizer.CreateStream(Arg.Any<int>()).Returns(stream);

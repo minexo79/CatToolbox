@@ -17,6 +17,7 @@ public enum AppPage
     Log,
     Settings,
     About,
+    Meeting,
 }
 
 /// <summary>Sent whenever a todo was created, changed, deleted or restored, so lists reload.</summary>
