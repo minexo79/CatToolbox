@@ -48,8 +48,7 @@ public sealed class WasapiAudioSourceFactory(ILogger<WasapiAudioSourceFactory> l
     private sealed class Source : IAudioSource
     {
         private readonly IWaveIn _capture;
-        private readonly BufferedWaveProvider _buffer;
-        private readonly ISampleProvider _samples;
+        private readonly CaptureConverter _converter;
         private readonly MMDeviceEnumerator _devices = new();
         private readonly DefaultWatcher _watcher;
 
@@ -57,8 +56,7 @@ public sealed class WasapiAudioSourceFactory(ILogger<WasapiAudioSourceFactory> l
         {
             Speaker = speaker;
             _capture = capture;
-            _buffer = new BufferedWaveProvider(capture.WaveFormat) { ReadFully = false, DiscardOnBufferOverflow = true };
-            _samples = _buffer.ToSampleProvider();
+            _converter = new CaptureConverter(capture.WaveFormat);
             capture.DataAvailable += OnData;
             capture.RecordingStopped += OnStopped;
             // The roles are the ones NAudio opens its default devices with.
@@ -87,12 +85,9 @@ public sealed class WasapiAudioSourceFactory(ILogger<WasapiAudioSourceFactory> l
 
         private void OnData(object? sender, WaveInEventArgs e)
         {
-            var format = _capture.WaveFormat;
-            _buffer.AddSamples(e.Buffer, 0, e.BytesRecorded);
-            var chunk = new float[e.BytesRecorded / (format.BitsPerSample / 8)];
-            var read = _samples.Read(chunk, 0, chunk.Length);
-            if (read > 0)
-                Samples?.Invoke(AudioMath.ToMono(chunk.AsSpan(0, read), format.Channels));
+            var samples = _converter.ToMono(e.Buffer, e.BytesRecorded);
+            if (samples.Length > 0)
+                Samples?.Invoke(samples);
         }
 
         private void OnStopped(object? sender, StoppedEventArgs e)

@@ -350,9 +350,9 @@ public sealed class MeetingSession(
     {
         var writer = _audio!.Writer;
         track.Source.Samples += samples => writer.TryWrite((track, samples));
-        track.Source.Failed += _ =>
+        track.Source.Failed += error =>
         {
-            logger.LogWarning("The {Speaker} audio device stopped", track.Source.Speaker);
+            logger.LogWarning("The {Speaker} audio device stopped: {Error}", track.Source.Speaker, error);
             Quietly(track.Source.Stop);
             Tell(Interlocked.Increment(ref _lost) >= _tracks.Count ? AllDevicesProblem : DeviceProblem);
         };
