@@ -39,7 +39,7 @@ public sealed class FloatingButtonService(ISettingsService settings, AppCommandR
         _menu = new AppContextMenu(commands.Run);
         _window = new FloatingButtonWindow(_menu.Menu, settings.Current.FloatingButtonPosition ?? FloatingPosition.Default);
         _window.Moved += position => settings.Update(settings.Current with { FloatingButtonPosition = position });
-        // Alt+F4 on the button closes it; turning the setting off records that.
+        // Alt+F4 closes only the window: the setting stays on, so the next start or settings change brings it back.
         _window.Closed += (_, _) => OnWindowClosed();
         _window.Show();
     }
