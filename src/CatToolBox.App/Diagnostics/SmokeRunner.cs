@@ -312,6 +312,24 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         button.Close();
 
         await page.StopCommand.ExecuteAsync(null);
+        await Idle();
+        window.UpdateLayout();
+        await SavePngAsync(window, $"{resultFile}.meeting-result.png");
+        var view = Find<CatToolBox.App.Views.Meetings.MeetingPageView>(window);
+        if (view is not null)
+        {
+            page.NewMeetingCommand.Execute(null);
+            await Idle();
+            window.UpdateLayout();
+            await SavePngAsync(window, $"{resultFile}.meeting-new.png");
+            view.Tabs.SelectedIndex = 1;
+            page.RefreshAudio();
+            await Idle();
+            window.UpdateLayout();
+            await SavePngAsync(window, $"{resultFile}.meeting-audio.png");
+            view.Tabs.SelectedIndex = 0;
+        }
+
         var files = Directory.Exists(paths.MeetingsDirectory) ? Directory.GetFiles(paths.MeetingsDirectory, "*.md") : [];
         var saved = files.Length == 1 && (await File.ReadAllTextAsync(files[0])).Contains(FakeMeeting.Sentence);
         Record(recording && page.Lines.Count == 1 && saved && !page.IsRecording, "TC-SMOKE-21",

@@ -194,7 +194,10 @@ public static class AppHost
             s.AddSingleton<IApifyClient, FakeApifyClient>();
             s.AddSingleton<FakeMeeting>();
             s.AddSingleton<CatToolBox.Core.Meetings.ISpeechModelStore>(sp => sp.GetRequiredService<FakeMeeting>());
-            s.AddSingleton<CatToolBox.Core.Meetings.IAudioSourceFactory>(sp => sp.GetRequiredService<FakeMeeting>());
+            s.AddSingleton(sp => new CatToolBox.Infrastructure.Meetings.MonitoredAudioSources(
+                sp.GetRequiredService<FakeMeeting>(), speaker => speaker == CatToolBox.Core.Meetings.Speaker.Me ? "Smoke microphone" : null));
+            s.AddSingleton<CatToolBox.Core.Meetings.IAudioSourceFactory>(sp => sp.GetRequiredService<CatToolBox.Infrastructure.Meetings.MonitoredAudioSources>());
+            s.AddSingleton<CatToolBox.Core.Meetings.IAudioMonitor>(sp => sp.GetRequiredService<CatToolBox.Infrastructure.Meetings.MonitoredAudioSources>());
             s.AddSingleton<CatToolBox.Core.Meetings.ISpeechRecognizerFactory>(sp => sp.GetRequiredService<FakeMeeting>());
             s.AddSingleton<WindowsToast>();
             s.AddSingleton<RecordingToast>();

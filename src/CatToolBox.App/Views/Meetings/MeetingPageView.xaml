@@ -7,89 +7,197 @@
         <BooleanToVisibilityConverter x:Key="Visible"/>
     </UserControl.Resources>
     <DockPanel Margin="32,20,32,24">
-        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Meeting}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
+        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Meeting}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
 
-        <!-- The model is downloaded once, here or on the settings page. -->
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12"
-                    Visibility="{Binding NeedsModel, Converter={StaticResource Visible}}">
-            <TextBlock Text="{Binding ModelText}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-            <Button Content="{l:Tr Meeting.Button.Download}" Command="{Binding DownloadCommand}"/>
-        </StackPanel>
+        <TabControl x:Name="Tabs" Style="{StaticResource PivotTabControl}">
+            <TabItem Header="{l:Tr Meeting.Tab.Meeting}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="240"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Margin="12,0,0,0" MinWidth="96" Content="{l:Tr Meeting.Button.Start}" Command="{Binding StartCommand}"/>
-                <Button Margin="8,0,0,0" MinWidth="96" Content="{l:Tr Meeting.Button.Stop}" Command="{Binding StopCommand}"/>
-                <TextBlock Text="●" Foreground="#E5484D" VerticalAlignment="Center" Margin="12,0,0,0"
-                           Visibility="{Binding IsRecording, Converter={StaticResource Visible}}"/>
-                <TextBlock Text="{Binding ElapsedText}" FontSize="16" VerticalAlignment="Center" Margin="6,0,0,0"/>
-            </StackPanel>
-            <Grid>
-                <TextBox x:Name="TitleBox" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"
-                         IsReadOnly="{Binding IsRecording}"/>
-                <TextBlock Text="{l:Tr Meeting.TitleHint}" Opacity="0.5" Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Text, ElementName=TitleBox}" Value="">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-            </Grid>
-        </DockPanel>
+                    <!-- Left: every meeting as a card. -->
+                    <DockPanel>
+                        <Button DockPanel.Dock="Top" Content="{l:Tr Meeting.New}" Command="{Binding NewMeetingCommand}" Height="34" Margin="0,0,0,8"/>
+                        <Button DockPanel.Dock="Bottom" Content="{l:Tr Meeting.Button.OpenMeetings}" Command="{Binding OpenFolderCommand}" Margin="0,8,0,0"/>
+                        <ListBox x:Name="Cards" ItemsSource="{Binding Meetings}" SelectedItem="{Binding Selected}" IsEnabled="{Binding IsIdle}"
+                                 Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,0,6"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource DataSurfaceBrush}" CornerRadius="4" Padding="12,8">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock FontSize="12" Opacity="0.65" Margin="0,2,0,0">
+                                                <Run Text="{Binding Started, Mode=OneWay}"/>
+                                                <Run Text="{Binding Duration, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Preview}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
 
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8"
-                    Visibility="{Binding IsWaiting, Converter={StaticResource Visible}}">
-            <c:Spinner Margin="0,0,8,0"/>
-            <TextBlock Text="{Binding WaitingText}" VerticalAlignment="Center"/>
-        </StackPanel>
-        <TextBlock DockPanel.Dock="Top" Text="{Binding ProblemText}" Foreground="IndianRed" TextWrapping="Wrap"/>
-        <TextBlock DockPanel.Dock="Top" Text="{Binding SavedText}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                    <Grid Grid.Column="2">
+                        <!-- A new meeting: the start button. -->
+                        <StackPanel x:Name="StartScreen" VerticalAlignment="Center" HorizontalAlignment="Center" Width="360" Visibility="{Binding ShowStart, Converter={StaticResource Visible}}">
+                            <TextBlock Text="{l:Tr Meeting.New.Heading}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                            <Grid>
+                                <TextBox x:Name="TitleBox" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="{l:Tr Meeting.TitleHint}" Opacity="0.5" Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=TitleBox}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <Button Content="{l:Tr Meeting.Button.Start}" Command="{Binding StartCommand}" Height="48" FontSize="16" Margin="0,12,0,0"/>
+                            <StackPanel Margin="0,12,0,0" Visibility="{Binding NeedsModel, Converter={StaticResource Visible}}">
+                                <TextBlock Text="{Binding ModelText}" TextWrapping="Wrap" HorizontalAlignment="Center"/>
+                                <Button Content="{l:Tr Meeting.Button.Download}" Command="{Binding DownloadCommand}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding ProblemText}" Foreground="IndianRed" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                            <TextBlock Text="{Binding SummaryHint}" Opacity="0.65" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            <TextBlock Text="{l:Tr Meeting.HeadphoneHint}" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
 
-        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-            <Button DockPanel.Dock="Left" Content="{l:Tr Meeting.Button.OpenMeetings}" Command="{Binding OpenFolderCommand}"/>
-            <TextBlock Text="{l:Tr Meeting.HeadphoneHint}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"
-                       VerticalAlignment="Center" Margin="12,0,0,0"/>
-        </DockPanel>
+                        <!-- During the meeting: what is being said, and stop. -->
+                        <DockPanel x:Name="LiveScreen" Visibility="{Binding ShowLive, Converter={StaticResource Visible}}">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <Button DockPanel.Dock="Right" Content="{l:Tr Meeting.Button.Stop}" Command="{Binding StopCommand}" MinWidth="96" Height="34"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="●" Foreground="#E5484D" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ElapsedText}" FontSize="16" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                    <StackPanel Orientation="Horizontal" Visibility="{Binding IsWaiting, Converter={StaticResource Visible}}">
+                                        <c:Spinner Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding WaitingText}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding ProblemText}" Foreground="IndianRed" TextWrapping="Wrap"/>
+                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding PartialText}" Opacity="0.65" TextWrapping="Wrap" Margin="8,4,0,0" MinHeight="36"/>
+                            <ListBox x:Name="Transcript" Background="{DynamicResource DataSurfaceBrush}" ItemsSource="{Binding Lines}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        </DockPanel>
 
-        <Grid>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="3*"/>
-            </Grid.ColumnDefinitions>
+                        <!-- The meeting has ended: wait for the summary. -->
+                        <StackPanel x:Name="FinishingScreen" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding ShowFinishing, Converter={StaticResource Visible}}">
+                            <c:Spinner HorizontalAlignment="Center" Width="48" Height="48"/>
+                            <TextBlock Text="{l:Tr Meeting.Finishing}" FontSize="16" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+                        </StackPanel>
 
-            <DockPanel>
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-                    <Button DockPanel.Dock="Right" Content="{l:Tr Meeting.Button.SummarizeNow}" Command="{Binding SummarizeNowCommand}"/>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="{l:Tr Meeting.Settings.SectionSummary}" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding SummaryTimeText}" Opacity="0.65" Margin="8,0,0,0"/>
+                        <!-- A finished meeting: the summary, then the transcript. -->
+                        <DockPanel x:Name="ResultScreen" Visibility="{Binding ShowResult, Converter={StaticResource Visible}}">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <Button DockPanel.Dock="Right" Content="{l:Tr Meeting.Button.Resummarize}" Command="{Binding ResummarizeCommand}" Height="30" VerticalAlignment="Top"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Selected.Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding Selected.Started}" Opacity="0.65" FontSize="12"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8" Visibility="{Binding IsResummarizing, Converter={StaticResource Visible}}">
+                                <c:Spinner Margin="0,0,8,0"/>
+                                <TextBlock Text="{l:Tr Meeting.Waiting.Summarizing}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding ResultProblem}" Foreground="IndianRed" TextWrapping="Wrap"/>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding ResultMessage}" Foreground="IndianRed" TextWrapping="Wrap"/>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding SavedText}" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="3*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="2*"/>
+                                </Grid.RowDefinitions>
+                                <Grid>
+                                    <!-- A read-only box so parts of the summary can be copied. -->
+                                    <TextBox Text="{Binding ResultSummary, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+                                             Background="{DynamicResource DataSurfaceBrush}"
+                                             VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
+                                    <TextBlock Text="{l:Tr Meeting.NoSummary}" Opacity="0.65" Margin="10,8,0,0" IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ResultSummary}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                                <TextBlock Grid.Row="1" Text="{l:Tr Meeting.Transcript}" FontWeight="SemiBold" Margin="0,10,0,6"/>
+                                <Grid Grid.Row="2">
+                                    <ListBox x:Name="SavedTranscript" Background="{DynamicResource DataSurfaceBrush}" ItemsSource="{Binding ResultLines}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                                </Grid>
+                            </Grid>
+                        </DockPanel>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="{l:Tr Meeting.Tab.Audio}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="640" HorizontalAlignment="Stretch">
+                        <Border Background="{DynamicResource DataSurfaceBrush}" CornerRadius="4" Padding="16,12" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Meeting.Audio.Me}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding MyDevice}" Opacity="0.65" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                                <ProgressBar Value="{Binding MyLevel, Mode=OneWay}" Maximum="100" Height="10"/>
+                                <CheckBox Content="{l:Tr Meeting.Audio.Mute}" IsChecked="{Binding MuteMe}" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{DynamicResource DataSurfaceBrush}" CornerRadius="4" Padding="16,12" Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="{l:Tr Meeting.Audio.Others}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding OthersDevice}" Opacity="0.65" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                                <ProgressBar Value="{Binding OthersLevel, Mode=OneWay}" Maximum="100" Height="10"/>
+                                <CheckBox Content="{l:Tr Meeting.Audio.Mute}" IsChecked="{Binding MuteOthers}" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{l:Tr Meeting.Audio.LevelHint}" Opacity="0.65" FontSize="12"/>
                     </StackPanel>
-                </DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="{Binding SummaryHint}" Opacity="0.65" TextWrapping="Wrap"/>
-                <!-- A read-only box so parts of the summary can be copied. -->
-                <TextBox Text="{Binding Summary, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
-                         Background="{DynamicResource DataSurfaceBrush}"
-                         VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
-            </DockPanel>
+                </ScrollViewer>
+            </TabItem>
 
-            <DockPanel Grid.Column="2">
-                <TextBlock DockPanel.Dock="Top" Text="{l:Tr Meeting.Transcript}" FontWeight="SemiBold" Margin="0,4,0,8"/>
-                <TextBlock DockPanel.Dock="Bottom" Text="{Binding PartialText}" Opacity="0.65" TextWrapping="Wrap" Margin="8,4,0,0"/>
-                <ListBox x:Name="Transcript" Background="{DynamicResource DataSurfaceBrush}" ItemsSource="{Binding Lines}"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
-        </Grid>
+            <TabItem Header="{l:Tr Meeting.Tab.Recognition}">
+                <StackPanel MaxWidth="640">
+                    <TextBlock Text="{l:Tr Meeting.Settings.Model}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{l:Tr Meeting.Settings.ModelDesc}" Opacity="0.65" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                    <TextBlock Text="{Binding ModelText}" TextWrapping="Wrap"/>
+                    <Button Content="{l:Tr Meeting.Button.Download}" Command="{Binding DownloadCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="{Binding NeedsModel, Converter={StaticResource Visible}}"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
     </DockPanel>
 </UserControl>

@@ -566,4 +566,20 @@
     <sys:String x:Key="Meeting.Waiting.Summarizing">正在等待 LLM 更新總結…</sys:String>
     <sys:String x:Key="Meeting.Waiting.Stopping">正在產生總結並存檔，最多約 60 秒…</sys:String>
     <sys:String x:Key="Meeting.Problem.SummaryFinal">總結沒有完成（LLM 服務逾時或失敗），會議已結束，不會再試；逐字稿已完整存檔。</sys:String>
+    <sys:String x:Key="Meeting.New">＋ 新的會議</sys:String>
+    <sys:String x:Key="Meeting.New.Heading">新的會議</sys:String>
+    <sys:String x:Key="Meeting.List">會議總覽</sys:String>
+    <sys:String x:Key="Meeting.List.Empty">還沒有會議紀錄。</sys:String>
+    <sys:String x:Key="Meeting.Finishing">會議結束，正在產生總結…</sys:String>
+    <sys:String x:Key="Meeting.NoSummary">這場會議沒有總結。</sys:String>
+    <sys:String x:Key="Meeting.Button.Resummarize">重新總結</sys:String>
+    <sys:String x:Key="Meeting.Resummarize.Failed">重新總結失敗，原檔沒有改動：{0}</sys:String>
+    <sys:String x:Key="Meeting.Tab.Meeting">會議</sys:String>
+    <sys:String x:Key="Meeting.Tab.Audio">音訊</sys:String>
+    <sys:String x:Key="Meeting.Tab.Recognition">辨識</sys:String>
+    <sys:String x:Key="Meeting.Audio.Me">我（麥克風）</sys:String>
+    <sys:String x:Key="Meeting.Audio.Others">其他人（電腦聲音）</sys:String>
+    <sys:String x:Key="Meeting.Audio.Mute">不錄這一邊</sys:String>
+    <sys:String x:Key="Meeting.Audio.NoDevice">沒有裝置</sys:String>
+    <sys:String x:Key="Meeting.Audio.LevelHint">音量在錄製中才會跳動。</sys:String>
 </ResourceDictionary>

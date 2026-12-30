@@ -55,7 +55,10 @@ public static class DependencyInjection
         services.AddSingleton<ILlmClientFactory>(sp => new LlmClientFactory(
             new HttpClient { Timeout = TimeSpan.FromSeconds(120) }, sp.GetRequiredService<ISecretStore>()));
         services.AddSingleton<ISpeechRecognizerFactory, SherpaRecognizerFactory>();
-        services.AddSingleton<IAudioSourceFactory, WasapiAudioSourceFactory>();
+        // The meeting page reads levels and mutes through the same object the session records from.
+        services.AddSingleton(sp => new MonitoredAudioSources(ActivatorUtilities.CreateInstance<WasapiAudioSourceFactory>(sp)));
+        services.AddSingleton<IAudioSourceFactory>(sp => sp.GetRequiredService<MonitoredAudioSources>());
+        services.AddSingleton<IAudioMonitor>(sp => sp.GetRequiredService<MonitoredAudioSources>());
         services.AddSingleton<MeetingSession>();
 
         services.AddSingleton<CatToolBox.Core.Terminals.IKnownHostsStore, Terminals.KnownHostsStore>();

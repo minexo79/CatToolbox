@@ -566,4 +566,20 @@ Details are in the log folder:
     <sys:String x:Key="Meeting.Waiting.Summarizing">Waiting for the LLM to update the summary…</sys:String>
     <sys:String x:Key="Meeting.Waiting.Stopping">Writing the summary and saving, up to about 60 seconds…</sys:String>
     <sys:String x:Key="Meeting.Problem.SummaryFinal">The summary was not finished (the LLM service timed out or failed) and will not be tried again; the transcript is saved in full.</sys:String>
+    <sys:String x:Key="Meeting.New">+ New meeting</sys:String>
+    <sys:String x:Key="Meeting.New.Heading">New meeting</sys:String>
+    <sys:String x:Key="Meeting.List">Meetings</sys:String>
+    <sys:String x:Key="Meeting.List.Empty">No meetings yet.</sys:String>
+    <sys:String x:Key="Meeting.Finishing">Meeting ended, writing the summary…</sys:String>
+    <sys:String x:Key="Meeting.NoSummary">This meeting has no summary.</sys:String>
+    <sys:String x:Key="Meeting.Button.Resummarize">Summarise again</sys:String>
+    <sys:String x:Key="Meeting.Resummarize.Failed">Could not summarise again; the file is unchanged: {0}</sys:String>
+    <sys:String x:Key="Meeting.Tab.Meeting">Meeting</sys:String>
+    <sys:String x:Key="Meeting.Tab.Audio">Audio</sys:String>
+    <sys:String x:Key="Meeting.Tab.Recognition">Recognition</sys:String>
+    <sys:String x:Key="Meeting.Audio.Me">Me (microphone)</sys:String>
+    <sys:String x:Key="Meeting.Audio.Others">Others (computer sound)</sys:String>
+    <sys:String x:Key="Meeting.Audio.Mute">Leave this side out</sys:String>
+    <sys:String x:Key="Meeting.Audio.NoDevice">No device</sys:String>
+    <sys:String x:Key="Meeting.Audio.LevelHint">The meters move while a meeting is recorded.</sys:String>
 </ResourceDictionary>
