@@ -20,6 +20,22 @@ public sealed class AppContextMenuTests
     }
 
     [Fact]
+    public void A_dynamic_entry_changes_its_text_and_can_be_disabled() => RunSta(() =>
+    {
+        (string, bool) state = ("Tray.MeetingStart", true);
+        using var sut = new AppContextMenu(_ => { }, command => command == AppCommand.ToggleMeeting ? state : null);
+        var item = sut.Menu.Items.Cast<MenuItem>().ElementAt(AppMenu.Items.ToList().FindIndex(i => i.Command == AppCommand.ToggleMeeting));
+        Assert.Equal("Tray.MeetingStart", item.Header);
+        Assert.True(item.IsEnabled);
+
+        state = ("Tray.MeetingStop", false);
+        sut.Refresh();
+
+        Assert.Equal("Tray.MeetingStop", item.Header);
+        Assert.False(item.IsEnabled);
+    });
+
+    [Fact]
     public void The_menu_has_every_AppMenu_entry_runs_it_and_follows_the_language() => RunSta(() =>
     {
         Translator.Instance.UseLoader(language => AppMenu.Items.ToDictionary(i => i.Key, i => $"{language} {i.Key}"));

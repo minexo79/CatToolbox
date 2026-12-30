@@ -214,6 +214,22 @@ flowchart LR
 
 Terminal and serial connection and view settings are per window; "Save settings" writes them to `settings.json` as the starting values from then on (the monitor and the console are saved separately). The two text sizes are set on the Settings page. The "New window" button or the taskbar icon's right-click menu (`AppMenu`) opens more windows (`TerminalWindows`), each with its own connection. Also on disk: `terminals\known-hosts.json` (`"host:port": "SHA256:… SHA256:…"`, several devices can share an address). The SSH password / passphrase is asked for in a popup (`ISshLoginPrompt`) on every connect and is never stored. Both pages feed the status bar through `IPageStatus`.
 
+## 11. Meeting notes
+
+```
+capture threads (WASAPI microphone + loopback) → queue → one recognition task (a stream per source) → finished sentence → appended to .md
+                                        every N minutes: previous summary + new sentences → LLM → new summary
+stop: sources off → drain the queue → last summary (60 s at most) → rewrite the .md
+```
+
+| Class | Project | Job |
+|---|---|---|
+| `MeetingSession`, `MeetingSummarizer`, `MeetingDocument` | Core | The flow, rolling summary and Markdown; depends on interfaces only |
+| `SpeechModelStore`, `SherpaRecognizerFactory`, `WasapiAudioSourceFactory`, `LlmClientFactory` | Infrastructure | Model download, recognition, capture, LLM HTTP |
+| `MeetingPageViewModel`, `MeetingSettingsViewModel`, `MeetingCommands`, `AppExit` | App | Page, settings tab, menu, save before exit |
+
+Data: `meetings\*.md`, `models\`, `secrets\llm-*` (DPAPI) under `Documents\CatToolBox\`. sherpa-onnx cannot open a path containing Chinese, so the current directory is the model folder while it loads; a failed load is caught before first use, or the native library ends the process.
+
 ## 10. New-version notification
 
 | Class | Project | Job |

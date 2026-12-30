@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Windows;
 using Hardcodet.Wpf.TaskbarNotification;
 using CatToolBox.App.Localization;
+using CatToolBox.Core.Meetings;
 
 namespace CatToolBox.App.Services;
 
@@ -14,14 +15,21 @@ public sealed class TrayService : IDisposable
     private readonly TaskbarIcon _icon;
     private readonly AppContextMenu _menu;
 
-    public TrayService(MainWindowController window, AppCommandRunner commands)
+    private readonly MeetingSession _meetings;
+    private readonly IUiDispatcher _ui;
+    private MeetingState _state;
+
+    public TrayService(MainWindowController window, AppCommandRunner commands, MeetingSession meetings, IUiDispatcher ui)
     {
-        _menu = new AppContextMenu(commands.Run);
+        _meetings = meetings;
+        _ui = ui;
+        _menu = new AppContextMenu(commands.Run, commands.MenuState);
         _icon = new TaskbarIcon { Icon = LoadIcon(), ContextMenu = _menu.Menu };
         UpdateTexts();
 
         _icon.TrayMouseDoubleClick += (_, _) => window.ShowMain();
         Translator.Instance.LanguageChanged += OnLanguageChanged;
+        meetings.Changed += OnMeetingChanged;
     }
 
     private static Icon LoadIcon()
@@ -32,12 +40,25 @@ public sealed class TrayService : IDisposable
         return new Icon(stream);
     }
 
-    private void UpdateTexts() => _icon.ToolTipText = Translator.Instance.Get("App.Title");
+    // The tooltip says when a meeting is being recorded, so it is not forgotten.
+    private void UpdateTexts() => _icon.ToolTipText = Translator.Instance.Get(
+        _state is MeetingState.Recording or MeetingState.Stopping ? "Tray.Recording" : "App.Title");
+
+    // Raised for every partial sentence, on any thread; only a change of state matters here.
+    private void OnMeetingChanged(object? sender, EventArgs e) => _ui.Post(() =>
+    {
+        if (_state == _meetings.State)
+            return;
+        _state = _meetings.State;
+        _menu.Refresh();
+        UpdateTexts();
+    });
 
     private void OnLanguageChanged(object? sender, EventArgs e) => UpdateTexts();
 
     public void Dispose()
     {
+        _meetings.Changed -= OnMeetingChanged;
         Translator.Instance.LanguageChanged -= OnLanguageChanged;
         _menu.Dispose();
         _icon.Dispose();

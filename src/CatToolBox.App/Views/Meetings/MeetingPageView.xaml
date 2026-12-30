@@ -69,6 +69,7 @@
                            Visibility="{Binding NoSummaryService, Converter={StaticResource Visible}}"/>
                 <!-- A read-only box so parts of the summary can be copied. -->
                 <TextBox Text="{Binding Summary, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+                         Background="{DynamicResource DataSurfaceBrush}"
                          VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
             </DockPanel>
 

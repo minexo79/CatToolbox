@@ -86,6 +86,9 @@ sequenceDiagram
 | `data\cattoolbox.db`、`data\backups\` | 待辦資料庫；Migration 前自動備份（保留 10 份） |
 | `apify\store.json` | 看過與符合的貼文 |
 | `terminals\known-hosts.json` | 使用者確認過的 SSH 主機指紋 |
+| `meetings\*.md` | 會議紀錄 |
+| `models\` | 語音辨識模型（下載；可在設定頁刪除） |
+| `secrets\llm-*` | DPAPI 加密的 LLM API Key（每個服務一個） |
 | `secrets\apify-token` | DPAPI（CurrentUser）加密的 Token |
 | `logs\` | App 紀錄（不含 Token 與貼文內容） |
 
@@ -213,6 +216,22 @@ flowchart LR
 | `KeyEncoder`、`ConsoleDocument` | App | 按鍵（含 Shift／Alt／Ctrl）→ 終端機代碼；主控台畫面：shell 的行，或給 raspi-config、vim 這類程式用的全螢幕格線（游標定位、捲動區域、顏色、線條字元） |
 
 終端機與序列埠的連線與檢視設定在每個視窗各自獨立，按「儲存設定」後寫入 `settings.json`，作為之後開啟時的初始值（監看與終端機各存各的）；兩個文字大小在設定頁調整。工具列「新視窗」或工作列圖示右鍵（`AppMenu`）可再開獨立視窗（`TerminalWindows`），每個視窗有自己的連線。另外落地的資料是 `terminals\known-hosts.json`（`"host:port": "SHA256:… SHA256:…"`，同一位址可以信任多台裝置）。SSH 密碼／密語每次連線都由彈出視窗（`ISshLoginPrompt`）詢問，不會儲存。兩頁都經 `IPageStatus` 更新狀態列。
+
+## 11. 會議紀錄
+
+```
+錄音執行緒（WASAPI 麥克風＋loopback）→ 佇列 → 單一辨識工作（每個聲源一個 stream）→ 定稿句 → 附加到 .md
+                                        每 N 分鐘：上次摘要＋新句子 → LLM → 新摘要
+停止：關聲源 → 清完佇列 → 最後一次摘要（最多 60 秒）→ 重寫 .md
+```
+
+| 類別 | 專案 | 職責 |
+|---|---|---|
+| `MeetingSession`、`MeetingSummarizer`、`MeetingDocument` | Core | 流程、滾動摘要、Markdown；只依賴介面 |
+| `SpeechModelStore`、`SherpaRecognizerFactory`、`WasapiAudioSourceFactory`、`LlmClientFactory` | Infrastructure | 模型下載、辨識、錄音、LLM HTTP |
+| `MeetingPageViewModel`、`MeetingSettingsViewModel`、`MeetingCommands`、`AppExit` | App | 頁面、設定分頁、選單、結束前存檔 |
+
+sherpa-onnx 開不了含中文的路徑，載入模型時暫時把目前目錄切到模型資料夾；載入失敗要在用到前擋下，否則原生程式庫會直接結束行程。
 
 ## 10. 新版本通知
 

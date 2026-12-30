@@ -1,6 +1,6 @@
 namespace CatToolBox.App.Startup;
 
-public enum AppCommand { Open, NewMonitor, NewConsole, CheckPosts, Exit }
+public enum AppCommand { Open, NewMonitor, NewConsole, ToggleMeeting, CheckPosts, Exit }
 
 /// <summary>
 /// The one definition of the menus shown when the tray icon or the taskbar icon is right-clicked.
@@ -14,6 +14,7 @@ public static class AppMenu
         (AppCommand.Open, "Tray.Open", null),
         (AppCommand.NewMonitor, "JumpList.NewMonitor", "--new-monitor"),
         (AppCommand.NewConsole, "JumpList.NewConsole", "--new-console"),
+        (AppCommand.ToggleMeeting, "Tray.MeetingStart", null),   // text and state follow the meeting
         (AppCommand.CheckPosts, "Tray.CheckNow", "--check-posts"),
         (AppCommand.Exit, "Tray.Exit", null),
     ];

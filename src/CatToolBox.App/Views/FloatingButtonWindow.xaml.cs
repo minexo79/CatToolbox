@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using CatToolBox.App.Localization;
 using CatToolBox.App.Services;
 using CatToolBox.Core.Desktop;
 
@@ -29,7 +30,7 @@ public partial class FloatingButtonWindow : Window
         _menu = menu;
         Position = position;
         ApplyShape();
-        Picture.Source = LargestFrame("pack://application:,,,/Assets/app.ico");
+        Picture.Source = LargestFrame("pack://application:,,,/CatToolBox.App;component/Assets/app.ico");
         Face.MouseLeftButtonDown += OnPress;
         Face.MouseMove += OnMove;
         Face.MouseLeftButtonUp += OnRelease;
@@ -44,6 +45,16 @@ public partial class FloatingButtonWindow : Window
 
     /// <summary>Raised when the user has dragged the button somewhere else.</summary>
     public event Action<FloatingPosition>? Moved;
+
+    public void SetRecording(bool recording)
+    {
+        RecordingDot.Visibility = recording ? Visibility.Visible : Visibility.Collapsed;
+        Face.SetBinding(ToolTipProperty, new System.Windows.Data.Binding($"[{(recording ? "Tray.Recording" : "App.Title")}]")
+        {
+            Source = Translator.Instance,
+            Mode = System.Windows.Data.BindingMode.OneWay,
+        });
+    }
 
     protected override void OnSourceInitialized(EventArgs e)
     {

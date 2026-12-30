@@ -553,4 +553,8 @@
     <sys:String x:Key="Meeting.Problem.Write">無法寫入紀錄檔，請檢查磁碟空間與權限。</sys:String>
     <sys:String x:Key="Meeting.Problem.Summary">摘要更新失敗，下次會再試。</sys:String>
     <sys:String x:Key="Meeting.Problem.Recognize">語音辨識發生錯誤，詳見日誌。</sys:String>
+    <sys:String x:Key="Tray.MeetingStart">開始會議紀錄</sys:String>
+    <sys:String x:Key="Tray.MeetingStop">停止會議紀錄</sys:String>
+    <sys:String x:Key="Tray.Recording">CatToolBox（錄製中）</sys:String>
+    <sys:String x:Key="Meeting.Toast.Started">已開始錄製</sys:String>
 </ResourceDictionary>

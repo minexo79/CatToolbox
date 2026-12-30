@@ -553,4 +553,8 @@ Details are in the log folder:
     <sys:String x:Key="Meeting.Problem.Write">The notes file cannot be written; check disk space and permissions.</sys:String>
     <sys:String x:Key="Meeting.Problem.Summary">The summary could not be updated; it will be tried again.</sys:String>
     <sys:String x:Key="Meeting.Problem.Recognize">Speech recognition failed; see the log.</sys:String>
+    <sys:String x:Key="Tray.MeetingStart">Start meeting notes</sys:String>
+    <sys:String x:Key="Tray.MeetingStop">Stop meeting notes</sys:String>
+    <sys:String x:Key="Tray.Recording">CatToolBox (recording)</sys:String>
+    <sys:String x:Key="Meeting.Toast.Started">Recording started</sys:String>
 </ResourceDictionary>

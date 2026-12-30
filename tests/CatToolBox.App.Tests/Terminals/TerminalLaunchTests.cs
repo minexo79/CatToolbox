@@ -16,8 +16,8 @@ public sealed class TerminalLaunchTests
         Assert.Equal(expected, AppMenu.Parse(args));
 
     [Fact]
-    public void Taskbar_menu_is_the_tray_menu_without_open_and_exit() =>
+    public void Taskbar_menu_is_the_tray_menu_without_open_meeting_and_exit() =>
         Assert.Equal(
-            Enum.GetValues<AppCommand>().Except([AppCommand.Open, AppCommand.Exit]),
+            Enum.GetValues<AppCommand>().Except([AppCommand.Open, AppCommand.ToggleMeeting, AppCommand.Exit]),
             AppMenu.Items.Where(i => i.Argument is not null).Select(i => i.Command));
 }

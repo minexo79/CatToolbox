@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using CatToolBox.Core.Meetings;
 using CommunityToolkit.Mvvm.Messaging;
 using CatToolBox.App.Messages;
 using CatToolBox.App.Terminals;
@@ -7,15 +8,39 @@ using CatToolBox.Core.Abstractions;
 
 namespace CatToolBox.App.Services;
 
-/// <summary>Remembers that the user chose "Exit" (as opposed to just closing the window to the tray).</summary>
-public sealed class AppExit
+/// <summary>
+/// Remembers that the user chose "Exit" (as opposed to just closing the window to the tray). A meeting being
+/// recorded is stopped and saved before the app shuts down.
+/// </summary>
+public sealed class AppExit(MeetingSession meetings, Action? shutdown = null)
 {
     public bool IsExiting { get; private set; }
 
-    public void Exit()
+    /// <summary>True while the exit waits for the meeting file.</summary>
+    public bool IsSaving { get; private set; }
+
+    public async void Exit()
     {
+        if (IsSaving)
+            return;
         IsExiting = true;
-        Application.Current.Shutdown();
+        try
+        {
+            IsSaving = meetings.State != MeetingState.Idle;
+            while (meetings.State != MeetingState.Idle)
+            {
+                // A start or stop already under way is waited for.
+                if (meetings.State == MeetingState.Recording)
+                    await meetings.StopAsync();
+                else
+                    await Task.Delay(50);
+            }
+        }
+        finally
+        {
+            IsSaving = false;
+            (shutdown ?? (() => Application.Current.Shutdown()))();
+        }
     }
 }
 
@@ -24,7 +49,7 @@ public sealed class AppExit
 /// scheduled checks keep running; only <see cref="AppExit.Exit"/> really ends the process.
 /// The window attaches itself, which avoids a DI cycle (window ← controller).
 /// </summary>
-public sealed class MainWindowController(ISettingsService settings, AppExit exit, IMessenger messenger, TerminalWindows terminals)
+public sealed class MainWindowController(ISettingsService settings, AppExit exit, IMessenger messenger, TerminalWindows terminals, MeetingSession meetings)
 {
     private Window? _window;
     private bool _exitAfterTerminals;
@@ -69,11 +94,25 @@ public sealed class MainWindowController(ISettingsService settings, AppExit exit
     /// </summary>
     public void HandleClosing(CancelEventArgs e)
     {
+        if (exit.IsSaving)
+        {
+            e.Cancel = true;
+            _window?.Hide();
+            return;
+        }
         if (exit.IsExiting)
             return;
         _exitAfterTerminals = !settings.Current.CloseToTray && terminals.OpenWindows.Count > 0;
         if (!settings.Current.CloseToTray && !_exitAfterTerminals)
+        {
+            if (meetings.State == MeetingState.Idle)
+                return;
+            // Closing would end the app: save the meeting first.
+            e.Cancel = true;
+            _window?.Hide();
+            exit.Exit();
             return;
+        }
         e.Cancel = true;
         _window?.Hide();
     }

@@ -142,6 +142,14 @@ Search for a city on the Weather tab and pick a result. The search uses [Open-Me
 
 Needs swupdate on the Pi running as a web server (port 8080 by default). Set the RiserBot host on the **Settings** page (the update service port defaults to 8080), then open the **Firmware update** tab on the **RiserBot** page, choose a `.swu` file, press "Start update" and confirm. The upload and the install each have a progress bar; the device restarts by itself when it is done. This channel is neither encrypted nor authenticated: use it only on a network you trust, and do not switch the device off while it installs.
 
+## Meeting notes
+
+1. Download the recognition model on **Settings → Meetings** (about 134 MB, kept in `Documents\CatToolBox\models\`).
+2. For automatic summaries choose an LLM service (Gemini, Groq, OpenRouter, Ollama, OpenAI, Claude or your own OpenAI-compatible endpoint) and enter its API key and a model; with none, only the transcript is kept.
+3. Press Start on the **Meetings** page, or start it from the tray (or floating button) menu; Stop saves a Markdown file in `Documents\CatToolBox\meetings\`.
+
+The microphone is written down as "Me", what the computer plays as "Others"; headphones are recommended. Recognition runs on this computer; a cloud service receives the transcript. It uses org.k2fsa.sherpa.onnx 2.0.4, NAudio.Wasapi 2.2.1 and SharpZipLib 1.4.2.
+
 ## Upgrading from the old apps
 
 The first launch over an old database backs it up to `data\backups\` and then drops the inbox and mail tables. See [docs/architecture.en.md](docs/architecture.en.md) §5.

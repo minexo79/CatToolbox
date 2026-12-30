@@ -181,6 +181,9 @@ public static class AppHost
         s.AddSingleton<MainWindowController>();
         s.AddSingleton<MainWindow>();
         s.AddSingleton<AppCommandRunner>();
+        s.AddSingleton(sp => new MeetingCommands(sp.GetRequiredService<CatToolBox.Core.Meetings.MeetingSession>(),
+            sp.GetRequiredService<IToastService>(), page => sp.GetRequiredService<MainWindowController>().ShowPage(page),
+            sp.GetRequiredService<ISettingsService>()));
         s.AddSingleton<TrayService>();
         s.AddSingleton<FloatingButtonService>();
         s.AddSingleton<IToastService, WindowsToast>();
@@ -189,6 +192,10 @@ public static class AppHost
         {
             // The last registration wins: no network, and the notifications are counted.
             s.AddSingleton<IApifyClient, FakeApifyClient>();
+            s.AddSingleton<FakeMeeting>();
+            s.AddSingleton<CatToolBox.Core.Meetings.ISpeechModelStore>(sp => sp.GetRequiredService<FakeMeeting>());
+            s.AddSingleton<CatToolBox.Core.Meetings.IAudioSourceFactory>(sp => sp.GetRequiredService<FakeMeeting>());
+            s.AddSingleton<CatToolBox.Core.Meetings.ISpeechRecognizerFactory>(sp => sp.GetRequiredService<FakeMeeting>());
             s.AddSingleton<WindowsToast>();
             s.AddSingleton<RecordingToast>();
             s.AddSingleton<IToastService>(sp => sp.GetRequiredService<RecordingToast>());

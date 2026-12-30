@@ -269,6 +269,19 @@ Manual:
 - [ ] Not on the taskbar or in Alt+Tab; hides for a full-screen program on its monitor and comes back
 - [ ] Drag to a second monitor, then unplug it: the button moves to the primary one
 
+## Meeting notes (TC-MEET)
+
+Automatic: `MeetingDocumentTests`, `MeetingSummarizerTests`, `MeetingSessionTests`, `LlmClientTests`, `SpeechModelStoreTests`, `SherpaRecognizerTests`, `Meeting*ViewModelTests`, `MeetingCommandTests`.
+
+Manual:
+
+- [ ] Download the model on the settings page; after cancelling midway it can be downloaded again
+- [ ] A real meeting: both the microphone and the system sound are written down, mixed Chinese/English is readable
+- [ ] 30 minutes or more: memory and text delay do not keep growing
+- [ ] With at least one real LLM service: test connection, periodic summary, the saved file has the summary
+- [ ] Unplug the headset / microphone while recording: it says so and keeps recording the other side
+- [ ] Start/stop from the tray and floating button menus; red dot and tooltip; "Exit" while recording saves first
+
 ## Smoke (`--smoke`)
 
 | ID | Check |
@@ -290,9 +303,10 @@ Manual:
 | TC-SMOKE-15 | A notification is on screen while the main window is hidden or minimised; the app ends with the main window |
 | TC-SMOKE-16 | A full-screen program (a whiptail-style box) fills a grid that fits the window, with the box drawn |
 | TC-SMOKE-17 | Extra serial monitor / text console windows: they open, keep their own connection settings unsaved, the text size is saved, a larger text size gives fewer columns, and closing the main window leaves them open |
-| TC-SMOKE-18 | Settings tabs: four of them, one line when narrow, a typed value is saved when another tab is clicked |
+| TC-SMOKE-18 | Settings tabs: five of them, one line when narrow, a typed value is saved when another tab is clicked |
 | TC-SMOKE-19 | Clicking an Up next row on the home page opens that todo's details on the todo page |
 | TC-SMOKE-20 | The home page lists the caught post beside the todos |
+| TC-SMOKE-21 | A meeting with a fake microphone: start, one sentence, stop, the file has it; the floating button's red dot is written to a PNG |
 
 ## Manual
 

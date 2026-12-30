@@ -34,9 +34,10 @@ namespace CatToolBox.App.Diagnostics;
 ///   11 sidebar <-> CurrentPage stay in sync   12 settings.json exists and every change is saved at once
 ///   13 the colour wheel renders and picking a point yields the right #RRGGBB   14 nothing was logged as an error
 ///   15 a notification is on screen while the main window is hidden (tray) or minimised
-///   18 the settings tabs: four of them, on one line when narrow, a typed value saved when another tab is clicked
+///   18 the settings tabs: five of them, on one line when narrow, a typed value saved when another tab is clicked
 ///   19 clicking an "Up next" row on the home page opens that todo's details on the todo page
 ///   20 the home page lists the caught post beside the todos
+///   21 a meeting with a fake microphone: start, one sentence, stop, the file has it; the floating button shows the dot
 /// Result: one "PASS/FAIL TC-SMOKE-nn" line per step, then "SMOKE PASS" or "SMOKE FAIL", written to the given file;
 /// the process exit code is 0 only when everything passed. Apify is replaced by <see cref="FakeApifyClient"/>.
 /// 以真實的組裝跑完整條主流程（拋棄式資料夾），結果寫入檔案並以結束碼表示。
@@ -70,6 +71,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             await CheckNavigationAsync();
             await CheckSettingsTabsAsync();
             await CheckUpNextAsync();
+            await CheckMeetingAsync(resultFile);
             await CheckTerminalWindowsAsync(resultFile);
             CheckSettingsFile();
             CheckColorWheel();
@@ -182,6 +184,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
                      {
                          (SettingsPageViewModel.GeneralTab, "general"), (SettingsPageViewModel.TerminalsTab, "terminals"),
                          (SettingsPageViewModel.PostAlertsTab, "postalerts"), (SettingsPageViewModel.RiserbotTab, "riserbot"),
+                         (SettingsPageViewModel.MeetingTab, "meeting"),
                      })
             {
                 vm.SettingsPage.SelectedTab = index;
@@ -279,6 +282,50 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         Record(tabs.Count == 5 && rows == 1 && focused && switched && saved == "smoke-host" && edges.Distinct().Count() == 1, "TC-SMOKE-18",
             $"tabs={tabs.Count}, header rows when narrow={rows}, focused={focused}, switched={switched}, host saved='{saved}', left edges={string.Join('/', edges)}");
+    }
+
+    // 21 ------------------------------------------------------------------------------------------
+    private async Task CheckMeetingAsync(string resultFile)
+    {
+        var window = services.GetRequiredService<MainWindow>();
+        var vm = services.GetRequiredService<MainViewModel>();
+        var fake = services.GetRequiredService<FakeMeeting>();
+        var page = vm.Meeting;
+
+        vm.CurrentPage = AppPage.Meeting;
+        page.Title = "smoke";
+        await page.StartCommand.ExecuteAsync(null);
+        var recording = page.IsRecording;
+        fake.Say();
+        for (var i = 0; i < 100 && page.Lines.Count == 0; i++)
+            await Task.Delay(50);
+        await Idle();
+        window.UpdateLayout();
+        await SavePngAsync(window, $"{resultFile}.meeting-recording.png");
+
+        var button = new FloatingButtonWindow(new System.Windows.Controls.ContextMenu(), CatToolBox.Core.Desktop.FloatingPosition.Default);
+        button.SetRecording(true);
+        button.Show();
+        await Idle();
+        await SavePngAsync((FrameworkElement)button.Content, $"{resultFile}.floating-recording.png");
+        button.Close();
+
+        await page.StopCommand.ExecuteAsync(null);
+        var files = Directory.Exists(paths.MeetingsDirectory) ? Directory.GetFiles(paths.MeetingsDirectory, "*.md") : [];
+        var saved = files.Length == 1 && (await File.ReadAllTextAsync(files[0])).Contains(FakeMeeting.Sentence);
+        Record(recording && page.Lines.Count == 1 && saved && !page.IsRecording, "TC-SMOKE-21",
+            $"recording={recording}, lines={page.Lines.Count}, files={files.Length}, sentence saved={saved}, problem='{page.ProblemText}'");
+        vm.CurrentPage = AppPage.Home;
+    }
+
+    private static async Task SavePngAsync(FrameworkElement element, string file)
+    {
+        var bitmap = new RenderTargetBitmap((int)element.ActualWidth, (int)element.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(element);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        await using var stream = File.Create(file);
+        encoder.Save(stream);
     }
 
     // 19 ------------------------------------------------------------------------------------------

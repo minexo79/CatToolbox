@@ -10,30 +10,37 @@ namespace CatToolBox.App.Services;
 /// </summary>
 public sealed class AppContextMenu : IDisposable
 {
-    private readonly List<(MenuItem Item, string Key)> _items = [];
+    private readonly List<(MenuItem Item, AppCommand Command, string Key)> _items = [];
+    private readonly Func<AppCommand, (string Key, bool Enabled)?>? _dynamic;
 
-    public AppContextMenu(Action<AppCommand> run)
+    /// <param name="dynamic">Text and state of the entries that change; null for the fixed ones.</param>
+    public AppContextMenu(Action<AppCommand> run, Func<AppCommand, (string Key, bool Enabled)?>? dynamic = null)
     {
+        _dynamic = dynamic;
         foreach (var (command, key, _) in AppMenu.Items)
         {
             var item = new MenuItem();
             item.Click += (_, _) => run(command);
             Menu.Items.Add(item);
-            _items.Add((item, key));
+            _items.Add((item, command, key));
         }
-        UpdateTexts();
+        Refresh();
         Translator.Instance.LanguageChanged += OnLanguageChanged;
     }
 
     public ContextMenu Menu { get; } = new();
 
-    private void UpdateTexts()
+    public void Refresh()
     {
-        foreach (var (item, key) in _items)
-            item.Header = Translator.Instance.Get(key);
+        foreach (var (item, command, key) in _items)
+        {
+            var now = _dynamic?.Invoke(command);
+            item.Header = Translator.Instance.Get(now?.Key ?? key);
+            item.IsEnabled = now?.Enabled ?? true;
+        }
     }
 
-    private void OnLanguageChanged(object? sender, EventArgs e) => UpdateTexts();
+    private void OnLanguageChanged(object? sender, EventArgs e) => Refresh();
 
     public void Dispose() => Translator.Instance.LanguageChanged -= OnLanguageChanged;
 }
