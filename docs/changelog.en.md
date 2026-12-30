@@ -4,6 +4,11 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-30 — Floating button
+
+- A bookmark-shaped button (flat against the edge, round towards the screen) that stays on an edge of the screen and opens the same menu as the tray icon (same definition, same code); dragged and let go, it snaps to the nearest edge of the screen it is on. Off by default, switched on in Settings → General
+- The place is stored in `settings.json` as screen, edge and ratio along the edge, so a changed resolution or taskbar keeps it visible; a screen that is gone means the primary one. It hides while a program is full screen on the same monitor
+
 ## 2026-12-29 — Open a todo from the home page
 
 - The lower part of the home page has two columns: Up next on the left, the 5 newest post alerts on the right (a click opens the post, or the Post alerts page when it has no address); a column with nothing in it shows a white cloud

@@ -180,6 +180,7 @@ public static class AppHost
         s.AddSingleton<MainWindow>();
         s.AddSingleton<AppCommandRunner>();
         s.AddSingleton<TrayService>();
+        s.AddSingleton<FloatingButtonService>();
         s.AddSingleton<IToastService, WindowsToast>();
 
         if (smoke)
@@ -230,7 +231,10 @@ public static class AppHost
                 riserbot.OnResume();
         };
         if (withTray)
+        {
             sp.GetRequiredService<TrayService>();
+            sp.GetRequiredService<FloatingButtonService>().Start();
+        }
     }
 }
 

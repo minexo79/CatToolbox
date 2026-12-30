@@ -81,6 +81,8 @@ Details are in the log folder:
     <sys:String x:Key="Settings.ToastSecondsDesc">Seconds the notification stays before it closes by itself (2–60)</sys:String>
     <sys:String x:Key="Settings.TrayTitle">Minimise to the tray on close</sys:String>
     <sys:String x:Key="Settings.TrayDesc">Keep running in the background after the window is closed; exit from the tray menu</sys:String>
+    <sys:String x:Key="Settings.FloatingTitle">Floating button</sys:String>
+    <sys:String x:Key="Settings.FloatingDesc">A bookmark-shaped button on the edge of the screen that opens the same menu as the tray icon; drag it to any edge</sys:String>
 
     <sys:String x:Key="Settings.UpdateTitle">Check for new versions</sys:String>
     <sys:String x:Key="Settings.UpdateDesc">At start-up and once a day, look on GitHub for a newer version and show a notification; clicking it opens the download page.</sys:String>

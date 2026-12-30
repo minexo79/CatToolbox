@@ -258,6 +258,17 @@ Manual (needs the network and a Release newer than the running version):
 - [ ] Switch "Check for new versions" off and restart: no notification; "Check for updates" on the About page still works
 - [ ] About page "Check for updates": a newer version shows its number and "Download"; up to date shows "You have the latest version."; offline shows that it could not check
 
+## Floating button (TC-FLOAT)
+
+Automated: `FloatingPlacementTests` (snap, place, drag threshold, full screen, stored values), `AppContextMenuTests`, `SettingsViewModelTests` (off by default, position kept).
+
+Manual:
+
+- [ ] Drag to each of the four edges: it snaps, no menu opens; after a restart it is in the same place
+- [ ] Left and right click open the menu; every entry works; a click elsewhere closes it
+- [ ] Not on the taskbar or in Alt+Tab; hides for a full-screen program on its monitor and comes back
+- [ ] Drag to a second monitor, then unplug it: the button moves to the primary one
+
 ## Smoke (`--smoke`)
 
 | ID | Check |

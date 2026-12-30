@@ -81,6 +81,8 @@
     <sys:String x:Key="Settings.ToastSecondsDesc">提醒視窗自動關閉前顯示的秒數（2–60）</sys:String>
     <sys:String x:Key="Settings.TrayTitle">關閉視窗時縮到系統匣</sys:String>
     <sys:String x:Key="Settings.TrayDesc">關閉主視窗後仍在背景執行；要結束請用系統匣選單的「結束」</sys:String>
+    <sys:String x:Key="Settings.FloatingTitle">螢幕懸浮按鈕</sys:String>
+    <sys:String x:Key="Settings.FloatingDesc">在螢幕邊緣顯示一個書籤形按鈕，點一下開啟和系統匣相同的選單；可拖曳到任何一邊</sys:String>
 
     <sys:String x:Key="Settings.UpdateTitle">自動檢查新版本</sys:String>
     <sys:String x:Key="Settings.UpdateDesc">啟動時與每天一次，檢查 GitHub 上有沒有新版本，有的話跳出通知；點通知會開啟下載頁面。</sys:String>

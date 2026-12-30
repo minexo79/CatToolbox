@@ -4,6 +4,7 @@ using CatToolBox.App.Messages;
 using CatToolBox.App.Tests.Apify;
 using CatToolBox.App.ViewModels;
 using CatToolBox.Core.Abstractions;
+using CatToolBox.Core.Desktop;
 using CatToolBox.Infrastructure.Settings;
 using CatToolBox.TestSupport;
 
@@ -48,6 +49,28 @@ public sealed class SettingsViewModelTests : IAsyncLifetime
         _sut.CheckForUpdates = false;
         Assert.False(_settings.Current.CheckForUpdates);
         Assert.Equal("v0.3.2", _settings.Current.LastNotifiedUpdate);   // saving another setting must not make it announce again
+    }
+
+    [Fact]
+    public void The_floating_button_is_off_by_default_and_saved_at_once()
+    {
+        Assert.False(_sut.ShowFloatingButton);
+
+        _sut.ShowFloatingButton = true;
+
+        Assert.True(_settings.Current.ShowFloatingButton);
+    }
+
+    [Fact]
+    public void The_floating_button_position_survives_other_changes_and_a_restart()
+    {
+        var position = new FloatingPosition(@"\\.\DISPLAY2", ScreenEdge.Top, 0.25);
+        _settings.Update(_settings.Current with { FloatingButtonPosition = position });
+
+        _sut.ToastSeconds = 9;
+        var reloaded = new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance);
+
+        Assert.Equal(position, reloaded.Current.FloatingButtonPosition);
     }
 
     public async Task DisposeAsync()

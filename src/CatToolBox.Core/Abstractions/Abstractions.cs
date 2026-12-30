@@ -1,4 +1,5 @@
 using CatToolBox.Core.Apify;
+using CatToolBox.Core.Desktop;
 using CatToolBox.Core.Entities;
 using CatToolBox.Core.Enums;
 
@@ -90,6 +91,12 @@ public sealed record AppSettings
     public int ToastSeconds { get; init; } = 6;
     public bool CloseToTray { get; init; } = true;
 
+    /// <summary>The bookmark-shaped button that stays on a screen edge and opens the tray menu.</summary>
+    public bool ShowFloatingButton { get; init; }
+
+    /// <summary>Where it was last let go; null until it has been moved.</summary>
+    public FloatingPosition? FloatingButtonPosition { get; init; }
+
     /// <summary>Look on GitHub for a newer release at start-up and once a day, and say so in a notification.</summary>
     public bool CheckForUpdates { get; init; } = true;
 
@@ -119,6 +126,7 @@ public sealed record AppSettings
         Riserbot = (Riserbot ?? new()).Normalize(),
         Terminals = (Terminals ?? new()).Normalize(),
         Calendar = (Calendar ?? new()).Normalize(),
+        FloatingButtonPosition = FloatingButtonPosition?.Normalize(),
     };
 }
 
