@@ -147,6 +147,12 @@ public static class Choices
         new(SerialFlow.RtsCts, "Terminal.Flow.RtsCts"),
     ];
 
+    public static IReadOnlyList<Option<CatToolBox.Core.Meetings.LlmProvider>> LlmProviders { get; } =
+    [
+        .. Enum.GetValues<CatToolBox.Core.Meetings.LlmProvider>()
+            .Select(p => new Option<CatToolBox.Core.Meetings.LlmProvider>(p, $"Meeting.Provider.{p}")),
+    ];
+
     public static IReadOnlyList<Option<SshAuth>> SshAuths { get; } =
     [
         new(SshAuth.Password, "Terminal.SshAuth.Password"),
@@ -169,5 +175,6 @@ public static class Choices
         .Concat(StopBitChoices.Select(o => o.NameKey))
         .Concat(FlowControls.Select(o => o.NameKey))
         .Concat(SshAuths.Select(o => o.NameKey))
+        .Concat(LlmProviders.Select(o => o.NameKey))
         .Distinct();
 }

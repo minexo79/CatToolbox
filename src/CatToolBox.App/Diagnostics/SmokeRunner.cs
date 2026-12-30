@@ -277,7 +277,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         store.Update(store.Current with { Host = host });
         vm.CurrentPage = AppPage.Home;
 
-        Record(tabs.Count == 4 && rows == 1 && focused && switched && saved == "smoke-host" && edges.Distinct().Count() == 1, "TC-SMOKE-18",
+        Record(tabs.Count == 5 && rows == 1 && focused && switched && saved == "smoke-host" && edges.Distinct().Count() == 1, "TC-SMOKE-18",
             $"tabs={tabs.Count}, header rows when narrow={rows}, focused={focused}, switched={switched}, host saved='{saved}', left edges={string.Join('/', edges)}");
     }
 

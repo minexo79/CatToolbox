@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using CatToolBox.App.Messages;
 using CatToolBox.App.Services;
 using CatToolBox.App.ViewModels.Apify;
+using CatToolBox.App.ViewModels.Meetings;
 using CatToolBox.App.ViewModels.Riserbot;
 using CatToolBox.App.ViewModels.Terminals;
 
@@ -19,7 +20,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         HomeViewModel home, TodoListViewModel todos, CategoriesViewModel categories, MessageSourcesViewModel sources,
         SettingsViewModel settings,
         MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotPageViewModel riserbot,
-        RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, MessageSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui, AboutViewModel about)
+        RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, MessageSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui, AboutViewModel about,
+        MeetingSettingsViewModel meetingSettings)
     {
         Home = home;
         Todos = todos;
@@ -28,7 +30,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         Classification = new ClassificationViewModel(categories, sources);
         TodoPage = new TodoPageViewModel(todos, Classification);
         Settings = settings;
-        SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings);
+        SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings, meetingSettings);
         Riserbot = riserbot;
         Alerts = alerts;
         SerialMonitor = serialMonitor;

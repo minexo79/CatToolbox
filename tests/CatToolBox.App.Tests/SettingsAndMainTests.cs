@@ -104,6 +104,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
     private readonly ApifyHarness _apify = new(complete: false);
     private AppFixture _f = null!;
     private readonly TempRoot _root = new();
+    private readonly MeetingHarness _meeting = new();
     private MainViewModel _sut = null!;
 
     public async Task InitializeAsync()
@@ -111,7 +112,8 @@ public sealed class MainViewModelTests : IAsyncLifetime
         _f = await AppFixture.CreateAsync();
         var settings = new SettingsViewModel(
             new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance));
-        _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.Riserbot.CreatePage(_f.Messenger), _apify.Riserbot.CreateSettings(), new Terminals.TerminalHarness().NewMonitor(), new Terminals.TerminalHarness().NewConsole(new Terminals.FakeLoginPrompt()), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui, new CatToolBox.App.ViewModels.AboutViewModel(new CatToolBox.Core.Updates.UpdateCheckService(new NoRelease(), "0.3.0"), new CatToolBox.App.Apify.UrlOpener(_ => { })));
+        _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.Riserbot.CreatePage(_f.Messenger), _apify.Riserbot.CreateSettings(), new Terminals.TerminalHarness().NewMonitor(), new Terminals.TerminalHarness().NewConsole(new Terminals.FakeLoginPrompt()), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui, new CatToolBox.App.ViewModels.AboutViewModel(new CatToolBox.Core.Updates.UpdateCheckService(new NoRelease(), "0.3.0"), new CatToolBox.App.Apify.UrlOpener(_ => { })),
+            new CatToolBox.App.ViewModels.Meetings.MeetingSettingsViewModel(_meeting.Settings, _meeting.Secrets, _meeting.Llms, _meeting.Models, _meeting.Session, _f.Ui, NSubstitute.Substitute.For<CatToolBox.App.Apify.IFolderOpener>()));
     }
 
     public async Task DisposeAsync()
@@ -119,6 +121,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
         await _f.DisposeAsync();
         _root.Dispose();
         _apify.Dispose();
+        _meeting.Dispose();
     }
 
     [Fact]

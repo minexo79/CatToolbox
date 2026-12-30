@@ -114,6 +114,7 @@ public static class AppHost
         s.AddSingleton<RiserbotService>();
         s.AddSingleton<RiserbotViewModel>();
         s.AddSingleton<RiserbotSettingsViewModel>();
+        s.AddSingleton<CatToolBox.App.ViewModels.Meetings.MeetingSettingsViewModel>();
         s.AddSingleton<LauncherViewModel>();
         s.AddSingleton<TrafficViewModel>();
 
