@@ -21,11 +21,13 @@ public partial class App : Application
     // Per-session names: "Local\" keeps the instance check to the current user session.
     private const string SingleInstanceMutexName = @"Local\CatToolBox.App.SingleInstance";
     private const string ActivateEventName = @"Local\CatToolBox.App.Activate";
+    // The installer signals this to make the app exit; must match APP_EXIT_EVENT in CatToolBox.nsi.
+    private const string ExitEventName = @"Local\CatToolBox.App.Exit";
 
     private IHost? _host;
     private IAppPaths? _smokePaths;
     private Mutex? _singleInstanceMutex;
-    private EventWaitHandle[]? _events;   // show main window, then one per taskbar menu item
+    private EventWaitHandle[]? _events;   // show main window, one per taskbar menu item, then exit (installer)
     private AppCommand? _launchCommand;
     private bool _startMinimized;
 
@@ -135,7 +137,8 @@ public partial class App : Application
         {
             // AutoReset: the signal stays pending until the running instance's listener picks it up,
             // so a launch during its startup is not lost.
-            _events = [.. LaunchableCommands.Select(command => new EventWaitHandle(initialState: false, EventResetMode.AutoReset, EventName(command)))];
+            _events = [.. LaunchableCommands.Select(EventName).Append(ExitEventName)
+                .Select(name => new EventWaitHandle(initialState: false, EventResetMode.AutoReset, name))];
             return true;
         }
 
@@ -176,7 +179,8 @@ public partial class App : Application
     private void StartActivationListener(AppCommandRunner commands)
     {
         var events = _events!;
-        Action[] actions = [.. LaunchableCommands.Select(command => (Action)(() => commands.Run(command)))];
+        var exit = _host!.Services.GetRequiredService<AppExit>();
+        Action[] actions = [.. LaunchableCommands.Select(command => (Action)(() => commands.Run(command))), exit.Exit];
         // Dedicated thread: a blocking WaitOne on the thread pool would tie up a worker for the app's lifetime.
         // IsBackground lets the process exit without waiting for it.
         var listener = new Thread(() =>

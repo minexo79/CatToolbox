@@ -100,7 +100,7 @@ dotnet run --project src/CatToolBox.App
 
 版本取自 `Directory.Build.props`，可用 `-Version x.y.z` 覆寫。
 
-安裝在 `%LOCALAPPDATA%\Programs\CatToolBox`，不需系統管理員權限。升級直接執行新版安裝檔。解除安裝不會動 `Documents\CatToolBox\` 的資料。
+安裝在 `%LOCALAPPDATA%\Programs\CatToolBox`，不需系統管理員權限。升級直接執行新版安裝檔；程式正在執行時，安裝程式會詢問後自動關閉它。解除安裝不會動 `Documents\CatToolBox\` 的資料。
 
 ## CI 與發布
 

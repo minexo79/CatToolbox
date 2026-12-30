@@ -100,7 +100,7 @@ The installers are written to `publish\installer\`:
 
 The version comes from `Directory.Build.props`; override it with `-Version x.y.z`.
 
-It installs to `%LOCALAPPDATA%\Programs\CatToolBox` without administrator rights. To upgrade, run the newer installer. Uninstalling leaves the data in `Documents\CatToolBox\` alone.
+It installs to `%LOCALAPPDATA%\Programs\CatToolBox` without administrator rights. To upgrade, run the newer installer; if CatToolBox is running, the installer offers to close it. Uninstalling leaves the data in `Documents\CatToolBox\` alone.
 
 ## CI and releases
 
