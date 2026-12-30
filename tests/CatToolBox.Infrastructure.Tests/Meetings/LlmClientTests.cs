@@ -40,6 +40,32 @@ public sealed class LlmClientTests
 
     private static JsonElement Json(string body) => JsonDocument.Parse(body).RootElement;
 
+    [Theory]
+    [InlineData("""{"error":{"message":"Rate limit exceeded: free-models-per-day","code":429}}""", "HTTP 429: Rate limit exceeded: free-models-per-day")]
+    [InlineData("""{"error":{"message":"Provider returned error","metadata":{"raw":"busy upstream"}}}""", "HTTP 429: Provider returned error (busy upstream)")]
+    [InlineData("""[{"error":{"message":"quota"}}]""", "HTTP 429: quota")]
+    [InlineData("""{"error":"model not found"}""", "HTTP 429: model not found")]
+    [InlineData("<html>gateway</html>", "HTTP 429")]
+    [InlineData("""{"error":{"message":"bad key sk-secret\nretry"}}""", "HTTP 429: bad key *** retry")]
+    public async Task A_refused_call_says_what_the_service_said(string body, string expected)
+    {
+        var client = Client(new Fake(HttpStatusCode.TooManyRequests, body), LlmProvider.OpenRouter);
+
+        var error = await Assert.ThrowsAsync<LlmException>(() => client.CompleteAsync("s", "u", default));
+
+        Assert.Equal(expected, error.Message);
+    }
+
+    [Fact]
+    public async Task A_long_explanation_is_cut_short()
+    {
+        var client = Client(new Fake(HttpStatusCode.BadRequest, "{\"error\":{\"message\":\"" + new string('x', 900) + "\"}}"), LlmProvider.Groq);
+
+        var error = await Assert.ThrowsAsync<LlmException>(() => client.CompleteAsync("s", "u", default));
+
+        Assert.Equal("HTTP 400: " + new string('x', 300) + "…", error.Message);
+    }
+
     [Fact]
     public async Task OpenAi_sends_model_and_bearer_and_reads_the_reply()
     {

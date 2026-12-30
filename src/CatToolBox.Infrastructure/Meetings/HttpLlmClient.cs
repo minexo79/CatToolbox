@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using CatToolBox.Core.Meetings;
@@ -30,7 +31,12 @@ internal abstract class HttpLlmClient(HttpClient http, string baseUrl) : ILlmCli
             Authorize(request);
             using var response = await http.SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
-                throw new LlmException($"HTTP {(int)response.StatusCode}", response.Headers.RetryAfter?.Delta);
+            {
+                var said = Explanation(await response.Content.ReadAsStringAsync(ct), request.Headers);
+                throw new LlmException($"HTTP {(int)response.StatusCode}{(said.Length > 0 ? ": " + said : "")}",
+                    response.Headers.RetryAfter?.Delta);
+            }
+
             using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
             return document.RootElement.Clone();
         }
@@ -41,6 +47,35 @@ internal abstract class HttpLlmClient(HttpClient http, string baseUrl) : ILlmCli
         catch (Exception ex) when (ex is HttpRequestException or JsonException or UriFormatException or InvalidOperationException or NotSupportedException or FormatException)
         {
             throw new LlmException(ex.GetType().Name);
+        }
+    }
+
+    /// <summary>The service's own words about a refused call: only the error fields of a JSON reply, on one line, cut
+    /// short, and without the key in case the service echoes it.</summary>
+    private static string Explanation(string body, HttpRequestHeaders sent)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.ValueKind == JsonValueKind.Array)
+                root = root[0];
+            var error = root.GetProperty("error");
+            var said = error.ValueKind == JsonValueKind.String ? error.GetString()! : error.GetProperty("message").GetString()!;
+            // OpenRouter puts what the model's host answered here.
+            if (error.ValueKind == JsonValueKind.Object && error.TryGetProperty("metadata", out var more)
+                && more.TryGetProperty("raw", out var raw))
+                said += $" ({raw})";
+
+            var key = sent.Authorization?.Parameter ?? (sent.TryGetValues("x-api-key", out var values) ? values.First() : "");
+            if (key.Length > 0)
+                said = said.Replace(key, "***");
+            said = string.Join(' ', said.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            return said.Length > 300 ? said[..300] + "…" : said;
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException)
+        {
+            return "";
         }
     }
 
