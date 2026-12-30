@@ -27,6 +27,7 @@ public sealed class MeetingCommandTests : IDisposable
     public async Task Start_from_menu_toasts_without_opening_the_window()
     {
         var sut = Create();
+        _h.Settings.Update(_h.Settings.Current with { Meeting = new MeetingSettings { Provider = LlmProvider.Groq } });
 
         await sut.ToggleAsync();
 
@@ -38,6 +39,7 @@ public sealed class MeetingCommandTests : IDisposable
         await sut.ToggleAsync();
 
         Assert.Equal(MeetingState.Idle, _h.Session.State);
+        _toasts.Received(1).Show(Arg.Any<string>(), Arg.Is<string>(m => m.Contains("Meeting.Waiting.Stopping")), Arg.Any<Action>(), null);
         _toasts.Received(1).Show(Arg.Any<string>(), Arg.Is<string>(m => m.Contains(".md")), Arg.Any<Action>(), null);
     }
 
@@ -167,6 +169,15 @@ public sealed class MeetingCommandTests : IDisposable
         button.SetRecording(false);
         Assert.Equal(Visibility.Collapsed, button.RecordingDot.Visibility);
 
+        button.SetWaiting(true);
+        Assert.Equal(Visibility.Visible, button.WaitingRing.Visibility);
+        Assert.Equal(size, (button.Width, button.Height));
+        button.SetWaiting(false);
+        Assert.Equal(Visibility.Collapsed, button.WaitingRing.Visibility);
+
+        Assert.True(FloatingButtonService.ShowsWaiting(MeetingState.Starting));
+        Assert.True(FloatingButtonService.ShowsWaiting(MeetingState.Stopping));
+        Assert.False(FloatingButtonService.ShowsWaiting(MeetingState.Recording));
         Assert.True(FloatingButtonService.ShowsRecording(MeetingState.Recording));
         Assert.True(FloatingButtonService.ShowsRecording(MeetingState.Stopping));
         Assert.False(FloatingButtonService.ShowsRecording(MeetingState.Starting));

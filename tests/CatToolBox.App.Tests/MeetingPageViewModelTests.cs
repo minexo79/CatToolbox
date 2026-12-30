@@ -161,6 +161,36 @@ public sealed class MeetingPageViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Waiting_is_shown_while_starting_summarising_and_stopping()
+    {
+        var answer = new TaskCompletionSource<string>();
+        _h.Llms.Create(Arg.Any<MeetingSettings>()).Returns(_h.Llm);
+        _h.Llm.CompleteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(answer.Task);
+        var vm = Create();
+        var texts = new List<string>();
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.WaitingText)) texts.Add(vm.WaitingText); };
+        Assert.False(vm.IsWaiting);
+
+        await vm.StartCommand.ExecuteAsync(null);
+        Assert.Contains("Meeting.Waiting.Starting", texts);
+        Assert.False(vm.IsWaiting);
+        _h.Say("一句");
+        await Until(() => vm.Lines.Count == 1);
+        var summarizing = vm.SummarizeNowCommand.ExecuteAsync(null);
+        await Until(() => vm.WaitingText == "Meeting.Waiting.Summarizing");
+        var stop = vm.StopCommand.ExecuteAsync(null);
+        Assert.True(vm.IsWaiting);
+        Assert.Equal("Meeting.Waiting.Stopping", vm.WaitingText);
+
+        answer.SetResult("總結");
+        await stop;
+        await summarizing;
+
+        Assert.False(vm.IsWaiting);
+        Assert.Equal("", vm.WaitingText);
+    }
+
+    [Fact]
     public void Opens_the_meetings_folder()
     {
         Create().OpenFolderCommand.Execute(null);

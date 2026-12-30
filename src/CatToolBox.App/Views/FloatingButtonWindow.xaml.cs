@@ -56,6 +56,8 @@ public partial class FloatingButtonWindow : Window
         });
     }
 
+    public void SetWaiting(bool waiting) => WaitingRing.Visibility = waiting ? Visibility.Visible : Visibility.Collapsed;
+
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);

@@ -562,4 +562,7 @@
     <sys:String x:Key="Meeting.SaveFailed">完整紀錄寫入失敗；錄製中逐句寫入的逐字稿仍在：{0}</sys:String>
     <sys:String x:Key="Meeting.Problem.AllDevices">所有音訊裝置都無法使用，目前沒有在錄音；請停止後重新開始。</sys:String>
     <sys:String x:Key="Meeting.Problem.DeviceChanged">預設音訊裝置已改變，仍在錄原本的裝置；要改錄新裝置請停止後重新開始。</sys:String>
+    <sys:String x:Key="Meeting.Waiting.Starting">正在啟動語音辨識…</sys:String>
+    <sys:String x:Key="Meeting.Waiting.Summarizing">正在等待 LLM 更新總結…</sys:String>
+    <sys:String x:Key="Meeting.Waiting.Stopping">正在產生總結並存檔，最多約 60 秒…</sys:String>
 </ResourceDictionary>

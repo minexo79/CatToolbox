@@ -344,6 +344,28 @@ public sealed class MeetingSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Says_while_it_is_waiting_for_a_summary()
+    {
+        var answer = new TaskCompletionSource<string>();
+        _llm.CompleteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(answer.Task);
+        await Start();
+        _mic.Say("一句");
+        await Until(() => _sut.Lines.Count == 1);
+        var seen = new List<bool>();
+        _sut.Changed += (_, _) => seen.Add(_sut.IsSummarizing);
+        Assert.False(_sut.IsSummarizing);
+
+        var summarizing = _sut.SummarizeNowAsync();
+        await Until(() => _sut.IsSummarizing);
+        answer.SetResult("好了");
+        await summarizing;
+
+        Assert.False(_sut.IsSummarizing);
+        Assert.Contains(true, seen);
+        Assert.False(seen[^1]);
+    }
+
+    [Fact]
     public async Task A_second_meeting_starts_clean()
     {
         await Start();

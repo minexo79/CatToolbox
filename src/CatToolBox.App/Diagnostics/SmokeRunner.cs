@@ -305,6 +305,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         var button = new FloatingButtonWindow(new System.Windows.Controls.ContextMenu(), CatToolBox.Core.Desktop.FloatingPosition.Default);
         button.SetRecording(true);
+        button.SetWaiting(true);
         button.Show();
         await Idle();
         await SavePngAsync((FrameworkElement)button.Content, $"{resultFile}.floating-recording.png");

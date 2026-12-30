@@ -39,6 +39,9 @@ public sealed class MeetingCommands
         var t = Translator.Instance;
         if (_session.State == MeetingState.Recording)
         {
+            // With no window open, the wait for the last summary would look like nothing happening.
+            if (_settings.Current.Meeting.Provider != LlmProvider.None)
+                Toast(t.Get("Meeting.Waiting.Stopping"));
             if (await _session.StopAsync() is { } result)
                 Toast(t.Get(result.Saved ? "Meeting.Saved" : "Meeting.SaveFailed", Path.GetFileName(result.FilePath)));
             return;

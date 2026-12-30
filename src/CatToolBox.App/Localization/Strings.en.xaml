@@ -562,4 +562,7 @@ Details are in the log folder:
     <sys:String x:Key="Meeting.SaveFailed">The finished notes could not be written; the sentences saved while recording are in: {0}</sys:String>
     <sys:String x:Key="Meeting.Problem.AllDevices">No audio device is usable, so nothing is being recorded; stop and start again.</sys:String>
     <sys:String x:Key="Meeting.Problem.DeviceChanged">The default audio device changed; the previous one is still being recorded. Stop and start again to use the new one.</sys:String>
+    <sys:String x:Key="Meeting.Waiting.Starting">Starting speech recognition…</sys:String>
+    <sys:String x:Key="Meeting.Waiting.Summarizing">Waiting for the LLM to update the summary…</sys:String>
+    <sys:String x:Key="Meeting.Waiting.Stopping">Writing the summary and saving, up to about 60 seconds…</sys:String>
 </ResourceDictionary>

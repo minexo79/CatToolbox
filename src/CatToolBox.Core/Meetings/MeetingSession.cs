@@ -62,6 +62,7 @@ public sealed class MeetingSession(
     private string _problem = "";
     private bool _summaryFailed;
     private int _lost;
+    private int _calls;
 
     public MeetingState State { get; private set; }
     public TimeSpan Elapsed => State is MeetingState.Recording ? clock.GetElapsedTime(_startStamp) : _duration;
@@ -69,6 +70,9 @@ public sealed class MeetingSession(
     public IReadOnlyDictionary<Speaker, string> Partials { get { lock (_gate) return new Dictionary<Speaker, string>(_partials); } }
     public string Summary { get; private set; } = "";
     public DateTimeOffset? SummaryAt { get; private set; }
+
+    /// <summary>True while the LLM is being asked, so the screen can say it is waiting.</summary>
+    public bool IsSummarizing => State != MeetingState.Idle && Volatile.Read(ref _calls) > 0;
 
     /// <summary>Localization key of the latest problem; empty when there is none.</summary>
     public string Problem => _problem.Length > 0 ? _problem : _summaryFailed ? SummaryProblem : "";
@@ -94,6 +98,7 @@ public sealed class MeetingSession(
         Summary = _problem = "";
         _summaryFailed = false;
         _lost = 0;
+        _calls = 0;
         SummaryAt = null;
         _covered = 0;
         _notBefore = default;
@@ -266,7 +271,20 @@ public sealed class MeetingSession(
                 return true;
             try
             {
-                var progress = await new MeetingSummarizer(client, _language, _labels!).UpdateAsync(Summary, added, ct);
+                Interlocked.Increment(ref _calls);
+                Raise();
+                SummaryProgress progress;
+                try
+                {
+                    progress = await new MeetingSummarizer(client, _language, _labels!).UpdateAsync(Summary, added, ct);
+                }
+                finally
+                {
+                    // A call left over from an earlier meeting does not count against this one.
+                    if (generation == _generation)
+                        Interlocked.Decrement(ref _calls);
+                }
+
                 Apply(generation, progress);
                 if (generation == _generation)
                     _summaryFailed = false;

@@ -31,6 +31,8 @@ public sealed partial class MeetingPageViewModel : ObservableObject
     [ObservableProperty] private string _summary = "";
     [ObservableProperty] private string _summaryTimeText = "";
     [ObservableProperty] private string _summaryHint = "";
+    [ObservableProperty] private string _waitingText = "";
+    [ObservableProperty] private bool _isWaiting;
     [ObservableProperty] private string _partialText = "";
     [ObservableProperty] private bool _needsModel;
     [ObservableProperty] private string _modelText = "";
@@ -120,6 +122,14 @@ public sealed partial class MeetingPageViewModel : ObservableObject
         Summary = _session.Summary;
         SummaryTimeText = _session.SummaryAt is { } at ? Translator.Instance.Get("Meeting.SummaryAt", at.ToString("HH:mm")) : "";
         SummaryHint = Hint(_settings.Current.Meeting);
+        var waiting = state switch
+        {
+            MeetingState.Starting => "Meeting.Waiting.Starting",
+            MeetingState.Stopping => "Meeting.Waiting.Stopping",
+            _ => _session.IsSummarizing ? "Meeting.Waiting.Summarizing" : null,
+        };
+        WaitingText = waiting is null ? "" : Translator.Instance.Get(waiting);
+        IsWaiting = waiting is not null;
         ProblemText = _session.Problem.Length > 0 ? Translator.Instance.Get(_session.Problem) : _downloadError;
         ShowLines();
 

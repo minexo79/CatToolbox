@@ -26,11 +26,15 @@ public sealed class FloatingButtonService(ISettingsService settings, AppCommandR
     /// <summary>The red dot stays until the meeting's file is saved.</summary>
     public static bool ShowsRecording(MeetingState state) => state is MeetingState.Recording or MeetingState.Stopping;
 
+    /// <summary>The ring turns while the model loads and while the last summary is waited for.</summary>
+    public static bool ShowsWaiting(MeetingState state) => state is MeetingState.Starting or MeetingState.Stopping;
+
     private void OnMeetingChanged(object? sender, EventArgs e) => Application.Current?.Dispatcher.BeginInvoke(ShowMeeting);
 
     private void ShowMeeting()
     {
         _window?.SetRecording(ShowsRecording(meetings.State));
+        _window?.SetWaiting(ShowsWaiting(meetings.State));
         _menu?.Refresh();
     }
 
@@ -55,6 +59,7 @@ public sealed class FloatingButtonService(ISettingsService settings, AppCommandR
         // Alt+F4 closes only the window: the setting stays on, so the next start or settings change brings it back.
         _window.Closed += (_, _) => OnWindowClosed();
         _window.SetRecording(ShowsRecording(meetings.State));
+        _window.SetWaiting(ShowsWaiting(meetings.State));
         _window.Show();
     }
 
