@@ -2,7 +2,7 @@
 
 > Executed inline with superpowers:test-driven-development.
 
-**Goal:** A round always-on-top button that snaps to a screen edge and opens the tray menu.
+**Goal:** A bookmark-shaped always-on-top button that snaps to a screen edge and opens the tray menu.
 
 **Architecture:** Pure geometry in `Core/Desktop`; a WPF window plus a small service in `App`; the menu is built in one class used by the tray and the button.
 

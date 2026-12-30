@@ -91,7 +91,7 @@ public sealed record AppSettings
     public int ToastSeconds { get; init; } = 6;
     public bool CloseToTray { get; init; } = true;
 
-    /// <summary>The round button that stays on a screen edge and opens the tray menu.</summary>
+    /// <summary>The bookmark-shaped button that stays on a screen edge and opens the tray menu.</summary>
     public bool ShowFloatingButton { get; init; }
 
     /// <summary>Where it was last let go; null until it has been moved.</summary>

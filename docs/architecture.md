@@ -139,7 +139,7 @@ erDiagram
 - 設定頁分四個分頁（`PivotTabControl`）：一般（含提醒）、終端機、貼文提醒、RiserBot；新增設定要放進對應的分頁，新類別再加分頁。選取的分頁在程式執行期間記住，不寫入設定檔。分頁列放不下時橫向捲動，不換行（所有分頁頁面共用）。
 - 介面用 AdonisUI 深色主題。它沒有的小控制項在 `Controls/`：`NavItem`（側邊欄項目）、`CommandButton`（工具列按鈕）、`NumberBox`，外觀在 `Controls/AppStyles.xaml`。側邊欄是 `ListBox`，`SelectedValue` 直接綁 `MainViewModel.CurrentPage`。
 - 系統匣選單：開啟、新增序列埠監看視窗、新增終端機連線視窗、立即檢查貼文、結束。工作列圖示（Jump List）是同一份定義（`AppMenu`）去掉「開啟」與「結束」。關閉視窗預設縮到系統匣，排程繼續。
-- 懸浮按鈕（預設關閉）：螢幕邊緣的圓形按鈕，開啟和系統匣相同的選單（兩者都由 `AppContextMenu` 產生）。移動超過系統拖曳距離算拖曳，放開後貼到工作區最近的一邊，否則算點擊。位置存成螢幕＋邊＋比例（`Core/Desktop/FloatingPlacement`）；有視窗蓋滿該螢幕時隱藏（有標題列的最大化視窗不算）。
+- 懸浮按鈕（預設關閉）：螢幕邊緣的書籤形按鈕（貼邊側平、朝畫面側圓），開啟和系統匣相同的選單（兩者都由 `AppContextMenu` 產生）。移動超過系統拖曳距離算拖曳，放開後貼到工作區最近的一邊，否則算點擊。位置存成螢幕＋邊＋比例（`Core/Desktop/FloatingPlacement`）；有視窗蓋滿該螢幕時隱藏（有標題列的最大化視窗不算）。
 
 ## 8. RiserBot
 

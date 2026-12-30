@@ -10,7 +10,7 @@ using CatToolBox.Core.Desktop;
 namespace CatToolBox.App.Views;
 
 /// <summary>
-/// The round button on a screen edge. Press and move beyond the system drag distance = drag, let go = snap to the nearest
+/// The bookmark-shaped button on a screen edge. Press and move beyond the system drag distance = drag, let go = snap to the nearest
 /// edge; otherwise the click opens the menu. Once a second it hides for a full-screen window on its monitor, and puts
 /// itself back where it belongs (resolution, scaling, monitor or taskbar changes) and on top.
 /// </summary>
@@ -28,6 +28,7 @@ public partial class FloatingButtonWindow : Window
         InitializeComponent();
         _menu = menu;
         Position = position;
+        ApplyShape();
         Picture.Source = LargestFrame("pack://application:,,,/Assets/app.ico");
         Face.MouseLeftButtonDown += OnPress;
         Face.MouseMove += OnMove;
@@ -56,6 +57,17 @@ public partial class FloatingButtonWindow : Window
     private static BitmapSource LargestFrame(string uri)
         => BitmapDecoder.Create(new Uri(uri), BitmapCreateOptions.None, BitmapCacheOption.OnLoad)
             .Frames.MaxBy(f => f.PixelWidth)!;
+
+    private void ApplyShape()
+    {
+        var shape = FloatingButtonShape.For(Position.Edge);
+        (Width, Height) = (shape.Width, shape.Height);
+        Face.CornerRadius = shape.Corners;
+        Face.BorderThickness = shape.Border;
+        Picture.Width = Picture.Height = FloatingButtonShape.Depth - 12;   // inside its 6 px margin
+        Picture.HorizontalAlignment = shape.IconHorizontal;
+        Picture.VerticalAlignment = shape.IconVertical;
+    }
 
     private void ApplyPosition()
     {
@@ -117,6 +129,7 @@ public partial class FloatingButtonWindow : Window
         if (screens.Count == 0)
             return;
         Position = FloatingPlacement.Snap(NativeScreens.WindowRect(_handle), screens);
+        ApplyShape();
         ApplyPosition();
         ApplyPosition();   // a monitor with another scale can resize the window on arrival: place it again
         Moved?.Invoke(Position);

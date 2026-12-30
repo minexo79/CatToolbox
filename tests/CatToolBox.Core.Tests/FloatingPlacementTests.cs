@@ -58,6 +58,19 @@ public sealed class FloatingPlacementTests
         Assert.Equal(("MAIN", ScreenEdge.Right), (position.Screen, position.Edge));
     }
 
+    // A bookmark is longer across its edge than along it, and turns when it changes edge.
+    [Theory]
+    [InlineData(876, 10, 88, 48, ScreenEdge.Top, 0.4786324786324786)]     // middle at x 920
+    [InlineData(10, 450, 48, 88, ScreenEdge.Left, 0.4737903225806452)]    // middle at y 494
+    public void The_place_along_the_new_edge_is_under_the_middle_of_the_dropped_button(
+        int x, int y, int width, int height, ScreenEdge edge, double offset)
+    {
+        var position = FloatingPlacement.Snap(new PixelRect(x, y, width, height), [Main]);
+
+        Assert.Equal(edge, position.Edge);
+        Assert.Equal(offset, position.Offset, 6);
+    }
+
     [Fact]
     public void Dragged_past_a_corner_the_offset_stays_within_the_edge()
     {

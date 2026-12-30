@@ -48,9 +48,11 @@ public static class FloatingPlacement
             (ScreenEdge.Bottom, work.Bottom - y),
         }.MinBy(candidate => candidate.Item2);
 
+        // Along its edge the button is as long as its shorter side, whichever way round it was when it was dropped.
+        var size = Math.Min(window.Width, window.Height);
         var offset = edge is ScreenEdge.Left or ScreenEdge.Right
-            ? Ratio(window.Y - work.Y, work.Height - window.Height)
-            : Ratio(window.X - work.X, work.Width - window.Width);
+            ? Ratio(y - size / 2 - work.Y, work.Height - size)
+            : Ratio(x - size / 2 - work.X, work.Width - size);
         return new FloatingPosition(screen.Name, edge, offset);
     }
 
