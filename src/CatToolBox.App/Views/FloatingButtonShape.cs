@@ -5,19 +5,22 @@ namespace CatToolBox.App.Views;
 
 /// <summary>
 /// The floating button as a bookmark: flat against its screen edge, round towards the screen, with the icon in the
-/// round end. Sizes are logical pixels.
+/// round end, inside a ring. Sizes are logical pixels.
 /// </summary>
 public sealed record FloatingButtonShape(
     double Width, double Height, CornerRadius Corners, Thickness Border,
     HorizontalAlignment IconHorizontal, VerticalAlignment IconVertical)
 {
     /// <summary>Across the edge it sits on.</summary>
-    public const double Length = 88;
+    public const double Length = 64;
 
-    /// <summary>Along the edge; also the side of the icon's square.</summary>
+    /// <summary>Along the edge.</summary>
     public const double Depth = 48;
 
     private const double Round = Depth / 2, Line = 1.5;
+
+    /// <summary>The square holding the ring and icon: it fits between the outlines and is concentric with the round end.</summary>
+    public const double Badge = Depth - 2 * Line;
 
     public static FloatingButtonShape For(ScreenEdge edge) => edge switch
     {

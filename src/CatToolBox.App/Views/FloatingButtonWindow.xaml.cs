@@ -64,9 +64,9 @@ public partial class FloatingButtonWindow : Window
         (Width, Height) = (shape.Width, shape.Height);
         Face.CornerRadius = shape.Corners;
         Face.BorderThickness = shape.Border;
-        Picture.Width = Picture.Height = FloatingButtonShape.Depth - 12;   // inside its 6 px margin
-        Picture.HorizontalAlignment = shape.IconHorizontal;
-        Picture.VerticalAlignment = shape.IconVertical;
+        Badge.Width = Badge.Height = FloatingButtonShape.Badge;
+        Badge.HorizontalAlignment = shape.IconHorizontal;
+        Badge.VerticalAlignment = shape.IconVertical;
     }
 
     private void ApplyPosition()

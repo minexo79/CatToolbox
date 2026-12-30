@@ -7,6 +7,9 @@
         Topmost="True" ShowInTaskbar="False" ShowActivated="False">
     <!-- Size, rounded end and icon position follow the screen edge: see FloatingButtonShape. -->
     <Border x:Name="Face" Cursor="Hand" ToolTip="{l:Tr App.Title}" Background="#F22A2A32" BorderBrush="#5B8DEF">
-        <Image x:Name="Picture" Margin="6" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <Grid x:Name="Badge">
+            <Ellipse Margin="3.5" Stroke="#5B8DEF" StrokeThickness="1.5"/>
+            <Image x:Name="Picture" Margin="10" RenderOptions.BitmapScalingMode="HighQuality"/>
+        </Grid>
     </Border>
 </Window>
