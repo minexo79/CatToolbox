@@ -38,6 +38,25 @@ public class SavedMeetingTests
     }
 
     [Fact]
+    public void Reads_what_a_card_shows()
+    {
+        var info = SavedMeeting.Read(Finished("## 重點\n- 甲案通過\n\n## 待辦\n無"));
+
+        Assert.Equal(("週會", "2026-12-30 14:00", "01:02:00", "甲案通過"), (info.Title, info.Started, info.Duration, info.Preview));
+        Assert.StartsWith("## 重點", info.Summary);
+        Assert.DoesNotContain("逐字稿", info.Summary);
+    }
+
+    [Fact]
+    public void An_unfinished_recording_has_no_summary_and_no_length()
+    {
+        var info = SavedMeeting.Read(MeetingDocument.Header("", new DateTime(2026, 12, 30, 14, 0, 0), Labels) + "\n"
+            + MeetingDocument.Line(Spoken[0], Labels) + "\n");
+
+        Assert.Equal(("會議紀錄", "2026-12-30 14:00", "", "", ""), (info.Title, info.Started, info.Duration, info.Summary, info.Preview));
+    }
+
+    [Fact]
     public void The_previous_version_is_kept_beside_the_file()
     {
         var path = Path.Combine(Directory.CreateTempSubdirectory().FullName, "m.md");

@@ -72,6 +72,9 @@ public sealed class MeetingSession(
     public string Summary { get; private set; } = "";
     public DateTimeOffset? SummaryAt { get; private set; }
 
+    /// <summary>The file of the current or the last meeting; empty before the first one.</summary>
+    public string FilePath => _path;
+
     /// <summary>How many of <see cref="Lines"/> the summary covers.</summary>
     public int CoveredLines => _covered;
 

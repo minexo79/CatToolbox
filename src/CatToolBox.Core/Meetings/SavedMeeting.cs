@@ -4,11 +4,39 @@ using System.Text.RegularExpressions;
 
 namespace CatToolBox.Core.Meetings;
 
-/// <summary>Reads a meeting file back, so its summary can be made again.</summary>
+/// <summary>What the list of meetings shows of one file.</summary>
+public sealed record SavedMeetingInfo(string Title, string Started, string Duration, string Summary, string Preview);
+
+/// <summary>Reads a meeting file back: to list it, show it, or make its summary again.</summary>
 public static partial class SavedMeeting
 {
     [GeneratedRegex(@"^- `(\d+):(\d\d):(\d\d)` \*\*(.+?)\*\*：(.*)$")]
     private static partial Regex Spoken();
+
+    /// <summary>Reads by position, so it works with the headings of either language.</summary>
+    public static SavedMeetingInfo Read(string markdown)
+    {
+        var all = Split(markdown).ToList();
+        var heading = all[0].TrimStart('#', ' ');
+        var title = heading[(heading.IndexOf('：') + 1)..];
+        var first = all.FindIndex(l => Spoken().IsMatch(l));
+        var start = all.FindIndex(l => l.StartsWith("## ", StringComparison.Ordinal));
+        var transcript = first < 0
+            ? all.FindLastIndex(l => l.StartsWith("## ", StringComparison.Ordinal))
+            : all.FindLastIndex(first, l => l.StartsWith("## ", StringComparison.Ordinal));
+        var summary = start >= 0 && transcript > start
+            ? string.Join('\n', all[(start + 1)..transcript]).Trim()
+            : "";
+        var preview = summary.Split('\n').Select(l => l.Trim().TrimStart('-', '*', ' '))
+            .FirstOrDefault(l => l.Length > 0 && l[0] is not ('#' or '>') && l is not ("無" or "None")) ?? "";
+        return new(title, Value(2), Value(3), summary, preview);
+
+        // "Started：…" and "Duration：…" are the two lines under the heading.
+        string Value(int line) => line < all.Count && all[line].IndexOf('：') is >= 0 and var at && !Spoken().IsMatch(all[line])
+            && !all[line].StartsWith('#')
+                ? all[line][(at + 1)..]
+                : "";
+    }
 
     public static IReadOnlyList<TranscriptLine> Lines(string markdown)
     {
