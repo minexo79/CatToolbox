@@ -133,7 +133,7 @@
                                 </Grid.RowDefinitions>
                                 <Grid>
                                     <!-- A read-only box so parts of the summary can be copied. -->
-                                    <TextBox Text="{Binding ResultSummary, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+                                    <TextBox Style="{StaticResource ReadingTextBox}" Text="{Binding ResultSummary, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
                                              Background="{DynamicResource DataSurfaceBrush}"
                                              VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
                                     <TextBlock Text="{l:Tr Meeting.NoSummary}" Opacity="0.65" Margin="10,8,0,0" IsHitTestVisible="False">
