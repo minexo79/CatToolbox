@@ -5,6 +5,28 @@ namespace CatToolBox.Core.Tests.Meetings;
 public class SavedMeetingTests
 {
     private static readonly MeetingLabels Labels = new("會議紀錄", "開始", "長度", "摘要", "逐字稿", "我", "其他人", "未涵蓋");
+
+    [Fact]
+    public void Reading_a_file_for_the_list_gives_the_same_as_reading_all_of_it()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            var lines = Enumerable.Range(0, 3).Select(i => new TranscriptLine(TimeSpan.FromSeconds(i), Speaker.Me, $"## not a heading {i}")).ToList();
+            var finished = MeetingDocument.Render("週會", new DateTime(2026, 12, 30, 9, 0, 0), TimeSpan.FromMinutes(5),
+                "## 重點\n- 出貨", TimeSpan.FromMinutes(4), lines, Labels);
+            var unfinished = MeetingDocument.Header("週會", new DateTime(2026, 12, 30, 9, 0, 0), Labels) + "\n" + MeetingDocument.Line(lines[0], Labels) + "\n";
+            foreach (var text in new[] { finished, unfinished, "# 會議紀錄\n" })
+            {
+                File.WriteAllText(path, text);
+                Assert.Equal(SavedMeeting.Read(text), SavedMeeting.ReadFile(path));
+            }
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
     private static readonly IReadOnlyList<TranscriptLine> Spoken =
         [new(TimeSpan.FromSeconds(4), Speaker.Me, "第一句"), new(TimeSpan.FromMinutes(61), Speaker.Others, "第二句")];
 

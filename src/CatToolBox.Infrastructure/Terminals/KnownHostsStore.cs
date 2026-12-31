@@ -1,6 +1,5 @@
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Terminals;
-using CatToolBox.Infrastructure.Apify;
 using Microsoft.Extensions.Logging;
 
 namespace CatToolBox.Infrastructure.Terminals;

@@ -101,17 +101,7 @@ public sealed partial class MeetingSettingsViewModel : ObservableObject
     private async Task DownloadAsync()
     {
         ModelError = "";
-        try
-        {
-            await _models.DownloadAsync();
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception ex)
-        {
-            ModelError = Translator.Instance.Get("Meeting.Model.Failed", ex.Message);
-        }
+        ModelError = await MeetingText.DownloadModelAsync(_models);
     }
 
     [RelayCommand]
@@ -202,12 +192,7 @@ public sealed partial class MeetingSettingsViewModel : ObservableObject
         var state = _models.State;
         IsDownloading = state == ModelState.Downloading;
         DownloadProgress = (int)Math.Round(_models.Progress * 100);
-        ModelStateText = state switch
-        {
-            ModelState.Ready => Translator.Instance.Get("Meeting.Model.Ready"),
-            ModelState.Downloading => Translator.Instance.Get("Meeting.Model.Downloading", DownloadProgress),
-            _ => Translator.Instance.Get("Meeting.Model.Missing", _models.DownloadBytes / 1_000_000),
-        };
+        ModelStateText = MeetingText.ModelState(_models);
         DownloadCommand.NotifyCanExecuteChanged();
         DeleteModelCommand.NotifyCanExecuteChanged();
     }

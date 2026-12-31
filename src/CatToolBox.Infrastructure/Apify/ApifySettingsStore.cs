@@ -1,8 +1,5 @@
-using System.Security.Cryptography;
-using System.Text;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Apify;
-using Microsoft.Extensions.Logging;
 
 namespace CatToolBox.Infrastructure.Apify;
 
@@ -13,16 +10,16 @@ namespace CatToolBox.Infrastructure.Apify;
 /// </summary>
 public sealed class ApifySettingsStore : IApifySettingsStore
 {
-    private readonly ISettingsService _app;
-    private readonly ILogger<ApifySettingsStore> _logger;
-    private readonly string _tokenPath;
+    private const string TokenName = "apify-token";
 
-    public ApifySettingsStore(ISettingsService app, IAppPaths paths, ILogger<ApifySettingsStore> logger)
+    private readonly ISettingsService _app;
+    private readonly ISecretStore _secrets;
+
+    public ApifySettingsStore(ISettingsService app, ISecretStore secrets)
     {
         _app = app;
-        _logger = logger;
-        _tokenPath = Path.Combine(paths.SecretsDirectory, "apify-token");
-        Token = ReadToken();
+        _secrets = secrets;
+        Token = secrets.Get(TokenName);
     }
 
     public ApifySettings Current => _app.Current.Apify;
@@ -38,27 +35,7 @@ public sealed class ApifySettingsStore : IApifySettingsStore
     public void SetToken(string token)
     {
         Token = token.Trim();
-        if (Token.Length == 0)
-            File.Delete(_tokenPath);
-        else
-            JsonFile.WriteText(_tokenPath,
-                Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(Token), null, DataProtectionScope.CurrentUser)), _logger);
+        _secrets.Set(TokenName, Token);
         Changed?.Invoke(this, EventArgs.Empty);
-    }
-
-    private string ReadToken()
-    {
-        try
-        {
-            return File.Exists(_tokenPath)
-                ? Encoding.UTF8.GetString(ProtectedData.Unprotect(
-                    Convert.FromBase64String(File.ReadAllText(_tokenPath)), null, DataProtectionScope.CurrentUser))
-                : "";
-        }
-        catch (Exception ex) when (ex is CryptographicException or FormatException or IOException or UnauthorizedAccessException)
-        {
-            _logger.LogWarning("The stored Apify token could not be decrypted; it has to be entered again ({Error})", ex.GetType().Name);
-            return "";
-        }
     }
 }

@@ -17,32 +17,17 @@ namespace CatToolBox.App.ViewModels.Terminals;
 /// The connection and rows live in the <see cref="TransportSession"/>, so leaving the page does not disconnect.
 /// Hex view, time stamps and the filter only change how rows are shown, never what is saved.
 /// </summary>
-public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStatus, IAsyncDisposable
+public sealed partial class SerialMonitorViewModel : TerminalPageViewModel
 {
-    private readonly ISettingsService _settings;
     private readonly ListCollectionView _visible;
-    private readonly EventHandler _languageChanged;
 
     public SerialMonitorViewModel(TransportSession session, ISettingsService settings, ISerialPortCatalog catalog, IUiDispatcher ui, IPredefinedCommandStore commands)
+        : base(session, settings, catalog, ui, allowSsh: false, settings.Current.Terminals.MonitorKind, (t, kind) => t with { MonitorKind = kind })
     {
-        Session = session;
         Predefined = new PredefinedCommandsViewModel(commands, c => SendDataAsync(c.Data, c.Hex), c => (SendText, SendAsHex) = (c.Data, c.Hex));
-        _settings = settings;
-        Settings = new TransportSettingsViewModel(settings, catalog, allowSsh: false, settings.Current.Terminals.MonitorKind,
-            kind => Edit(t => t with { MonitorKind = kind }));
-        session.MaxRows = settings.Current.Terminals.BufferLines;
         session.RowPerPacket = true;
-
         _visible = new ListCollectionView(session.Rows) { Filter = Matches };
-        session.PropertyChanged += (_, e) => ui.Post(() => OnSessionChanged(e.PropertyName));
-        settings.Changed += (_, _) => ui.Post(() => OnPropertyChanged(string.Empty));
-        _languageChanged = (_, _) => ui.Post(() => { OnPropertyChanged(nameof(StatusText)); OnPropertyChanged(nameof(SendErrorText)); BumpFormat(); });
-        Translator.Instance.LanguageChanged += _languageChanged;
     }
-
-    public TransportSession Session { get; }
-
-    public TransportSettingsViewModel Settings { get; }
 
     public PredefinedCommandsViewModel Predefined { get; }
 
@@ -69,67 +54,29 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
 
     public bool HexView
     {
-        get => _settings.Current.Terminals.HexView;
+        get => Terminals.HexView;
         set { Edit(t => t with { HexView = value }); BumpFormat(); }
     }
 
     public bool ShowTimestamp
     {
-        get => _settings.Current.Terminals.ShowTimestamp;
+        get => Terminals.ShowTimestamp;
         set { Edit(t => t with { ShowTimestamp = value }); BumpFormat(); }
     }
 
     public bool AutoScroll
     {
-        get => _settings.Current.Terminals.AutoScroll;
+        get => Terminals.AutoScroll;
         set => Edit(t => t with { AutoScroll = value });
     }
 
     /// <summary>Text size, set on the Settings page.</summary>
-    public int FontSize => _settings.Current.Terminals.MonitorFontSize;
-
-    public NewLineMode NewLine
-    {
-        get => _settings.Current.Terminals.NewLine;
-        set => Edit(t => t with { NewLine = value });
-    }
-
-    /// <summary>Opens another window of this kind. Set by whoever creates the page or window.</summary>
-    public Action OpenNewWindow { get; init; } = () => { };
-
-    /// <summary>Writes this page's or window's settings to settings.json. Set by whoever creates it.</summary>
-    public Action SaveSettings { get; init; } = () => { };
-
-    /// <summary>True for a moment after the settings were saved, to show that they were.</summary>
-    [ObservableProperty] private bool _settingsSaved;
-
-    [RelayCommand]
-    private void NewWindow() => OpenNewWindow();
-
-    [RelayCommand]
-    private async Task StoreSettingsAsync()
-    {
-        SaveSettings();
-        SettingsSaved = true;
-        await Task.Delay(TimeSpan.FromSeconds(2));
-        SettingsSaved = false;
-    }
-
-    public string StatusText => TerminalStatus.Text(Session);
-
-    public bool HasError => TerminalStatus.HasError(Session);
-
-    private bool CanConnect() => Session.State is TransportState.Disconnected or TransportState.Failed;
-
-    private bool CanDisconnect() => Session.State is TransportState.Connected or TransportState.Connecting;
+    public int FontSize => Terminals.MonitorFontSize;
 
     private bool CanSend() => Session.IsConnected;
 
     [RelayCommand(CanExecute = nameof(CanConnect))]
     private Task ConnectAsync() => Session.ConnectAsync(Settings.Options, null);
-
-    [RelayCommand(CanExecute = nameof(CanDisconnect))]
-    private Task DisconnectAsync() => Session.DisconnectAsync();
 
     [RelayCommand(CanExecute = nameof(CanSend))]
     private Task SendAsync() => SendDataAsync(SendText, SendAsHex);
@@ -190,31 +137,28 @@ public sealed partial class SerialMonitorViewModel : ObservableObject, IPageStat
 
     private bool Matches(object item) => item is TerminalRow row && LogFilter.Matches(Format(row), FilterText);
 
-    private void OnSessionChanged(string? property)
-    {
-        OnPropertyChanged(nameof(StatusText));
-        OnPropertyChanged(nameof(HasError));
-        if (property is nameof(TransportSession.State) or nameof(TransportSession.IsConnected) or null or "")
-        {
-            ConnectCommand.NotifyCanExecuteChanged();
-            DisconnectCommand.NotifyCanExecuteChanged();
-            SendCommand.NotifyCanExecuteChanged();
-        }
-    }
-
     private void BumpFormat()
     {
         FormatVersion++;
         _visible.Refresh();
     }
 
-    private void Edit(Func<TerminalSettings, TerminalSettings> change) =>
-        _settings.Update(_settings.Current with { Terminals = change(_settings.Current.Terminals) });
-
-    public ValueTask DisposeAsync()
+    protected override void NotifyStateCommands()
     {
-        Translator.Instance.LanguageChanged -= _languageChanged;
+        ConnectCommand.NotifyCanExecuteChanged();
+        SendCommand.NotifyCanExecuteChanged();
+    }
+
+    protected override void OnLanguageChanged()
+    {
+        base.OnLanguageChanged();
+        OnPropertyChanged(nameof(SendErrorText));
+        BumpFormat();
+    }
+
+    public override ValueTask DisposeAsync()
+    {
         Predefined.Dispose();
-        return Session.DisposeAsync();
+        return base.DisposeAsync();
     }
 }

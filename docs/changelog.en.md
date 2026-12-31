@@ -4,6 +4,13 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-31 — Cleanup: Microsoft.Graph removed, duplicates merged
+
+- The Outlook calendar is read with a plain `HttpClient` call to the Graph API; the `Microsoft.Graph` package is gone
+- Fix: a `settings.json` that cannot be parsed and cannot be copied aside is no longer overwritten with the defaults
+- The unused SSH secret storage (`SshSecretStore`) is gone; duplicated code in the pushers, terminal pages, token stores and meeting pages is merged
+- The meeting list reads each file only up to its first sentence
+
 ## 2026-12-30 — Meeting notes with live summaries
 
 - New Meetings page: Chinese/English speech is recognised live on this computer (sherpa-onnx + X-ASR); the microphone is "Me", the system sound "Others". Sentences are written to Markdown as they finish; stopping rewrites the file with the summary

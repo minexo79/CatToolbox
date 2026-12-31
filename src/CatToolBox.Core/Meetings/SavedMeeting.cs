@@ -10,8 +10,29 @@ public sealed record SavedMeetingInfo(string Title, string Started, string Durat
 /// <summary>Reads a meeting file back: to list it, show it, or make its summary again.</summary>
 public static partial class SavedMeeting
 {
+    /// <summary>What "me" is called in a saved file, in every UI language there has been: a file is read back whatever
+    /// the language is now. Reword <c>Meeting.Doc.Me</c> → add the new word here and keep the old one.</summary>
+    public static readonly IReadOnlyList<string> MyLabels = ["我", "Me"];
+
     [GeneratedRegex(@"^- `(\d+):(\d\d):(\d\d)` \*\*(.+?)\*\*：(.*)$")]
     private static partial Regex Spoken();
+
+    /// <summary>
+    /// <see cref="Read"/> for the list of meetings: everything it shows stands before the first sentence, so the rest of
+    /// the file (hours of transcript) is not read.
+    /// </summary>
+    public static SavedMeetingInfo ReadFile(string path)
+    {
+        var head = new List<string>();
+        foreach (var line in File.ReadLines(path))
+        {
+            head.Add(line);
+            if (Spoken().IsMatch(line))
+                break;
+        }
+
+        return Read(string.Join('\n', head));
+    }
 
     /// <summary>Reads by position, so it works with the headings of either language.</summary>
     public static SavedMeetingInfo Read(string markdown)
@@ -46,7 +67,7 @@ public static partial class SavedMeeting
             if (Spoken().Match(text) is not { Success: true } m)
                 continue;
             var at = new TimeSpan(Number(m, 1), Number(m, 2), Number(m, 3));
-            lines.Add(new(at, m.Groups[4].Value is "我" or "Me" ? Speaker.Me : Speaker.Others, m.Groups[5].Value));
+            lines.Add(new(at, MyLabels.Contains(m.Groups[4].Value) ? Speaker.Me : Speaker.Others, m.Groups[5].Value));
         }
 
         return lines;

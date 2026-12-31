@@ -170,6 +170,7 @@ public static class Choices
         .Concat(Languages.Select(o => o.NameKey))
         .Concat(Layouts.Select(o => o.NameKey))
         .Concat(CatBreeds.Select(o => o.NameKey))
+        .Concat(MonitorKinds.Select(o => o.NameKey))
         .Concat(ConsoleKinds.Select(o => o.NameKey))
         .Concat(NewLines.Select(o => o.NameKey))
         .Concat(Parities.Select(o => o.NameKey))

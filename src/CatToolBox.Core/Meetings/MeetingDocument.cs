@@ -9,7 +9,10 @@ public sealed record TranscriptLine(TimeSpan At, Speaker Speaker, string Text);
 
 /// <summary>The words written into the Markdown file, in the UI language.</summary>
 public sealed record MeetingLabels(string Heading, string Started, string Duration, string Summary, string Transcript,
-    string Me, string Others, string NotCovered);
+    string Me, string Others, string NotCovered)
+{
+    public string Name(Speaker speaker) => speaker == Speaker.Me ? Me : Others;
+}
 
 public static class MeetingDocument
 {
@@ -37,7 +40,7 @@ public static class MeetingDocument
     }
 
     public static string Line(TranscriptLine line, MeetingLabels labels) =>
-        $"- `{Clock(line.At)}` **{(line.Speaker == Speaker.Me ? labels.Me : labels.Others)}**：{line.Text}";
+        $"- `{Clock(line.At)}` **{labels.Name(line.Speaker)}**：{line.Text}";
 
     /// <summary>The part written when a recording starts; the lines are appended below it.</summary>
     public static string Header(string title, DateTime started, MeetingLabels labels)
@@ -61,5 +64,5 @@ public static class MeetingDocument
         return md.ToString();
     }
 
-    private static string Clock(TimeSpan time) => $"{(int)time.TotalHours:00}:{time.Minutes:00}:{time.Seconds:00}";
+    public static string Clock(TimeSpan time) => $"{(int)time.TotalHours:00}:{time.Minutes:00}:{time.Seconds:00}";
 }

@@ -133,18 +133,7 @@ public sealed partial class MeetingPageViewModel : ObservableObject
     private async Task DownloadAsync()
     {
         _downloadError = "";
-        try
-        {
-            await _models.DownloadAsync();
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (Exception ex)
-        {
-            _downloadError = Translator.Instance.Get("Meeting.Model.Failed", ex.Message);
-        }
-
+        _downloadError = await MeetingText.DownloadModelAsync(_models);
         Refresh();
     }
 
@@ -211,7 +200,7 @@ public sealed partial class MeetingPageViewModel : ObservableObject
                 var text = File.ReadAllText(value.Path);
                 ResultSummary = SavedMeeting.Read(text).Summary;
                 var labels = MeetingText.CurrentLabels();
-                ResultLines = [.. SavedMeeting.Lines(text).Select(l => $"{Clock(l.At)}  {Name(l.Speaker, labels)}：{l.Text}")];
+                ResultLines = [.. SavedMeeting.Lines(text).Select(l => $"{MeetingDocument.Clock(l.At)}  {labels.Name(l.Speaker)}：{l.Text}")];
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -246,7 +235,7 @@ public sealed partial class MeetingPageViewModel : ObservableObject
             {
                 try
                 {
-                    var info = SavedMeeting.Read(File.ReadAllText(path));
+                    var info = SavedMeeting.ReadFile(path);
                     cards.Add(new(path, info.Title, info.Started, info.Duration, info.Preview));
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -277,7 +266,7 @@ public sealed partial class MeetingPageViewModel : ObservableObject
         var state = _session.State;
         IsRecording = state != MeetingState.Idle;
         var elapsed = _session.Elapsed;
-        ElapsedText = $"{(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
+        ElapsedText = MeetingDocument.Clock(elapsed);
         Summary = _session.Summary;
         SummaryTimeText = _session.SummaryAt is { } at ? Translator.Instance.Get("Meeting.SummaryAt", at.ToString("HH:mm")) : "";
         SummaryHint = Hint(_settings.Current.Meeting);
@@ -330,29 +319,20 @@ public sealed partial class MeetingPageViewModel : ObservableObject
             var labels = MeetingText.CurrentLabels();
             _first = lines[0];
             for (var i = Lines.Count; i < lines.Count; i++)
-                Lines.Add($"{Clock(lines[i].At)}  {Name(lines[i].Speaker, labels)}：{lines[i].Text}");
+                Lines.Add($"{MeetingDocument.Clock(lines[i].At)}  {labels.Name(lines[i].Speaker)}：{lines[i].Text}");
         }
 
         var current = MeetingText.CurrentLabels();
         PartialText = string.Join(Environment.NewLine,
-            _session.Partials.OrderBy(p => p.Key).Select(p => $"{Name(p.Key, current)}：{p.Value}"));
+            _session.Partials.OrderBy(p => p.Key).Select(p => $"{current.Name(p.Key)}：{p.Value}"));
     }
 
     private void ShowModel()
     {
         var state = _models.State;
         NeedsModel = state != ModelState.Ready;
-        ModelText = state switch
-        {
-            ModelState.Ready => Translator.Instance.Get("Meeting.Model.Ready"),
-            ModelState.Downloading => Translator.Instance.Get("Meeting.Model.Downloading", (int)Math.Round(_models.Progress * 100)),
-            _ => Translator.Instance.Get("Meeting.Model.Missing", _models.DownloadBytes / 1_000_000),
-        };
+        ModelText = MeetingText.ModelState(_models);
         StartCommand.NotifyCanExecuteChanged();
         DownloadCommand.NotifyCanExecuteChanged();
     }
-
-    private static string Clock(TimeSpan time) => $"{(int)time.TotalHours:00}:{time.Minutes:00}:{time.Seconds:00}";
-
-    private static string Name(Speaker speaker, MeetingLabels labels) => speaker == Speaker.Me ? labels.Me : labels.Others;
 }

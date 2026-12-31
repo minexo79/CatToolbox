@@ -17,7 +17,7 @@ flowchart LR
 | `Infrastructure` | EF Core、Migration、設定、路徑；`Apify/`：`ApifyClient`、`ApifySettingsStore`、`PostStore` | 參考 WPF |
 | `App` | ViewModels、Views、`Apify/`（排程、協調、通知、紀錄）、系統匣、組合根 | 放商業規則 |
 
-兩個工具彼此獨立，只共用外殼（視窗、系統匣、通知、語系、設定位置）。
+各工具彼此獨立，只共用外殼（視窗、系統匣、通知、語系、設定位置）。
 
 ## 2. 主要類別（貼文提醒）
 
@@ -94,7 +94,7 @@ sequenceDiagram
 
 讀舊檔：不認得的欄位忽略；解不開的 Token 視為未填（檔案保留）；讀不懂的 JSON 先另存 `.corrupt-*`，無法另存時不覆寫。
 
-Migration 只有一個 `InitialCreate`；視為全新專案，不處理舊資料庫的升級。
+Migration 有 `InitialCreate` 與 `RenameMessageSourceAndNote`，啟動時依序套用。
 
 ## 6. 資料庫關聯圖
 
@@ -137,9 +137,9 @@ erDiagram
 ## 7. 語系與外殼
 
 - 字串在 `Localization/Strings.zh-TW.xaml`、`Strings.en.xaml`；XAML 用 `{l:Tr Key}`，程式用 `Translator.Instance.Get`。切換語言即時生效，不重建清單。
-- 側邊欄：待辦（內含「待辦清單」與「分類與訊息來源」兩個分頁）、貼文提醒、紀錄、設定（內建）。
+- 側邊欄：首頁、待辦（內含「待辦清單」與「分類與訊息來源」兩個分頁）、貼文提醒、RiserBot、序列埠監看、終端機連線、會議紀錄；下方是關於、設定、紀錄。
 - 設定頁仿 Windows 設定：區段標題＋卡片；長內容（關鍵字、通知範本）收在可展開的卡片。新增一頁要加 `AppPage`、ViewModel、View、`DataTemplate`、`NavItem`。
-- 設定頁分四個分頁（`PivotTabControl`）：一般（含提醒）、終端機、貼文提醒、RiserBot；新增設定要放進對應的分頁，新類別再加分頁。選取的分頁在程式執行期間記住，不寫入設定檔。分頁列放不下時橫向捲動，不換行（所有分頁頁面共用）。
+- 設定頁分四個分頁（`PivotTabControl`）：一般（含提醒）、終端機、貼文提醒、RiserBot、會議紀錄；新增設定要放進對應的分頁，新類別再加分頁。選取的分頁在程式執行期間記住，不寫入設定檔。分頁列放不下時橫向捲動，不換行（所有分頁頁面共用）。
 - 介面用 AdonisUI 深色主題。它沒有的小控制項在 `Controls/`：`NavItem`（側邊欄項目）、`CommandButton`（工具列按鈕）、`NumberBox`，外觀在 `Controls/AppStyles.xaml`。側邊欄是 `ListBox`，`SelectedValue` 直接綁 `MainViewModel.CurrentPage`。
 - 系統匣選單：開啟、新增序列埠監看視窗、新增終端機連線視窗、立即檢查貼文、結束。工作列圖示（Jump List）是同一份定義（`AppMenu`）去掉「開啟」與「結束」。關閉視窗預設縮到系統匣，排程繼續。
 - 懸浮按鈕（預設關閉）：螢幕邊緣的書籤形按鈕（貼邊側平、朝畫面側圓），開啟和系統匣相同的選單（兩者都由 `AppContextMenu` 產生）。移動超過系統拖曳距離算拖曳，放開後貼到工作區最近的一邊，否則算點擊。位置存成螢幕＋邊＋比例（`Core/Desktop/FloatingPlacement`）；有視窗蓋滿該螢幕時隱藏（有標題列的最大化視窗不算）。
@@ -202,7 +202,6 @@ flowchart LR
     F --> T3[UdpTransport]
     F --> T4[SshTransport]
     T4 --> K[(known-hosts.json)]
-    T4 --> X[(secrets\\ssh-*)]
 ```
 
 | 類別 | 層 | 職責 |
@@ -210,12 +209,21 @@ flowchart LR
 | `ITransport`、`TransportOptions`、`TerminalSettings` | Core | 契約（事件在背景執行緒，失敗以帶 `Terminal.Error.*` key 的 `StateChanged` 表示）、選項與正規化後的設定 |
 | `LineBuffer`、`HexFormatter`、`LogFilter`、`AnsiParser`、`HostKeyPolicy` | Core | 純函式：跨封包的 UTF-8 斷行、HEX 傾印與解析、過濾、ANSI 分詞、主機金鑰判斷 |
 | `SerialTransport`、`TcpTransport`、`UdpTransport`、`SshTransport`、`TransportFactory` | Infrastructure | 四種連線；序列埠另有監看拔除的看門狗 |
-| `KnownHostsStore`、`PredefinedCommandStore`、`SshSecretStore` | Infrastructure | `terminals\known-hosts.json`；`terminals\predefine_commands.json`（序列埠監看的常用封包）；DPAPI 秘密 `secrets\ssh-*` |
+| `KnownHostsStore`、`PredefinedCommandStore` | Infrastructure | `terminals\known-hosts.json`；`terminals\predefine_commands.json`（序列埠監看的常用封包） |
 | `TransportSession`、`SessionPump` | App | 每頁一個：背景位元組先排隊，每 50 毫秒搬到 UI（`Rows`、`History`、原始 `Data`） |
 | `SerialMonitorViewModel`、`TextConsoleViewModel`、`TransportSettingsViewModel` | App | 兩個頁面與共用的傳輸表單；每個頁面／視窗各有一份 `TransientSettings`，按「儲存設定」才寫回 `settings.json` |
 | `KeyEncoder`、`ConsoleDocument` | App | 按鍵（含 Shift／Alt／Ctrl）→ 終端機代碼；主控台畫面：shell 的行，或給 raspi-config、vim 這類程式用的全螢幕格線（游標定位、捲動區域、顏色、線條字元） |
 
 終端機與序列埠的連線與檢視設定在每個視窗各自獨立，按「儲存設定」後寫入 `settings.json`，作為之後開啟時的初始值（監看與終端機各存各的）；兩個文字大小在設定頁調整。工具列「新視窗」或工作列圖示右鍵（`AppMenu`）可再開獨立視窗（`TerminalWindows`），每個視窗有自己的連線。另外落地的資料是 `terminals\known-hosts.json`（`"host:port": "SHA256:… SHA256:…"`，同一位址可以信任多台裝置）。SSH 密碼／密語每次連線都由彈出視窗（`ISshLoginPrompt`）詢問，不會儲存。兩頁都經 `IPageStatus` 更新狀態列。
+
+## 10. 新版本通知
+
+| 類別 | 專案 | 職責 |
+|---|---|---|
+| `ReleaseVersion`、`UpdateCheckService`、`IReleaseSource` | Core | 版本比較（略過開頭 `v`、`+建置碼`、`-後綴`，數字比較）；問來源、判斷 `Available／UpToDate／Failed`，不丟例外 |
+| `GitHubReleaseSource` | Infrastructure | `GET /repos/minexo79/CatToolbox/releases/latest`；404＝尚無 Release；頁面網址只接受 `https://github.com`，否則改 Releases 頁 |
+| `UpdateNotifier`、`UpdateScheduler` | App | 設定開啟且有沒通知過的新版本 → 一則通知（點擊開頁面）；啟動後 15 秒、之後每 24 小時各查一次 |
+| `AboutViewModel` | App | 關於頁的「檢查更新」與「前往下載」；不受開關影響 |
 
 ## 11. 會議紀錄
 
@@ -232,12 +240,3 @@ flowchart LR
 | `MeetingPageViewModel`、`MeetingSettingsViewModel`、`MeetingCommands`、`AppExit` | App | 頁面、設定分頁、選單、結束前存檔 |
 
 sherpa-onnx 開不了含中文的路徑，載入模型時暫時把目前目錄切到模型資料夾；載入失敗要在用到前擋下，否則原生程式庫會直接結束行程。
-
-## 10. 新版本通知
-
-| 類別 | 專案 | 職責 |
-|---|---|---|
-| `ReleaseVersion`、`UpdateCheckService`、`IReleaseSource` | Core | 版本比較（略過開頭 `v`、`+建置碼`、`-後綴`，數字比較）；問來源、判斷 `Available／UpToDate／Failed`，不丟例外 |
-| `GitHubReleaseSource` | Infrastructure | `GET /repos/minexo79/CatToolbox/releases/latest`；404＝尚無 Release；頁面網址只接受 `https://github.com`，否則改 Releases 頁 |
-| `UpdateNotifier`、`UpdateScheduler` | App | 設定開啟且有沒通知過的新版本 → 一則通知（點擊開頁面）；啟動後 15 秒、之後每 24 小時各查一次 |
-| `AboutViewModel` | App | 關於頁的「檢查更新」與「前往下載」；不受開關影響 |

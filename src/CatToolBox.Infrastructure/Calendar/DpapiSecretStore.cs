@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using CatToolBox.Core.Abstractions;
-using CatToolBox.Infrastructure.Apify;
 
 namespace CatToolBox.Infrastructure.Calendar;
 

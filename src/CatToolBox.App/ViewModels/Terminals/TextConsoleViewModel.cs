@@ -14,86 +14,35 @@ namespace CatToolBox.App.ViewModels.Terminals;
 /// The text console page, which works like a terminal: the screen is the only place to type. Every key goes straight to the
 /// device (Enter, Backspace, arrows, Ctrl+C … as the codes a terminal sends) and what the device sends back, including its own
 /// echo and colours, is drawn on the screen. There is no separate input line, and the console does not echo by itself.
-/// Not a full-screen terminal: programs such as vim or htop that move the cursor around are not supported.
+/// Programs that move the cursor around (vim, htop, raspi-config) get a full-screen grid, see <see cref="ConsoleDocument"/>.
 ///
 /// SSH secrets: the password / key passphrase is asked for on every connection (<see cref="ISshLoginPrompt"/>), used once and
 /// never kept: not in settings.json, not on disk, not in the log.
 /// </summary>
-public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus, IAsyncDisposable
+public sealed partial class TextConsoleViewModel : TerminalPageViewModel
 {
-    private readonly ISettingsService _settings;
     private readonly ISshLoginPrompt _login;
-    private readonly EventHandler _languageChanged;
     private readonly Decoder _decoder = new UTF8Encoding(false).GetDecoder();
     private TransportKind _connectedKind;
     private (int Columns, int Rows)? _screenSize;
 
     public TextConsoleViewModel(TransportSession session, ISettingsService settings, ISerialPortCatalog catalog, ISshLoginPrompt login, IUiDispatcher ui)
+        : base(session, settings, catalog, ui, allowSsh: true, settings.Current.Terminals.ConsoleKind, (t, kind) => t with { ConsoleKind = kind })
     {
-        Session = session;
-        _settings = settings;
         _login = login;
-        Settings = new TransportSettingsViewModel(settings, catalog, allowSsh: true, settings.Current.Terminals.ConsoleKind,
-            kind => Edit(t => t with { ConsoleKind = kind }));
         _connectedKind = Settings.Kind;
         Document.MaxLines = settings.Current.Terminals.BufferLines;
-        session.MaxRows = settings.Current.Terminals.BufferLines;
-
         session.Data += OnData;
         session.Chunk += OnRow;
-        session.PropertyChanged += (_, e) => ui.Post(() => OnSessionChanged(e.PropertyName));
-        settings.Changed += (_, _) => ui.Post(() => OnPropertyChanged(string.Empty));
-        _languageChanged = (_, _) => ui.Post(() => OnPropertyChanged(nameof(StatusText)));
-        Translator.Instance.LanguageChanged += _languageChanged;
     }
-
-    public TransportSession Session { get; }
-
-    public TransportSettingsViewModel Settings { get; }
 
     public ConsoleDocument Document { get; } = new();
 
-    /// <summary>The line ending Enter sends on serial, TCP and UDP links (an SSH shell always gets a carriage return).</summary>
-    public NewLineMode NewLine
-    {
-        get => _settings.Current.Terminals.NewLine;
-        set => Edit(t => t with { NewLine = value });
-    }
-
     /// <summary>Text size, set on the Settings page.</summary>
-    public int FontSize => _settings.Current.Terminals.ConsoleFontSize;
+    public int FontSize => Terminals.ConsoleFontSize;
 
     /// <summary>Height of one screen line: 17 px at the default size 13, scaled with the text size.</summary>
     public double LineHeight => Math.Round(FontSize * 17.0 / 13);
-
-    /// <summary>Opens another window of this kind. Set by whoever creates the page or window.</summary>
-    public Action OpenNewWindow { get; init; } = () => { };
-
-    /// <summary>Writes this page's or window's settings to settings.json. Set by whoever creates it.</summary>
-    public Action SaveSettings { get; init; } = () => { };
-
-    /// <summary>True for a moment after the settings were saved, to show that they were.</summary>
-    [ObservableProperty] private bool _settingsSaved;
-
-    [RelayCommand]
-    private void NewWindow() => OpenNewWindow();
-
-    [RelayCommand]
-    private async Task StoreSettingsAsync()
-    {
-        SaveSettings();
-        SettingsSaved = true;
-        await Task.Delay(TimeSpan.FromSeconds(2));
-        SettingsSaved = false;
-    }
-
-    public string StatusText => TerminalStatus.Text(Session);
-
-    public bool HasError => TerminalStatus.HasError(Session);
-
-    private bool CanConnect() => Session.State is TransportState.Disconnected or TransportState.Failed;
-
-    private bool CanDisconnect() => Session.State is TransportState.Connected or TransportState.Connecting;
 
     [RelayCommand(CanExecute = nameof(CanConnect))]
     private async Task ConnectAsync()
@@ -113,9 +62,6 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
             options = ssh with { Columns = columns, Rows = rows };   // the remote shell starts with the size the screen really has
         await Session.ConnectAsync(options, credentials);
     }
-
-    [RelayCommand(CanExecute = nameof(CanDisconnect))]
-    private Task DisconnectAsync() => Session.DisconnectAsync();
 
     [RelayCommand]
     private void Clear()
@@ -186,24 +132,11 @@ public sealed partial class TextConsoleViewModel : ObservableObject, IPageStatus
             Document.Append(RowDirection.Info, Translator.Instance.Get(row.Text));
     }
 
-    private void OnSessionChanged(string? property)
+    protected override void OnSessionChanged(string? property)
     {
-        OnPropertyChanged(nameof(StatusText));
-        OnPropertyChanged(nameof(HasError));
+        base.OnSessionChanged(property);
         Document.CursorVisible = Session.IsConnected;
-        if (property is nameof(TransportSession.State) or nameof(TransportSession.IsConnected) or null or "")
-        {
-            ConnectCommand.NotifyCanExecuteChanged();
-            DisconnectCommand.NotifyCanExecuteChanged();
-        }
     }
 
-    private void Edit(Func<TerminalSettings, TerminalSettings> change) =>
-        _settings.Update(_settings.Current with { Terminals = change(_settings.Current.Terminals) });
-
-    public ValueTask DisposeAsync()
-    {
-        Translator.Instance.LanguageChanged -= _languageChanged;
-        return Session.DisposeAsync();
-    }
+    protected override void NotifyStateCommands() => ConnectCommand.NotifyCanExecuteChanged();
 }
