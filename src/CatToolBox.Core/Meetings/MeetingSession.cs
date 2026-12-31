@@ -468,16 +468,19 @@ public sealed class MeetingSession(
     {
         var at = track.SentenceStart ?? TimeSpan.FromSeconds(track.Seconds);
         track.SentenceStart = null;
+        var line = new TranscriptLine(at, track.Source.Speaker, text);
+        // Written before it is published: a line that can be seen is already in the file.
+        if (text.Length > 0)
+            Write(() => File.AppendAllText(_path, MeetingDocument.Line(line, _labels!) + "\n"));
+
         bool had;
         lock (_gate)
         {
             had = _partials.Remove(track.Source.Speaker);
             if (text.Length > 0)
-                _lines.Add(new TranscriptLine(at, track.Source.Speaker, text));
+                _lines.Add(line);
         }
 
-        if (text.Length > 0)
-            Write(() => File.AppendAllText(_path, MeetingDocument.Line(new(at, track.Source.Speaker, text), _labels!) + "\n"));
         if (had || text.Length > 0)
             Raise();
     }

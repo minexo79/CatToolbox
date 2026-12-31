@@ -101,6 +101,24 @@ public sealed class MeetingSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_line_is_in_the_file_as_soon_as_it_can_be_seen()
+    {
+        await Start();
+        var file = Assert.Single(Directory.GetFiles(_dir));
+
+        for (var i = 1; i <= 300; i++)
+        {
+            _mic.Say($"第{i}句");
+            var spin = new SpinWait();
+            while (_sut.Lines.Count < i)
+                spin.SpinOnce(sleep1Threshold: -1);   // no sleeping: look the moment the line appears
+
+            using var shared = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            Assert.Contains($"第{i}句\n", new StreamReader(shared).ReadToEnd());
+        }
+    }
+
+    [Fact]
     public async Task Summarizes_every_interval_and_only_new_lines()
     {
         await Start();
