@@ -47,7 +47,7 @@ public sealed class CalendarPusherTests : IDisposable
     }
 
     private readonly FakeRiserbotd _server = new();
-    private readonly AgentClient _client = new(new AgentTiming(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10), 5));
+    private readonly AgentClient _client = new(TestTiming.Quick);
     private readonly Feed _feed = new();
     private CalendarPusher? _pusher;
 

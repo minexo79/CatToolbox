@@ -104,7 +104,7 @@ public sealed class SpeechModelStore(IAppPaths paths, HttpClient http, ModelPack
             Extract(part, temp, ct);
             if (System.IO.Directory.Exists(Directory))
                 System.IO.Directory.Delete(Directory, recursive: true);
-            System.IO.Directory.Move(temp, Directory);
+            await MoveDirectoryAsync(temp, Directory, ct);
             Progress = 1;
         }
         finally
@@ -112,6 +112,23 @@ public sealed class SpeechModelStore(IAppPaths paths, HttpClient http, ModelPack
             File.Delete(part);
             if (System.IO.Directory.Exists(temp))
                 System.IO.Directory.Delete(temp, recursive: true);
+        }
+    }
+
+    // A virus scanner or the indexer can hold the files just written for a moment, and then the folder cannot be moved.
+    internal static async Task MoveDirectoryAsync(string from, string to, CancellationToken ct)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                System.IO.Directory.Move(from, to);
+                return;
+            }
+            catch (Exception ex) when (attempt < 25 && ex is IOException or UnauthorizedAccessException)
+            {
+                await Task.Delay(200, ct);
+            }
         }
     }
 

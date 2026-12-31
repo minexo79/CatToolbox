@@ -161,6 +161,22 @@ public sealed class SpeechModelStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task A_folder_held_for_a_moment_is_still_moved()
+    {
+        var root = System.IO.Directory.CreateTempSubdirectory().FullName;
+        var from = System.IO.Directory.CreateDirectory(Path.Combine(root, "model.tmp")).FullName;
+        File.WriteAllText(Path.Combine(from, "tokens.txt"), "x");
+        var scanner = new FileStream(Path.Combine(from, "tokens.txt"), FileMode.Open, FileAccess.Read, FileShare.Read);
+        var letGo = Task.Delay(400).ContinueWith(_ => scanner.Dispose());
+
+        await SpeechModelStore.MoveDirectoryAsync(from, Path.Combine(root, "model"), CancellationToken.None);
+
+        await letGo;
+        Assert.True(File.Exists(Path.Combine(root, "model", "tokens.txt")));
+        System.IO.Directory.Delete(root, true);
+    }
+
+    [Fact]
     public async Task Delete_removes_the_model()
     {
         var archive = Archive("model/encoder.int8.onnx", "model/tokens.txt");

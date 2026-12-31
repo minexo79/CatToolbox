@@ -10,20 +10,14 @@ namespace CatToolBox.Riserbot.Tests;
 /// </summary>
 internal sealed class FakeSwUpdated : IDisposable
 {
-    private readonly HttpListener _http = new();
+    private readonly HttpListener _http;
     private readonly CancellationTokenSource _stop = new();
     private readonly TaskCompletionSource<WebSocket> _ws = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private long _bytes;
 
     public FakeSwUpdated()
     {
-        using (var probe = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0))
-        {
-            probe.Start();
-            Port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        }
-        _http.Prefixes.Add($"http://localhost:{Port}/");
-        _http.Start();
+        (_http, Port) = LocalHttp.Start();
         _ = AcceptLoop();
     }
 
