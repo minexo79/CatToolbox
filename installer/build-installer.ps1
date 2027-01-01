@@ -4,7 +4,7 @@
 #   CatToolBox-Setup-<version>-NoRuntime.exe  with -FrameworkDependent
 # Keep this file ASCII only: Windows PowerShell 5.1 reads a BOM-less script in the ANSI code page.
 param(
-    # Defaults to <VersionPrefix> in Directory.Build.props.
+    # Defaults to <VersionPrefix>[-<VersionSuffix>] in Directory.Build.props.
     [string]$Version,
     # Smaller installer, but the PC then needs the .NET 10 Desktop Runtime.
     [switch]$FrameworkDependent,
@@ -17,8 +17,10 @@ $root = Split-Path $PSScriptRoot -Parent
 if (-not $Version) {
     [xml]$props = Get-Content (Join-Path $root 'Directory.Build.props') -Raw
     $Version = "$($props.Project.PropertyGroup.VersionPrefix)".Trim()
+    $candidate = "$($props.Project.PropertyGroup.VersionSuffix)".Trim()
+    if ($candidate) { $Version = "$Version-$candidate" }
 }
-if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must be x.y.z, got '$Version'." }
+if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "Version must be x.y.z or x.y.z-rc1, got '$Version'." }
 
 if (-not $MakeNsis) {
     $found = Get-Command makensis -ErrorAction SilentlyContinue

@@ -37,7 +37,10 @@ public static class ReleaseVersion
 
     /// <summary>True when <paramref name="latest"/> is a higher version than <paramref name="current"/>; false when either cannot be read.</summary>
     public static bool IsNewer(string latest, string current) =>
-        TryParse(latest, out var l) && TryParse(current, out var c) && l > c;
+        TryParse(latest, out var l) && TryParse(current, out var c) && (l > c || l == c && IsCandidate(current) && !IsCandidate(latest));
+
+    // "0.5.0-rc1" comes before "0.5.0"; the build hash after "+" does not count.
+    private static bool IsCandidate(string text) => text.Split('+')[0].Contains('-');
 }
 
 /// <summary>Asks the source for the newest release and says whether it is newer than the running version. Never throws.</summary>

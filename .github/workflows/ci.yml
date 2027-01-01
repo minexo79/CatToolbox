@@ -1,7 +1,7 @@
 name: CI
 
 # Push / pull request: tests + coverage gate, smoke test, both installers as a build artifact.
-# Push a tag vX.Y.Z: the same, then a GitHub release with both installers (with / without the .NET runtime) and checksums.
+# Push a tag vX.Y.Z (or vX.Y.Z-rc1, published as a pre-release): the same, then a GitHub release with both installers (with / without the .NET runtime) and checksums.
 # The release body is release-notes/<tag>.md (copy release-notes/TEMPLATE.md); the run fails early without it.
 on:
   push:
@@ -39,17 +39,18 @@ jobs:
         shell: bash
         run: |
           prefix=$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' Directory.Build.props)
+          suffix=$(sed -n 's:.*<VersionSuffix>\(.*\)</VersionSuffix>.*:\1:p' Directory.Build.props)
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             version="${GITHUB_REF#refs/tags/v}"
-            if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::Tag must look like v1.2.3 (got $GITHUB_REF_NAME)"; exit 1
+            if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+              echo "::error::Tag must look like v1.2.3 or v1.2.3-rc1 (got $GITHUB_REF_NAME)"; exit 1
             fi
             if [[ ! -f "release-notes/$GITHUB_REF_NAME.md" ]]; then
               echo "::error::release-notes/$GITHUB_REF_NAME.md is missing (copy release-notes/TEMPLATE.md)"; exit 1
             fi
             echo "is_release=true" >> "$GITHUB_OUTPUT"
           else
-            version="$prefix"
+            version="$prefix${suffix:+-$suffix}"
             echo "is_release=false" >> "$GITHUB_OUTPUT"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -190,4 +191,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
+          # A candidate must not become "latest": installed apps would offer it as an update.
+          prerelease: ${{ contains(github.ref_name, '-') }}
           body_path: release-notes/${{ github.ref_name }}.md

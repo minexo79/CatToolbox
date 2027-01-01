@@ -37,6 +37,9 @@ public sealed class UpdateCheckTests
     [InlineData("v0.10.0", "0.9.0", true)]      // numbers, not text
     [InlineData("v0.3.0", "0.3.0+abc", false)]
     [InlineData("v0.2.1", "0.3.0", false)]
+    [InlineData("v0.5.0", "0.5.0-rc1+abc", true)]     // the release replaces its own candidate
+    [InlineData("v0.5.0-rc1", "0.5.0-rc1", false)]
+    [InlineData("v0.5.0-rc1", "0.5.0", false)]
     [InlineData("junk", "0.3.0", false)]
     [InlineData("v0.3.2", "junk", false)]
     public void Only_a_higher_release_is_newer(string latest, string current, bool newer) =>
