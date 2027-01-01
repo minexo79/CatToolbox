@@ -91,7 +91,7 @@ Installer (needs [NSIS 3](https://nsis.sourceforge.io/)): `.\installer\build-ins
 
 Built with .NET 10 WPF, CommunityToolkit.Mvvm, the in-house `CatToolBox.UI` library, EF Core + SQLite, SSH.NET, sherpa-onnx and OpenCvSharp; tokens are encrypted with DPAPI.
 
-More in the [documentation map](docs/README.en.md), [contributor rules](agent.md) and [verification](VERIFY.md).
+More (docs are in Traditional Chinese): [architecture](docs/architecture.md), [changelog](docs/changelog.md), [contributor rules](agent.md), [verification](VERIFY.md).
 
 ## Credits
 

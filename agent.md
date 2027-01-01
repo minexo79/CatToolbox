@@ -1,11 +1,11 @@
 # agent.md
 
-CatToolBox: a Windows tray app in C# / .NET 10 + WPF (MVVM) with independent tools such as todos, Apify post alerts and a photo organizer. EF Core + SQLite, AdonisUI (dark), native Windows toasts, FontAwesome.
-These rules apply to every contributor, human or AI. (This file and [VERIFY.md](VERIFY.md) are English only; the other docs are bilingual.)
+CatToolBox: a Windows tray app in C# / .NET 10 + WPF (MVVM) with independent tools such as todos, Apify post alerts and a photo organizer. EF Core + SQLite, the in-house `CatToolBox.UI` library, native Windows toasts, FontAwesome.
+These rules apply to every contributor, human or AI. (This file and [VERIFY.md](VERIFY.md) are in English, `docs/` is in Traditional Chinese, the README is in both.)
 
 ## Read first
 
-[docs/architecture.en.md](docs/architecture.en.md) · [docs/domain-knowledge.en.md](docs/domain-knowledge.en.md) · [docs/test-cases.en.md](docs/test-cases.en.md) · [VERIFY.md](VERIFY.md) · [docs/changelog.en.md](docs/changelog.en.md)
+[docs/architecture.md](docs/architecture.md) (includes gotchas) · [VERIFY.md](VERIFY.md) · [docs/changelog.md](docs/changelog.md)
 
 ## Workflow
 
@@ -17,12 +17,12 @@ These rules apply to every contributor, human or AI. (This file and [VERIFY.md](
 ## Where to change things
 
 - Business rule → `Core` with a test. Core references no WPF, EF or HTTP implementation.
-- Table or column → entity, mapping in `CatToolBoxDbContext`, `dotnet tool run dotnet-ef migrations add <Name> -c CatToolBoxDbContext -p src/CatToolBox.Infrastructure -s src/CatToolBox.Infrastructure -o Persistence/Migrations`, an Infrastructure test, and the ER diagram. `photos.db` has its own `PhotoDbContext` (`-c PhotoDbContext -o Photos/Migrations`).
+- Table or column → entity, mapping in `CatToolBoxDbContext`, `dotnet tool run dotnet-ef migrations add <Name> -c CatToolBoxDbContext -p src/CatToolBox.Infrastructure -s src/CatToolBox.Infrastructure -o Persistence/Migrations`, an Infrastructure test, and the ER diagram in `docs/architecture.md`. `photos.db` has its own `PhotoDbContext` (`-c PhotoDbContext -o Photos/Migrations`).
 - Screen → view model, view, `DataTemplate` in `MainWindow.xaml`, `AppPage`, `NavItem`, dictionary key.
 - Transport → `ITransport` implementation (Infrastructure), `TransportFactory`, `Choices`, dictionary keys (`Terminal.*`, errors as `Terminal.Error.*`).
 - Setting → the settings object, its view model, a `SettingCard` or `SettingExpander` in `SettingsView.xaml`, a test. There is no Save button: a change applies at once.
-- Look → AdonisUI styles and `adonisUi:Brushes` first, `Controls/AppStyles.xaml` for what it lacks; no fixed greys. Controls on a card need `LayerExtension.IncreaseLayer` on the card.
-- UI text → a key in both `Strings.zh-TW.xaml` and `Strings.en.xaml`; never hard-coded. Core errors carry a key, never a localised string.
+- Look → `CatToolBox.UI` styles and `Ui.Brush.*` (`DynamicResource`) first, `Controls/AppStyles.xaml` for app-only controls; no fixed greys.
+- UI text → a key in `Strings.zh-TW.xaml`, `Strings.zh-CN.xaml` and `Strings.en.xaml`; never hard-coded. Core errors carry a key, never a localised string.
 - Log → `ILogger`; it reaches both the log file and the Log page.
 
 ## Ground rules
@@ -32,5 +32,5 @@ These rules apply to every contributor, human or AI. (This file and [VERIFY.md](
 - Code must build with 0 warnings. Comment the steps and failure behaviour of coordinating classes.
 - Font is Microsoft JhengHei everywhere, except the output areas of the Log, Serial monitor and Text console pages (Consolas, falling back to JhengHei for Chinese); icon glyphs keep their icon font (smoke TC-SMOKE-08).
 - Switching language must not reload lists.
-- Update the matching docs in both languages in the same change.
+- Update the matching docs in the same change (both READMEs when the README changes).
 - Deleting user data, publishing, pushing or installing global tools needs the owner's explicit say-so.

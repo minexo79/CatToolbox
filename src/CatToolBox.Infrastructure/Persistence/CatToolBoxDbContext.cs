@@ -9,7 +9,7 @@ namespace CatToolBox.Infrastructure.Persistence;
 /// <summary>
 /// EF Core model for CatToolBox (SQLite).
 ///
-/// Storage decisions (see docs/domain-knowledge):
+/// Storage decisions (see docs/architecture.md):
 ///  * DateTimeOffset → UTC ticks (long): SQLite cannot sort/compare DateTimeOffset text reliably.
 ///  * Enums → strings (readable, safe against re-ordering), EXCEPT Priority, which is stored as an
 ///    integer so that "ORDER BY priority" sorts Urgent > High > Normal > Low.

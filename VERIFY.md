@@ -24,7 +24,7 @@ if (-not $p.WaitForExit(90000)) { $p.Kill(); "TIMEOUT" }
 Get-Content "$work\smoke.txt"
 ```
 
-Expect the last line `SMOKE PASS` (cases in [docs/test-cases.en.md](docs/test-cases.en.md)). Then look at the PNGs next to the result file: a passing check does not replace looking. It shows one real notification. No result file means the app exited early.
+Expect the last line `SMOKE PASS` (the checks are in `Diagnostics/SmokeRunner.cs`). Then look at the PNGs next to the result file: a passing check does not replace looking. It shows one real notification. No result file means the app exited early.
 
 ## V3: Normal run with an isolated root
 
@@ -42,7 +42,19 @@ Set `CATTOOLBOX_ROOT` to a temp folder, start the exe, confirm it stays alive an
 
 ## V4: Manual
 
-The manual list in [docs/test-cases.en.md](docs/test-cases.en.md). Unchecked items are unknown, not passed.
+Unchecked items are unknown, not passed.
+
+- [ ] Toast appears, fades, and clicking it opens the post or the alerts page; a real Apify "check now"
+- [ ] Close to tray; tray menu items; switching language updates pages and menus at once
+- [ ] Multiple monitors and 125/150/200% scaling; window drag, maximise and snap
+- [ ] Dialogs: Enter saves, Esc cancels, a duplicate name keeps the dialog open; number boxes reject bad input
+- [ ] Calendar: Google and Outlook sign-in (recurring and all-day events), still signed in after restart, no token or title in `settings.json` or `logs\`; a real CalDAV server (Nextcloud / Synology) and the CalDAV form layout
+- [ ] Pi: a Chinese quick-launch name shows up; picking a city changes the Pi's weather
+- [ ] Firmware update on a real device: confirm "No" sends nothing; both progress bars; cancel during upload; unplug the network; wrong update port
+- [ ] Update notice (needs a newer Release): one toast per version, none when switched off, "check now" in About
+- [ ] Floating button: snaps to all four edges and stays after restart; both clicks open the menu; hidden under full-screen apps; returns to the primary screen when its monitor goes
+- [ ] Meeting: model download and retry after cancel; mic and system sound in mixed Chinese/English; 30+ minutes; a real LLM service; unplug the mic; Exit while recording saves first
+- [ ] Photos: kill the app mid-archive (USB staging) and reopen: no file lost, no `.partial`; try archive, bursts, removal and both undos on copies of real photos; drag and drop; full-size zoom
 
 ## When a check fails
 

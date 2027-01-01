@@ -91,7 +91,7 @@ dotnet run --project src/CatToolBox.App
 
 使用 .NET 10 WPF、CommunityToolkit.Mvvm、自製的 `CatToolBox.UI`、EF Core + SQLite、SSH.NET、sherpa-onnx、OpenCvSharp；Token 以 DPAPI 加密。
 
-更多請看[文件地圖](docs/README.md)、[貢獻規則](agent.md)、[驗證](VERIFY.md)。
+更多請看[架構](docs/architecture.md)、[變更歷史](docs/changelog.md)、[貢獻規則](agent.md)、[驗證](VERIFY.md)。
 
 ## 貢獻者
 
