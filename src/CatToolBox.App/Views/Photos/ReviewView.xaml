@@ -14,7 +14,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <Border x:Name="Box" Width="18" Height="18" HorizontalAlignment="Left" CornerRadius="3" BorderThickness="2" BorderBrush="#E6FFFFFF" Background="#99000000">
+                        <Border x:Name="Box" Width="18" Height="18" HorizontalAlignment="Left" CornerRadius="0" BorderThickness="2" BorderBrush="#E6FFFFFF" Background="#99000000">
                             <Path x:Name="Tick" Data="M 3,7 L 6,10 L 12,4" Stroke="{DynamicResource Ui.Brush.OnAccent}" StrokeThickness="2.5" Visibility="Collapsed"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -41,7 +41,7 @@
         <Style x:Key="Overlay" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource Ui.Brush.Surface}"/>
             <Setter Property="Opacity" Value="0.94"/>
-            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="CornerRadius" Value="0"/>
             <Setter Property="Margin" Value="12"/>
         </Style>
     </UserControl.Resources>
@@ -105,7 +105,7 @@
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="ListBoxItem">
-                                            <Border x:Name="Frame" Padding="2" BorderThickness="2" CornerRadius="4" BorderBrush="Transparent" Background="Transparent">
+                                            <Border x:Name="Frame" Padding="2" BorderThickness="2" CornerRadius="0" BorderBrush="Transparent" Background="Transparent">
                                                 <ContentPresenter/>
                                             </Border>
                                             <ControlTemplate.Triggers>

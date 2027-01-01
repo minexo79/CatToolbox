@@ -21,10 +21,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0" SnapsToDevicePixels="True">
                         <Grid>
                             <!-- A thin veil over the fill: the same hover for every kind of button. -->
-                            <Border x:Name="Veil" CornerRadius="5" Background="{DynamicResource Ui.Brush.Text}" Opacity="0"/>
+                            <Border x:Name="Veil" CornerRadius="0" Background="{DynamicResource Ui.Brush.Text}" Opacity="0"/>
                             <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
@@ -72,10 +72,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0" SnapsToDevicePixels="True">
                         <Grid>
                             <!-- A thin veil over the fill: the same hover for every kind of button. -->
-                            <Border x:Name="Veil" CornerRadius="5" Background="{DynamicResource Ui.Brush.Text}" Opacity="0"/>
+                            <Border x:Name="Veil" CornerRadius="0" Background="{DynamicResource Ui.Brush.Text}" Opacity="0"/>
                             <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
@@ -113,10 +113,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RepeatButton">
                     <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0" SnapsToDevicePixels="True">
                         <Grid>
                             <!-- A thin veil over the fill: the same hover for every kind of button. -->
-                            <Border x:Name="Veil" CornerRadius="5" Background="{DynamicResource Ui.Brush.Text}" Opacity="0"/>
+                            <Border x:Name="Veil" CornerRadius="0" Background="{DynamicResource Ui.Brush.Text}" Opacity="0"/>
                             <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
                                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>

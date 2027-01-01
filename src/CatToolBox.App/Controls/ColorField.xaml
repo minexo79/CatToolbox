@@ -6,11 +6,11 @@
     <StackPanel Orientation="Horizontal">
         <!-- A colour swatch that opens the wheel in a popup. -->
         <Button x:Name="Opener" ToolTip="{l:Tr Cat.ColorTip}" Padding="10,6" Click="OnOpenerClick">
-            <Rectangle x:Name="Swatch" Width="22" Height="22" RadiusX="4" RadiusY="4"/>
+            <Rectangle x:Name="Swatch" Width="22" Height="22" RadiusX="0" RadiusY="0"/>
         </Button>
         <Popup x:Name="WheelPopup" PlacementTarget="{Binding ElementName=Opener}" Placement="Bottom" StaysOpen="False">
             <Border Background="{DynamicResource Ui.Brush.Surface}"
-                    BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" CornerRadius="6">
+                    BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" CornerRadius="0">
                 <c:ColorWheel x:Name="Wheel"/>
             </Border>
         </Popup>

@@ -111,7 +111,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Grid HorizontalAlignment="Left" VerticalAlignment="Center">
-                                <Border CornerRadius="10" Opacity="0.2" Background="{Binding Priority, Converter={StaticResource PriorityBrush}}"/>
+                                <Border CornerRadius="0" Opacity="0.2" Background="{Binding Priority, Converter={StaticResource PriorityBrush}}"/>
                                 <TextBlock Margin="8,2" FontSize="12" Text="{Binding Priority, Converter={StaticResource PriorityName}, StringFormat=#{0}}"
                                            Foreground="{Binding Priority, Converter={StaticResource PriorityBrush}}"/>
                             </Grid>
@@ -123,7 +123,7 @@
                         <DataTemplate>
                             <Grid HorizontalAlignment="Left" VerticalAlignment="Center"
                                   Visibility="{Binding Category.Name, Converter={StaticResource NullToCollapsed}}">
-                                <Border CornerRadius="10" Opacity="0.2" Background="{Binding Category.ColorHex, Converter={StaticResource HexBrush}}"/>
+                                <Border CornerRadius="0" Opacity="0.2" Background="{Binding Category.ColorHex, Converter={StaticResource HexBrush}}"/>
                                 <TextBlock Margin="8,2" FontSize="12" Text="{Binding Category.Name, StringFormat=#{0}}"
                                            Foreground="{Binding Category.ColorHex, Converter={StaticResource HexBrush}}"/>
                             </Grid>
@@ -135,7 +135,7 @@
                         <DataTemplate>
                             <Grid HorizontalAlignment="Left" VerticalAlignment="Center"
                                   Visibility="{Binding DueDate, Converter={StaticResource NullToCollapsed}}">
-                                <Border CornerRadius="10" Opacity="0.1" Background="{DynamicResource Ui.Brush.Text}"/>
+                                <Border CornerRadius="0" Opacity="0.1" Background="{DynamicResource Ui.Brush.Text}"/>
                                 <TextBlock Margin="8,2" FontSize="12" Opacity="0.85"
                                            Text="{Binding DueDate, Converter={StaticResource ShortDate}, StringFormat=#{0}}"/>
                             </Grid>
@@ -147,7 +147,7 @@
                         <DataTemplate>
                             <Grid HorizontalAlignment="Left" VerticalAlignment="Center"
                                   Visibility="{Binding Note, Converter={StaticResource NullToCollapsed}}">
-                                <Border CornerRadius="10" Opacity="0.1" Background="{DynamicResource Ui.Brush.Text}"/>
+                                <Border CornerRadius="0" Opacity="0.1" Background="{DynamicResource Ui.Brush.Text}"/>
                                 <TextBlock Margin="8,2" FontSize="12" Opacity="0.85" Text="{Binding Note, StringFormat=#{0}}"/>
                             </Grid>
                         </DataTemplate>
@@ -205,7 +205,7 @@
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="ListBoxItem">
-                                <Border x:Name="Card" CornerRadius="8" BorderThickness="1" Padding="12,10"
+                                <Border x:Name="Card" CornerRadius="0" BorderThickness="1" Padding="12,10"
                                         Background="{DynamicResource Ui.Brush.DataSurface}" BorderBrush="{DynamicResource Ui.Brush.Border}">
                                     <ContentPresenter/>
                                 </Border>
@@ -254,24 +254,24 @@
                             <!-- Hashtag chips: category (its colour), priority (its colour), due date, note. -->
                             <WrapPanel Margin="0,6,0,0">
                                 <Grid Margin="0,0,6,4" Visibility="{Binding Category.Name, Converter={StaticResource NullToCollapsed}}">
-                                    <Border CornerRadius="10" Opacity="0.2" Background="{Binding Category.ColorHex, Converter={StaticResource HexBrush}}"/>
+                                    <Border CornerRadius="0" Opacity="0.2" Background="{Binding Category.ColorHex, Converter={StaticResource HexBrush}}"/>
                                     <TextBlock Margin="8,2" FontSize="12" Text="{Binding Category.Name, StringFormat=#{0}}"
                                                Foreground="{Binding Category.ColorHex, Converter={StaticResource HexBrush}}"/>
                                 </Grid>
                                 <Grid Margin="0,0,6,4" ToolTip="{l:Tr Field.Priority}">
-                                    <Border CornerRadius="10" Opacity="0.2" Background="{Binding Priority, Converter={StaticResource PriorityBrush}}"/>
+                                    <Border CornerRadius="0" Opacity="0.2" Background="{Binding Priority, Converter={StaticResource PriorityBrush}}"/>
                                     <TextBlock Margin="8,2" FontSize="12" Text="{Binding Priority, Converter={StaticResource PriorityName}, StringFormat=#{0}}"
                                                Foreground="{Binding Priority, Converter={StaticResource PriorityBrush}}"/>
                                 </Grid>
                                 <Grid Margin="0,0,6,4" ToolTip="{l:Tr Field.DueDate}"
                                       Visibility="{Binding DueDate, Converter={StaticResource NullToCollapsed}}">
-                                    <Border CornerRadius="10" Opacity="0.1" Background="{DynamicResource Ui.Brush.Text}"/>
+                                    <Border CornerRadius="0" Opacity="0.1" Background="{DynamicResource Ui.Brush.Text}"/>
                                     <TextBlock Margin="8,2" FontSize="12" Opacity="0.85"
                                                Text="{Binding DueDate, Converter={StaticResource ShortDate}, StringFormat=#{0}}"/>
                                 </Grid>
                                 <Grid Margin="0,0,6,4" ToolTip="{l:Tr Field.Note}"
                                       Visibility="{Binding Note, Converter={StaticResource NullToCollapsed}}">
-                                    <Border CornerRadius="10" Opacity="0.1" Background="{DynamicResource Ui.Brush.Text}"/>
+                                    <Border CornerRadius="0" Opacity="0.1" Background="{DynamicResource Ui.Brush.Text}"/>
                                     <TextBlock Margin="8,2" FontSize="12" Opacity="0.85" Text="{Binding Note, StringFormat=#{0}}"/>
                                 </Grid>
                             </WrapPanel>

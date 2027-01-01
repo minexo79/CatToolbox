@@ -1,3 +1,5 @@
+using System.Windows.Interop;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Shell;
@@ -44,6 +46,18 @@ public class UiWindow : Window
         }
     }
 
+    private const int CornerPreferenceAttribute = 33, DoNotRound = 1;
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
+
+    // Windows 11 rounds every top-level window unless asked not to; older versions ignore the request.
+    private void SquareCorners()
+    {
+        var preference = DoNotRound;
+        _ = DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, CornerPreferenceAttribute, ref preference, sizeof(int));
+    }
+
     public UiWindow()
     {
         SetResourceReference(StyleProperty, typeof(UiWindow));
@@ -55,6 +69,7 @@ public class UiWindow : Window
             CornerRadius = new CornerRadius(0),
             UseAeroCaptionButtons = false,
         });
+        SourceInitialized += (_, _) => SquareCorners();
         CommandBindings.Add(new CommandBinding(SystemCommands.MinimizeWindowCommand, (_, _) => SystemCommands.MinimizeWindow(this)));
         CommandBindings.Add(new CommandBinding(SystemCommands.MaximizeWindowCommand, (_, _) => SystemCommands.MaximizeWindow(this)));
         CommandBindings.Add(new CommandBinding(SystemCommands.RestoreWindowCommand, (_, _) => SystemCommands.RestoreWindow(this)));

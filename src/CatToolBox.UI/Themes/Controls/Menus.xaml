@@ -9,7 +9,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border Background="{DynamicResource Ui.Brush.Surface}" BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="4">
+                    <Border Background="{DynamicResource Ui.Brush.Surface}" BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" CornerRadius="0" Padding="4">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <ItemsPresenter Grid.IsSharedSizeScope="True" KeyboardNavigation.DirectionalNavigation="Cycle"/>
                         </ScrollViewer>
@@ -29,7 +29,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
                     <Grid x:Name="Root">
-                        <Border x:Name="Row" Background="{TemplateBinding Background}" CornerRadius="4" Padding="8,6">
+                        <Border x:Name="Row" Background="{TemplateBinding Background}" CornerRadius="0" Padding="8,6">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="24" SharedSizeGroup="Icon"/>
@@ -46,7 +46,7 @@
                             </Grid>
                         </Border>
                         <Popup x:Name="PART_Popup" Placement="Right" AllowsTransparency="True" Focusable="False" IsOpen="{TemplateBinding IsSubmenuOpen}">
-                            <Border Background="{DynamicResource Ui.Brush.Surface}" BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="4">
+                            <Border Background="{DynamicResource Ui.Brush.Surface}" BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" CornerRadius="0" Padding="4">
                                 <ItemsPresenter Grid.IsSharedSizeScope="True"/>
                             </Border>
                         </Popup>

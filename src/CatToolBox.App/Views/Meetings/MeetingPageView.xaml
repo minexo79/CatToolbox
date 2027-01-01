@@ -35,7 +35,7 @@
                             </ListBox.ItemContainerStyle>
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{DynamicResource Ui.Brush.DataSurface}" CornerRadius="4" Padding="12,8">
+                                    <Border Background="{DynamicResource Ui.Brush.DataSurface}" CornerRadius="0" Padding="12,8">
                                         <StackPanel>
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock FontSize="12" Opacity="0.65" Margin="0,2,0,0">
@@ -170,7 +170,7 @@
             <TabItem Header="{l:Tr Meeting.Tab.Audio}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="640" HorizontalAlignment="Stretch">
-                        <Border Background="{DynamicResource Ui.Brush.DataSurface}" CornerRadius="4" Padding="16,12" Margin="0,0,0,8">
+                        <Border Background="{DynamicResource Ui.Brush.DataSurface}" CornerRadius="0" Padding="16,12" Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock Text="{l:Tr Meeting.Audio.Me}" FontWeight="SemiBold"/>
                                 <TextBlock Text="{Binding MyDevice}" Opacity="0.65" Margin="0,2,0,8" TextWrapping="Wrap"/>
@@ -178,7 +178,7 @@
                                 <CheckBox Content="{l:Tr Meeting.Audio.Mute}" IsChecked="{Binding MuteMe}" Margin="0,10,0,0"/>
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource Ui.Brush.DataSurface}" CornerRadius="4" Padding="16,12" Margin="0,0,0,8">
+                        <Border Background="{DynamicResource Ui.Brush.DataSurface}" CornerRadius="0" Padding="16,12" Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock Text="{l:Tr Meeting.Audio.Others}" FontWeight="SemiBold"/>
                                 <TextBlock Text="{Binding OthersDevice}" Opacity="0.65" Margin="0,2,0,8" TextWrapping="Wrap"/>

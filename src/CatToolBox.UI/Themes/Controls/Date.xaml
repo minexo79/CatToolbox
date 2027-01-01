@@ -9,7 +9,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Cell" Background="Transparent" CornerRadius="4" Padding="6,2">
+                    <Border x:Name="Cell" Background="Transparent" CornerRadius="0" Padding="6,2">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -26,7 +26,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CalendarDayButton">
-                    <Border x:Name="Cell" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="4" Margin="1">
+                    <Border x:Name="Cell" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="0" Margin="1">
                         <ContentPresenter x:Name="Day" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -47,7 +47,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CalendarButton">
-                    <Border x:Name="Cell" Background="Transparent" CornerRadius="4" Margin="1">
+                    <Border x:Name="Cell" Background="Transparent" CornerRadius="0" Margin="1">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -67,7 +67,7 @@
                             <TextBlock Text="{Binding}" Foreground="{DynamicResource Ui.Brush.TextMuted}" FontSize="11" HorizontalAlignment="Center" Margin="0,4"/>
                         </DataTemplate>
                     </ControlTemplate.Resources>
-                    <Border x:Name="PART_Root" Background="{DynamicResource Ui.Brush.Surface}" BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="6">
+                    <Border x:Name="PART_Root" Background="{DynamicResource Ui.Brush.Surface}" BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" CornerRadius="0" Padding="6">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                             <DockPanel>
@@ -130,7 +130,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DatePicker">
-                    <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6">
+                    <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="0">
                         <Grid x:Name="PART_Root">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <DatePickerTextBox x:Name="PART_TextBox" Style="{StaticResource Ui.DateTextBox}" Margin="6,2" VerticalAlignment="Center"

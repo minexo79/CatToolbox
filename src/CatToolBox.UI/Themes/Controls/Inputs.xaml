@@ -18,7 +18,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0" SnapsToDevicePixels="True">
                         <Grid Margin="{TemplateBinding Padding}">
                             <TextBlock x:Name="Hint" Text="{TemplateBinding ui:Watermark.Text}" Foreground="{DynamicResource Ui.Brush.TextMuted}" Margin="2,0"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextTrimming="CharacterEllipsis"
@@ -54,7 +54,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="PasswordBox">
                     <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0" SnapsToDevicePixels="True">
                         <Grid Margin="{TemplateBinding Padding}">
                             <TextBlock x:Name="Hint" Text="{TemplateBinding ui:Watermark.Text}" Foreground="{DynamicResource Ui.Brush.TextMuted}" Margin="2,0"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextTrimming="CharacterEllipsis"
@@ -96,7 +96,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBoxItem">
-                    <Border x:Name="Row" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Row" Background="Transparent" CornerRadius="0" Padding="{TemplateBinding Padding}">
                         <ContentPresenter/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -148,7 +148,7 @@
                 <ControlTemplate TargetType="ComboBox">
                     <Grid x:Name="Root">
                         <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True"/>
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0" SnapsToDevicePixels="True"/>
                         <ToggleButton Style="{StaticResource Ui.ComboToggle}"
                                       IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"/>
                         <ContentPresenter x:Name="Shown" IsHitTestVisible="False" Margin="{TemplateBinding Padding}" HorizontalAlignment="Left"
@@ -160,7 +160,7 @@
                                  Margin="6,2,26,2" VerticalAlignment="Center" IsReadOnly="{TemplateBinding IsReadOnly}"/>
                         <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade"
                                IsOpen="{TemplateBinding IsDropDownOpen}">
-                            <Border Background="{DynamicResource Ui.Brush.Surface}" BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="4"
+                            <Border Background="{DynamicResource Ui.Brush.Surface}" BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" CornerRadius="0" Padding="4"
                                     Margin="0,2,0,0" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
                                     MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                 <ScrollViewer>
@@ -193,7 +193,7 @@
                 <ControlTemplate TargetType="CheckBox">
                     <Grid x:Name="Root" Background="Transparent">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <Border x:Name="Box" Width="16" Height="16" CornerRadius="4" BorderThickness="1" VerticalAlignment="Center"
+                        <Border x:Name="Box" Width="16" Height="16" CornerRadius="0" BorderThickness="1" VerticalAlignment="Center"
                                 Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
                             <Path x:Name="Mark" Data="M3,7 L6,10 L11,4" Stroke="{DynamicResource Ui.Brush.OnAccent}" StrokeThickness="2" Visibility="Collapsed"/>
                         </Border>
@@ -288,9 +288,9 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
-                    <Border Background="{TemplateBinding Background}" CornerRadius="3" ClipToBounds="True">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="0" ClipToBounds="True">
                         <Grid x:Name="PART_Track">
-                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="3" Background="{TemplateBinding Foreground}">
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="0" Background="{TemplateBinding Foreground}">
                                 <Grid x:Name="Glow"/>
                             </Border>
                         </Grid>
@@ -328,7 +328,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid Background="Transparent">
-                        <Border Height="4" CornerRadius="2" Background="{DynamicResource Ui.Brush.SurfaceAlt}" VerticalAlignment="Center"/>
+                        <Border Height="4" CornerRadius="0" Background="{DynamicResource Ui.Brush.SurfaceAlt}" VerticalAlignment="Center"/>
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Opacity="0"/></Track.DecreaseRepeatButton>
                             <Track.Thumb><Thumb Style="{StaticResource Ui.SliderThumb}"/></Track.Thumb>

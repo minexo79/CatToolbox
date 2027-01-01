@@ -19,7 +19,7 @@
             <TextBlock Text="{l:Tr Riserbot.Launcher.Hint}" Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"/>
         </DockPanel>
         <!-- The form for the selected card (or a new one) sits under the cards. -->
-        <Border DockPanel.Dock="Bottom" Margin="0,16,0,0" Padding="16,12" CornerRadius="8"
+        <Border DockPanel.Dock="Bottom" Margin="0,16,0,0" Padding="16,12" CornerRadius="0"
                 Background="{DynamicResource Ui.Brush.Surface}">
             <StackPanel>
                 <Grid>
@@ -76,7 +76,7 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Card" ClipToBounds="True" MinHeight="84" Padding="14,10" CornerRadius="8" BorderThickness="2" BorderBrush="Transparent"
+                                    <Border x:Name="Card" ClipToBounds="True" MinHeight="84" Padding="14,10" CornerRadius="0" BorderThickness="2" BorderBrush="Transparent"
                                             Background="{DynamicResource Ui.Brush.Surface}">
                                         <ContentPresenter/>
                                     </Border>

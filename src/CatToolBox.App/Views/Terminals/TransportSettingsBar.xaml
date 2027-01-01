@@ -31,7 +31,7 @@
         </ToggleButton>
         <Popup IsOpen="{Binding IsChecked, ElementName=MoreSerial, Mode=TwoWay}" PlacementTarget="{Binding ElementName=MoreSerial}"
                Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
-            <Border Margin="8" Padding="16,12" CornerRadius="8" BorderThickness="1"
+            <Border Margin="8" Padding="16,12" CornerRadius="0" BorderThickness="1"
                     Background="{DynamicResource Ui.Brush.SurfaceAlt}"
                     BorderBrush="{DynamicResource Ui.Brush.Border}">
                 <Border.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.4"/></Border.Effect>
