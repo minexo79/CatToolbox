@@ -1,13 +1,11 @@
 using System.Globalization;
-using Microsoft.Graph;
+using System.Net.Http.Headers;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Identity.Client;
 using Microsoft.Identity.Client.Extensions.Msal;
-using Microsoft.Kiota.Abstractions;
-using Microsoft.Kiota.Abstractions.Authentication;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Calendar;
-using GraphEvent = Microsoft.Graph.Models.Event;
-using ResponseType = Microsoft.Graph.Models.ResponseType;
 
 namespace CatToolBox.Infrastructure.Calendar;
 
@@ -15,12 +13,14 @@ namespace CatToolBox.Infrastructure.Calendar;
 /// The default Outlook calendar (personal or work account), read only.
 ///   ConnectAsync → system browser → MSAL cache in secrets\ (DPAPI) → remember the username as the account
 ///   FetchAsync   → AcquireTokenSilent only; no cached account or MsalUiRequiredException → NeedsLogin, never a window
-///                → calendarView (Graph expands recurring events), times requested in UTC
+///                → GET /me/calendarView (Graph expands recurring events), times requested in UTC, every page
 /// </summary>
 public sealed class OutlookCalendarSource(ISettingsService settings, ISecretStore secrets, IAppPaths paths) : ICalendarSource
 {
     private const string AccountName = "outlook-account";
     private static readonly string[] Scopes = ["Calendars.Read"];
+    private static readonly HttpClient Http = new();
+    private const string View = "https://graph.microsoft.com/v1.0/me/calendarView";
 
     private readonly SemaphoreSlim _appLock = new(1, 1);
     private IPublicClientApplication? _app;
@@ -68,32 +68,49 @@ public sealed class OutlookCalendarSource(ISettingsService settings, ISecretStor
             throw LoginRequired();
         }
 
-        using var graph = new GraphServiceClient(new BaseBearerTokenAuthenticationProvider(new FixedToken(token.AccessToken)));
-        var view = graph.Me.CalendarView;
-        var events = new List<GraphEvent>();
-        var page = await view.GetAsync(request =>
-        {
-            request.QueryParameters.StartDateTime = from.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture);
-            request.QueryParameters.EndDateTime = to.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture);
-            request.QueryParameters.Select = ["subject", "start", "end", "isAllDay", "isCancelled", "responseStatus"];
-            request.QueryParameters.Top = 100;
-            request.Headers.Add("Prefer", "outlook.timezone=\"UTC\"");
-        }, ct);
-        while (page is not null)
-        {
-            events.AddRange(page.Value ?? []);
-            if (string.IsNullOrEmpty(page.OdataNextLink))
-                break;
-            page = await view.WithUrl(page.OdataNextLink).GetAsync(request => request.Headers.Add("Prefer", "outlook.timezone=\"UTC\""), ct);
-        }
+        var events = await ReadViewAsync(Http, token.AccessToken, from, to, TimeZoneInfo.Local, ct);
         _needsLogin = false;
-        return [.. events.Select(e => Map(e, TimeZoneInfo.Local)).OfType<CalendarEvent>()];
+        return events;
+    }
+
+    internal sealed record GraphEvent(string? Subject, bool? IsAllDay, bool? IsCancelled, GraphTime? Start, GraphTime? End, GraphResponse? ResponseStatus);
+    internal sealed record GraphTime(string? DateTime);
+    internal sealed record GraphResponse(string? Response);
+    private sealed record GraphPage(List<GraphEvent>? Value, [property: JsonPropertyName("@odata.nextLink")] string? NextLink);
+
+    /// <summary>All events of the window. An answer other than success is an <see cref="HttpRequestException"/>.</summary>
+    internal static async Task<IReadOnlyList<CalendarEvent>> ReadViewAsync(HttpClient http, string token, DateTimeOffset from,
+        DateTimeOffset to, TimeZoneInfo zone, CancellationToken ct)
+    {
+        static string Time(DateTimeOffset value) => Uri.EscapeDataString(value.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture));
+
+        var events = new List<CalendarEvent>();
+        var next = $"{View}?startDateTime={Time(from)}&endDateTime={Time(to)}"
+            + "&$select=subject,start,end,isAllDay,isCancelled,responseStatus&$top=100";
+        while (!string.IsNullOrEmpty(next))
+        {
+            var url = new Uri(next);
+            // The next page's address comes from the answer; the token only ever goes to Graph.
+            if (url.Scheme != Uri.UriSchemeHttps || url.Host != "graph.microsoft.com")
+                throw new HttpRequestException("The calendar's next page is not on Microsoft Graph.");
+
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            request.Headers.Add("Prefer", "outlook.timezone=\"UTC\"");
+            using var response = await http.SendAsync(request, ct);
+            response.EnsureSuccessStatusCode();
+            var page = JsonSerializer.Deserialize<GraphPage>(await response.Content.ReadAsStringAsync(ct), JsonSerializerOptions.Web);
+            events.AddRange((page?.Value ?? []).Select(e => Map(e, zone)).OfType<CalendarEvent>());
+            next = page?.NextLink;
+        }
+
+        return events;
     }
 
     /// <summary>One Graph event as ours; null when it is cancelled or the user declined it.</summary>
     internal static CalendarEvent? Map(GraphEvent e, TimeZoneInfo zone)
     {
-        if (e.IsCancelled == true || e.ResponseStatus?.Response == ResponseType.Declined)
+        if (e.IsCancelled == true || string.Equals(e.ResponseStatus?.Response, "declined", StringComparison.OrdinalIgnoreCase))
             return null;
         if (Utc(e.Start?.DateTime) is not { } start || Utc(e.End?.DateTime) is not { } end)
             return null;
@@ -137,12 +154,5 @@ public sealed class OutlookCalendarSource(ISettingsService settings, ISecretStor
         {
             _appLock.Release();
         }
-    }
-
-    private sealed class FixedToken(string token) : IAccessTokenProvider
-    {
-        public AllowedHostsValidator AllowedHostsValidator { get; } = new(["graph.microsoft.com"]);
-        public Task<string> GetAuthorizationTokenAsync(Uri uri, Dictionary<string, object>? additionalAuthenticationContext = null, CancellationToken cancellationToken = default) =>
-            Task.FromResult(AllowedHostsValidator.IsUrlHostValid(uri) ? token : "");
     }
 }

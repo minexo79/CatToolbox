@@ -8,20 +8,13 @@ namespace CatToolBox.Riserbot.Tests;
 /// <summary>A riserbotd stand-in on localhost: records what the agent sends and answers the handshake as told.</summary>
 internal sealed class FakeRiserbotd : IDisposable
 {
-    private readonly HttpListener _http = new();
+    private readonly HttpListener _http;
     private readonly CancellationTokenSource _stop = new();
     private WebSocket? _current;
 
     public FakeRiserbotd()
     {
-        int port;
-        using (var probe = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0))
-        {
-            probe.Start();
-            port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        }
-        _http.Prefixes.Add($"http://localhost:{port}/");
-        _http.Start();
+        (_http, var port) = LocalHttp.Start();
         Uri = new Uri($"ws://localhost:{port}/ws/agent");
         _ = AcceptLoop();
     }

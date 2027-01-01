@@ -66,6 +66,21 @@
     </Style>
 
     <!-- Pivot: tabs as plain text, the selected one bright with a short accent line under it. -->
+    <!-- Long text that is only read (a meeting summary): a flat surface, without the gradient that AdonisUI's
+         text box draws under the mouse. -->
+    <Style x:Key="ReadingTextBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="Padding" Value="6,4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="PivotTabItem" TargetType="TabItem">
         <Setter Property="Foreground" Value="{DynamicResource {x:Static adonisUi:Brushes.ForegroundBrush}}"/>
         <Setter Property="Cursor" Value="Hand"/>

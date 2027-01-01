@@ -100,7 +100,7 @@ The installers are written to `publish\installer\`:
 
 The version comes from `Directory.Build.props`; override it with `-Version x.y.z`.
 
-It installs to `%LOCALAPPDATA%\Programs\CatToolBox` without administrator rights. To upgrade, run the newer installer. Uninstalling leaves the data in `Documents\CatToolBox\` alone.
+It installs to `%LOCALAPPDATA%\Programs\CatToolBox` without administrator rights. To upgrade, run the newer installer; if CatToolBox is running, the installer offers to close it. Uninstalling leaves the data in `Documents\CatToolBox\` alone.
 
 ## CI and releases
 
@@ -141,6 +141,14 @@ Search for a city on the Weather tab and pick a result. The search uses [Open-Me
 ## Using the RiserBot firmware update
 
 Needs swupdate on the Pi running as a web server (port 8080 by default). Set the RiserBot host on the **Settings** page (the update service port defaults to 8080), then open the **Firmware update** tab on the **RiserBot** page, choose a `.swu` file, press "Start update" and confirm. The upload and the install each have a progress bar; the device restarts by itself when it is done. This channel is neither encrypted nor authenticated: use it only on a network you trust, and do not switch the device off while it installs.
+
+## Meeting notes
+
+1. Download the recognition model on **Settings → Meetings** (about 134 MB, kept in `Documents\CatToolBox\models\`).
+2. For automatic summaries choose an LLM service (Gemini, Groq, OpenRouter, Ollama, OpenAI, Claude or your own OpenAI-compatible endpoint) and enter its API key and a model; with none, only the transcript is kept.
+3. Press Start on the **Meetings** page, or start it from the tray (or floating button) menu; Stop saves a Markdown file in `Documents\CatToolBox\meetings\`.
+
+The microphone is written down as "Me", what the computer plays as "Others"; headphones are recommended. Recognition runs on this computer; a cloud service receives the transcript. It uses org.k2fsa.sherpa.onnx 2.0.4, NAudio.Wasapi 2.2.1 and SharpZipLib 1.4.2.
 
 ## Upgrading from the old apps
 

@@ -86,6 +86,8 @@ public sealed partial class AboutViewModel : ObservableObject
         new("Microsoft.EntityFrameworkCore.Sqlite", "10.0.14", "Database (EF Core + SQLite)", "https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.Sqlite"),
         new("Microsoft.Extensions.Hosting", "10.0.14", "Dependency injection and hosting", "https://www.nuget.org/packages/Microsoft.Extensions.Hosting"),
         new("NAudio.Wasapi", "2.2.1", "Audio", "https://www.nuget.org/packages/NAudio.Wasapi"),
+        new("org.k2fsa.sherpa.onnx", "2.0.4", "Speech recognition (sherpa-onnx)", "https://www.nuget.org/packages/org.k2fsa.sherpa.onnx"),
         new("Serilog", "10.0.0", "Logging (Serilog.Extensions.Hosting, Serilog.Sinks.File)", "https://www.nuget.org/packages/Serilog.Extensions.Hosting"),
+        new("SharpZipLib", "1.4.2", "Unpacking the speech model", "https://www.nuget.org/packages/SharpZipLib"),
     ];
 }

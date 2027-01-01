@@ -1,7 +1,6 @@
 using System.Text.Json;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Riserbot;
-using CatToolBox.Infrastructure.Apify;
 using Microsoft.Extensions.Logging;
 
 namespace CatToolBox.Infrastructure.Riserbot;

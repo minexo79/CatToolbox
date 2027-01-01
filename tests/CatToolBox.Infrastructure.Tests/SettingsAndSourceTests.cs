@@ -55,6 +55,21 @@ public sealed class SettingsTests : IDisposable
         Assert.Single(Directory.GetFiles(_root.Paths.Root, "settings.json.corrupt-*"));
     }
 
+    [Fact]
+    public void TC_INF_SET_08_A_corrupt_file_that_cannot_be_copied_is_not_overwritten()
+    {
+        _root.Paths.EnsureCreated();
+        File.WriteAllText(_root.Paths.SettingsPath, "{ this is not json");
+        // A folder sits where the copy would go, so the copy fails.
+        Directory.CreateDirectory(_root.Paths.SettingsPath + ".corrupt-20261110080000");
+
+        var service = Create();
+        service.Update(new AppSettings { ToastSeconds = 9 });
+
+        Assert.Equal(9, service.Current.ToastSeconds);   // still usable, in memory only
+        Assert.Equal("{ this is not json", File.ReadAllText(_root.Paths.SettingsPath));
+    }
+
     [Theory]
     [InlineData(0, 2)]
     [InlineData(1000, 60)]

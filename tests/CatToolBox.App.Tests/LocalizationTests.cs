@@ -126,6 +126,23 @@ public sealed class LocalizationTests : IDisposable
     }
 
     [Fact]
+    public void TC_APP_LOC_02_No_choice_list_is_left_out_of_the_check()
+    {
+        var offered = typeof(Choices).GetProperties()
+            .SelectMany(p => ((System.Collections.IEnumerable)p.GetValue(null)!).Cast<object>())
+            .Select(option => (string)option.GetType().GetProperty("NameKey")!.GetValue(option)!);
+
+        AssertNone(offered.Except(Choices.AllKeys()), "choice labels that AllKeys does not list");
+    }
+
+    [Fact]
+    public void A_saved_meeting_knows_what_me_is_called_in_every_language()
+    {
+        foreach (var dictionary in new[] { "Strings.en.xaml", "Strings.zh-TW.xaml" })
+            Assert.Contains(Repo.ReadDictionary(dictionary)["Meeting.Doc.Me"], CatToolBox.Core.Meetings.SavedMeeting.MyLabels);
+    }
+
+    [Fact]
     public void TC_APP_LOC_06_The_app_name_is_translated()
     {
         Assert.Equal("貓貓工具箱", Repo.ReadDictionary("Strings.zh-TW.xaml")["App.Title"]);

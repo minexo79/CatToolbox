@@ -1,10 +1,10 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
-namespace CatToolBox.Infrastructure.Apify;
+namespace CatToolBox.Infrastructure;
 
 /// <summary>
-/// Careful file IO for the Apify data:
+/// Careful file IO for the data files:
 ///   read  - a file that cannot be parsed is copied to "&lt;name&gt;.corrupt-&lt;time&gt;" before it may be replaced;
 ///           a file that could neither be read nor copied must not be overwritten (<c>canWrite</c> = false).
 ///   write - temp file, then atomic replace. A failed write is logged, not thrown.

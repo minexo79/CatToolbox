@@ -17,6 +17,7 @@ public enum AppPage
     Log,
     Settings,
     About,
+    Meeting,
 }
 
 /// <summary>Sent whenever a todo was created, changed, deleted or restored, so lists reload.</summary>
@@ -147,6 +148,12 @@ public static class Choices
         new(SerialFlow.RtsCts, "Terminal.Flow.RtsCts"),
     ];
 
+    public static IReadOnlyList<Option<CatToolBox.Core.Meetings.LlmProvider>> LlmProviders { get; } =
+    [
+        .. Enum.GetValues<CatToolBox.Core.Meetings.LlmProvider>()
+            .Select(p => new Option<CatToolBox.Core.Meetings.LlmProvider>(p, $"Meeting.Provider.{p}")),
+    ];
+
     public static IReadOnlyList<Option<SshAuth>> SshAuths { get; } =
     [
         new(SshAuth.Password, "Terminal.SshAuth.Password"),
@@ -163,11 +170,13 @@ public static class Choices
         .Concat(Languages.Select(o => o.NameKey))
         .Concat(Layouts.Select(o => o.NameKey))
         .Concat(CatBreeds.Select(o => o.NameKey))
+        .Concat(MonitorKinds.Select(o => o.NameKey))
         .Concat(ConsoleKinds.Select(o => o.NameKey))
         .Concat(NewLines.Select(o => o.NameKey))
         .Concat(Parities.Select(o => o.NameKey))
         .Concat(StopBitChoices.Select(o => o.NameKey))
         .Concat(FlowControls.Select(o => o.NameKey))
         .Concat(SshAuths.Select(o => o.NameKey))
+        .Concat(LlmProviders.Select(o => o.NameKey))
         .Distinct();
 }

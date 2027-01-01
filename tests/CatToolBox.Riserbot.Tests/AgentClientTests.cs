@@ -5,7 +5,7 @@ namespace CatToolBox.Riserbot.Tests;
 public sealed class AgentClientTests : IDisposable
 {
     private readonly FakeRiserbotd _server = new();
-    private readonly AgentClient _client = new(new AgentTiming(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10), 5), "9.9");
+    private readonly AgentClient _client = new(TestTiming.Quick, "9.9");
 
     public void Dispose()
     {
@@ -128,7 +128,8 @@ public sealed class AgentClientTests : IDisposable
     public async Task Retries_when_hello_is_never_acknowledged()
     {
         _server.ReplyToHello = null;
-        _client.Open(_server.Uri, "123456789");
+        using var client = new AgentClient(TestTiming.Quick with { HelloTimeout = TimeSpan.FromSeconds(1) }, "9.9");
+        client.Open(_server.Uri, "123456789");
         Assert.True(await _server.WaitAsync(() => _server.Connections >= 2, 8000));
     }
 

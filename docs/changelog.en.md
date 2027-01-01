@@ -4,6 +4,26 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2026-12-31 — Cleanup: Microsoft.Graph removed, duplicates merged
+
+- The Outlook calendar is read with a plain `HttpClient` call to the Graph API; the `Microsoft.Graph` package is gone
+- Fix: a `settings.json` that cannot be parsed and cannot be copied aside is no longer overwritten with the defaults
+- The unused SSH secret storage (`SshSecretStore`) is gone; duplicated code in the pushers, terminal pages, token stores and meeting pages is merged
+- The meeting list reads each file only up to its first sentence
+
+## 2026-12-30 — Meeting notes with live summaries
+
+- New Meetings page: Chinese/English speech is recognised live on this computer (sherpa-onnx + X-ASR); the microphone is "Me", the system sound "Others". Sentences are written to Markdown as they finish; stopping rewrites the file with the summary
+- While recording, an LLM updates the summary (points, decisions, todos) at intervals: Gemini, Groq, OpenRouter, Ollama, OpenAI, Claude or a custom OpenAI-compatible endpoint; keys are DPAPI encrypted. Without a service, offline or over quota, the transcript is still saved
+- Settings → Meetings downloads, cancels and deletes the model (about 134 MB, SHA-256 checked)
+- Start/stop in the tray and floating button menus; while recording the tray tooltip says so and the floating button shows a red dot. Exiting, or closing the window when that ends the app, saves first
+- Not done: re-transcribing afterwards, telling speakers apart, keeping the audio
+
+## 2026-12-30 — Floating button
+
+- A bookmark-shaped button (flat against the edge, round towards the screen) that stays on an edge of the screen and opens the same menu as the tray icon (same definition, same code); dragged and let go, it snaps to the nearest edge of the screen it is on. Off by default, switched on in Settings → General
+- The place is stored in `settings.json` as screen, edge and ratio along the edge, so a changed resolution or taskbar keeps it visible; a screen that is gone means the primary one. It hides while a program is full screen on the same monitor
+
 ## 2026-12-29 — Open a todo from the home page
 
 - The lower part of the home page has two columns: Up next on the left, the 5 newest post alerts on the right (a click opens the post, or the Post alerts page when it has no address); a column with nothing in it shows a white cloud

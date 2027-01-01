@@ -64,6 +64,7 @@
 | 資料 | EF Core + SQLite；Apify 設定與紀錄為 JSON；Token 以 DPAPI 加密 | Microsoft.EntityFrameworkCore.Sqlite 10.0.14、System.Security.Cryptography.ProtectedData 10.0.14 |
 | 序列埠／SSH | 序列埠、TCP、UDP、SSH 連線 | System.IO.Ports 10.0.14、SSH.NET 2026.0.1 |
 | RiserBot | 電腦狀態與音量、亮度控制 | LibreHardwareMonitorLib 0.9.6、NAudio.Wasapi 2.2.1 |
+| 會議紀錄 | 本機即時語音辨識（中英）、LLM 總結 | org.k2fsa.sherpa.onnx 2.0.4、NAudio.Wasapi 2.2.1、SharpZipLib 1.4.2 |
 | Log | 每日滾動，保留 30 天 | Serilog.Extensions.Hosting 10.0.0、Serilog.Sinks.File 7.0.0 |
 
 ## 建置與執行
@@ -99,7 +100,7 @@ dotnet run --project src/CatToolBox.App
 
 版本取自 `Directory.Build.props`，可用 `-Version x.y.z` 覆寫。
 
-安裝在 `%LOCALAPPDATA%\Programs\CatToolBox`，不需系統管理員權限。升級直接執行新版安裝檔。解除安裝不會動 `Documents\CatToolBox\` 的資料。
+安裝在 `%LOCALAPPDATA%\Programs\CatToolBox`，不需系統管理員權限。升級直接執行新版安裝檔；程式正在執行時，安裝程式會詢問後自動關閉它。解除安裝不會動 `Documents\CatToolBox\` 的資料。
 
 ## CI 與發布
 
@@ -140,6 +141,14 @@ dotnet run --project src/CatToolBox.App
 ## 使用 RiserBot 的韌體更新
 
 前提：Pi 上的 swupdate 以網頁伺服器模式執行（預設埠 8080）。先在**設定**頁填好 RiserBot 主機（更新服務埠預設 8080），再到 **RiserBot** 頁的「韌體更新」分頁，選 `.swu` 檔、按「開始更新」並確認。上傳與安裝各有一條進度條；完成後裝置會自己重新啟動。這個通道沒有加密也沒有認證，請只在信任的網路使用，安裝期間不要關閉裝置電源。
+
+## 使用會議紀錄
+
+1. 到「設定 → 會議紀錄」下載辨識模型（約 134 MB，放在 `Documents\CatToolBox\models\`）。
+2. 要自動總結的話，選一個 LLM 服務（Gemini、Groq、OpenRouter、Ollama、OpenAI、Claude 或自訂的 OpenAI 相容端點），填 API Key 與模型；不選就只記逐字稿。
+3. 在「會議紀錄」頁按「開始」，或從系統匣（與懸浮按鈕）選單開始；按「停止」後存成 `Documents\CatToolBox\meetings\` 裡的 Markdown 檔。
+
+麥克風記為「我」，電腦播放的聲音記為「其他人」，建議戴耳機。辨識在本機進行；使用雲端服務時，逐字稿會傳給該服務。
 
 ## 從舊版升級
 

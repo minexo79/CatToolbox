@@ -4,6 +4,7 @@ using CatToolBox.App.Messages;
 using CatToolBox.App.Tests.Apify;
 using CatToolBox.App.ViewModels;
 using CatToolBox.Core.Abstractions;
+using CatToolBox.Core.Desktop;
 using CatToolBox.Infrastructure.Settings;
 using CatToolBox.TestSupport;
 
@@ -50,6 +51,28 @@ public sealed class SettingsViewModelTests : IAsyncLifetime
         Assert.Equal("v0.3.2", _settings.Current.LastNotifiedUpdate);   // saving another setting must not make it announce again
     }
 
+    [Fact]
+    public void The_floating_button_is_off_by_default_and_saved_at_once()
+    {
+        Assert.False(_sut.ShowFloatingButton);
+
+        _sut.ShowFloatingButton = true;
+
+        Assert.True(_settings.Current.ShowFloatingButton);
+    }
+
+    [Fact]
+    public void The_floating_button_position_survives_other_changes_and_a_restart()
+    {
+        var position = new FloatingPosition(@"\\.\DISPLAY2", ScreenEdge.Top, 0.25);
+        _settings.Update(_settings.Current with { FloatingButtonPosition = position });
+
+        _sut.ToastSeconds = 9;
+        var reloaded = new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance);
+
+        Assert.Equal(position, reloaded.Current.FloatingButtonPosition);
+    }
+
     public async Task DisposeAsync()
     {
         await _f.DisposeAsync();
@@ -81,6 +104,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
     private readonly ApifyHarness _apify = new(complete: false);
     private AppFixture _f = null!;
     private readonly TempRoot _root = new();
+    private readonly MeetingHarness _meeting = new();
     private MainViewModel _sut = null!;
 
     public async Task InitializeAsync()
@@ -88,7 +112,9 @@ public sealed class MainViewModelTests : IAsyncLifetime
         _f = await AppFixture.CreateAsync();
         var settings = new SettingsViewModel(
             new JsonSettingsService(_root.Paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance));
-        _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.Riserbot.CreatePage(_f.Messenger), _apify.Riserbot.CreateSettings(), new Terminals.TerminalHarness().NewMonitor(), new Terminals.TerminalHarness().NewConsole(new Terminals.FakeLoginPrompt()), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui, new CatToolBox.App.ViewModels.AboutViewModel(new CatToolBox.Core.Updates.UpdateCheckService(new NoRelease(), "0.3.0"), new CatToolBox.App.Apify.UrlOpener(_ => { })));
+        _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.Riserbot.CreatePage(_f.Messenger), _apify.Riserbot.CreateSettings(), new Terminals.TerminalHarness().NewMonitor(), new Terminals.TerminalHarness().NewConsole(new Terminals.FakeLoginPrompt()), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui, new CatToolBox.App.ViewModels.AboutViewModel(new CatToolBox.Core.Updates.UpdateCheckService(new NoRelease(), "0.3.0"), new CatToolBox.App.Apify.UrlOpener(_ => { })),
+            new CatToolBox.App.ViewModels.Meetings.MeetingSettingsViewModel(_meeting.Settings, _meeting.Secrets, _meeting.Llms, _meeting.Models, _meeting.Session, _f.Ui, NSubstitute.Substitute.For<CatToolBox.App.Apify.IFolderOpener>()),
+            new CatToolBox.App.ViewModels.Meetings.MeetingPageViewModel(_meeting.Session, _meeting.Models, _f.Ui, NSubstitute.Substitute.For<CatToolBox.App.Apify.IFolderOpener>(), _meeting.Paths, _meeting.Settings, _meeting.Llms, NSubstitute.Substitute.For<CatToolBox.Core.Meetings.IAudioMonitor>()));
     }
 
     public async Task DisposeAsync()
@@ -96,6 +122,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
         await _f.DisposeAsync();
         _root.Dispose();
         _apify.Dispose();
+        _meeting.Dispose();
     }
 
     [Fact]

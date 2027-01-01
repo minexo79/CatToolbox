@@ -8,11 +8,13 @@ SetCompressor /SOLID lzma
 
 !include "MUI2.nsh"
 !include "x64.nsh"
+!include "LogicLib.nsh"
 
 !define APP_NAME "CatToolBox"
 !define APP_EXE "CatToolBox.App.exe"
-; Must match SingleInstanceMutexName in App.xaml.cs.
+; Must match SingleInstanceMutexName and ExitEventName in App.xaml.cs.
 !define APP_MUTEX "Local\CatToolBox.App.SingleInstance"
+!define APP_EXIT_EVENT "Local\CatToolBox.App.Exit"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 !define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
 
@@ -47,31 +49,21 @@ LangString SecDesktop ${LANG_ENGLISH} "Desktop shortcut"
 LangString SecDesktop ${LANG_TRADCHINESE} "桌面捷徑"
 LangString SecAutoStart ${LANG_ENGLISH} "Start with Windows (in the tray)"
 LangString SecAutoStart ${LANG_TRADCHINESE} "開機時自動啟動（縮到系統匣）"
-LangString AppRunning ${LANG_ENGLISH} "CatToolBox is running. Exit it from the tray menu, then press Retry."
-LangString AppRunning ${LANG_TRADCHINESE} "貓貓工具箱正在執行。請從系統匣選單結束程式，再按「重試」。"
+LangString AppRunning ${LANG_ENGLISH} "CatToolBox is running. Close it and continue?"
+LangString AppRunning ${LANG_TRADCHINESE} "貓貓工具箱正在執行。要關閉它並繼續嗎？"
+LangString AppCloseFailed ${LANG_ENGLISH} "CatToolBox could not be closed. Exit it from the tray menu, then press Retry."
+LangString AppCloseFailed ${LANG_TRADCHINESE} "無法關閉貓貓工具箱。請從系統匣選單結束程式，再按「重試」。"
 LangString Need64Bit ${LANG_ENGLISH} "CatToolBox needs 64-bit Windows."
 LangString Need64Bit ${LANG_TRADCHINESE} "貓貓工具箱需要 64 位元的 Windows。"
 
-; Waits until the app is closed: its files cannot be replaced or deleted while it runs.
-; A silent run cannot ask, so it aborts with a non-zero exit code.
-!macro WaitForAppClosed un
-Function ${un}WaitForAppClosed
-  check:
-    System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "${APP_MUTEX}") p .r0'
-    StrCmp $0 0 done
-    System::Call 'kernel32::CloseHandle(p r0)'
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(AppRunning)" /SD IDCANCEL IDRETRY check
-    SetErrorLevel 2
-    Abort
-  done:
-FunctionEnd
-!macroend
-!insertmacro WaitForAppClosed ""
-!insertmacro WaitForAppClosed "un."
+; The app's files cannot be replaced or deleted while it runs.
+!include "close-app.nsh"
+!insertmacro CloseRunningApp ""
+!insertmacro CloseRunningApp "un."
 
 Section "$(SecApp)" SectionApp
   SectionIn RO
-  Call WaitForAppClosed
+  Call CloseRunningApp
 
   ; Upgrade: let the previous uninstaller remove its own files, so none are left behind.
   ; _?= makes it run in place and wait.
@@ -130,7 +122,7 @@ Function .onInit
 FunctionEnd
 
 Section "Uninstall"
-  Call un.WaitForAppClosed
+  Call un.CloseRunningApp
 
   DeleteRegValue HKCU "${RUN_KEY}" "${APP_NAME}"
 

@@ -34,5 +34,5 @@ public sealed record SshOptions(
     int Columns = 120,
     int Rows = 30) : TransportOptions(TransportKind.Ssh);
 
-/// <summary>Secrets for one connection attempt. Held in memory only; stored (if at all) by <c>ISshSecretStore</c>.</summary>
+/// <summary>Secrets for one connection attempt. Held in memory only, never stored.</summary>
 public sealed record SshCredentials(string? Password, string? Passphrase);

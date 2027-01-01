@@ -48,7 +48,7 @@ internal sealed class RiserbotHarness
         _paths = paths;
         Settings = new RiserbotSettingsStore(
             new JsonSettingsService(paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance),
-            paths, NullLogger<RiserbotSettingsStore>.Instance);
+            new CatToolBox.Infrastructure.Calendar.DpapiSecretStore(paths, NullLogger<CatToolBox.Infrastructure.Calendar.DpapiSecretStore>.Instance));
         Launcher = new LauncherStore(paths, TimeProvider.System, NullLogger<LauncherStore>.Instance);
         Client = new AgentClient();
         Traffic = new TrafficFeed();

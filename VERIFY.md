@@ -1,7 +1,7 @@
 # CatToolBox Verification
 
-- Baseline **2026-12-29** (.NET SDK 10.0.403): build 0 warnings; tests Core 171, Infrastructure 153, Riserbot 180, App 389, 0 skipped; smoke `SMOKE PASS`.
-- Not covered by the above: the real Apify API, the real Google, Microsoft and Open-Meteo APIs, a real Pi (the firmware update was tried once against a real device by hand), the tray menu, clicking a notification, multiple monitors and DPI scaling.
+- Baseline **2026-12-31** (.NET SDK 10.0.405): build 0 errors, 4 warnings (all from MeetingLab and its tests); tests Core 247, Infrastructure 201, Riserbot 181, App 432, MeetingLab 9, 0 skipped; smoke `SMOKE PASS`.
+- Not covered by the above: the real Apify API, the real Google, Microsoft and Open-Meteo APIs, a real Pi (the firmware update was tried once against a real device by hand), the tray menu, a real meeting (microphone, system sound, a real LLM service, 30+ minutes), clicking a notification, multiple monitors and DPI scaling.
 
 ## V1: Build and tests
 

@@ -34,6 +34,10 @@ public sealed class AppPathsTests : IDisposable
         paths.EnsureCreated();
 
         Assert.True(Directory.Exists(paths.TerminalsDirectory));
+        Assert.True(Directory.Exists(paths.MeetingsDirectory));
+        Assert.True(Directory.Exists(paths.ModelsDirectory));
+        Assert.StartsWith(paths.Root, paths.MeetingsDirectory);
+        Assert.StartsWith(paths.Root, paths.ModelsDirectory);
         Assert.StartsWith(paths.Root, paths.TerminalsDirectory);
     }
 

@@ -114,6 +114,8 @@ public static class AppHost
         s.AddSingleton<RiserbotService>();
         s.AddSingleton<RiserbotViewModel>();
         s.AddSingleton<RiserbotSettingsViewModel>();
+        s.AddSingleton<CatToolBox.App.ViewModels.Meetings.MeetingSettingsViewModel>();
+        s.AddSingleton<CatToolBox.App.ViewModels.Meetings.MeetingPageViewModel>();
         s.AddSingleton<LauncherViewModel>();
         s.AddSingleton<TrafficViewModel>();
 
@@ -179,13 +181,24 @@ public static class AppHost
         s.AddSingleton<MainWindowController>();
         s.AddSingleton<MainWindow>();
         s.AddSingleton<AppCommandRunner>();
+        s.AddSingleton(sp => new MeetingCommands(sp.GetRequiredService<CatToolBox.Core.Meetings.MeetingSession>(),
+            sp.GetRequiredService<IToastService>(), page => sp.GetRequiredService<MainWindowController>().ShowPage(page),
+            sp.GetRequiredService<ISettingsService>()));
         s.AddSingleton<TrayService>();
+        s.AddSingleton<FloatingButtonService>();
         s.AddSingleton<IToastService, WindowsToast>();
 
         if (smoke)
         {
             // The last registration wins: no network, and the notifications are counted.
             s.AddSingleton<IApifyClient, FakeApifyClient>();
+            s.AddSingleton<FakeMeeting>();
+            s.AddSingleton<CatToolBox.Core.Meetings.ISpeechModelStore>(sp => sp.GetRequiredService<FakeMeeting>());
+            s.AddSingleton(sp => new CatToolBox.Infrastructure.Meetings.MonitoredAudioSources(
+                sp.GetRequiredService<FakeMeeting>(), speaker => speaker == CatToolBox.Core.Meetings.Speaker.Me ? "Smoke microphone" : null));
+            s.AddSingleton<CatToolBox.Core.Meetings.IAudioSourceFactory>(sp => sp.GetRequiredService<CatToolBox.Infrastructure.Meetings.MonitoredAudioSources>());
+            s.AddSingleton<CatToolBox.Core.Meetings.IAudioMonitor>(sp => sp.GetRequiredService<CatToolBox.Infrastructure.Meetings.MonitoredAudioSources>());
+            s.AddSingleton<CatToolBox.Core.Meetings.ISpeechRecognizerFactory>(sp => sp.GetRequiredService<FakeMeeting>());
             s.AddSingleton<WindowsToast>();
             s.AddSingleton<RecordingToast>();
             s.AddSingleton<IToastService>(sp => sp.GetRequiredService<RecordingToast>());
@@ -230,7 +243,10 @@ public static class AppHost
                 riserbot.OnResume();
         };
         if (withTray)
+        {
             sp.GetRequiredService<TrayService>();
+            sp.GetRequiredService<FloatingButtonService>().Start();
+        }
     }
 }
 

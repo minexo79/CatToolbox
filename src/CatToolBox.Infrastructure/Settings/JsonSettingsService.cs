@@ -10,7 +10,8 @@ namespace CatToolBox.Infrastructure.Settings;
 ///
 /// Flow:
 ///   load   : file missing → defaults, and the defaults are written out at once so the file is always there to see;
-///            file unreadable/corrupt → copy it to settings.json.corrupt-&lt;time&gt;, use defaults, keep running.
+///            file unreadable/corrupt → copy it to settings.json.corrupt-&lt;time&gt;, use defaults, keep running;
+///            if it cannot even be copied, it is left as it is and nothing is saved until the next start (see JsonFile).
 ///   update : normalise (clamp ranges) → publish new <see cref="Current"/> → write to a temp file → atomically
 ///            replace settings.json → raise <see cref="Changed"/>. A write that fails (folder missing/locked/read-only)
 ///            is logged and swallowed: the new settings stay in memory, the app keeps working.
@@ -21,7 +22,7 @@ namespace CatToolBox.Infrastructure.Settings;
 ///   settings.json exists? -- no --> defaults --> write them out now
 ///     | yes
 ///     v
-///   parses OK? -- no --> copy to settings.json.corrupt-&lt;time&gt; --> defaults
+///   parses OK? -- no --> copy to settings.json.corrupt-&lt;time&gt; --> defaults (copy failed: never overwrite)
 ///     | yes
 ///     v
 ///   Normalize() --> Current
@@ -52,17 +53,17 @@ public sealed class JsonSettingsService : ISettingsService
     };
 
     private readonly IAppPaths _paths;
-    private readonly TimeProvider _clock;
     private readonly ILogger<JsonSettingsService> _logger;
     private readonly object _lock = new();
+    private readonly bool _canWrite;
 
     public JsonSettingsService(IAppPaths paths, TimeProvider clock, ILogger<JsonSettingsService> logger)
     {
         _paths = paths;
-        _clock = clock;
         _logger = logger;
-        Current = Load(out var usedDefaults);
-        if (usedDefaults)
+        var loaded = JsonFile.Read<AppSettings>(paths.SettingsPath, clock, logger, out _canWrite);
+        Current = (loaded ?? new AppSettings()).Normalize();
+        if (loaded is null)
             Write(Current);   // first start (or after a corrupt file): leave a valid settings.json with the defaults
     }
 
@@ -81,44 +82,10 @@ public sealed class JsonSettingsService : ISettingsService
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    // Temp file + atomic replace, so a crash or power loss never leaves a half-written settings.json.
+    // JsonFile gives the temp file + atomic replace, and the rule that a file which could not be kept is not replaced.
     private void Write(AppSettings settings)
     {
-        try
-        {
-            Directory.CreateDirectory(_paths.Root);
-            var temp = _paths.SettingsPath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(settings, Json));
-            File.Move(temp, _paths.SettingsPath, overwrite: true);
+        if (_canWrite && JsonFile.WriteText(_paths.SettingsPath, JsonSerializer.Serialize(settings, Json), _logger))
             _logger.LogInformation("Settings saved to {Path}", _paths.SettingsPath);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _logger.LogWarning(ex, "Settings could not be saved to {Path}; keeping them in memory", _paths.SettingsPath);
-        }
-    }
-
-    private AppSettings Load(out bool usedDefaults)
-    {
-        usedDefaults = false;
-        if (!File.Exists(_paths.SettingsPath))
-        {
-            usedDefaults = true;
-            return new AppSettings();
-        }
-
-        try
-        {
-            var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_paths.SettingsPath), Json);
-            return (loaded ?? new AppSettings()).Normalize();
-        }
-        catch (Exception ex) when (ex is JsonException or IOException)
-        {
-            var bad = $"{_paths.SettingsPath}.corrupt-{_clock.GetUtcNow():yyyyMMddHHmmss}";
-            try { File.Copy(_paths.SettingsPath, bad, overwrite: true); } catch (IOException) { /* best effort */ }
-            _logger.LogWarning(ex, "settings.json was unreadable; defaults are used (copy kept at {Copy})", bad);
-            usedDefaults = true;
-            return new AppSettings();
-        }
     }
 }

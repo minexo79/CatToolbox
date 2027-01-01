@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Calendar;
-using CatToolBox.Infrastructure.Apify;
 
 namespace CatToolBox.Infrastructure.Calendar;
 

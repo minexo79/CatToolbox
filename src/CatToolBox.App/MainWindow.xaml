@@ -15,6 +15,8 @@
         xmlns:riserbotViews="clr-namespace:CatToolBox.App.Views.Riserbot"
         xmlns:terminalVm="clr-namespace:CatToolBox.App.ViewModels.Terminals"
         xmlns:terminalViews="clr-namespace:CatToolBox.App.Views.Terminals"
+        xmlns:meetingVm="clr-namespace:CatToolBox.App.ViewModels.Meetings"
+        xmlns:meetingViews="clr-namespace:CatToolBox.App.Views.Meetings"
         IconVisibility="Collapsed"
         FontFamily="{DynamicResource AppFontFamily}"
         Title="{l:Tr App.Title}" Height="680" Width="1120" MinHeight="480" MinWidth="820"
@@ -27,6 +29,7 @@
         <DataTemplate DataType="{x:Type riserbotVm:RiserbotPageViewModel}"><riserbotViews:RiserbotPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type terminalVm:SerialMonitorViewModel}"><terminalViews:SerialMonitorView/></DataTemplate>
         <DataTemplate DataType="{x:Type terminalVm:TextConsoleViewModel}"><terminalViews:TextConsoleView/></DataTemplate>
+        <DataTemplate DataType="{x:Type meetingVm:MeetingPageViewModel}"><meetingViews:MeetingPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:LogViewModel}"><views:LogView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:AboutViewModel}"><views:AboutView/></DataTemplate>
         <DataTemplate DataType="{x:Type apifyVm:MatchesViewModel}"><apifyViews:MatchesView/></DataTemplate>
@@ -91,6 +94,7 @@
                 <c:NavItem Page="Riserbot" Icon="Robot" Content="{l:Tr Nav.Riserbot}"/>
                 <c:NavItem Page="SerialMonitor" Icon="Microchip" Content="{l:Tr Nav.SerialMonitor}"/>
                 <c:NavItem Page="TextConsole" Icon="Terminal" Content="{l:Tr Nav.TextConsole}"/>
+                <c:NavItem Page="Meeting" Icon="Microphone" Content="{l:Tr Nav.Meeting}"/>
                 <!-- Bottom-docked items stack upwards: About lowest, then Settings, then Log. -->
                 <c:NavItem Page="About" Icon="CircleInfo" Content="{l:Tr Nav.About}" DockPanel.Dock="Bottom"/>
                 <c:NavItem Page="Settings" Icon="Gear" Content="{l:Tr Nav.Settings}" DockPanel.Dock="Bottom"/>

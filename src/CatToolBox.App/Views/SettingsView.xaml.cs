@@ -22,4 +22,11 @@ public partial class SettingsView : UserControl
             viewModel.Riserbot.SaveToken(RiserbotTokenBox.Password);
         RiserbotTokenBox.Clear();
     }
+
+    private void OnLlmKeyLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is SettingsPageViewModel viewModel)
+            viewModel.Meeting.SetKey(LlmKeyBox.Password);
+        LlmKeyBox.Clear();
+    }
 }

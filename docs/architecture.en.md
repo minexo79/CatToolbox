@@ -17,7 +17,7 @@ flowchart LR
 | `Infrastructure` | EF Core, migrations, settings, paths; `Apify/`: `ApifyClient`, `ApifySettingsStore`, `PostStore` | reference WPF |
 | `App` | view models, views, `Apify/` (scheduler, coordinator, notifier, activity log), tray, composition root | hold business rules |
 
-The two tools are independent; they share only the shell (window, tray, notifications, language, data root).
+The tools are independent of each other; they share only the shell (window, tray, notifications, language, data root).
 
 ## 2. Main classes (post alerts)
 
@@ -91,7 +91,7 @@ Root `Documents\CatToolBox\` (`CATTOOLBOX_ROOT` overrides it, for tests only).
 
 Reading old files: unknown fields are ignored; a token that cannot be decrypted counts as not set (the file is kept); unreadable JSON is copied to `.corrupt-*` first and is never overwritten if it cannot be copied.
 
-There is a single migration, `InitialCreate`; this is treated as a new project with no older databases to upgrade.
+The migrations are `InitialCreate` and `RenameMessageSourceAndNote`, applied in order at start-up.
 
 ## 6. ER diagram
 
@@ -134,11 +134,12 @@ The migrations and `CatToolBoxDbContextModelSnapshot` are authoritative.
 ## 7. Language and shell
 
 - Texts live in `Localization/Strings.zh-TW.xaml` and `Strings.en.xaml`; XAML uses `{l:Tr Key}`, code `Translator.Instance.Get`. Switching is live and never rebuilds lists.
-- Sidebar: Todos (two tabs: the list, and Categories & sources), Post alerts, Log, Settings (built in).
+- Sidebar: Home, Todos (two tabs: the list, and Categories & sources), Post alerts, RiserBot, Serial monitor, Text console, Meeting notes; at the bottom About, Settings and Log.
 - The settings page follows Windows Settings: section headings and cards; long editors (keywords, notification text) sit in expandable cards. A new page needs an `AppPage`, view model, view, `DataTemplate` and `NavItem`.
-- The settings page has four tabs (`PivotTabControl`): General (with notifications), Terminals, Post alerts, RiserBot; a new setting goes into the matching tab, a new category gets its own. The selected tab is remembered while the app runs and is not saved. A tab strip that does not fit scrolls sideways instead of wrapping (all tabbed pages).
+- The settings page has five tabs (`PivotTabControl`): General (with notifications), Terminals, Post alerts, RiserBot, Meeting notes; a new setting goes into the matching tab, a new category gets its own. The selected tab is remembered while the app runs and is not saved. A tab strip that does not fit scrolls sideways instead of wrapping (all tabbed pages).
 - The UI uses AdonisUI in its dark scheme. The small controls it lacks are in `Controls/`: `NavItem` (sidebar entry), `CommandButton` (tool bar button) and `NumberBox`; their looks are in `Controls/AppStyles.xaml`. The sidebar is a `ListBox` whose `SelectedValue` is bound to `MainViewModel.CurrentPage`.
 - Tray menu: Open, New serial monitor window, New text console window, Check posts now, Exit. The taskbar icon (jump list) uses the same definition (`AppMenu`) without Open and Exit. Closing the window hides it to the tray by default and the schedule keeps running.
+- Floating button (off by default): the tray menu, opened from a bookmark-shaped button on a screen edge (flat against the edge, round towards the screen) (`AppContextMenu` builds both). A move beyond the system drag distance is a drag and snaps to the nearest edge of the work area; anything less is a click. The place is kept as screen + edge + ratio (`Core/Desktop/FloatingPlacement`); it hides while a window covers that whole monitor (a maximized window with a title bar does not count).
 
 ## 8. RiserBot
 
@@ -198,7 +199,6 @@ flowchart LR
     F --> T3[UdpTransport]
     F --> T4[SshTransport]
     T4 --> K[(known-hosts.json)]
-    T4 --> X[(secrets\\ssh-*)]
 ```
 
 | Class | Layer | Job |
@@ -206,7 +206,7 @@ flowchart LR
 | `ITransport`, `TransportOptions`, `TerminalSettings` | Core | the contract (events on a background thread, failures become `StateChanged` with a `Terminal.Error.*` key), options and normalised settings |
 | `LineBuffer`, `HexFormatter`, `LogFilter`, `AnsiParser`, `HostKeyPolicy` | Core | pure helpers: UTF-8 line splitting across packets, HEX dump and parsing, filter, ANSI tokenising, host key decision |
 | `SerialTransport`, `TcpTransport`, `UdpTransport`, `SshTransport`, `TransportFactory` | Infrastructure | the four links; the serial one also has a watchdog for unplugging |
-| `KnownHostsStore`, `PredefinedCommandStore`, `SshSecretStore` | Infrastructure | `terminals\known-hosts.json`; `terminals\predefine_commands.json` (the serial monitor's predefined commands); DPAPI secrets `secrets\ssh-*` |
+| `KnownHostsStore`, `PredefinedCommandStore` | Infrastructure | `terminals\known-hosts.json`; `terminals\predefine_commands.json` (the serial monitor's predefined commands) |
 | `TransportSession`, `SessionPump` | App | one per page: queues bytes, a 50 ms pump moves them to the UI (`Rows`, `History`, raw `Data`) |
 | `SerialMonitorViewModel`, `TextConsoleViewModel`, `TransportSettingsViewModel` | App | the pages and the shared transport form; each page / window has its own `TransientSettings`, written back to `settings.json` by "Save settings" |
 | `KeyEncoder`, `ConsoleDocument` | App | keys (with Shift / Alt / Ctrl) → terminal codes; the console screen: shell lines, or a full-screen grid for programs such as raspi-config and vim (cursor positioning, scroll regions, colours, line drawing) |
@@ -221,3 +221,19 @@ Terminal and serial connection and view settings are per window; "Save settings"
 | `GitHubReleaseSource` | Infrastructure | `GET /repos/minexo79/CatToolbox/releases/latest`; 404 = no Release yet; a page address is accepted only on `https://github.com`, otherwise the Releases page is used |
 | `UpdateNotifier`, `UpdateScheduler` | App | Setting on and a newer version not announced yet → one notification (click opens the page); checks 15 s after start-up and every 24 h |
 | `AboutViewModel` | App | The About page's "Check for updates" and "Download"; ignores the switch |
+
+## 11. Meeting notes
+
+```
+capture threads (WASAPI microphone + loopback) → queue → one recognition task (a stream per source) → finished sentence → appended to .md
+                                        every N minutes: previous summary + new sentences → LLM → new summary
+stop: sources off → drain the queue → last summary (60 s at most) → rewrite the .md
+```
+
+| Class | Project | Job |
+|---|---|---|
+| `MeetingSession`, `MeetingSummarizer`, `MeetingDocument` | Core | The flow, rolling summary and Markdown; depends on interfaces only |
+| `SpeechModelStore`, `SherpaRecognizerFactory`, `WasapiAudioSourceFactory`, `LlmClientFactory` | Infrastructure | Model download, recognition, capture, LLM HTTP |
+| `MeetingPageViewModel`, `MeetingSettingsViewModel`, `MeetingCommands`, `AppExit` | App | Page, settings tab, menu, save before exit |
+
+Data: `meetings\*.md`, `models\`, `secrets\llm-*` (DPAPI) under `Documents\CatToolBox\`. sherpa-onnx cannot open a path containing Chinese, so the current directory is the model folder while it loads; a failed load is caught before first use, or the native library ends the process.

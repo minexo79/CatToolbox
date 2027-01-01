@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Apify;
 using CatToolBox.Infrastructure.Apify;
+using CatToolBox.Core.Meetings;
+using CatToolBox.Infrastructure.Meetings;
 using CatToolBox.Core.Services;
 using CatToolBox.Infrastructure.Persistence;
 using CatToolBox.Infrastructure.Settings;
@@ -47,9 +49,20 @@ public static class DependencyInjection
             sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ISecretStore>(), sp.GetRequiredService<TimeProvider>()));
         services.AddSingleton(sp => sp.GetServices<CatToolBox.Core.Calendar.ICalendarSource>().OfType<Calendar.CalDavCalendarSource>().Single());
 
+        // Meeting notes. A download or a slow model may take long, so these clients have their own timeouts.
+        services.AddSingleton<ISpeechModelStore>(_ => new SpeechModelStore(paths,
+            new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, SpeechModelStore.Package));
+        services.AddSingleton<ILlmClientFactory>(sp => new LlmClientFactory(
+            new HttpClient { Timeout = TimeSpan.FromSeconds(120) }, sp.GetRequiredService<ISecretStore>()));
+        services.AddSingleton<ISpeechRecognizerFactory, SherpaRecognizerFactory>();
+        // The meeting page reads levels and mutes through the same object the session records from.
+        services.AddSingleton(sp => new MonitoredAudioSources(ActivatorUtilities.CreateInstance<WasapiAudioSourceFactory>(sp)));
+        services.AddSingleton<IAudioSourceFactory>(sp => sp.GetRequiredService<MonitoredAudioSources>());
+        services.AddSingleton<IAudioMonitor>(sp => sp.GetRequiredService<MonitoredAudioSources>());
+        services.AddSingleton<MeetingSession>();
+
         services.AddSingleton<CatToolBox.Core.Terminals.IKnownHostsStore, Terminals.KnownHostsStore>();
         services.AddSingleton<CatToolBox.Core.Terminals.IPredefinedCommandStore, Terminals.PredefinedCommandStore>();
-        services.AddSingleton<CatToolBox.Core.Terminals.ISshSecretStore, Terminals.SshSecretStore>();
         services.AddSingleton<CatToolBox.Core.Terminals.ISerialPortCatalog, Terminals.SerialPortCatalog>();
         services.AddSingleton<CatToolBox.Core.Terminals.ITransportFactory, Terminals.TransportFactory>(); // IHostKeyPrompt comes from the App
         return services;

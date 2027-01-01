@@ -81,7 +81,7 @@ public sealed class RulesTests : IDisposable
     private sealed class SettingsStoreBundle(IAppPaths paths)
     {
         public RiserbotSettingsStore Store { get; } = new(
-            new JsonSettingsService(paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance), paths, NullLogger<RiserbotSettingsStore>.Instance);
+            new JsonSettingsService(paths, TimeProvider.System, NullLogger<JsonSettingsService>.Instance), new CatToolBox.Infrastructure.Calendar.DpapiSecretStore(paths, NullLogger<CatToolBox.Infrastructure.Calendar.DpapiSecretStore>.Instance));
     }
 
     [Fact]

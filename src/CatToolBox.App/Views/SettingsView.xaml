@@ -54,6 +54,9 @@
                     <c:SettingCard Icon="WindowMinimize" Title="{l:Tr Settings.TrayTitle}" Description="{l:Tr Settings.TrayDesc}">
                         <ToggleButton Style="{StaticResource Toggle}" IsChecked="{Binding General.CloseToTray}"/>
                     </c:SettingCard>
+                    <c:SettingCard Icon="CircleDot" Title="{l:Tr Settings.FloatingTitle}" Description="{l:Tr Settings.FloatingDesc}">
+                        <ToggleButton Style="{StaticResource Toggle}" IsChecked="{Binding General.ShowFloatingButton}"/>
+                    </c:SettingCard>
                     <c:SettingCard Icon="CloudArrowDown" Title="{l:Tr Settings.UpdateTitle}" Description="{l:Tr Settings.UpdateDesc}">
                         <ToggleButton Style="{StaticResource Toggle}" IsChecked="{Binding General.CheckForUpdates}"/>
                     </c:SettingCard>
@@ -166,6 +169,62 @@
                     </c:SettingCard>
                     <TextBlock Text="{Binding Riserbot.Error}" Foreground="IndianRed" TextWrapping="Wrap" Margin="0,4,0,0"/>
                     <TextBlock Text="{l:Tr Riserbot.Settings.Warning}" Style="{StaticResource Note}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{l:Tr Nav.Meeting}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+                    <StackPanel Margin="0,0,0,32" DataContext="{Binding Meeting}">
+                    <!-- Meeting notes: the speech model -->
+                    <TextBlock Text="{l:Tr Meeting.Settings.SectionModel}" Style="{StaticResource Section}"/>
+                    <c:SettingCard Icon="Microphone" Title="{l:Tr Meeting.Settings.Model}" Description="{l:Tr Meeting.Settings.ModelDesc}">
+                        <StackPanel Width="260">
+                            <TextBlock Text="{Binding ModelStateText}" TextWrapping="Wrap"/>
+                            <ProgressBar Height="6" Margin="0,8,0,0" Maximum="100" Value="{Binding DownloadProgress, Mode=OneWay}"
+                                         Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}"/>
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Margin="0,0,8,4" Content="{l:Tr Meeting.Button.Download}" Command="{Binding DownloadCommand}"/>
+                                <Button Margin="0,0,8,4" Content="{l:Tr Meeting.Button.Cancel}" Command="{Binding CancelDownloadCommand}"
+                                        Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibility}}"/>
+                                <Button Margin="0,0,8,4" Content="{l:Tr Meeting.Button.Delete}" Command="{Binding DeleteModelCommand}"/>
+                                <Button Margin="0,0,0,4" Content="{l:Tr Meeting.Button.OpenFolder}" Command="{Binding OpenModelFolderCommand}"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding ModelError}" Foreground="IndianRed" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </c:SettingCard>
+
+                    <!-- The summarising service -->
+                    <TextBlock Text="{l:Tr Meeting.Settings.SectionSummary}" Style="{StaticResource Section}"/>
+                    <c:SettingCard Icon="Server" Title="{l:Tr Meeting.Settings.Provider}" Description="{l:Tr Meeting.Settings.ProviderDesc}">
+                        <ComboBox Width="260" ItemsSource="{x:Static msg:Choices.LlmProviders}" DisplayMemberPath="Name"
+                                  SelectedValuePath="Value" SelectedValue="{Binding Provider}"/>
+                    </c:SettingCard>
+                    <StackPanel Visibility="{Binding HasProvider, Converter={StaticResource BoolToVisibility}}">
+                        <c:SettingCard Icon="Plug" Title="{l:Tr Meeting.Settings.BaseUrl}">
+                            <TextBox Width="260" Text="{Binding BaseUrl}" IsEnabled="{Binding CanEditBaseUrl}"/>
+                        </c:SettingCard>
+                        <c:SettingCard Icon="Key" Title="{l:Tr Meeting.Settings.Key}" Description="{l:Tr Meeting.Settings.KeyDesc}">
+                            <StackPanel Width="260">
+                                <PasswordBox x:Name="LlmKeyBox" LostFocus="OnLlmKeyLostFocus"/>
+                                <TextBlock Text="{l:Tr Apify.Settings.TokenSet}" Style="{StaticResource Note}"
+                                           Visibility="{Binding HasKey, Converter={StaticResource BoolToVisibility}}"/>
+                            </StackPanel>
+                        </c:SettingCard>
+                        <c:SettingCard Icon="Microchip" Title="{l:Tr Meeting.Settings.LlmModel}" Description="{l:Tr Meeting.Settings.LlmModelDesc}">
+                            <StackPanel Width="260">
+                                <ComboBox IsEditable="True" ItemsSource="{Binding AvailableModels}"
+                                          Text="{Binding Model, UpdateSourceTrigger=LostFocus}"/>
+                                <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="{l:Tr Meeting.Button.Test}"
+                                        Command="{Binding TestConnectionCommand}"/>
+                                <TextBlock Text="{Binding TestResult}" Style="{StaticResource Note}"/>
+                            </StackPanel>
+                        </c:SettingCard>
+                        <c:SettingCard Icon="Clock" Title="{l:Tr Meeting.Settings.Interval}" Description="{l:Tr Meeting.Settings.IntervalDesc}">
+                            <c:NumberBox Width="140" Minimum="1" Maximum="30" Value="{Binding IntervalMinutes}"/>
+                        </c:SettingCard>
+                        <TextBlock Text="{l:Tr Meeting.Settings.CloudWarning}" Style="{StaticResource Note}"
+                                   Visibility="{Binding SendsToCloud, Converter={StaticResource BoolToVisibility}}"/>
+                    </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

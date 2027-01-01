@@ -1,31 +1,35 @@
 using System.Drawing;
 using System.Windows;
-using System.Windows.Controls;
 using Hardcodet.Wpf.TaskbarNotification;
 using CatToolBox.App.Localization;
-using CatToolBox.App.Startup;
+using CatToolBox.Core.Meetings;
 
 namespace CatToolBox.App.Services;
 
 /// <summary>
-/// The system-tray icon and its menu: Open / new serial monitor window / new terminal window / Check posts now / Exit. Double-click opens the window.
-/// The icon is the app icon (Assets/app.ico). Menu texts and the tooltip follow the current language.
+/// The system-tray icon and its menu (<see cref="AppContextMenu"/>). Double-click opens the window.
+/// The icon is the app icon (Assets/app.ico). The tooltip follows the current language.
 /// </summary>
 public sealed class TrayService : IDisposable
 {
     private readonly TaskbarIcon _icon;
-    private readonly List<(MenuItem Item, string Key)> _items = [];
+    private readonly AppContextMenu _menu;
 
-    public TrayService(MainWindowController window, AppCommandRunner commands)
+    private readonly MeetingSession _meetings;
+    private readonly IUiDispatcher _ui;
+    private MeetingState _state;
+
+    public TrayService(MainWindowController window, AppCommandRunner commands, MeetingSession meetings, IUiDispatcher ui)
     {
-        _icon = new TaskbarIcon { Icon = LoadIcon(), ContextMenu = new ContextMenu() };
-
-        foreach (var (command, key, _) in AppMenu.Items)
-            AddItem(key, () => commands.Run(command));
+        _meetings = meetings;
+        _ui = ui;
+        _menu = new AppContextMenu(commands.Run, commands.MenuState);
+        _icon = new TaskbarIcon { Icon = LoadIcon(), ContextMenu = _menu.Menu };
         UpdateTexts();
 
         _icon.TrayMouseDoubleClick += (_, _) => window.ShowMain();
         Translator.Instance.LanguageChanged += OnLanguageChanged;
+        meetings.Changed += OnMeetingChanged;
     }
 
     private static Icon LoadIcon()
@@ -36,26 +40,27 @@ public sealed class TrayService : IDisposable
         return new Icon(stream);
     }
 
-    private void AddItem(string key, Action onClick)
-    {
-        var item = new MenuItem();
-        item.Click += (_, _) => onClick();
-        _icon.ContextMenu!.Items.Add(item);
-        _items.Add((item, key));
-    }
+    // The tooltip says when a meeting is being recorded, so it is not forgotten.
+    private void UpdateTexts() => _icon.ToolTipText = Translator.Instance.Get(
+        _state is MeetingState.Recording or MeetingState.Stopping ? "Tray.Recording" : "App.Title");
 
-    private void UpdateTexts()
+    // Raised for every partial sentence, on any thread; only a change of state matters here.
+    private void OnMeetingChanged(object? sender, EventArgs e) => _ui.Post(() =>
     {
-        foreach (var (item, key) in _items)
-            item.Header = Translator.Instance.Get(key);
-        _icon.ToolTipText = Translator.Instance.Get("App.Title");
-    }
+        if (_state == _meetings.State)
+            return;
+        _state = _meetings.State;
+        _menu.Refresh();
+        UpdateTexts();
+    });
 
     private void OnLanguageChanged(object? sender, EventArgs e) => UpdateTexts();
 
     public void Dispose()
     {
+        _meetings.Changed -= OnMeetingChanged;
         Translator.Instance.LanguageChanged -= OnLanguageChanged;
+        _menu.Dispose();
         _icon.Dispose();
     }
 }

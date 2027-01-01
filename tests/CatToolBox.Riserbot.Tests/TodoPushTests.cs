@@ -56,7 +56,7 @@ public sealed class TodoPusherTests : IDisposable
     }
 
     private readonly FakeRiserbotd _server = new();
-    private readonly AgentClient _client = new(new AgentTiming(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10), 5));
+    private readonly AgentClient _client = new(TestTiming.Quick);
     private readonly Feed _feed = new();
     private TodoPusher? _pusher;
 

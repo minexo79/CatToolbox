@@ -1,9 +1,5 @@
-using System.Security.Cryptography;
-using System.Text;
 using CatToolBox.Core.Abstractions;
 using CatToolBox.Core.Riserbot;
-using CatToolBox.Infrastructure.Apify;
-using Microsoft.Extensions.Logging;
 
 namespace CatToolBox.Infrastructure.Riserbot;
 
@@ -13,16 +9,16 @@ namespace CatToolBox.Infrastructure.Riserbot;
 /// </summary>
 public sealed class RiserbotSettingsStore : IRiserbotSettingsStore
 {
-    private readonly ISettingsService _app;
-    private readonly ILogger<RiserbotSettingsStore> _logger;
-    private readonly string _tokenPath;
+    private const string TokenName = "riserbot-token";
 
-    public RiserbotSettingsStore(ISettingsService app, IAppPaths paths, ILogger<RiserbotSettingsStore> logger)
+    private readonly ISettingsService _app;
+    private readonly ISecretStore _secrets;
+
+    public RiserbotSettingsStore(ISettingsService app, ISecretStore secrets)
     {
         _app = app;
-        _logger = logger;
-        _tokenPath = Path.Combine(paths.SecretsDirectory, "riserbot-token");
-        Token = ReadToken();
+        _secrets = secrets;
+        Token = secrets.Get(TokenName);
     }
 
     public RiserbotSettings Current => _app.Current.Riserbot;
@@ -41,28 +37,8 @@ public sealed class RiserbotSettingsStore : IRiserbotSettingsStore
         if (token.Length > 0 && !RiserbotSettings.IsValidToken(token))
             return false;
         Token = token;
-        if (token.Length == 0)
-            File.Delete(_tokenPath);
-        else
-            JsonFile.WriteText(_tokenPath,
-                Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(token), null, DataProtectionScope.CurrentUser)), _logger);
+        _secrets.Set(TokenName, token);
         Changed?.Invoke(this, EventArgs.Empty);
         return true;
-    }
-
-    private string ReadToken()
-    {
-        try
-        {
-            return File.Exists(_tokenPath)
-                ? Encoding.UTF8.GetString(ProtectedData.Unprotect(
-                    Convert.FromBase64String(File.ReadAllText(_tokenPath)), null, DataProtectionScope.CurrentUser))
-                : "";
-        }
-        catch (Exception ex) when (ex is CryptographicException or FormatException or IOException or UnauthorizedAccessException)
-        {
-            _logger.LogWarning("The stored RiserBot token could not be decrypted; it has to be entered again ({Error})", ex.GetType().Name);
-            return "";
-        }
     }
 }

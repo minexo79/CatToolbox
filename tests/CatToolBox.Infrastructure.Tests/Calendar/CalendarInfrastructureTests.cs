@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using CatToolBox.Core.Calendar;
 using CatToolBox.Infrastructure.Calendar;
 using CatToolBox.Infrastructure.Settings;
-using Graph = Microsoft.Graph.Models;
 
 namespace CatToolBox.Infrastructure.Tests.Calendar;
 
@@ -190,13 +189,8 @@ public sealed class OutlookMappingTests
     private static readonly TimeZoneInfo Taipei = TimeZoneInfo.CreateCustomTimeZone("t", TimeSpan.FromHours(8), "t", "t");
     private static long Ms(string iso) => DateTimeOffset.Parse(iso).ToUnixTimeMilliseconds();
 
-    private static Graph.Event Make(string start, string end, bool allDay = false) => new()
-    {
-        Subject = "牙醫",
-        IsAllDay = allDay,
-        Start = new Graph.DateTimeTimeZone { DateTime = start, TimeZone = "UTC" },
-        End = new Graph.DateTimeTimeZone { DateTime = end, TimeZone = "UTC" },
-    };
+    private static OutlookCalendarSource.GraphEvent Make(string start, string end, bool allDay = false) =>
+        new("牙醫", allDay, false, new(start), new(end), null);
 
     [Fact]
     public void A_timed_event_is_read_as_utc() =>
@@ -212,18 +206,70 @@ public sealed class OutlookMappingTests
             OutlookCalendarSource.Map(Make(start, end, allDay: true), Taipei));
 
     [Fact]
-    public void A_cancelled_event_is_left_out()
+    public void A_cancelled_event_is_left_out() =>
+        Assert.Null(OutlookCalendarSource.Map(Make("2026-12-17T02:00:00", "2026-12-17T03:00:00") with { IsCancelled = true }, Taipei));
+
+    [Fact]
+    public void A_declined_event_is_left_out() =>
+        Assert.Null(OutlookCalendarSource.Map(Make("2026-12-17T02:00:00", "2026-12-17T03:00:00") with { ResponseStatus = new("declined") }, Taipei));
+}
+
+public sealed class OutlookViewTests
+{
+    private sealed class Server(params (System.Net.HttpStatusCode Status, string Body)[] answers) : HttpMessageHandler
     {
-        var e = Make("2026-12-17T02:00:00", "2026-12-17T03:00:00");
-        e.IsCancelled = true;
-        Assert.Null(OutlookCalendarSource.Map(e, Taipei));
+        public List<(Uri Url, string Authorization, string Prefer)> Requests { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            var answer = answers[Requests.Count];
+            Requests.Add((request.RequestUri!, request.Headers.Authorization?.ToString() ?? "",
+                string.Join(",", request.Headers.TryGetValues("Prefer", out var values) ? values : [])));
+            return Task.FromResult(new HttpResponseMessage(answer.Status) { Content = new StringContent(answer.Body) });
+        }
+    }
+
+    private static (System.Net.HttpStatusCode, string) Page(string subject, string? next = null) => (System.Net.HttpStatusCode.OK,
+        $$$"""
+        {"value":[{"subject":"{{{subject}}}","isAllDay":false,"isCancelled":false,"responseStatus":{"response":"accepted"},
+          "start":{"dateTime":"2026-12-17T02:00:00.0000000","timeZone":"UTC"},"end":{"dateTime":"2026-12-17T03:00:00.0000000","timeZone":"UTC"}}]
+          {{{(next is null ? "" : $",\"@odata.nextLink\":\"{next}\"")}}}
+        }
+        """);
+
+    private static Task<IReadOnlyList<CalendarEvent>> Read(Server server) => OutlookCalendarSource.ReadViewAsync(new HttpClient(server),
+        "token-1", DateTimeOffset.Parse("2026-12-17T08:00:00+08:00"), DateTimeOffset.Parse("2026-12-24T08:00:00+08:00"), TimeZoneInfo.Utc, default);
+
+    [Fact]
+    public async Task Every_page_is_read_in_utc_with_the_token()
+    {
+        var server = new Server(Page("one", "https://graph.microsoft.com/v1.0/me/calendarView?$skip=1"), Page("two"));
+
+        var events = await Read(server);
+
+        Assert.Equal(["one", "two"], events.Select(e => e.Title));
+        Assert.All(server.Requests, r => Assert.Equal(("Bearer token-1", "outlook.timezone=\"UTC\""), (r.Authorization, r.Prefer)));
+        var first = server.Requests[0].Url;
+        Assert.Equal("https://graph.microsoft.com/v1.0/me/calendarView", first.GetLeftPart(UriPartial.Path));
+        var query = Uri.UnescapeDataString(first.Query);
+        Assert.Contains("startDateTime=2026-12-17T00:00:00.0000000+00:00", query);
+        Assert.Contains("endDateTime=2026-12-24T00:00:00.0000000+00:00", query);
+        Assert.Contains("$select=subject,start,end,isAllDay,isCancelled,responseStatus", query);
+    }
+
+    [Theory]
+    [InlineData("https://example.com/next")]
+    [InlineData("http://graph.microsoft.com/next")]
+    public async Task The_token_is_never_sent_anywhere_else(string next)
+    {
+        var server = new Server(Page("one", next), Page("two"));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => Read(server));
+
+        Assert.Single(server.Requests);
     }
 
     [Fact]
-    public void A_declined_event_is_left_out()
-    {
-        var e = Make("2026-12-17T02:00:00", "2026-12-17T03:00:00");
-        e.ResponseStatus = new Graph.ResponseStatus { Response = Graph.ResponseType.Declined };
-        Assert.Null(OutlookCalendarSource.Map(e, Taipei));
-    }
+    public async Task A_refused_call_is_an_error_not_an_empty_calendar() =>
+        await Assert.ThrowsAsync<HttpRequestException>(() => Read(new Server((System.Net.HttpStatusCode.Unauthorized, "{}"))));
 }
