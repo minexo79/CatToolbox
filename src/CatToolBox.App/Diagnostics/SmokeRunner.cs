@@ -158,57 +158,67 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         var written = new List<string>();
         var fontOffenders = new HashSet<string>();
-        foreach (var page in Enum.GetValues<AppPage>())
+        // Every page in the dark theme, then again in the light one (file names end in "-light").
+        var appSettings = services.GetRequiredService<CatToolBox.Core.Abstractions.ISettingsService>();
+        var suffix = "";
+        foreach (var theme in new[] { CatToolBox.Core.Abstractions.AppTheme.Dark, CatToolBox.Core.Abstractions.AppTheme.Light })
         {
-            vm.CurrentPage = page;
-            await SnapshotAsync(page.ToString().ToLowerInvariant(), page);
-            if (page == AppPage.TextConsole) await CheckFullScreenConsoleAsync(SnapshotAsync);
-            if (page == AppPage.Riserbot && Find<Views.Riserbot.RiserbotPageView>(window) is { } riserbot)
+            appSettings.Update(appSettings.Current with { Theme = theme });
+            suffix = theme == CatToolBox.Core.Abstractions.AppTheme.Light ? "-light" : "";
+            foreach (var page in Enum.GetValues<AppPage>())
             {
-                foreach (var (index, name) in new[] { (1, "launcher"), (2, "calendar"), (3, "weather"), (4, "swupdate") })
+                vm.CurrentPage = page;
+                await SnapshotAsync(page.ToString().ToLowerInvariant(), page);
+                if (page == AppPage.TextConsole) await CheckFullScreenConsoleAsync(SnapshotAsync);
+                if (page == AppPage.Riserbot && Find<Views.Riserbot.RiserbotPageView>(window) is { } riserbot)
                 {
-                    riserbot.Tabs.SelectedIndex = index;
-                    await SnapshotAsync($"riserbot-{name}", page);
+                    foreach (var (index, name) in new[] { (1, "launcher"), (2, "calendar"), (3, "swupdate") })
+                    {
+                        riserbot.Tabs.SelectedIndex = index;
+                        await SnapshotAsync($"riserbot-{name}", page);
+                    }
+                    riserbot.Tabs.SelectedIndex = 0;
                 }
-                riserbot.Tabs.SelectedIndex = 0;
-            }
-            if (page == AppPage.Todos)
-            {
-                vm.TodoPage.SelectedTab = TodoPageViewModel.ClassificationTab;
-                await SnapshotAsync("todos-classification", page);
-                vm.TodoPage.SelectedTab = TodoPageViewModel.ListTab;
-            }
-            if (page != AppPage.Settings || Find<SettingsView>(window) is not { } settingsView)
-                continue;
-            // Every tab, its expandable cards open, screen by screen.
-            foreach (var (index, name) in new[]
-                     {
-                         (SettingsPageViewModel.GeneralTab, "general"), (SettingsPageViewModel.TerminalsTab, "terminals"),
-                         (SettingsPageViewModel.PostAlertsTab, "postalerts"), (SettingsPageViewModel.RiserbotTab, "riserbot"),
-                         (SettingsPageViewModel.MeetingTab, "meeting"),
-                         (SettingsPageViewModel.PhotosTab, "photos"), (SettingsPageViewModel.WeatherTab, "weather"),
-                     })
-            {
-                vm.SettingsPage.SelectedTab = index;
-                await Idle();
-                window.UpdateLayout();
-                foreach (var card in FindAll<CatToolBox.UI.Controls.SettingExpander>(window))
-                    card.IsExpanded = true;
-                await SnapshotAsync($"settings-{name}", page);
-                var content = (System.Windows.FrameworkElement)((System.Windows.Controls.TabItem)settingsView.Tabs.Items[index]).Content;
-                var scroller = content as System.Windows.Controls.ScrollViewer ?? FindAll<System.Windows.Controls.ScrollViewer>(content).First();
-                var step = scroller.ViewportHeight * 0.9;
-                for (var part = 1; step > 0 && part * step < scroller.ExtentHeight; part++)
+                if (page == AppPage.Todos)
                 {
-                    scroller.ScrollToVerticalOffset(part * step);
-                    await SnapshotAsync($"settings-{name}-{part}", page);
+                    vm.TodoPage.SelectedTab = TodoPageViewModel.ClassificationTab;
+                    await SnapshotAsync("todos-classification", page);
+                    vm.TodoPage.SelectedTab = TodoPageViewModel.ListTab;
                 }
-                scroller.ScrollToTop();
-                foreach (var card in FindAll<CatToolBox.UI.Controls.SettingExpander>(window))
-                    card.IsExpanded = false;
+                if (page != AppPage.Settings || Find<SettingsView>(window) is not { } settingsView)
+                    continue;
+                // Every tab, its expandable cards open, screen by screen.
+                foreach (var (index, name) in new[]
+                         {
+                             (SettingsPageViewModel.GeneralTab, "general"), (SettingsPageViewModel.TerminalsTab, "terminals"),
+                             (SettingsPageViewModel.PostAlertsTab, "postalerts"), (SettingsPageViewModel.RiserbotTab, "riserbot"),
+                             (SettingsPageViewModel.MeetingTab, "meeting"),
+                             (SettingsPageViewModel.PhotosTab, "photos"), (SettingsPageViewModel.WeatherTab, "weather"),
+                         })
+                {
+                    vm.SettingsPage.SelectedTab = index;
+                    await Idle();
+                    window.UpdateLayout();
+                    foreach (var card in FindAll<CatToolBox.UI.Controls.SettingExpander>(window))
+                        card.IsExpanded = true;
+                    await SnapshotAsync($"settings-{name}", page);
+                    var content = (System.Windows.FrameworkElement)((System.Windows.Controls.TabItem)settingsView.Tabs.Items[index]).Content;
+                    var scroller = content as System.Windows.Controls.ScrollViewer ?? FindAll<System.Windows.Controls.ScrollViewer>(content).First();
+                    var step = scroller.ViewportHeight * 0.9;
+                    for (var part = 1; step > 0 && part * step < scroller.ExtentHeight; part++)
+                    {
+                        scroller.ScrollToVerticalOffset(part * step);
+                        await SnapshotAsync($"settings-{name}-{part}", page);
+                    }
+                    scroller.ScrollToTop();
+                    foreach (var card in FindAll<CatToolBox.UI.Controls.SettingExpander>(window))
+                        card.IsExpanded = false;
+                }
+                vm.SettingsPage.SelectedTab = SettingsPageViewModel.GeneralTab;
             }
-            vm.SettingsPage.SelectedTab = SettingsPageViewModel.GeneralTab;
         }
+
+        appSettings.Update(appSettings.Current with { Theme = CatToolBox.Core.Abstractions.AppTheme.Dark });
 
         async Task SnapshotAsync(string name, AppPage page)
         {
@@ -220,7 +230,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             bitmap.Render(window);
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(bitmap));
-            var file = $"{resultFile}.{name}.png";
+            var file = $"{resultFile}.{name}{suffix}.png";
             await using (var stream = File.Create(file))
                 encoder.Save(stream);
             written.Add(Path.GetFileName(file));

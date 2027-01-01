@@ -74,12 +74,18 @@
     </UserControl.Resources>
 
     <Grid>
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <!-- The space at the bottom is where the cat sits. -->
-        <StackPanel Margin="32,20,32,120">
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
+        <!-- The two lists take whatever height is left; the space at the bottom is where the cat sits. -->
+        <Grid Margin="32,20,32,112" x:Name="Page">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*" MinHeight="220"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
             <TextBlock Text="{l:Tr Home.Title}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
 
-            <UniformGrid x:Name="Stats" Columns="4" Margin="-4,0">
+            <UniformGrid x:Name="Stats" Grid.Row="1" Columns="4" Margin="-4,0">
                 <!-- The weather sits straight on the page, without a card behind it. -->
                 <Border Style="{StaticResource StatCard}" Background="Transparent" DataContext="{Binding Weather}">
                     <StackPanel>
@@ -134,7 +140,7 @@
             </UniformGrid>
 
             <!-- Up next on the left half, post alerts on the right half. -->
-            <Grid Margin="0,16,0,0">
+            <Grid Grid.Row="2" Margin="0,24,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="16"/>
@@ -193,7 +199,8 @@
                 </StackPanel>
             </Grid>
 
-            <UniformGrid x:Name="Entries" Columns="4" Margin="-4,16,-4,0">
+            <!-- As tall as the cards at the top. -->
+            <UniformGrid x:Name="Entries" Grid.Row="3" Columns="4" Margin="-4,16,-4,0" Height="{Binding ActualHeight, ElementName=Stats}">
                 <Button Style="{StaticResource GoCard}" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.Meeting}"
                         ToolTip="{l:Tr Home.Go.MeetingHint}">
                     <Grid>
@@ -227,7 +234,7 @@
                     </Grid>
                 </Button>
             </UniformGrid>
-        </StackPanel>
+        </Grid>
     </ScrollViewer>
 
         <!-- The cat, small, in the corner with what it says. It never takes a click. -->
