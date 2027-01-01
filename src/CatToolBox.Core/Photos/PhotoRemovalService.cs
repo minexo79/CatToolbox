@@ -23,56 +23,65 @@ public sealed class PhotoRemovalService(IPhotoRepository repository, IMediaArchi
         var batch = Guid.NewGuid();
         var removed = 0;
         List<string> failed = [], missing = [];
-        foreach (var path in settle)
+        List<string> kept = [], leaving = [];
+        foreach (var path in settle.Where(photos.ContainsKey))
+            (!File.Exists(path) ? missing : doomed.Contains(path) ? leaving : kept).Add(path);
+        await repository.SetReviewedAsync(kept, batch, CancellationToken.None);
+
+        var unitOf = UnitFinder(settings);
+        foreach (var path in leaving)
         {
             if (ct.IsCancellationRequested)
                 break;
-            if (!photos.TryGetValue(path, out var photo))
-                continue;
 
-            if (!File.Exists(path))
-            {
-                missing.Add(path);
-            }
-            else if (!doomed.Contains(path))
-            {
-                await repository.SetReviewedAsync([path], batch, CancellationToken.None);
-            }
             // The whole unit: everything beside the JPG with the same name.
-            else if (UnitOf(path, settings) is not { } unit)
+            if (unitOf(path) is not { } unit)
             {
                 failed.Add(path);
+                continue;
             }
-            else
+
+            var target = Path.Combine(settings.OutputFolder, ArchivePlanner.RemovedFolder,
+                ArchivePlanner.DateFolder(photos[path].CapturedLocal), ArchivePlanner.PhotoFolder);
+            // Never "already there": a removal that moves nothing would not be a removal.
+            var plan = ArchivePlanner.PlanInto(unit, target, File.Exists, (_, _) => false);
+            var outcome = await archiver.MoveUnitAsync(batch, BatchKind.Remove, plan.Moves, CancellationToken.None);
+            if (!outcome.Success)
             {
-                var target = Path.Combine(settings.OutputFolder, ArchivePlanner.RemovedFolder,
-                    ArchivePlanner.DateFolder(photo.CapturedLocal), ArchivePlanner.PhotoFolder);
-                // Never "already there": a removal that moves nothing would not be a removal.
-                var plan = ArchivePlanner.PlanInto(unit, target, File.Exists, (_, _) => false);
-                var outcome = await archiver.MoveUnitAsync(batch, BatchKind.Remove, plan.Moves, CancellationToken.None);
-                if (outcome.Success)
-                {
-                    removed++;
-                    await repository.SetReviewedAsync(
-                        [plan.Moves.Single(m => string.Equals(m.Source, path, StringComparison.OrdinalIgnoreCase)).Target],
-                        batch, CancellationToken.None);
-                }
-                else
-                {
-                    failed.Add(path);
-                }
+                failed.Add(path);
+                continue;
             }
+
+            removed++;
+            await repository.SetReviewedAsync(
+                [plan.Moves.Single(m => string.Equals(m.Source, path, StringComparison.OrdinalIgnoreCase)).Target],
+                batch, CancellationToken.None);
         }
 
         return new RemovalSummary(removed, failed, missing);
     }
 
-    /// <summary>The unit a photo belongs to now; null when it cannot be told (its type is no longer listed).</summary>
-    public static PhotoUnit? UnitOf(string path, PhotoSettings settings) =>
-        Path.GetDirectoryName(path) is { } folder && Directory.Exists(folder)
-            ? PhotoUnitBuilder.Build(Directory.GetFiles(folder), settings).Units
-                .FirstOrDefault(u => u.Files.Any(f => string.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase)))
-            : null;
+    /// <summary>
+    /// Finds the unit a photo belongs to now; null when it cannot be told (its type is no longer listed). Each folder is
+    /// read once, so a finder serves one pass over the photos.
+    /// </summary>
+    public static Func<string, PhotoUnit?> UnitFinder(PhotoSettings settings)
+    {
+        var folders = new Dictionary<string, Dictionary<string, PhotoUnit>>(StringComparer.OrdinalIgnoreCase);
+        return path =>
+        {
+            if (Path.GetDirectoryName(path) is not { } folder || !Directory.Exists(folder))
+                return null;
+            if (!folders.TryGetValue(folder, out var units))
+            {
+                folders[folder] = units = PhotoUnitBuilder.Build(Directory.GetFiles(folder), settings).Units
+                    .SelectMany(u => u.Files, (unit, file) => (file.Path, unit))
+                    .ToDictionary(x => x.Path, x => x.unit, StringComparer.OrdinalIgnoreCase);
+            }
+
+            return units.GetValueOrDefault(path);
+        };
+    }
 
     /// <summary>Puts the files of the last removal back and opens its review again.</summary>
     public async Task<IReadOnlyList<MoveOutcome>> UndoLastAsync(CancellationToken ct = default)

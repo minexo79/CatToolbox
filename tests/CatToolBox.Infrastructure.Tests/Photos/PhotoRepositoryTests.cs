@@ -68,7 +68,7 @@ public sealed class PhotoRepositoryTests : IDisposable
     {
         var photo = new PhotoRecord { Path = @"C:\a.jpg", Length = 1, Sharpness = 5 };
         await _db.Repository.UpsertPhotoAsync(photo);
-        await _db.Repository.SetMarkAsync(@"c:\A.JPG", PhotoMark.Delete);
+        await _db.Repository.SetMarksAsync([@"c:\A.JPG"], PhotoMark.Delete);
         await _db.Repository.UpsertPhotoAsync(photo with { Sharpness = 9 });
         await _db.Repository.RenamePhotoAsync(@"C:\a.jpg", @"C:\b.jpg");
 

@@ -12,14 +12,13 @@ namespace CatToolBox.App.ViewModels.Photos;
 /// <summary>One picture of a burst.</summary>
 public sealed partial class ReviewItem : ObservableObject
 {
-    public ReviewItem(string path, bool suggested, bool blurry, PhotoMark mark)
+    public ReviewItem(string path, bool suggested, bool blurry, bool chosen)
     {
         Path = path;
         IsMissing = !File.Exists(path);
         IsSuggested = suggested;
         IsBlurry = blurry;
-        _isChecked = mark == PhotoMark.Chosen && !IsMissing;
-        IsPending = mark == PhotoMark.Delete && !IsMissing;
+        _isChecked = chosen && !IsMissing;
     }
 
     public string Path { get; }
@@ -30,9 +29,6 @@ public sealed partial class ReviewItem : ObservableObject
     /// <summary>Moved away by something else since the analysis; it cannot be ticked.</summary>
     public bool IsMissing { get; }
 
-    /// <summary>Its removal was confirmed before and the file could not be moved.</summary>
-    public bool IsPending { get; set; }
-
     /// <summary>Ticked: this one stays.</summary>
     [ObservableProperty]
     private bool _isChecked;
@@ -40,6 +36,10 @@ public sealed partial class ReviewItem : ObservableObject
     /// <summary>Will move to _待刪除 on confirmation.</summary>
     [ObservableProperty]
     private bool _isRemoving;
+
+    /// <summary>Shown faded: another shot of its burst was picked over it.</summary>
+    [ObservableProperty]
+    private bool _isDimmed;
 }
 
 /// <summary>One burst, a row of the list. The suggested shot comes first.</summary>
@@ -57,27 +57,34 @@ public sealed class ReviewGroup : ObservableObject
 
     public string Header => Translator.Instance.Get("Photo.Review.GroupHeader", _taken?.ToString("yyyy/MM/dd HH:mm:ss") ?? "", Items.Count);
 
-    /// <summary>Something was picked here: confirming settles this burst. Otherwise it is left alone.</summary>
-    public bool IsDecided => Items.Any(i => i.IsChecked) || Items is [{ IsPending: true }];
+    private bool HasPick => Items.Any(i => i.IsChecked);
 
-    /// <summary>What ticking the suggested shot would remove; none once the user has picked, or with no suggestion.</summary>
-    public IEnumerable<ReviewItem> Extras =>
-        !IsDecided && Items.Any(i => i.IsSuggested && !i.IsMissing) ? Items.Where(i => !i.IsSuggested && !i.IsMissing) : [];
+    /// <summary>Nothing is ticked, so confirming moves the whole burst.</summary>
+    public bool RemovesAll => !HasPick && Items.Any(i => !i.IsMissing);
+
+    /// <summary>The shot "tick the suggested ones" would tick; none once the user has picked, or with no suggestion.</summary>
+    public ReviewItem? Suggestion => HasPick ? null : Items.FirstOrDefault(i => i.IsSuggested && !i.IsMissing);
 
     public void Update()
     {
-        var decided = IsDecided;
+        var picked = HasPick;
         foreach (var item in Items)
-            item.IsRemoving = decided && !item.IsChecked && !item.IsMissing;
+        {
+            item.IsRemoving = !item.IsChecked && !item.IsMissing;
+            // Without a pick the shots are still to be judged, so they stay bright.
+            item.IsDimmed = picked && item.IsRemoving;
+        }
+
+        OnPropertyChanged(nameof(RemovesAll));
     }
 
     public void Relabel() => OnPropertyChanged(nameof(Header));
 }
 
 /// <summary>
-/// The review of the bursts, all of them in one list. The user ticks what to keep; in a burst with a tick the others
-/// are to be removed, a burst without one is left alone. Ticks are saved at once, so closing the app loses nothing.
-/// Confirming moves the unticked to _待刪除 and settles those bursts.
+/// The review of the bursts, all of them in one list. The user ticks what to keep; confirming moves every unticked shot
+/// of every listed burst to _待刪除, so a burst without a tick goes as a whole. Photos outside a burst and videos are
+/// never listed. Ticks are saved at once, so closing the app loses nothing.
 /// </summary>
 public sealed partial class ReviewViewModel : ObservableObject
 {
@@ -86,7 +93,7 @@ public sealed partial class ReviewViewModel : ObservableObject
     private readonly PhotoRemovalService _removal;
     private readonly IPhotoRepository _repository;
     private readonly ILogger? _logger;
-    private (string Key, object[] Args)? _result;
+    private LocalizedText? _result;
 
     public ReviewViewModel(ISettingsService settings, PhotoAnalysisService analysis, PhotoRemovalService removal, IPhotoRepository repository,
         ILogger<ReviewViewModel>? logger = null)
@@ -114,48 +121,51 @@ public sealed partial class ReviewViewModel : ObservableObject
 
     /// <summary>Set by the page while it archives, undoes or imports: files are moving, so nothing is marked or removed.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ToggleKeepCommand), nameof(ClearSelectionCommand), nameof(KeepSuggestedCommand),
-        nameof(KeepGroupCommand), nameof(AskConfirmCommand), nameof(ConfirmCommand), nameof(UndoRemovalCommand))]
     private bool _isBlocked;
 
     /// <summary>Files or many marks are being written; the page waits for it.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(ToggleKeepCommand), nameof(ClearSelectionCommand), nameof(KeepSuggestedCommand),
-        nameof(KeepGroupCommand), nameof(AskConfirmCommand), nameof(ConfirmCommand), nameof(UndoRemovalCommand))]
     private bool _isWorking;
 
+    partial void OnIsBlockedChanged(bool value) => NotifyCommands();
+
+    partial void OnIsWorkingChanged(bool value) => NotifyCommands();
+
     private bool Free => !IsBlocked && !IsWorking;
-    private bool CanConfirm => Groups.Any(g => g.IsDecided) && Free;
-    private bool CanClear => HasSelection && Free;
-    private bool CanKeepSuggested => ExtraCount > 0 && Free;
+    private bool CanConfirm => RemoveCount > 0 && Free;
+    private bool CanClear => KeptCount > 0 && Free;
+    private bool CanKeepSuggested => HasExtras && Free;
 
     private IEnumerable<ReviewItem> AllItems => Groups.SelectMany(g => g.Items);
+    private IEnumerable<ReviewItem> Suggestions => Groups.Select(g => g.Suggestion).OfType<ReviewItem>();
 
     public bool HasGroups => Groups.Count > 0;
     public int KeptCount => AllItems.Count(i => i.IsChecked);
     public int RemoveCount => AllItems.Count(i => i.IsRemoving);
-    public int ExtraCount => Groups.Sum(g => g.Extras.Count());
-    public bool HasSelection => Groups.Any(g => g.IsDecided);
+    /// <summary>What would move after ticking the suggested shots; zero when there is none to tick.</summary>
+    public int ExtraCount => Suggestions.Count() is > 0 and var ticks ? RemoveCount - ticks : 0;
     public bool HasExtras => ExtraCount > 0;
+    public int WholeGroupCount => Groups.Count(g => g.RemovesAll);
+    public bool HasWholeGroups => WholeGroupCount > 0;
     public string SelectedText => Translator.Instance.Get("Photo.Review.Selected", KeptCount, RemoveCount);
     public string ExtrasText => Translator.Instance.Get("Photo.Review.KeepSuggested", ExtraCount);
-    public string ResultText => _result is { } r ? Translator.Instance.Get(r.Key, r.Args) : "";
+    public string WholeGroupsText => Translator.Instance.Get("Photo.Review.WholeGroups", WholeGroupCount);
+    public string ResultText => _result?.Text ?? "";
 
     public async Task LoadAsync()
     {
-        var found = await _analysis.GroupsAsync(_settings.Current.Photos);
-        var photos = (await _repository.PhotosAsync()).ToDictionary(p => p.Path, StringComparer.OrdinalIgnoreCase);
+        var settings = _settings.Current.Photos;
+        // Off the UI thread: SQLite works synchronously and every file is looked at.
+        var rows = await Task.Run(async () => (await _analysis.GroupsAsync(settings))
+            .Select(group => new ReviewGroup(group.Paths
+                .OrderByDescending(p => p == group.Suggested)   // stable: the rest stay in time order
+                .Select(p => new ReviewItem(p, p == group.Suggested, group.Blurry.Contains(p), group.Chosen.Contains(p)))
+                .ToList(), group.Taken))
+            .ToList());
         IsConfirming = false;
         Groups.Clear();
-        foreach (var group in found)
-        {
-            var items = group.Paths.OrderByDescending(p => p == group.Suggested)   // stable: the rest stay in time order
-                .Select(p => new ReviewItem(p, p == group.Suggested, group.Blurry.Contains(p),
-                    photos.TryGetValue(p, out var photo) ? photo.Mark : PhotoMark.Keep))
-                .ToList();
-            Groups.Add(new ReviewGroup(items, photos.TryGetValue(group.Paths[0], out var first) ? first.CapturedLocal : null));
-        }
-
+        foreach (var row in rows)
+            Groups.Add(row);
         RaiseTexts();
     }
 
@@ -163,19 +173,18 @@ public sealed partial class ReviewViewModel : ObservableObject
     {
         foreach (var group in Groups)
             group.Update();
-        OnPropertyChanged(nameof(HasGroups));
-        OnPropertyChanged(nameof(KeptCount));
-        OnPropertyChanged(nameof(RemoveCount));
-        OnPropertyChanged(nameof(ExtraCount));
-        OnPropertyChanged(nameof(HasSelection));
-        OnPropertyChanged(nameof(HasExtras));
-        OnPropertyChanged(nameof(SelectedText));
-        OnPropertyChanged(nameof(ExtrasText));
-        OnPropertyChanged(nameof(ResultText));
-        ClearSelectionCommand.NotifyCanExecuteChanged();
-        KeepSuggestedCommand.NotifyCanExecuteChanged();
-        AskConfirmCommand.NotifyCanExecuteChanged();
-        ConfirmCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(string.Empty);   // every count and text depends on the ticks
+        NotifyCommands();
+    }
+
+    private void NotifyCommands()
+    {
+        foreach (var command in new IRelayCommand[]
+                 {
+                     ToggleKeepCommand, ClearSelectionCommand, KeepSuggestedCommand, KeepGroupCommand, AskConfirmCommand,
+                     ConfirmCommand, UndoRemovalCommand,
+                 })
+            command.NotifyCanExecuteChanged();
     }
 
     // The screen first, then one write for all of them.
@@ -194,18 +203,13 @@ public sealed partial class ReviewViewModel : ObservableObject
     private Task ToggleKeep(ReviewItem item) => TickAsync([item], !item.IsChecked);
 
     [RelayCommand(CanExecute = nameof(CanClear))]
-    private Task ClearSelection() => WorkAsync(async () =>
-    {
-        foreach (var item in AllItems)
-            item.IsPending = false;
-        await TickAsync(AllItems, false);
-    });
+    private Task ClearSelection() => WorkAsync(() => TickAsync(AllItems, false));
 
     /// <summary>Ticks the suggested shot of every burst not picked yet, then shows the same confirmation as usual.</summary>
     [RelayCommand(CanExecute = nameof(CanKeepSuggested))]
     private Task KeepSuggested() => WorkAsync(async () =>
     {
-        await TickAsync(Groups.Where(g => g.Extras.Any()).SelectMany(g => g.Items.Where(i => i.IsSuggested)).ToList(), true);
+        await TickAsync(Suggestions.ToList(), true);
         await ListMarkedAsync();
     });
 
@@ -213,13 +217,11 @@ public sealed partial class ReviewViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(Free))]
     private Task KeepGroup(ReviewGroup group) => WorkAsync(async () =>
     {
-        foreach (var item in group.Items)
-            item.IsPending = false;
         await TickAsync(group.Items, false);
         var paths = group.Items.Select(i => i.Path).ToList();
         var settings = _settings.Current.Photos;
         var summary = await Task.Run(() => _removal.ConfirmAsync(paths, [], settings));
-        _result = summary.ErrorKey is { } error ? (error, []) : null;
+        _result = summary.ErrorKey is { } error ? new(error) : null;
         if (summary.ErrorKey is null)
             Groups.Remove(group);
         RaiseTexts();
@@ -233,10 +235,14 @@ public sealed partial class ReviewViewModel : ObservableObject
     {
         var settings = _settings.Current.Photos;
         var doomed = AllItems.Where(i => i.IsRemoving).Select(i => i.Path).ToList();
-        var names = await Task.Run(() => doomed
-            .SelectMany(path => PhotoRemovalService.UnitOf(path, settings)?.Files.Select(f => f.Path) ?? [path])
-            .Select(file => Path.GetRelativePath(settings.OutputFolder is "" ? Path.GetDirectoryName(file)! : settings.OutputFolder, file))
-            .ToList());
+        var names = await Task.Run(() =>
+        {
+            var unitOf = PhotoRemovalService.UnitFinder(settings);
+            return doomed
+                .SelectMany(path => unitOf(path)?.Files.Select(f => f.Path) ?? [path])
+                .Select(file => Path.GetRelativePath(settings.OutputFolder is "" ? Path.GetDirectoryName(file)! : settings.OutputFolder, file))
+                .ToList();
+        });
         MarkedNames.Clear();
         foreach (var name in names)
             MarkedNames.Add(name);
@@ -249,7 +255,7 @@ public sealed partial class ReviewViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanConfirm))]
     private Task Confirm() => WorkAsync(async () =>
     {
-        var items = Groups.Where(g => g.IsDecided).SelectMany(g => g.Items).ToList();
+        var items = AllItems.ToList();
         var paths = items.Select(i => i.Path).ToList();
         var delete = items.Where(i => i.IsRemoving).Select(i => i.Path).ToList();
         var settings = _settings.Current.Photos;
@@ -259,16 +265,16 @@ public sealed partial class ReviewViewModel : ObservableObject
         var summary = await Task.Run(() => _removal.ConfirmAsync(paths, delete, settings));
         if (summary.ErrorKey is { } error)
         {
-            _result = (error, []);
+            _result = new(error);
             RaiseTexts();
             return;
         }
 
         _result = summary.Failed.Count > 0
-            ? ("Photo.Review.RemovedWithFailures", [summary.Removed, string.Join(", ", summary.Failed.Select(Path.GetFileName))])
+            ? new("Photo.Review.RemovedWithFailures", summary.Removed, string.Join(", ", summary.Failed.Select(Path.GetFileName)))
             : summary.Missing.Count > 0
-                ? ("Photo.Review.RemovedWithMissing", [summary.Removed, summary.Missing.Count])
-                : ("Photo.Review.Removed", [summary.Removed]);
+                ? new("Photo.Review.RemovedWithMissing", summary.Removed, summary.Missing.Count)
+                : new("Photo.Review.Removed", summary.Removed);
         await LoadAsync();
     });
 
@@ -276,9 +282,9 @@ public sealed partial class ReviewViewModel : ObservableObject
     private Task UndoRemoval() => WorkAsync(async () =>
     {
         var outcomes = await Task.Run(() => _removal.UndoLastAsync());
-        _result = outcomes.Count == 0 ? ("Photo.Review.NothingToUndo", [])
-            : outcomes.All(o => o.Success) ? ("Photo.Review.Restored", [outcomes.Count])
-            : ("Photo.Review.RestoreFailed", [outcomes.Count(o => !o.Success)]);
+        _result = outcomes.Count == 0 ? new("Photo.Review.NothingToUndo")
+            : outcomes.All(o => o.Success) ? new("Photo.Review.Restored", outcomes.Count)
+            : new("Photo.Review.RestoreFailed", outcomes.Count(o => !o.Success));
         await LoadAsync();
     });
 
@@ -293,7 +299,7 @@ public sealed partial class ReviewViewModel : ObservableObject
         catch (Exception ex)
         {
             _logger?.LogError(ex, "Photo review action failed");
-            _result = ("Photo.Status.Failed", [ex.Message]);
+            _result = new("Photo.Status.Failed", ex.Message);
             RaiseTexts();
         }
         finally

@@ -398,9 +398,12 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         await page.Review.AskConfirmCommand.ExecuteAsync(null);
         await page.Review.ConfirmCommand.ExecuteAsync(null);
-        var removed = File.Exists(Path.Combine(output, "_待刪除", "261225", "照片", "B.jpg")) && !File.Exists(Path.Combine(day, "B.jpg"));
+        var bin = Path.Combine(output, "_待刪除", "261225", "照片");
+        // The unticked shot of the first burst, and the whole second burst, which has no tick.
+        var removed = new[] { "B.jpg", "C0.jpg", "C1.jpg", "C2.jpg" }.All(n => File.Exists(Path.Combine(bin, n)) && !File.Exists(Path.Combine(day, n)))
+            && File.Exists(Path.Combine(day, "A.jpg"));
         await page.Review.UndoRemovalCommand.ExecuteAsync(null);
-        var restored = File.Exists(Path.Combine(day, "B.jpg"));
+        var restored = File.Exists(Path.Combine(day, "B.jpg")) && File.Exists(Path.Combine(day, "C0.jpg"));
         await page.UndoCommand.ExecuteAsync(null);
         var undone = File.Exists(Path.Combine(staging, "A.cr2")) && page.Pending.Count == 6;
 

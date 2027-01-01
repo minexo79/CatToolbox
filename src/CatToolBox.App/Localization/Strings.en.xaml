@@ -617,7 +617,9 @@ Details are in the log folder:
     <sys:String x:Key="Photo.Review.Suggested">★ Suggested</sys:String>
     <sys:String x:Key="Photo.Review.Blurry">Possibly blurry</sys:String>
     <sys:String x:Key="Photo.Review.Zoom">View larger</sys:String>
-    <sys:String x:Key="Photo.Review.ConfirmTitle">Ticked photos stay. The unticked ones below, with their RAW and sidecar files, move to the _待刪除 folder; nothing is deleted. Bursts with no tick are left alone.</sys:String>
+    <sys:String x:Key="Photo.Review.ConfirmTitle">Ticked photos stay. The unticked ones below, with their RAW and sidecar files, move to the _待刪除 folder; nothing is deleted. A burst with no tick moves as a whole; photos outside a burst and videos are left alone.</sys:String>
+    <sys:String x:Key="Photo.Review.WholeGroups">Bursts with no tick, moving as a whole: {0}.</sys:String>
+    <sys:String x:Key="Photo.Review.RemovesAll">Nothing ticked: the whole burst moves</sys:String>
     <sys:String x:Key="Photo.Review.Selected">Keeping {0} (ticked), moving the other {1} to _待刪除</sys:String>
     <sys:String x:Key="Photo.Review.ClearSelection">Clear selection</sys:String>
     <sys:String x:Key="Photo.Review.MoveSelected">Move to _待刪除</sys:String>

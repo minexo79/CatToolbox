@@ -64,4 +64,17 @@ public sealed class ArchivePlannerTests
         Assert.False(plan.Duplicate);
         Assert.Equal(["IMG_1_1.jpg", "IMG_1_1.cr2"], plan.Moves.Select(m => Path.GetFileName(m.Target)));
     }
+
+    [Theory]
+    [InlineData("trip.final.jpg", "trip.final.xmp", "trip.final_1.jpg", "trip.final_1.xmp")]
+    [InlineData("IMG.2.CR2", "IMG.2.CR2.xmp", "IMG.2_1.CR2", "IMG.2_1.CR2.xmp")]
+    public void A_dot_in_the_name_does_not_split_a_unit_when_it_gets_a_suffix(string file, string sidecar, string newFile, string newSidecar)
+    {
+        var unit = new PhotoUnit([new UnitFile(file, MediaKind.Photo), new UnitFile(sidecar, MediaKind.Sidecar)]);
+        var taken = Path.Combine("nowhere", file);
+
+        var plan = ArchivePlanner.PlanInto(unit, "nowhere", p => p == taken, (_, _) => false);
+
+        Assert.Equal([Path.Combine("nowhere", newFile), Path.Combine("nowhere", newSidecar)], plan.Moves.Select(m => m.Target));
+    }
 }

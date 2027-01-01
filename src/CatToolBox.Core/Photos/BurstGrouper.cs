@@ -1,9 +1,11 @@
 namespace CatToolBox.Core.Photos;
 
-public sealed record GroupInput(string Path, DateTime CapturedLocal, bool DateUncertain, string Camera, double? Sharpness, bool Pending = false);
+public sealed record GroupInput(string Path, DateTime CapturedLocal, bool DateUncertain, string Camera, double? Sharpness, bool Pending = false, bool Chosen = false);
 
-/// <summary><paramref name="Suggested"/>: the sharpest shot, null when none could be scored.</summary>
-public sealed record PhotoGroup(IReadOnlyList<string> Paths, string? Suggested, IReadOnlySet<string> Blurry);
+/// <summary><paramref name="Suggested"/>: the sharpest shot, null when none could be scored.
+/// <paramref name="Chosen"/>: the ones ticked to keep. <paramref name="Taken"/>: when the first shot was taken.</summary>
+public sealed record PhotoGroup(IReadOnlyList<string> Paths, string? Suggested, IReadOnlySet<string> Blurry,
+    IReadOnlySet<string> Chosen, DateTime Taken);
 
 /// <summary>Bursts by time: one camera, each shot close enough to the one before. Two shots at least,
 /// except a shot still marked for removal (its removal failed): that one is shown alone, so it can be retried.</summary>
@@ -31,7 +33,9 @@ public static class BurstGrouper
             return new PhotoGroup(
                 b.Select(s => s.Path).ToList(),
                 best?.Path,
-                b.Where(s => s.Sharpness < limit).Select(s => s.Path).ToHashSet());
+                b.Where(s => s.Sharpness < limit).Select(s => s.Path).ToHashSet(),
+                b.Where(s => s.Chosen).Select(s => s.Path).ToHashSet(),
+                b[0].CapturedLocal);
         }).ToList();
     }
 }

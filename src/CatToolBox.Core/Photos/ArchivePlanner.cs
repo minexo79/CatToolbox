@@ -27,43 +27,30 @@ public static class ArchivePlanner
         Func<string, bool> exists, Func<string, string, bool> sameContent)
     {
         var present = Directory.Exists(targetDirectory) ? Directory.GetFiles(targetDirectory) : [];
+        // The name the files share; a sidecar may carry more after it ("IMG_1.CR2.xmp").
+        var name = Path.GetFileNameWithoutExtension((unit.Files.FirstOrDefault(f => f.Kind != MediaKind.Sidecar) ?? unit.Files[0]).Path);
         for (var n = 0; ; n++)
         {
             var moves = unit.Files
-                .Select(f => new PlannedMove(f.Path, Path.Combine(targetDirectory, Suffixed(Path.GetFileName(f.Path), n))))
+                .Select(f => new PlannedMove(f.Path, Path.Combine(targetDirectory, Suffixed(Path.GetFileName(f.Path), name, n))))
                 .ToList();
             if (moves.All(m => exists(m.Target) && sameContent(m.Source, m.Target)))
                 return new ArchivePlan([], true);
-            if (!moves.Any(m => exists(m.Target)) && !moves.Any(m => present.Any(f => SameStem(f, m.Target))))
+            if (!moves.Any(m => exists(m.Target)) && !present.Any(f => Carries(f, Suffixed(name, name, n))))
                 return new ArchivePlan(moves, false);
         }
     }
 
     // "IMG_1.xmp" and "IMG_1.CR2.xmp" both use the name IMG_1.
-    private static bool SameStem(string present, string target) =>
-        Stems(present).Intersect(Stems(target), StringComparer.OrdinalIgnoreCase).Any();
-
-    private static IEnumerable<string> Stems(string path)
+    private static bool Carries(string present, string name)
     {
-        var stem = Path.GetFileNameWithoutExtension(path);
-        yield return stem;
-        if (Path.GetExtension(path).Equals(".xmp", StringComparison.OrdinalIgnoreCase) && Path.GetExtension(stem).Length is > 1 and <= 6)
-            yield return Path.GetFileNameWithoutExtension(stem);
+        var stem = Path.GetFileNameWithoutExtension(present);
+        return stem.Equals(name, StringComparison.OrdinalIgnoreCase)
+               || (Path.GetExtension(present).Equals(".xmp", StringComparison.OrdinalIgnoreCase)
+                   && Path.GetFileNameWithoutExtension(stem).Equals(name, StringComparison.OrdinalIgnoreCase));
     }
 
-    // IMG_1.CR2.xmp → IMG_1_1.CR2.xmp: the suffix goes on the base name, before every extension it carries.
-    private static string Suffixed(string fileName, int n)
-    {
-        if (n == 0)
-            return fileName;
-        var stem = Path.GetFileNameWithoutExtension(fileName);
-        var extension = Path.GetExtension(fileName);
-        if (extension.Equals(".xmp", StringComparison.OrdinalIgnoreCase) && Path.GetExtension(stem).Length is > 1 and <= 6)
-        {
-            extension = Path.GetExtension(stem) + extension;
-            stem = Path.GetFileNameWithoutExtension(stem);
-        }
-
-        return $"{stem}_{n}{extension}";
-    }
+    // The suffix goes right after the shared name: IMG_1.CR2.xmp → IMG_1_2.CR2.xmp, trip.final.xmp → trip.final_2.xmp.
+    private static string Suffixed(string fileName, string name, int n) =>
+        n == 0 ? fileName : $"{fileName[..name.Length]}_{n}{fileName[name.Length..]}";
 }

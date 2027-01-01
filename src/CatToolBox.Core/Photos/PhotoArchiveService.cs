@@ -7,6 +7,9 @@ public interface IStagingScanner
 {
     Task<ScanResult> ScanAsync(string folder, CancellationToken ct = default);
 
+    /// <summary>The files in the folder, without checking whether they can be moved yet.</summary>
+    IReadOnlyList<string> List(string folder);
+
     /// <summary>Copies dropped files and folders into staging; the originals stay.</summary>
     Task ImportAsync(IReadOnlyList<string> paths, PhotoSettings settings, CancellationToken ct = default);
 

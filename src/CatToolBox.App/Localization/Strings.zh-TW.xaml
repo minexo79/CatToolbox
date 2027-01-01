@@ -617,7 +617,9 @@
     <sys:String x:Key="Photo.Review.Suggested">★ 建議</sys:String>
     <sys:String x:Key="Photo.Review.Blurry">疑似糊</sys:String>
     <sys:String x:Key="Photo.Review.Zoom">放大檢視</sys:String>
-    <sys:String x:Key="Photo.Review.ConfirmTitle">勾選的照片會留下。下列未勾選的照片（連同同名的 RAW 與附屬檔）會移到「_待刪除」資料夾，不會刪除。沒有勾選任何照片的組不受影響。</sys:String>
+    <sys:String x:Key="Photo.Review.ConfirmTitle">勾選的照片會留下。下列未勾選的照片（連同同名的 RAW 與附屬檔）會移到「_待刪除」資料夾，不會刪除。一張都沒勾的組會整組移走；不在連拍組的照片與影片不受影響。</sys:String>
+    <sys:String x:Key="Photo.Review.WholeGroups">其中 {0} 組一張都沒勾，整組移走。</sys:String>
+    <sys:String x:Key="Photo.Review.RemovesAll">未勾選：整組移到待刪除</sys:String>
     <sys:String x:Key="Photo.Review.Selected">保留 {0} 張（已勾選），其餘 {1} 張移到待刪除</sys:String>
     <sys:String x:Key="Photo.Review.ClearSelection">取消全部選取</sys:String>
     <sys:String x:Key="Photo.Review.MoveSelected">移到待刪除</sys:String>

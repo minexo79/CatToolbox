@@ -127,6 +127,34 @@ public sealed class PhotoViewModelTests : IDisposable
         Assert.Equal(2, Items(page.Review).Count);
     }
 
+    [Fact]
+    public async Task Cancel_is_offered_while_archiving_and_not_afterwards()
+    {
+        _h.UseFolders();
+        _h.Shot("a.jpg", 0);
+        var page = _h.Page();
+        var offered = new List<bool>();
+        page.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(page.StatusText) && page.IsBusy)
+                offered.Add(page.CancelCommand.CanExecute(null));
+        };
+        await page.StartCommand.ExecuteAsync(null);
+        Assert.True(offered[0]);
+        Assert.False(page.CancelCommand.CanExecute(null));
+
+        offered.Clear();
+        page.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(page.IsBusy) && page.IsBusy)
+                offered.Add(page.CancelCommand.CanExecute(null));
+        };
+        await page.UndoCommand.ExecuteAsync(null);
+
+        Assert.NotEmpty(offered);
+        Assert.DoesNotContain(true, offered);
+    }
+
     private static List<ReviewItem> Items(ReviewViewModel review) => review.Groups.SelectMany(g => g.Items).ToList();
 
     private async Task<ReviewViewModel> TwoBursts()
@@ -148,25 +176,29 @@ public sealed class PhotoViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Every_burst_is_listed_and_nothing_will_move_until_the_user_ticks()
+    public async Task Every_burst_is_listed_and_every_unticked_shot_is_to_be_removed()
     {
         var review = await TwoBursts();
 
         Assert.Equal([["a.jpg", "b.jpg"], ["c.jpg", "d.jpg"]], review.Groups.Select(g => g.Items.Select(i => i.Name).ToArray()));
-        Assert.All(Items(review), i => Assert.False(i.IsChecked || i.IsRemoving));
-        Assert.Equal((0, 0), (review.KeptCount, review.RemoveCount));
-        Assert.False(review.AskConfirmCommand.CanExecute(null));
+        Assert.All(Items(review), i => Assert.True(!i.IsChecked && i.IsRemoving));
+        Assert.Equal((0, 4), (review.KeptCount, review.RemoveCount));
+        Assert.True(review.AskConfirmCommand.CanExecute(null));
+        Assert.All(review.Groups, g => Assert.True(g.RemovesAll));
+        Assert.All(Items(review), i => Assert.False(i.IsDimmed));   // still to be judged, so shown in full
     }
 
     [Fact]
-    public async Task The_ticked_shot_stays_and_the_rest_of_its_burst_is_to_be_removed()
+    public async Task The_ticked_shot_stays_and_every_other_one_is_to_be_removed()
     {
         var review = await TwoBursts();
 
         await review.ToggleKeepCommand.ExecuteAsync(Items(review)[1]);
 
-        Assert.Equal([(false, true), (true, false), (false, false), (false, false)], Items(review).Select(i => (i.IsChecked, i.IsRemoving)));
-        Assert.Equal((1, 1), (review.KeptCount, review.RemoveCount));
+        Assert.Equal([(false, true), (true, false), (false, true), (false, true)], Items(review).Select(i => (i.IsChecked, i.IsRemoving)));
+        Assert.Equal((1, 3), (review.KeptCount, review.RemoveCount));
+        Assert.Equal([true, false, false, false], Items(review).Select(i => i.IsDimmed));
+        Assert.Equal([false, true], review.Groups.Select(g => g.RemovesAll));
         var reloaded = _h.Review();
         await reloaded.LoadAsync();
         Assert.True(Items(reloaded)[1].IsChecked);
@@ -174,14 +206,16 @@ public sealed class PhotoViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Unticking_the_last_one_leaves_the_burst_alone_again()
+    public async Task Confirming_without_any_tick_removes_the_whole_bursts()
     {
         var review = await TwoBursts();
-        await review.ToggleKeepCommand.ExecuteAsync(Items(review)[1]);
 
-        await review.ToggleKeepCommand.ExecuteAsync(Items(review)[1]);
+        await review.AskConfirmCommand.ExecuteAsync(null);
+        Assert.Equal(4, review.MarkedNames.Count);
+        await review.ConfirmCommand.ExecuteAsync(null);
 
-        Assert.All(Items(review), i => Assert.False(i.IsRemoving));
+        Assert.All(new[] { "a.jpg", "b.jpg", "c.jpg", "d.jpg" }, n => Assert.False(File.Exists(_h.Archived(n))));
+        Assert.Empty(review.Groups);
         Assert.False(review.ConfirmCommand.CanExecute(null));
     }
 
@@ -200,14 +234,14 @@ public sealed class PhotoViewModelTests : IDisposable
     {
         var review = await TwoBursts();
         await Sharpen(review, "b.jpg");
-        Assert.Equal(1, review.ExtraCount);   // the second burst has no suggestion, so nothing of it would go
+        Assert.Equal(3, review.ExtraCount);   // a.jpg, and the whole second burst, which has no suggestion
 
         await review.KeepSuggestedCommand.ExecuteAsync(null);
 
         Assert.True(review.IsConfirming);
         Assert.True(review.Groups[0].Items[0].IsChecked);
-        Assert.Equal((1, 1), (review.KeptCount, review.RemoveCount));
-        Assert.Equal([Path.Combine("261225", "照片", "a.jpg")], review.MarkedNames);
+        Assert.Equal((1, 3), (review.KeptCount, review.RemoveCount));
+        Assert.Equal(["a.jpg", "c.jpg", "d.jpg"], review.MarkedNames.Select(Path.GetFileName).Order());
         Assert.True(File.Exists(_h.Archived("a.jpg")));
     }
 
@@ -218,7 +252,7 @@ public sealed class PhotoViewModelTests : IDisposable
         await Sharpen(review, "b.jpg");
         await review.ToggleKeepCommand.ExecuteAsync(review.Groups[0].Items[1]);   // a.jpg, not the suggested one
 
-        Assert.Equal(0, review.ExtraCount);
+        Assert.False(review.HasExtras);
         Assert.False(review.KeepSuggestedCommand.CanExecute(null));
     }
 
@@ -231,29 +265,30 @@ public sealed class PhotoViewModelTests : IDisposable
 
         await review.ClearSelectionCommand.ExecuteAsync(null);
 
-        Assert.Equal((0, 0), (review.KeptCount, review.RemoveCount));
+        Assert.Equal((0, 4), (review.KeptCount, review.RemoveCount));
         Assert.All(await _h.Repository.PhotosAsync(), p => Assert.Equal(PhotoMark.Keep, p.Mark));
     }
 
     [Fact]
-    public async Task Confirming_moves_the_unticked_of_picked_bursts_and_leaves_the_others_for_later()
+    public async Task Confirming_moves_every_unticked_shot_and_can_be_undone()
     {
         var review = await TwoBursts();
         await review.ToggleKeepCommand.ExecuteAsync(Items(review)[1]);
 
         await review.AskConfirmCommand.ExecuteAsync(null);
-        Assert.Equal([Path.Combine("261225", "照片", "a.jpg")], review.MarkedNames);
+        Assert.Equal(["a.jpg", "c.jpg", "d.jpg"], review.MarkedNames.Select(Path.GetFileName).Order());
         Assert.True(File.Exists(_h.Archived("a.jpg")));   // nothing moves before the confirmation
 
         await review.ConfirmCommand.ExecuteAsync(null);
 
         Assert.False(File.Exists(_h.Archived("a.jpg")));
         Assert.True(File.Exists(_h.Archived("b.jpg")));
-        Assert.Equal(["c.jpg", "d.jpg"], Items(review).Select(i => i.Name));
+        Assert.False(File.Exists(_h.Archived("c.jpg")));
+        Assert.Empty(review.Groups);
 
         await review.UndoRemovalCommand.ExecuteAsync(null);
         Assert.True(File.Exists(_h.Archived("a.jpg")));
-        Assert.Equal((1, 1), (review.KeptCount, review.RemoveCount));
+        Assert.Equal((1, 3), (review.KeptCount, review.RemoveCount));
     }
 
     [Fact]
@@ -281,7 +316,7 @@ public sealed class PhotoViewModelTests : IDisposable
         await review.KeepGroupCommand.ExecuteAsync(review.Groups[0]);
 
         Assert.Equal(["c.jpg", "d.jpg"], Items(review).Select(i => i.Name));
-        Assert.Equal((0, 0), (review.KeptCount, review.RemoveCount));
+        Assert.Equal((0, 2), (review.KeptCount, review.RemoveCount));
         Assert.True(File.Exists(_h.Archived("b.jpg")));
         var reloaded = _h.Review();
         await reloaded.LoadAsync();
@@ -297,7 +332,7 @@ public sealed class PhotoViewModelTests : IDisposable
 
         await review.AskConfirmCommand.ExecuteAsync(null);
 
-        Assert.Equal(["a.cr2", "a.jpg"], review.MarkedNames.Select(Path.GetFileName).Order());
+        Assert.Equal(["a.cr2", "a.jpg", "c.jpg", "d.jpg"], review.MarkedNames.Select(Path.GetFileName).Order());
     }
 
     [Fact]
@@ -327,7 +362,7 @@ public sealed class PhotoViewModelTests : IDisposable
         await review.LoadAsync();
 
         Assert.True(Items(review)[0].IsMissing);
-        Assert.Equal((0, 0), (review.KeptCount, review.RemoveCount));
+        Assert.Equal((0, 3), (review.KeptCount, review.RemoveCount));
     }
 
     [Fact]

@@ -135,7 +135,7 @@ public sealed class ReviewFixTests : IDisposable
     {
         var path = At("o/IMG_1.jpg");
         await _db.Repository.UpsertPhotoAsync(new PhotoRecord { Path = path, Length = 10, ModifiedUtc = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) });
-        await _db.Repository.SetMarkAsync(path, PhotoMark.Delete);
+        await _db.Repository.SetMarksAsync([path], PhotoMark.Delete);
         await _db.Repository.SetReviewedAsync([path], Guid.NewGuid());
 
         await _db.Repository.UpsertPhotoAsync(new PhotoRecord { Path = path, Length = 11, ModifiedUtc = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc) });

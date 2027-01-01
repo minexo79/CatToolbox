@@ -35,7 +35,7 @@ public sealed partial class PhotosViewModel : ObservableObject
     private readonly ILogger? _logger;
     private CancellationTokenSource? _cancel;
     private Guid? _lastBatch;
-    private (string Key, object[] Args)? _status;
+    private LocalizedText? _status;
 
     public PhotosViewModel(ISettingsService settings, IStagingScanner scanner, PhotoArchiveService archive, PhotoAnalysisService analysis,
         IMediaArchiver archiver, IPhotoRepository repository, ReviewViewModel review, ILogger<PhotosViewModel>? logger = null)
@@ -76,16 +76,17 @@ public sealed partial class PhotosViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(StartCommand), nameof(CancelCommand), nameof(UndoCommand), nameof(ImportCommand))]
     private bool _isBusy;
 
-    public string StatusText => _status is { } s ? Translator.Instance.Get(s.Key, s.Args) : "";
+    public string StatusText => _status?.Text ?? "";
 
     private void Status(string key, params object[] args)
     {
-        _status = (key, args);
+        _status = new(key, args);
         OnPropertyChanged(nameof(StatusText));
     }
 
     private bool Idle => !IsBusy && !Review.IsWorking;
     private bool CanUndo => Idle && _lastBatch is not null;
+    private bool CanCancel => _cancel is not null;   // only a run can be cancelled
 
     /// <summary>At start-up: finish what was interrupted, then show the current state.</summary>
     public async Task InitializeAsync()
@@ -102,7 +103,7 @@ public sealed partial class PhotosViewModel : ObservableObject
     /// <summary>The page was opened: files may have arrived in staging, settings may have changed.</summary>
     public async Task RefreshAsync()
     {
-        if (!IsBusy)
+        if (Idle)
             await GuardAsync(ReloadAsync);
     }
 
@@ -112,8 +113,9 @@ public sealed partial class PhotosViewModel : ObservableObject
         Pending.Clear();
         if (Directory.Exists(settings.StagingFolder))
         {
-            var scan = await Task.Run(() => _scanner.ScanAsync(settings.StagingFolder));
-            foreach (var path in scan.Ready.Concat(scan.Busy).Order(StringComparer.OrdinalIgnoreCase))
+            // Names only: whether a file is still being written matters when it is moved, not when it is listed.
+            var files = await Task.Run(() => _scanner.List(settings.StagingFolder));
+            foreach (var path in files.Order(StringComparer.OrdinalIgnoreCase))
                 Pending.Add(Path.GetRelativePath(settings.StagingFolder, path));
         }
 
@@ -150,14 +152,28 @@ public sealed partial class PhotosViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(Idle))]
     private Task Start() => GuardAsync(async () =>
     {
-        var settings = _settings.Current.Photos;
         using var cancel = _cancel = new CancellationTokenSource();
+        CancelCommand.NotifyCanExecuteChanged();
+        try
+        {
+            await RunAsync(cancel.Token);
+        }
+        finally
+        {
+            _cancel = null;   // disposed with this run; Cancel must not reach it again
+            CancelCommand.NotifyCanExecuteChanged();
+        }
+    });
+
+    private async Task RunAsync(CancellationToken ct)
+    {
+        var settings = _settings.Current.Photos;
         Issues.Clear();
         ProgressValue = 0;
         var progress = new Progress<PhotoProgress>(p => (ProgressMax, ProgressValue) = (Math.Max(1, p.Total), p.Done));
 
         Status("Photo.Status.Archiving");
-        var summary = await Task.Run(() => _archive.RunAsync(settings, progress, cancel.Token));
+        var summary = await Task.Run(() => _archive.RunAsync(settings, progress, ct));
         if (summary.ErrorKey is { } error)
         {
             Status(error);
@@ -175,10 +191,10 @@ public sealed partial class PhotosViewModel : ObservableObject
             Status("Photo.Status.Analyzing");
             var analysed = await Task.Run(async () =>
             {
-                var leftovers = await _analysis.LeftoversAsync(settings, cancel.Token);
+                var leftovers = await _analysis.LeftoversAsync(settings, ct);
                 var units = summary.Units.Concat(leftovers)
                     .DistinctBy(u => u.Unit.Files[0].Path, StringComparer.OrdinalIgnoreCase).ToList();
-                return await _analysis.AnalyzeAsync(units, progress, cancel.Token);
+                return await _analysis.AnalyzeAsync(units, progress, ct);
             });
             Add("Photo.Issue.Unanalyzable", analysed.Unanalyzable);
             cancelled = analysed.Cancelled;
@@ -189,7 +205,7 @@ public sealed partial class PhotosViewModel : ObservableObject
             Status("Photo.Status.Cancelled");
         else
             Status("Photo.Status.Done", summary.Moved);
-    });
+    }
 
     private void Add(string key, IReadOnlyList<string> paths)
     {
@@ -197,7 +213,7 @@ public sealed partial class PhotosViewModel : ObservableObject
             Issues.Add(new PhotoIssue(key, path));
     }
 
-    [RelayCommand(CanExecute = nameof(IsBusy))]
+    [RelayCommand(CanExecute = nameof(CanCancel))]
     private void Cancel() => _cancel?.Cancel();
 
     [RelayCommand(CanExecute = nameof(CanUndo))]

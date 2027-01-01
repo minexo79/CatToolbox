@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 using CatToolBox.Core.Photos;
 
 namespace CatToolBox.Infrastructure.Photos;
@@ -72,26 +73,19 @@ public sealed class PhotoRepository(IDbContextFactory<PhotoDbContext> factory) :
         return await db.Photos.AsNoTracking().ToListAsync(ct);
     }
 
-    public async Task SetMarkAsync(string path, PhotoMark mark, CancellationToken ct = default)
-    {
-        await using var db = await factory.CreateDbContextAsync(ct);
-        await db.Photos.Where(p => p.Path == path).ExecuteUpdateAsync(s => s.SetProperty(p => p.Mark, mark), ct);
-    }
+    public Task SetMarksAsync(IReadOnlyList<string> paths, PhotoMark mark, CancellationToken ct = default) =>
+        UpdateEachAsync(paths, s => s.SetProperty(p => p.Mark, mark), ct);
 
-    public async Task SetMarksAsync(IReadOnlyList<string> paths, PhotoMark mark, CancellationToken ct = default)
+    public Task SetReviewedAsync(IReadOnlyList<string> paths, Guid batchId, CancellationToken ct = default) =>
+        UpdateEachAsync(paths, s => s.SetProperty(p => p.ReviewBatch, batchId), ct);
+
+    private async Task UpdateEachAsync(IReadOnlyList<string> paths, Action<UpdateSettersBuilder<PhotoRecord>> set, CancellationToken ct)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         foreach (var path in paths)   // one by one: the NOCASE column compare must be used
-            await db.Photos.Where(p => p.Path == path).ExecuteUpdateAsync(s => s.SetProperty(p => p.Mark, mark), ct);
+            await db.Photos.Where(p => p.Path == path).ExecuteUpdateAsync(set, ct);
         await transaction.CommitAsync(ct);
-    }
-
-    public async Task SetReviewedAsync(IReadOnlyList<string> paths, Guid batchId, CancellationToken ct = default)
-    {
-        await using var db = await factory.CreateDbContextAsync(ct);
-        foreach (var path in paths)   // one by one: the NOCASE column compare must be used
-            await db.Photos.Where(p => p.Path == path).ExecuteUpdateAsync(s => s.SetProperty(p => p.ReviewBatch, batchId), ct);
     }
 
     public async Task ClearReviewedAsync(Guid batchId, CancellationToken ct = default)

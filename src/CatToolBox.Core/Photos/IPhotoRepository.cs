@@ -23,7 +23,6 @@ public interface IPhotoRepository
     Task UpsertPhotoAsync(PhotoRecord photo, CancellationToken ct = default);
 
     Task<IReadOnlyList<PhotoRecord>> PhotosAsync(CancellationToken ct = default);
-    Task SetMarkAsync(string path, PhotoMark mark, CancellationToken ct = default);
 
     /// <summary>The same mark for many photos, saved together.</summary>
     Task SetMarksAsync(IReadOnlyList<string> paths, PhotoMark mark, CancellationToken ct = default);

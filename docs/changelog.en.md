@@ -4,6 +4,13 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2027-01-01 — Photo organizer: review rule and fixes
+
+- **Behaviour change**: on confirmation, a burst with no tick now moves to `_待刪除` as a whole (it used to be left alone); photos outside a burst and videos still stay
+- Fixed: pressing Cancel after a run could throw
+- Fixed: a photo with a dot in its name could be split from its XMP when given a suffix
+- Less stutter with many photos: the review loads off the UI thread, and listing staging no longer opens every file
+
 ## 2026-12-31 — Cleanup: Microsoft.Graph removed, duplicates merged
 
 - The Outlook calendar is read with a plain `HttpClient` call to the Graph API; the `Microsoft.Graph` package is gone

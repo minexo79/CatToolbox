@@ -69,7 +69,7 @@ public sealed class PhotoAnalysisServiceTests : IDisposable
         await Service().AnalyzeAsync(units);
         var first = units[0].Unit.Jpeg!.Path;
         Assert.Empty(await Service().GroupsAsync(Here()));
-        await _db.Repository.SetMarkAsync(first, PhotoMark.Delete);
+        await _db.Repository.SetMarksAsync([first], PhotoMark.Delete);
 
         // Marked for removal: still shown, even now that nothing is close enough to make a burst.
         Assert.Equal(first, Assert.Single(Assert.Single(await Service().GroupsAsync(Here())).Paths));

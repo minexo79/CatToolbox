@@ -28,7 +28,7 @@ public sealed class PhotoRemovalServiceTests : IDisposable
             File.WriteAllText(Day(file), file);
         var path = Day(name);
         await _db.Repository.UpsertPhotoAsync(new PhotoRecord { Path = path, CapturedLocal = new DateTime(2026, 12, 25, 10, 0, 0) });
-        await _db.Repository.SetMarkAsync(path, mark);
+        await _db.Repository.SetMarksAsync([path], mark);
         return path;
     }
 

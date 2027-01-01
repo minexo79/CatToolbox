@@ -6,7 +6,6 @@
              xmlns:l="clr-namespace:CatToolBox.App.Localization">
     <UserControl.Resources>
         <conv:PhotoImageConverter x:Key="PhotoImage"/>
-        <conv:HiddenUnlessConverter x:Key="HiddenUnless"/>
 
         <!-- A large check box that reads on top of any picture. -->
         <Style x:Key="TileCheck" TargetType="CheckBox">
@@ -38,9 +37,9 @@
         </Style>
     </UserControl.Resources>
     <DockPanel>
-        <!-- The selection bar. Hidden keeps its room, so ticking the first box does not push the pictures down. -->
+        <!-- The selection bar: what confirming would do right now. -->
         <Border DockPanel.Dock="Top" Background="#2F5FB8" CornerRadius="4" Padding="8,6" Margin="0,0,0,8"
-                Visibility="{Binding HasSelection, Converter={StaticResource HiddenUnless}}">
+                Visibility="{Binding HasGroups, Converter={StaticResource BoolToVisibility}}">
             <DockPanel>
                 <Button DockPanel.Dock="Left" Content="✕" Width="32" Height="28" Padding="0" ToolTip="{l:Tr Photo.Review.ClearSelection}"
                         Command="{Binding ClearSelectionCommand}"/>
@@ -100,12 +99,14 @@
                                 <StackPanel Margin="0,0,0,24">
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                                         <TextBlock Text="{Binding Header}" FontSize="12" Margin="0,0,16,0"/>
-                                        <TextBlock FontSize="12">
+                                        <TextBlock FontSize="12" Margin="0,0,16,0">
                                             <Hyperlink Foreground="#5B8DEF" CommandParameter="{Binding}"
                                                        Command="{Binding DataContext.KeepGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                                 <Run Text="{l:Tr Photo.Review.KeepGroup}"/>
                                             </Hyperlink>
                                         </TextBlock>
+                                        <TextBlock Text="{l:Tr Photo.Review.RemovesAll}" Foreground="#F0A030" FontSize="12"
+                                                   Visibility="{Binding RemovesAll, Converter={StaticResource BoolToVisibility}}"/>
                                     </StackPanel>
                                     <ItemsControl ItemsSource="{Binding Items}">
                                         <ItemsControl.ItemsPanel>
@@ -120,7 +121,7 @@
                                                         <Button.Style>
                                                             <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                                                 <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsRemoving}" Value="True">
+                                                                    <DataTrigger Binding="{Binding IsDimmed}" Value="True">
                                                                         <Setter Property="Opacity" Value="0.45"/>
                                                                     </DataTrigger>
                                                                 </Style.Triggers>
@@ -161,6 +162,9 @@
                         Background="{DynamicResource {x:Static adonisUi:Brushes.Layer3BackgroundBrush}}">
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Top" Text="{l:Tr Photo.Review.ConfirmTitle}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding WholeGroupsText}" Foreground="#F0A030" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Visibility="{Binding HasWholeGroups, Converter={StaticResource BoolToVisibility}}"/>
                         <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                             <Button Margin="0,0,8,0" Content="{l:Tr Photo.Review.ConfirmMove}" Command="{Binding ConfirmCommand}"/>
                             <Button Content="{l:Tr Common.Cancel}" Command="{Binding CancelConfirmCommand}"/>

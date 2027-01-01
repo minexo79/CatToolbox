@@ -25,6 +25,8 @@ public sealed class StagingScanner(TimeSpan? settle = null) : IStagingScanner
         return new ScanResult(ready, busy);
     }
 
+    public IReadOnlyList<string> List(string folder) => Files(folder).ToList();
+
     public Task ImportAsync(IReadOnlyList<string> paths, PhotoSettings settings, CancellationToken ct = default) => Task.Run(() =>
     {
         // (source file, folder below staging): a dropped folder keeps its own name and layout
