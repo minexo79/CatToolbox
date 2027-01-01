@@ -94,6 +94,8 @@ Details are in the log folder:
     <sys:String x:Key="Update.State.Available">Version {0} is available.</sys:String>
     <sys:String x:Key="Update.State.UpToDate">You have the latest version.</sys:String>
     <sys:String x:Key="Update.State.Failed">Could not check for a new version. Check the network connection or try again later.</sys:String>
+    <sys:String x:Key="Common.Yes">Yes</sys:String>
+    <sys:String x:Key="Common.No">No</sys:String>
     <sys:String x:Key="Common.On">On</sys:String>
     <sys:String x:Key="Common.Off">Off</sys:String>
     <sys:String x:Key="Settings.NotifyTitle">Notifications</sys:String>

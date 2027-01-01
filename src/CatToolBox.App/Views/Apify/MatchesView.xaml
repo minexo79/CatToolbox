@@ -1,10 +1,11 @@
 <UserControl x:Class="CatToolBox.App.Views.Apify.MatchesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:uic="clr-namespace:CatToolBox.UI.Controls;assembly=CatToolBox.UI"
              xmlns:c="clr-namespace:CatToolBox.App.Controls"
              xmlns:l="clr-namespace:CatToolBox.App.Localization">
     <UserControl.Resources>
-        <!-- AdonisUI's cells have no padding and do not centre their text. -->
+        <!-- The text in a cell is cut with an ellipsis and centred. -->
         <Style x:Key="CellText" TargetType="TextBlock">
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -14,16 +15,16 @@
         <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Apify}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
             <StackPanel Orientation="Horizontal">
-                <c:CommandButton Label="{l:Tr Apify.Button.CheckNow}" Icon="ArrowsRotate" Command="{Binding CheckNowCommand}"/>
-                <c:CommandButton Label="{Binding PollingButtonText}" Icon="Play" Command="{Binding TogglePollingCommand}"/>
-                <c:CommandButton Label="{l:Tr Apify.Button.ClearList}" Icon="Trash" Command="{Binding ClearCommand}"/>
+                <uic:CommandButton Label="{l:Tr Apify.Button.CheckNow}" Icon="ArrowsRotate" Command="{Binding CheckNowCommand}"/>
+                <uic:CommandButton Label="{Binding PollingButtonText}" Icon="Play" Command="{Binding TogglePollingCommand}"/>
+                <uic:CommandButton Label="{l:Tr Apify.Button.ClearList}" Icon="Trash" Command="{Binding ClearCommand}"/>
             </StackPanel>
         </DockPanel>
 
         <DataGrid x:Name="Grid" ItemsSource="{Binding Items}" AutoGenerateColumns="False" IsReadOnly="True"
                   CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single" HeadersVisibility="Column"
-                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#26FFFFFF" RowHeight="44"
-                  SelectionUnit="FullRow" BorderThickness="0" Background="{StaticResource DataSurfaceBrush}" RowBackground="Transparent"
+                  GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource Ui.Brush.Border}" RowHeight="44"
+                  SelectionUnit="FullRow" BorderThickness="0" Background="{DynamicResource Ui.Brush.DataSurface}" RowBackground="Transparent"
                   AlternatingRowBackground="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                   CellStyle="{StaticResource AppGridCell}" ColumnHeaderStyle="{StaticResource AppGridHeader}">
             <DataGrid.RowStyle>

@@ -1,10 +1,7 @@
 using System.Windows;
 using CatToolBox.App.Localization;
 using CatToolBox.Core.Terminals;
-using AdonisMessageBox = AdonisUI.Controls.MessageBox;
-using AdonisButtons = AdonisUI.Controls.MessageBoxButton;
-using AdonisImage = AdonisUI.Controls.MessageBoxImage;
-using AdonisResult = AdonisUI.Controls.MessageBoxResult;
+using CatToolBox.UI.Windows;
 
 namespace CatToolBox.App.Terminals;
 
@@ -23,16 +20,14 @@ public sealed class MessageBoxHostKeyPrompt : IHostKeyPrompt
         {
             var translator = Translator.Instance;
             var changed = trusted.Count > 0;
-            var answer = AdonisMessageBox.Show(
+            return UiMessageBox.Confirm(
                 DialogOwner.Current,
+                translator.Get(changed ? "Terminal.HostKey.ChangedTitle" : "Terminal.HostKey.Title"),
                 changed
                     ? translator.Get("Terminal.HostKey.ChangedMessage", host, port, fingerprint, string.Join("\n", trusted))
                     : translator.Get("Terminal.HostKey.Message", host, port, fingerprint),
-                translator.Get(changed ? "Terminal.HostKey.ChangedTitle" : "Terminal.HostKey.Title"),
-                AdonisButtons.YesNo,
-                changed ? AdonisImage.Warning : AdonisImage.Question,
-                changed ? AdonisResult.No : AdonisResult.Yes);
-            return answer == AdonisResult.Yes;
+                translator.Get("Common.Yes"), translator.Get("Common.No"),
+                changed ? UiMessageKind.Warning : UiMessageKind.Question, defaultYes: !changed);
         }).Task;
     }
 }

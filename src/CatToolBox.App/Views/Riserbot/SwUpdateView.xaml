@@ -1,6 +1,7 @@
 <UserControl x:Class="CatToolBox.App.Views.Riserbot.SwUpdateView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:uic="clr-namespace:CatToolBox.UI.Controls;assembly=CatToolBox.UI"
              xmlns:c="clr-namespace:CatToolBox.App.Controls"
              xmlns:l="clr-namespace:CatToolBox.App.Localization"
              DataContextChanged="OnDataContextChanged">
@@ -16,12 +17,12 @@
         <StackPanel MaxWidth="960" HorizontalAlignment="Stretch">
             <TextBlock Text="{l:Tr SwUpdate.Warning}" Style="{StaticResource Note}"/>
 
-            <c:SettingCard Icon="FileArrowUp" Title="{l:Tr SwUpdate.File}">
+            <uic:SettingCard Icon="FileArrowUp" Title="{l:Tr SwUpdate.File}">
                 <StackPanel Orientation="Horizontal" IsEnabled="{Binding IsIdle}">
                     <TextBox Width="300" IsReadOnly="True" Text="{Binding FilePath, Mode=OneWay}" ToolTip="{Binding FilePath}"/>
                     <Button Margin="8,0,0,0" MinWidth="100" Content="{l:Tr SwUpdate.Browse}" Command="{Binding BrowseCommand}"/>
                 </StackPanel>
-            </c:SettingCard>
+            </uic:SettingCard>
 
             <StackPanel Orientation="Horizontal" Margin="0,4,0,10">
                 <Button MinWidth="120" Content="{l:Tr SwUpdate.Start}" Command="{Binding StartCommand}"/>

@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
-using AdonisUI.Controls;
+using CatToolBox.UI.Windows;
 
 namespace CatToolBox.App.Views;
 
@@ -14,7 +14,7 @@ namespace CatToolBox.App.Views;
 ///                                 close
 /// The popup cannot be closed while submit is running.
 /// </summary>
-public partial class ItemEditDialog : AdonisWindow
+public partial class ItemEditDialog : UiWindow
 {
     private Func<string, string?, Task<string?>>? _submit;
     private bool _submitting;

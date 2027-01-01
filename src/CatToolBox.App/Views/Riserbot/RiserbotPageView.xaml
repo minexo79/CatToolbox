@@ -5,7 +5,7 @@
              xmlns:v="clr-namespace:CatToolBox.App.Views.Riserbot">
     <DockPanel Margin="32,20,32,24">
         <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Riserbot}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
-        <TabControl x:Name="Tabs" Style="{StaticResource PivotTabControl}">
+        <TabControl x:Name="Tabs" Style="{StaticResource Ui.PivotTabControl}">
             <TabItem Header="{l:Tr Riserbot.Tab.Status}">
                 <v:RiserbotView DataContext="{Binding Status}"/>
             </TabItem>

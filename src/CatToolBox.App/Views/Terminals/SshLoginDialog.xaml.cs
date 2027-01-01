@@ -1,11 +1,11 @@
 using System.Windows;
-using AdonisUI.Controls;
+using CatToolBox.UI.Windows;
 using CatToolBox.App.Localization;
 
 namespace CatToolBox.App.Views.Terminals;
 
 /// <summary>A small modal popup asking for the SSH password (or key passphrase) of one connection.</summary>
-public partial class SshLoginDialog : AdonisWindow
+public partial class SshLoginDialog : UiWindow
 {
     public SshLoginDialog(string host, int port, string user, bool passphrase)
     {

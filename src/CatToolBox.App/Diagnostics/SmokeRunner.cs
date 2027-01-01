@@ -192,7 +192,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
                 vm.SettingsPage.SelectedTab = index;
                 await Idle();
                 window.UpdateLayout();
-                foreach (var card in FindAll<Controls.SettingExpander>(window))
+                foreach (var card in FindAll<CatToolBox.UI.Controls.SettingExpander>(window))
                     card.IsExpanded = true;
                 await SnapshotAsync($"settings-{name}", page);
                 var scroller = (System.Windows.Controls.ScrollViewer)((System.Windows.Controls.TabItem)settingsView.Tabs.Items[index]).Content;
@@ -203,7 +203,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
                     await SnapshotAsync($"settings-{name}-{part}", page);
                 }
                 scroller.ScrollToTop();
-                foreach (var card in FindAll<Controls.SettingExpander>(window))
+                foreach (var card in FindAll<CatToolBox.UI.Controls.SettingExpander>(window))
                     card.IsExpanded = false;
             }
             vm.SettingsPage.SelectedTab = SettingsPageViewModel.GeneralTab;
@@ -256,7 +256,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         {
             Left(FindAll<System.Windows.Controls.TextBlock>(view).First(t => t.Text == titleText)),
             Left(FindAll<System.Windows.Controls.TextBlock>(tabs[0]).First()),
-            Left(FindAll<Controls.SettingCard>(view).First()),
+            Left(FindAll<CatToolBox.UI.Controls.SettingCard>(view).First()),
         };
 
         // Too narrow for the English headers: they must stay on one line (the strip scrolls).
@@ -546,7 +546,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             System.Windows.Controls.Control c => c.FontFamily,
             _ => null,
         };
-        // Icon fonts are exempt: FontAwesome, and the Segoe MDL2 font AdonisUI sets on the window buttons.
+        // Icon fonts are exempt: FontAwesome, and the Segoe MDL2 font of the window buttons.
         var isIconFont = family is not null &&
             (family.Source.Contains("MDL2", StringComparison.OrdinalIgnoreCase) ||
              family.Source.Contains("Fluent", StringComparison.OrdinalIgnoreCase) ||
@@ -603,9 +603,9 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         Record(problems.Count == 0, "TC-SMOKE-09", problems.Count == 0 ? "sidebar and settings follow en <-> zh-TW, no raw keys" : string.Join("; ", problems));
         // 10: no icon in the title bar, no app mark in the sidebar.
         var appMark = HasIcon(window, FontAwesome.Sharp.IconChar.ClipboardCheck);
-        var titleBarIcon = window.IconVisibility == Visibility.Visible;
-        Record(!titleBarIcon && window.Icon is null && !appMark, "TC-SMOKE-10",
-            $"title-bar icon={titleBarIcon}, sidebar app mark={appMark}");
+        // The library's title bar draws no icon; a window icon would still show on the taskbar as its own.
+        Record(window.Icon is null && !appMark, "TC-SMOKE-10",
+            $"window icon={window.Icon is not null}, sidebar app mark={appMark}");
     }
 
     private static bool HasIcon(DependencyObject node, FontAwesome.Sharp.IconChar icon)

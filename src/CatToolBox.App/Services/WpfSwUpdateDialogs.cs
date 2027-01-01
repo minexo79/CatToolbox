@@ -2,10 +2,7 @@ using System.Windows;
 using CatToolBox.App.Localization;
 using CatToolBox.App.Terminals;
 using Microsoft.Win32;
-using AdonisMessageBox = AdonisUI.Controls.MessageBox;
-using AdonisButtons = AdonisUI.Controls.MessageBoxButton;
-using AdonisImage = AdonisUI.Controls.MessageBoxImage;
-using AdonisResult = AdonisUI.Controls.MessageBoxResult;
+using CatToolBox.UI.Windows;
 
 namespace CatToolBox.App.Services;
 
@@ -34,14 +31,12 @@ public sealed class WpfSwUpdateDialogs : ISwUpdateDialogs
         return app.Dispatcher.InvokeAsync(() =>
         {
             var translator = Translator.Instance;
-            var answer = AdonisMessageBox.Show(
+            return UiMessageBox.Confirm(
                 DialogOwner.Current,
-                translator.Get("SwUpdate.Confirm.Message", fileName, bytes / 1048576.0, host),
                 translator.Get("SwUpdate.Confirm.Title"),
-                AdonisButtons.YesNo,
-                AdonisImage.Warning,
-                AdonisResult.No);
-            return answer == AdonisResult.Yes;
+                translator.Get("SwUpdate.Confirm.Message", fileName, bytes / 1048576.0, host),
+                translator.Get("Common.Yes"), translator.Get("Common.No"),
+                UiMessageKind.Warning, defaultYes: false);
         }).Task;
     }
 }

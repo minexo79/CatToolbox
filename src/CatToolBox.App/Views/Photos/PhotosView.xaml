@@ -6,7 +6,7 @@
              AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver" Background="Transparent">
     <DockPanel Margin="32,20,32,24">
         <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Photos}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
-        <TabControl x:Name="Tabs" Style="{StaticResource PivotTabControl}" SelectedIndex="{Binding SelectedTab}">
+        <TabControl x:Name="Tabs" Style="{StaticResource Ui.PivotTabControl}" SelectedIndex="{Binding SelectedTab}">
             <TabItem Header="{l:Tr Photo.Tab.Organize}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top">
@@ -29,11 +29,11 @@
                         </Grid.ColumnDefinitions>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Top" Text="{l:Tr Photo.Pending}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <ListBox Background="{StaticResource DataSurfaceBrush}" ItemsSource="{Binding Pending}"/>
+                            <ListBox Background="{DynamicResource Ui.Brush.DataSurface}" ItemsSource="{Binding Pending}"/>
                         </DockPanel>
                         <DockPanel Grid.Column="2">
                             <TextBlock DockPanel.Dock="Top" Text="{l:Tr Photo.Issues}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <ListBox Background="{StaticResource DataSurfaceBrush}" ItemsSource="{Binding Issues}"
+                            <ListBox Background="{DynamicResource Ui.Brush.DataSurface}" ItemsSource="{Binding Issues}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>

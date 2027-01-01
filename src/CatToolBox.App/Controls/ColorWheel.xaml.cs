@@ -15,7 +15,7 @@ namespace CatToolBox.App.Controls;
 ///   mouse down / drag on the disc → <see cref="PickAt"/> → hue + saturation → <see cref="Commit"/> → Color changes
 ///   brightness slider moves        → value                → <see cref="Commit"/> → Color changes
 ///   Color is set from outside      → hue/saturation/value are read back from it and the thumb moves (no event)
-/// AdonisUI ships no colour picker, hence this small control. 色輪：拖曳選色相與飽和度，滑桿選明度。
+/// WPF has no colour picker, hence this small control. 色輪：拖曳選色相與飽和度，滑桿選明度。
 /// </summary>
 public partial class ColorWheel : UserControl
 {

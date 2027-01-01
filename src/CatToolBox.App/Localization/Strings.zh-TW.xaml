@@ -94,6 +94,8 @@
     <sys:String x:Key="Update.State.Available">有新版本 {0}。</sys:String>
     <sys:String x:Key="Update.State.UpToDate">目前已是最新版本。</sys:String>
     <sys:String x:Key="Update.State.Failed">無法檢查新版本。請確認網路連線，或稍後再試。</sys:String>
+    <sys:String x:Key="Common.Yes">是</sys:String>
+    <sys:String x:Key="Common.No">否</sys:String>
     <sys:String x:Key="Common.On">開</sys:String>
     <sys:String x:Key="Common.Off">關</sys:String>
     <sys:String x:Key="Settings.NotifyTitle">提醒</sys:String>

@@ -78,7 +78,6 @@ public sealed partial class AboutViewModel : ObservableObject
 
     public IReadOnlyList<ThirdPartyLibrary> Libraries { get; } =
     [
-        new("AdonisUI", "1.17.1", "WPF theme and window chrome", "https://www.nuget.org/packages/AdonisUI"),
         new("CommunityToolkit.Mvvm", "8.4.2", "MVVM helpers and source generators", "https://www.nuget.org/packages/CommunityToolkit.Mvvm"),
         new("FontAwesome.Sharp", "6.6.0", "Icons", "https://www.nuget.org/packages/FontAwesome.Sharp"),
         new("Hardcodet.NotifyIcon.Wpf", "2.0.1", "Tray icon", "https://www.nuget.org/packages/Hardcodet.NotifyIcon.Wpf"),

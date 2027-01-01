@@ -1,3 +1,4 @@
+using CatToolBox.UI.Controls;
 using CatToolBox.App.Controls;
 
 namespace CatToolBox.App.Tests;

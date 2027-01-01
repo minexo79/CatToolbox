@@ -1,9 +1,9 @@
 <UserControl x:Class="CatToolBox.App.Views.Terminals.TransportSettingsBar"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
+             xmlns:uic="clr-namespace:CatToolBox.UI.Controls;assembly=CatToolBox.UI"
+             xmlns:ui="clr-namespace:CatToolBox.UI;assembly=CatToolBox.UI"
              xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
-             xmlns:adonisExtensions="clr-namespace:AdonisUI.Extensions;assembly=AdonisUI"
              xmlns:c="clr-namespace:CatToolBox.App.Controls"
              xmlns:l="clr-namespace:CatToolBox.App.Localization"
              xmlns:vm="clr-namespace:CatToolBox.App.ViewModels.Terminals">
@@ -32,8 +32,8 @@
         <Popup IsOpen="{Binding IsChecked, ElementName=MoreSerial, Mode=TwoWay}" PlacementTarget="{Binding ElementName=MoreSerial}"
                Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
             <Border Margin="8" Padding="16,12" CornerRadius="8" BorderThickness="1"
-                    Background="{DynamicResource {x:Static adonisUi:Brushes.Layer2BackgroundBrush}}"
-                    BorderBrush="{DynamicResource {x:Static adonisUi:Brushes.Layer2BorderBrush}}">
+                    Background="{DynamicResource Ui.Brush.SurfaceAlt}"
+                    BorderBrush="{DynamicResource Ui.Brush.Border}">
                 <Border.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.4"/></Border.Effect>
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="160"/></Grid.ColumnDefinitions>
@@ -57,34 +57,34 @@
 
         <!-- TCP -->
         <TextBox Width="200" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
-                 adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Field.Host}" ToolTip="{l:Tr Terminal.Field.Host}"
+                 ui:Watermark.Text="{l:Tr Terminal.Field.Host}" ToolTip="{l:Tr Terminal.Field.Host}"
                  Text="{Binding TcpHost, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsTcp, Converter={StaticResource BoolToVisibility}}"/>
-        <c:NumberBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="1" Maximum="65535" ToolTip="{l:Tr Terminal.Field.TcpPort}"
+        <uic:NumberBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="1" Maximum="65535" ToolTip="{l:Tr Terminal.Field.TcpPort}"
                      Value="{Binding TcpPort, Mode=TwoWay}" Visibility="{Binding IsTcp, Converter={StaticResource BoolToVisibility}}"/>
 
         <!-- UDP -->
-        <c:NumberBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="0" Maximum="65535" ToolTip="{l:Tr Terminal.Field.LocalPort}"
+        <uic:NumberBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="0" Maximum="65535" ToolTip="{l:Tr Terminal.Field.LocalPort}"
                      Value="{Binding UdpLocalPort, Mode=TwoWay}" Visibility="{Binding IsUdp, Converter={StaticResource BoolToVisibility}}"/>
         <TextBox Width="180" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
-                 adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Field.RemoteHost}" ToolTip="{l:Tr Terminal.Field.RemoteHost}"
+                 ui:Watermark.Text="{l:Tr Terminal.Field.RemoteHost}" ToolTip="{l:Tr Terminal.Field.RemoteHost}"
                  Text="{Binding UdpRemoteHost, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsUdp, Converter={StaticResource BoolToVisibility}}"/>
-        <c:NumberBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="0" Maximum="65535" ToolTip="{l:Tr Terminal.Field.RemotePort}"
+        <uic:NumberBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="0" Maximum="65535" ToolTip="{l:Tr Terminal.Field.RemotePort}"
                      Value="{Binding UdpRemotePort, Mode=TwoWay}" Visibility="{Binding IsUdp, Converter={StaticResource BoolToVisibility}}"/>
 
         <!-- SSH -->
         <TextBox Width="180" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
-                 adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Field.Host}" ToolTip="{l:Tr Terminal.Field.Host}"
+                 ui:Watermark.Text="{l:Tr Terminal.Field.Host}" ToolTip="{l:Tr Terminal.Field.Host}"
                  Text="{Binding SshHost, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsSsh, Converter={StaticResource BoolToVisibility}}"/>
-        <c:NumberBox Width="100" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="1" Maximum="65535" ToolTip="{l:Tr Terminal.Field.TcpPort}"
+        <uic:NumberBox Width="100" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" Minimum="1" Maximum="65535" ToolTip="{l:Tr Terminal.Field.TcpPort}"
                      Value="{Binding SshPort, Mode=TwoWay}" Visibility="{Binding IsSsh, Converter={StaticResource BoolToVisibility}}"/>
         <TextBox Width="120" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
-                 adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Field.User}" ToolTip="{l:Tr Terminal.Field.User}"
+                 ui:Watermark.Text="{l:Tr Terminal.Field.User}" ToolTip="{l:Tr Terminal.Field.User}"
                  Text="{Binding SshUser, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsSsh, Converter={StaticResource BoolToVisibility}}"/>
         <ComboBox Width="110" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" ItemsSource="{x:Static vm:TransportSettingsViewModel.SshAuths}"
                   DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding SshAuthMode}"
                   Visibility="{Binding IsSsh, Converter={StaticResource BoolToVisibility}}"/>
         <TextBox Width="220" Height="32" Margin="0,4,8,4" Padding="8,4" VerticalAlignment="Center"
-                 adonisExtensions:WatermarkExtension.Watermark="{l:Tr Terminal.Field.KeyFile}" ToolTip="{l:Tr Terminal.Field.KeyFile}"
+                 ui:Watermark.Text="{l:Tr Terminal.Field.KeyFile}" ToolTip="{l:Tr Terminal.Field.KeyFile}"
                  Text="{Binding SshKeyFile, UpdateSourceTrigger=LostFocus}" Visibility="{Binding IsSshKey, Converter={StaticResource BoolToVisibility}}"/>
     </WrapPanel>
 </UserControl>

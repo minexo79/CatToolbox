@@ -15,6 +15,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        CatToolBox.UI.Theming.ThemeManager.Apply(this, CatToolBox.UI.Theming.UiTheme.Dark, CatToolBox.UI.Theming.AccentPalette.DefaultKey);
         CatToolBox.App.Startup.AppFont.Apply(this);
 
         var paths = new LabPaths(AppPaths.CreateDefault());

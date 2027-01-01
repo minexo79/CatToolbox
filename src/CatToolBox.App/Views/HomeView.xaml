@@ -1,7 +1,6 @@
 <UserControl x:Class="CatToolBox.App.Views.HomeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:adonisUi="clr-namespace:AdonisUI;assembly=AdonisUI"
              xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
              xmlns:c="clr-namespace:CatToolBox.App.Controls"
              xmlns:l="clr-namespace:CatToolBox.App.Localization"
@@ -57,7 +56,7 @@
         <Style x:Key="StatCard" TargetType="Border">
             <Setter Property="Padding" Value="20,14"/>
             <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}"/>
+            <Setter Property="Background" Value="{DynamicResource Ui.Brush.Surface}"/>
         </Style>
 
         <!-- A quick-launch card, the same look as the cards on the Quick launch page: name on top, the icon faint in the corner, lighter under the mouse. -->
@@ -68,12 +67,12 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Card" ClipToBounds="True" MinHeight="84" Padding="14,10" CornerRadius="8"
-                                Background="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}">
+                                Background="{DynamicResource Ui.Brush.Surface}">
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1HighlightBrush}}"/>
+                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource Ui.Brush.SurfaceAlt}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -94,7 +93,7 @@
             <Setter Property="Padding" Value="10,6"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Foreground" Value="{DynamicResource {x:Static adonisUi:Brushes.ForegroundBrush}}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -103,10 +102,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}"/>
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.Surface}"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource {x:Static adonisUi:Brushes.Layer1BackgroundBrush}}"/>
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.Surface}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -173,16 +172,16 @@
                 <UniformGrid Grid.Column="2" Columns="2">
                     <Button Style="{StaticResource GoCard}" Margin="0,0,8,0" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.SerialMonitor}"
                             ToolTip="{l:Tr Home.Go.SerialMonitorHint}">
-                        <Grid TextElement.Foreground="White">
-                            <fa:IconBlock Icon="Microchip" FontSize="54" Opacity="0.14" Foreground="White"
+                        <Grid TextElement.Foreground="{DynamicResource Ui.Brush.Text}">
+                            <fa:IconBlock Icon="Microchip" FontSize="54" Opacity="0.14" Foreground="{DynamicResource Ui.Brush.Text}"
                                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-6,-8" IsHitTestVisible="False"/>
                             <TextBlock Text="{l:Tr Home.Go.SerialMonitor}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Top"/>
                         </Grid>
                     </Button>
                     <Button Style="{StaticResource GoCard}" Margin="8,0,0,0" Command="{Binding OpenPageCommand}" CommandParameter="{x:Static msg:AppPage.TextConsole}"
                             ToolTip="{l:Tr Home.Go.TextConsoleHint}">
-                        <Grid TextElement.Foreground="White">
-                            <fa:IconBlock Icon="Terminal" FontSize="54" Opacity="0.14" Foreground="White"
+                        <Grid TextElement.Foreground="{DynamicResource Ui.Brush.Text}">
+                            <fa:IconBlock Icon="Terminal" FontSize="54" Opacity="0.14" Foreground="{DynamicResource Ui.Brush.Text}"
                                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-6,-8" IsHitTestVisible="False"/>
                             <TextBlock Text="{l:Tr Home.Go.TextConsole}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Top"/>
                         </Grid>
@@ -210,7 +209,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <fa:IconBlock x:Name="NoTodosCloud" Icon="Cloud" FontSize="56" Foreground="White" HorizontalAlignment="Center" Margin="0,16,0,0">
+                    <fa:IconBlock x:Name="NoTodosCloud" Icon="Cloud" FontSize="56" Foreground="{DynamicResource Ui.Brush.TextMuted}" Opacity="0.4" HorizontalAlignment="Center" Margin="0,16,0,0">
                         <fa:IconBlock.Style>
                             <Style TargetType="fa:IconBlock">
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -237,7 +236,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <fa:IconBlock x:Name="NoAlertsCloud" Icon="Cloud" FontSize="56" Foreground="White" HorizontalAlignment="Center" Margin="0,16,0,0">
+                    <fa:IconBlock x:Name="NoAlertsCloud" Icon="Cloud" FontSize="56" Foreground="{DynamicResource Ui.Brush.TextMuted}" Opacity="0.4" HorizontalAlignment="Center" Margin="0,16,0,0">
                         <fa:IconBlock.Style>
                             <Style TargetType="fa:IconBlock">
                                 <Setter Property="Visibility" Value="Collapsed"/>

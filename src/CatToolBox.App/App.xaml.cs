@@ -4,6 +4,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
+using CatToolBox.UI.Theming;
 using CatToolBox.App.Apify;
 using CatToolBox.App.Diagnostics;
 using CatToolBox.App.Localization;
@@ -74,6 +75,7 @@ public partial class App : Application
         paths.EnsureCreated();
 
         AppFont.Apply(this);
+        ThemeManager.Apply(this, UiTheme.Dark, AccentPalette.DefaultKey);
         var logFeed = AppHost.ConfigureLogging(paths);
         DispatcherUnhandledException += (_, args) =>
         {

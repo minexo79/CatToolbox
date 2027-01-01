@@ -6,7 +6,7 @@ using Microsoft.Win32;
 
 namespace CatToolBox.MeetingLab;
 
-public partial class MainWindow : AdonisUI.Controls.AdonisWindow
+public partial class MainWindow : CatToolBox.UI.Windows.UiWindow
 {
     private readonly LabViewModel _model;
     private bool _closing;

@@ -12,21 +12,17 @@
   <ItemGroup>
     <ProjectReference Include="..\CatToolBox.Core\CatToolBox.Core.csproj" />
     <ProjectReference Include="..\CatToolBox.Infrastructure\CatToolBox.Infrastructure.csproj" />
+    <ProjectReference Include="..\CatToolBox.UI\CatToolBox.UI.csproj" />
   </ItemGroup>
 
   <!-- The look is CatToolBox's own files, linked so both apps change together. -->
   <ItemGroup>
     <Page Include="..\CatToolBox.App\Controls\AppStyles.xaml" Link="Controls\AppStyles.xaml" />
-    <Page Include="..\CatToolBox.App\Controls\SettingCards.xaml" Link="Controls\SettingCards.xaml" />
-    <Compile Include="..\CatToolBox.App\Controls\CommandButton.cs" Link="Controls\CommandButton.cs" />
     <Compile Include="..\CatToolBox.App\Controls\NavItem.cs" Link="Controls\NavItem.cs" />
-    <Compile Include="..\CatToolBox.App\Controls\SettingCard.cs" Link="Controls\SettingCard.cs" />
     <Compile Include="..\CatToolBox.App\Startup\AppFont.cs" Link="AppFont.cs" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AdonisUI" Version="1.17.1" />
-    <PackageReference Include="AdonisUI.ClassicTheme" Version="1.17.1" />
     <PackageReference Include="FontAwesome.Sharp" Version="6.6.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.14" />

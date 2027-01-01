@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using AdonisUI.Controls;
+using CatToolBox.UI.Windows;
 using CatToolBox.App.Services;
 using CatToolBox.App.ViewModels;
 
@@ -11,7 +11,7 @@ namespace CatToolBox.App;
 /// The main window. The sidebar (a ListBox) is bound to <see cref="MainViewModel.CurrentPage"/>, which stays the single
 /// source of truth; the only code here keeps one page selected at all times and closes to the tray.
 /// </summary>
-public partial class MainWindow : AdonisWindow
+public partial class MainWindow : UiWindow
 {
     private readonly MainViewModel _viewModel;
     private readonly MainWindowController _controller;
