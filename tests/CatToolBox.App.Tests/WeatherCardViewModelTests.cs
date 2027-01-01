@@ -72,6 +72,16 @@ public sealed class WeatherCardViewModelTests
     }
 
     [Fact]
+    public async Task A_city_name_without_coordinates_is_no_place()
+    {
+        _settings.Update(_settings.Current with { Weather = _settings.Current.Weather with { City = "Taichung" } });
+        var sut = Create();
+        await sut.RefreshAsync();
+        Assert.Equal(WeatherCardState.NoPlace, sut.State);
+        Assert.Equal(0, _http.Asked);
+    }
+
+    [Fact]
     public async Task Success_is_ready()
     {
         _settings.Place("Taichung", 24);

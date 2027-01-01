@@ -305,11 +305,24 @@ public sealed class WeatherViewModelTests
     {
         _http.Offline = true;
         _sut.City = "Tainan";
+        _sut.LatText = "23";
+        _sut.LonText = "120.2";
         await _sut.Pending;
         _http.Offline = false;
         await _sut.LoadAsync();
-        Assert.Equal("Tainan", _sut.City);
-        Assert.Equal("Tainan", Saved.City);
+        Assert.Equal(("Tainan", 23, 120.2), (Saved.City, Saved.Lat, Saved.Lon));
+    }
+
+    [Fact]
+    public async Task Import_fills_the_coordinates_under_a_city_typed_by_hand()
+    {
+        _http.Offline = true;
+        _sut.City = "Tainan";
+        await _sut.Pending;
+        _http.Offline = false;
+        await _sut.LoadAsync();
+        Assert.Equal(("Tainan", 25.033, 121.565, "imperial", 30), (Saved.City, Saved.Lat, Saved.Lon, Saved.Units, Saved.IntervalMinutes));
+        Assert.Equal("25.033", _sut.LatText);
     }
 
     [Fact]

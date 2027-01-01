@@ -18,7 +18,8 @@ public sealed record WeatherSettings
     /// <summary>What the Pi already had was taken over (done once).</summary>
     public bool Imported { get; init; }
 
-    public bool HasPlace => City.Length > 0 || Lat != 0 || Lon != 0;
+    /// <summary>The weather is looked up by the coordinates; a city name alone is only a label.</summary>
+    public bool HasPlace => Lat != 0 || Lon != 0;
 
     public WeatherSettings Normalize() => this with
     {

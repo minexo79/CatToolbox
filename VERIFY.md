@@ -1,6 +1,6 @@
 # CatToolBox Verification
 
-- Baseline **2027-01-02** (.NET SDK 10.0.403): build 0 errors, 0 warnings; tests Core 270, Infrastructure 267, Riserbot 205, App 505, 0 skipped; smoke `SMOKE PASS` (dark and light screenshots).
+- Baseline **2027-01-02** (.NET SDK 10.0.403): build 0 errors, 0 warnings; tests Core 273, Infrastructure 273, Riserbot 205, App 513, 0 skipped; smoke `SMOKE PASS` (dark and light screenshots).
 - Not covered by the above: the real Apify API, the real Google, Microsoft and Open-Meteo APIs, a real Pi (the firmware update was tried once against a real device by hand), the tray menu, a real meeting (microphone, system sound, a real LLM service, 30+ minutes), clicking a notification, multiple monitors and DPI scaling.
 
 ## V1: Build and tests

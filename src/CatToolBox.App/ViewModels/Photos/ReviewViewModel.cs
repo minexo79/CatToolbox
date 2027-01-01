@@ -172,7 +172,8 @@ public sealed partial class ReviewViewModel : ObservableObject
 
     private bool CanToggleCurrent => Free && !IsConfirming && Current is { IsMissing: false };
 
-    [RelayCommand(CanExecute = nameof(CanToggleCurrent))]
+    // E on one shot must count while the last one is still being saved.
+    [RelayCommand(CanExecute = nameof(CanToggleCurrent), AllowConcurrentExecutions = true)]
     private Task ToggleCurrent() => TickAsync([Current!], !Current!.IsChecked);
 
     [RelayCommand]
@@ -287,7 +288,16 @@ public sealed partial class ReviewViewModel : ObservableObject
 
         RaiseTexts();
         var paths = changed.Select(i => i.Path).ToList();
-        await Task.Run(() => _repository.SetMarksAsync(paths, keep ? PhotoMark.Chosen : PhotoMark.Keep));
+        await (_saving = SaveAfterAsync(_saving, paths, keep ? PhotoMark.Chosen : PhotoMark.Keep));
+    }
+
+    // One write at a time, in the order the keys were pressed.
+    private Task _saving = Task.CompletedTask;
+
+    private async Task SaveAfterAsync(Task previous, List<string> paths, PhotoMark mark)
+    {
+        await previous.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        await Task.Run(() => _repository.SetMarksAsync(paths, mark));
     }
 
     [RelayCommand(CanExecute = nameof(Free))]

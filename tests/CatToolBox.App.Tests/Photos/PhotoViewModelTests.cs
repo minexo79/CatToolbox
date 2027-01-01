@@ -194,6 +194,23 @@ public sealed class PhotoViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task E_on_the_next_shot_counts_while_the_last_one_is_still_being_saved()
+    {
+        var review = await TwoBursts();
+        var first = review.Current!;
+
+        var saving = review.ToggleCurrentCommand.ExecuteAsync(null);
+        review.NextCommand.Execute(null);
+        Assert.True(review.ToggleCurrentCommand.CanExecute(null));
+        var second = review.ToggleCurrentCommand.ExecuteAsync(null);
+        await Task.WhenAll(saving, second);
+
+        Assert.True(first.IsChecked);
+        Assert.True(review.Current!.IsChecked);
+        Assert.NotSame(first, review.Current);
+    }
+
+    [Fact]
     public async Task Arrows_walk_the_strip_and_stop_at_both_ends()
     {
         var review = await TwoBursts();

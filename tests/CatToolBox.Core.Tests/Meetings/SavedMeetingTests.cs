@@ -69,6 +69,13 @@ public class SavedMeetingTests
         Assert.DoesNotContain("逐字稿", info.Summary);
     }
 
+    [Theory]
+    [InlineData("無")]
+    [InlineData("无")]
+    [InlineData("None")]
+    public void A_card_skips_a_section_that_says_nothing(string nothing) =>
+        Assert.Equal("甲案通過", SavedMeeting.Read(Finished($"## 重點\n{nothing}\n\n## 待辦\n- 甲案通過")).Preview);
+
     [Fact]
     public void An_unfinished_recording_has_no_summary_and_no_length()
     {

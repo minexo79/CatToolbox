@@ -24,8 +24,7 @@ public sealed class PhotoInfoReader : IPhotoInfoReader
                 Taken = exif.TryGetDateTime(ExifDirectoryBase.TagDateTimeOriginal, out var when)
                     ? when.ToString("yyyy/MM/dd HH:mm:ss", CultureInfo.InvariantCulture) : "",
                 Iso = exif.TryGetInt32(ExifDirectoryBase.TagIsoEquivalent, out var iso) && iso > 0 ? iso.ToString(CultureInfo.InvariantCulture) : "",
-                Shutter = seconds is not { } s || s <= 0 ? ""
-                    : s < 1 ? Text($"1/{Math.Round(1 / s)} s") : Text($"{s:0.#} s"),
+                Shutter = seconds is { } s && s > 0 ? ShutterText(s) : "",
                 Aperture = aperture is > 0 ? Text($"f/{aperture:0.#}") : "",
                 FocalLength = focal is > 0 ? Text($"{focal:0.#} mm") : "",
             };
@@ -35,6 +34,14 @@ public sealed class PhotoInfoReader : IPhotoInfoReader
         {
             return new PhotoInfo();
         }
+    }
+
+    // A fraction only where it names the speed (1/3, 1/1600); 0.6 s is not 1/2 s.
+    private static string ShutterText(double seconds)
+    {
+        var below = Math.Round(1 / seconds);
+        return seconds < 1 && below > 1 && Math.Abs(1 / below - seconds) < seconds * 0.05
+            ? Text($"1/{below} s") : Text($"{seconds:0.#} s");
     }
 
     private static double? Number(Directory directory, int tag) =>

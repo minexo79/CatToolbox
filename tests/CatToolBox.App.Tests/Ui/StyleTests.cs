@@ -27,6 +27,16 @@ public sealed class StyleTests
     public void Named_style_exists(string key) => Sta.Run(() => Assert.IsType<Style>(Styles()[key]));
 
     [Fact]
+    public void Multi_line_boxes_start_at_the_top() => Sta.Run(() =>
+    {
+        var style = (Style)Styles()[typeof(TextBox)];
+        var one = new TextBox { Style = style };
+        var many = new TextBox { Style = style, AcceptsReturn = true };
+        Assert.Equal(VerticalAlignment.Center, one.VerticalContentAlignment);
+        Assert.Equal(VerticalAlignment.Top, many.VerticalContentAlignment);
+    });
+
+    [Fact]
     public void Implicit_styles_cover_used_controls() => Sta.Run(() =>
     {
         var styles = Styles();

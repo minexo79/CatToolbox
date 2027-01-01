@@ -32,6 +32,16 @@ public sealed class PhotoInfoReaderTests
         Assert.Equal("17.4 mm", info.FocalLength);
     }
 
+    [Theory]
+    [InlineData(1, 4, "1/4 s")]
+    [InlineData(1, 3, "1/3 s")]
+    [InlineData(4, 10, "0.4 s")]
+    [InlineData(6, 10, "0.6 s")]
+    [InlineData(8, 10, "0.8 s")]
+    [InlineData(25, 10, "2.5 s")]
+    public void Slow_shutters_are_not_rounded_into_another_speed(uint numerator, uint denominator, string shown) =>
+        Assert.Equal(shown, Read(MediaFiles.ExifJpeg("2026:12:25 10:00:00", exposure: new(200, numerator, denominator, 5.6, 17.4))).Shutter);
+
     [Fact]
     public void Leaves_missing_values_empty()
     {

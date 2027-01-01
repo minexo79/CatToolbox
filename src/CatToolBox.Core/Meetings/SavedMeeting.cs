@@ -49,7 +49,7 @@ public static partial class SavedMeeting
             ? string.Join('\n', all[(start + 1)..transcript]).Trim()
             : "";
         var preview = summary.Split('\n').Select(l => l.Trim().TrimStart('-', '*', ' '))
-            .FirstOrDefault(l => l.Length > 0 && l[0] is not ('#' or '>') && l is not ("無" or "None")) ?? "";
+            .FirstOrDefault(l => l.Length > 0 && l[0] is not ('#' or '>') && l is not ("無" or "无" or "None")) ?? "";
         return new(title, Value(2), Value(3), summary, preview);
 
         // "Started：…" and "Duration：…" are the two lines under the heading.

@@ -210,7 +210,7 @@
     <sys:String x:Key="Apify.Settings.NotifyEnabled">有新符合帖子时弹出通知</sys:String>
     <sys:String x:Key="Apify.Settings.NotifyTitle">通知标题</sys:String>
     <sys:String x:Key="Apify.Settings.NotifyBody">通知内容</sys:String>
-    <sys:String x:Key="Apify.Settings.NotifyHint">可插入 {账号}、{关键词}、{正文}，留空就用默认值。一次找到多条或初次同步时，仍是固定的汇总通知。</sys:String>
+    <sys:String x:Key="Apify.Settings.NotifyHint">可插入 {账号}、{关键词}、{内容}，留空就用默认值。一次找到多条或初次同步时，仍是固定的汇总通知。</sys:String>
     <sys:String x:Key="Apify.Settings.ResetHint">清掉去重记录。下次检查会当成初次同步，重新匹配所有帖子，但不会逐条通知。</sys:String>
     <sys:String x:Key="Apify.Status.Ready">就绪</sys:String>
     <sys:String x:Key="Apify.Status.Incomplete">设置不完整：{0}</sys:String>

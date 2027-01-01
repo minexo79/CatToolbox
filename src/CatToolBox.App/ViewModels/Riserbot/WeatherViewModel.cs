@@ -69,9 +69,19 @@ public sealed partial class WeatherViewModel : ObservableObject
         }
 
         var saved = Saved;
-        var untouched = edits == _edits && !saved.HasPlace && saved.PendingKeys.Count == 0;
-        Save(untouched
-            ? saved with { City = values.City, Lat = values.Lat, Lon = values.Lon, Units = values.Units, IntervalMinutes = values.Interval, Imported = true }
+        // What the user changed here stays theirs; everything else comes from the Pi.
+        var take = edits == _edits && !saved.HasPlace;
+        bool Mine(string key) => saved.PendingKeys.Contains(key);
+        Save(take
+            ? saved with
+            {
+                City = Mine(CityKey) ? saved.City : values.City,
+                Lat = Mine(LatKey) ? saved.Lat : values.Lat,
+                Lon = Mine(LonKey) ? saved.Lon : values.Lon,
+                Units = Mine(UnitsKey) ? saved.Units : values.Units,
+                IntervalMinutes = Mine(IntervalKey) ? saved.IntervalMinutes : values.Interval,
+                Imported = true,
+            }
             : saved with { Imported = true });
         ShowSaved();
         State(null);

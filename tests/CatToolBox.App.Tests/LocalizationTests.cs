@@ -382,4 +382,17 @@ public sealed class LanguageSettingTests : IAsyncLifetime
 
         Assert.Equal(1, writes);
     }
+
+    [Theory]
+    [InlineData("Strings.zh-TW.xaml")]
+    [InlineData("Strings.zh-CN.xaml")]
+    [InlineData("Strings.en.xaml")]
+    public void Every_placeholder_the_notification_hint_names_is_filled_in(string file)
+    {
+        var hint = Repo.ReadDictionary(file)["Apify.Settings.NotifyHint"];
+        var names = Regex.Matches(hint, @"\{[^{}]+\}").Select(m => m.Value).ToList();
+        Assert.NotEmpty(names);
+        var post = new Core.Apify.ApifyPost { Caption = "text", MatchedKeyword = "word" };
+        Assert.DoesNotContain(names, n => Core.Apify.NotificationTemplate.Render(n, "", "owner", post) == n);
+    }
 }

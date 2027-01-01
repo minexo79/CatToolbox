@@ -17,7 +17,7 @@
         <ComboBox Width="120" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" IsEditable="True" ToolTip="{l:Tr Terminal.Field.Port}"
                   ItemsSource="{Binding Ports}" Text="{Binding PortName, UpdateSourceTrigger=LostFocus}"
                   Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}"/>
-        <Button Width="32" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" ToolTip="{l:Tr Terminal.Button.RefreshPorts}"
+        <Button Width="32" Height="32" Padding="0" Margin="0,4,8,4" VerticalAlignment="Center" ToolTip="{l:Tr Terminal.Button.RefreshPorts}"
                 Command="{Binding RefreshPortsCommand}" Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}">
             <fa:IconBlock Icon="ArrowsRotate" FontSize="12"/>
         </Button>
@@ -25,7 +25,7 @@
                   ItemsSource="{x:Static vm:TransportSettingsViewModel.BaudRates}" Text="{Binding BaudRate, UpdateSourceTrigger=LostFocus}"
                   Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}"/>
         <!-- The finer serial settings sit behind the "..." button: data bits, parity, stop bits, flow control. -->
-        <ToggleButton x:Name="MoreSerial" Width="32" Height="32" Margin="0,4,8,4" VerticalAlignment="Center" ToolTip="{l:Tr Terminal.Button.MoreSerial}"
+        <ToggleButton x:Name="MoreSerial" Width="32" Height="32" Padding="0" Margin="0,4,8,4" VerticalAlignment="Center" ToolTip="{l:Tr Terminal.Button.MoreSerial}"
                       Visibility="{Binding IsSerial, Converter={StaticResource BoolToVisibility}}">
             <fa:IconBlock Icon="EllipsisH" FontSize="14"/>
         </ToggleButton>

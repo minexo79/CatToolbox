@@ -7,7 +7,7 @@ public static partial class NotificationTemplate
 {
     private const int BodyPreviewLength = 200;
 
-    [GeneratedRegex(@"\{(帳號|關鍵字|內文|账号|关键词|内容|account|keyword|content)\}")]
+    [GeneratedRegex(@"\{(帳號|關鍵字|內文|账号|关键词|内容|正文|account|keyword|content)\}")]
     private static partial Regex Placeholder();
 
     /// <param name="fallback">Used when the template is blank.</param>
