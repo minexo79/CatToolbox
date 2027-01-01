@@ -83,6 +83,7 @@ public static class AppHost
         s.AddSingleton<CategoriesViewModel>();
         s.AddSingleton<MessageSourcesViewModel>();
         s.AddSingleton<SettingsViewModel>();
+        s.AddSingleton<CatToolBox.App.Services.ThemeService>();
 
         // New-version check (GitHub releases): at start-up and once a day, plus a button on the About page
         s.AddSingleton<IReleaseSource>(_ => new GitHubReleaseSource(new HttpClient { Timeout = TimeSpan.FromSeconds(10) }));

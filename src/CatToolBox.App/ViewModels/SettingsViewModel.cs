@@ -1,4 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CatToolBox.UI.Theming;
 using CatToolBox.App.Localization;
 using CatToolBox.Core.Abstractions;
 
@@ -19,6 +21,8 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
 
 
     [ObservableProperty] private string _language = AppLanguages.Default;
+    [ObservableProperty] private AppTheme _theme = AppTheme.System;
+    [ObservableProperty] private string _accentColor = AccentColors.Default;
     [ObservableProperty] private TodoLayout _todoLayout = TodoLayout.Cards;
     [ObservableProperty] private CatBreed _catBreed = CatBreed.Orange;
     [ObservableProperty] private int _toastSeconds = 6;
@@ -27,6 +31,22 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
     [ObservableProperty] private bool _checkForUpdates = true;
     [ObservableProperty] private int _monitorFontSize = 13;
     [ObservableProperty] private int _consoleFontSize = 13;
+
+    public IReadOnlyList<AccentSwatch> Accents { get; } = [.. AccentPalette.All.Select(a => new AccentSwatch(a))];
+
+    /// <summary>The sidebar button: the opposite of what is on screen now, whatever the setting says.</summary>
+    [RelayCommand]
+    private void ToggleTheme() => Store(s => s with { Theme = ThemeManager.Current == UiTheme.Light ? AppTheme.Dark : AppTheme.Light });
+
+    [RelayCommand]
+    private void SelectAccent(string key) => Store(s => s with { AccentColor = key });
+
+    // Writes one value over what is stored, so it is safe before this page has been loaded.
+    private void Store(Func<AppSettings, AppSettings> change)
+    {
+        settings.Update(change(settings.Current));
+        ShowSettings(settings.Current);
+    }
 
     public void Load()
     {
@@ -42,6 +62,7 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
         Persist();
     }
 
+    partial void OnThemeChanged(AppTheme value) => Persist();
     partial void OnTodoLayoutChanged(TodoLayout value) => Persist();
     partial void OnCatBreedChanged(CatBreed value) => Persist();
     partial void OnToastSecondsChanged(int value) => Persist();
@@ -60,6 +81,8 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
         settings.Update(settings.Current with
         {
             Language = Language,
+            Theme = Theme,
+            AccentColor = AccentColor,
             TodoLayout = TodoLayout,
             CatBreed = CatBreed,
             ToastSeconds = ToastSeconds,
@@ -78,6 +101,10 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
         {
             Language = s.Language;
             TodoLayout = s.TodoLayout;
+            Theme = s.Theme;
+            AccentColor = s.AccentColor;
+            foreach (var swatch in Accents)
+                swatch.IsSelected = swatch.Key == s.AccentColor;
             CatBreed = s.CatBreed;
             ToastSeconds = s.ToastSeconds;
             CloseToTray = s.CloseToTray;

@@ -21,6 +21,32 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+        <!-- A round colour chip; the chosen one wears a ring. -->
+        <Style x:Key="Swatch" TargetType="RadioButton">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Ui.FocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Background="Transparent">
+                            <Ellipse x:Name="Ring" StrokeThickness="2" Stroke="Transparent"/>
+                            <Ellipse Margin="4" Fill="{TemplateBinding Background}" Stroke="{DynamicResource Ui.Brush.Border}" StrokeThickness="1"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Ui.Brush.Border}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Ui.Brush.Text}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="Note" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Opacity" Value="0.65"/>
@@ -42,6 +68,26 @@
                     <uic:SettingCard Icon="Language" Title="{l:Tr Settings.LanguageTitle}" Description="{l:Tr Settings.LanguageDesc}">
                         <ComboBox Width="200" ItemsSource="{x:Static msg:Choices.Languages}" DisplayMemberPath="Name"
                                   SelectedValuePath="Value" SelectedValue="{Binding General.Language}"/>
+                    </uic:SettingCard>
+                    <uic:SettingCard Icon="CircleHalfStroke" Title="{l:Tr Settings.ThemeTitle}" Description="{l:Tr Settings.ThemeDesc}">
+                        <ComboBox Width="200" ItemsSource="{x:Static msg:Choices.Themes}" DisplayMemberPath="Name"
+                                  SelectedValuePath="Value" SelectedValue="{Binding General.Theme}"/>
+                    </uic:SettingCard>
+                    <uic:SettingCard Icon="Palette" Title="{l:Tr Settings.AccentTitle}" Description="{l:Tr Settings.AccentDesc}">
+                        <!-- Twelve to a row, as the pencils lie in their tin. -->
+                        <ItemsControl ItemsSource="{Binding General.Accents}" Width="408" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <RadioButton Style="{StaticResource Swatch}" Background="{Binding Fill}" ToolTip="{Binding Name}"
+                                                 AutomationProperties.Name="{Binding Name}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                 Command="{Binding DataContext.General.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                 CommandParameter="{Binding Key}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </uic:SettingCard>
                     <uic:SettingCard Icon="TableList" Title="{l:Tr Settings.LayoutTitle}" Description="{l:Tr Settings.LayoutDesc}">
                         <ComboBox Width="200" ItemsSource="{x:Static msg:Choices.Layouts}" DisplayMemberPath="Name"

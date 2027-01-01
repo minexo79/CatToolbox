@@ -94,6 +94,11 @@ public partial class App : Application
     private async Task StartAsync(IAppPaths paths, Logging.LogFeed logFeed, string? smokeFile)
     {
         _host = AppHost.Build(paths, logFeed, smoke: smokeFile is not null);
+        // The smoke checks read colours and take pictures, so they do not follow this PC's theme.
+        var appSettings = _host.Services.GetRequiredService<CatToolBox.Core.Abstractions.ISettingsService>();
+        if (smokeFile is not null)
+            appSettings.Update(appSettings.Current with { Theme = CatToolBox.Core.Abstractions.AppTheme.Dark });
+        _host.Services.GetRequiredService<CatToolBox.App.Services.ThemeService>().Start(this);
         await AppHost.PrepareAsync(_host, withTray: smokeFile is null);
 
         if (smokeFile is not null)

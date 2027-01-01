@@ -88,6 +88,13 @@ public static class Choices
         new(AppLanguages.English, "Lang.En"),
     ];
 
+    public static IReadOnlyList<Option<AppTheme>> Themes { get; } =
+    [
+        new(AppTheme.System, "Theme.System"),
+        new(AppTheme.Light, "Theme.Light"),
+        new(AppTheme.Dark, "Theme.Dark"),
+    ];
+
     public static IReadOnlyList<Option<CatBreed>> CatBreeds { get; } =
     [
         new(CatBreed.Orange, "Cat.Orange"),
@@ -170,6 +177,7 @@ public static class Choices
         .Concat(Statuses.Select(o => o.NameKey))
         .Concat(Languages.Select(o => o.NameKey))
         .Concat(Layouts.Select(o => o.NameKey))
+        .Concat(Themes.Select(o => o.NameKey))
         .Concat(CatBreeds.Select(o => o.NameKey))
         .Concat(MonitorKinds.Select(o => o.NameKey))
         .Concat(ConsoleKinds.Select(o => o.NameKey))

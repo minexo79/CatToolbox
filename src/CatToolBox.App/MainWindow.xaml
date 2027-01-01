@@ -81,6 +81,18 @@
                           ToolTip="{l:Tr Nav.TogglePane}" Style="{StaticResource NavToggleStyle}">
                 <fa:IconBlock Icon="Bars" FontSize="18"/>
             </ToggleButton>
+            <!-- Light / dark, under the pages. The icon column lines up with theirs. -->
+            <Button DockPanel.Dock="Bottom" Height="44" HorizontalContentAlignment="Stretch" Style="{StaticResource NavToggleStyle}"
+                    Command="{Binding Settings.ToggleThemeCommand}" ToolTip="{l:Tr Nav.ToggleTheme}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="48"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <fa:IconBlock Icon="CircleHalfStroke" FontSize="18" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Margin="6,0,8,0" Text="{l:Tr Nav.ToggleTheme}"/>
+                </Grid>
+            </Button>
             <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0" Padding="0" SelectedValuePath="Page" SelectedValue="{Binding CurrentPage, Mode=TwoWay}"
                      SelectionChanged="OnNavSelectionChanged" ItemContainerStyle="{StaticResource NavItemStyle}"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">

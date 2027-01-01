@@ -4,16 +4,17 @@
                     xmlns:c="clr-namespace:CatToolBox.App.Controls">
     <!-- The sidebar of the main window: a solid bar of the accent colour, the current page a deeper block of it. -->
 
-    <!-- Open / close button at the top of the bar. -->
-    <Style x:Key="NavToggleStyle" TargetType="ToggleButton">
+    <!-- The buttons of the bar that are not pages: open / close, and light / dark. -->
+    <Style x:Key="NavToggleStyle" TargetType="ButtonBase">
         <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.NavText}"/>
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="ToggleButton">
+                <ControlTemplate TargetType="ButtonBase">
                     <Border x:Name="Face" Background="Transparent">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">

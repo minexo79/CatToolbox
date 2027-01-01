@@ -46,6 +46,22 @@ public interface IMessageSourceRepository
     Task DeleteAsync(Guid id, CancellationToken ct = default);
 }
 
+/// <summary>Light or dark; <see cref="System"/> follows what Windows is set to for apps.</summary>
+public enum AppTheme { System, Light, Dark }
+
+/// <summary>The 24 accent colours by name, in tin order. The colour values are the UI library's; a test keeps the two lists alike.</summary>
+public static class AccentColors
+{
+    public const string Default = "blue";
+
+    public static IReadOnlyList<string> Keys { get; } =
+    [
+        "golden-brown", "dark-brown", "black", "brown", "dark-green", "green", "yellow-green", "ultramarine",
+        "blue", "sky-blue", "aqua", "grey", "white", "pink", "peach", "yellow",
+        "marigold", "orange", "vermilion", "red", "magenta", "purple", "violet", "indigo",
+    ];
+}
+
 /// <summary>The two UI languages the app ships with.</summary>
 public static class AppLanguages
 {
@@ -85,6 +101,11 @@ public sealed record AppSettings
 
     /// <summary>One of <see cref="AppLanguages.Supported"/>.</summary>
     public string Language { get; init; } = AppLanguages.Default;
+
+    public AppTheme Theme { get; init; } = AppTheme.System;
+
+    /// <summary>One of <see cref="AccentColors.Keys"/>.</summary>
+    public string AccentColor { get; init; } = AccentColors.Default;
 
     /// <summary>The cat on the home page.</summary>
     public CatBreed CatBreed { get; init; } = CatBreed.Orange;
@@ -126,6 +147,8 @@ public sealed record AppSettings
     {
         Language = AppLanguages.Supported.Contains(Language) ? Language : AppLanguages.Default,
         TodoLayout = Enum.IsDefined(TodoLayout) ? TodoLayout : TodoLayout.Cards,
+        Theme = Enum.IsDefined(Theme) ? Theme : AppTheme.System,
+        AccentColor = AccentColors.Keys.Contains(AccentColor) ? AccentColor : AccentColors.Default,
         CatBreed = Enum.IsDefined(CatBreed) ? CatBreed : CatBreed.Orange,
         ToastSeconds = Math.Clamp(ToastSeconds, 2, 60),
         Apify = (Apify ?? new()).Normalize(),
