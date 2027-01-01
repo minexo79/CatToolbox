@@ -65,10 +65,11 @@
     </Border>
 
     <!-- Sidebar: the pages on top, Settings at the bottom. SelectedValue is the current page, in both directions. -->
-    <Border DockPanel.Dock="Left" Background="{DynamicResource Ui.Brush.Nav}" TextElement.Foreground="{DynamicResource Ui.Brush.NavText}">
+    <Border DockPanel.Dock="Left" Background="{DynamicResource Ui.Brush.Sidebar}" TextElement.Foreground="{DynamicResource Ui.Brush.Text}"
+            BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Ui.Brush.Border}">
         <Border.Style>
             <Style TargetType="Border">
-                <Setter Property="Width" Value="48"/>
+                <Setter Property="Width" Value="49"/>
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsChecked, ElementName=PaneToggle}" Value="True">
                         <Setter Property="Width" Value="220"/>

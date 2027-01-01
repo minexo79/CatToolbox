@@ -659,6 +659,16 @@ Details are in the log folder:
     <sys:String x:Key="Photo.Review.MoveSelected">Move to _待刪除</sys:String>
     <sys:String x:Key="Photo.Review.KeepSuggested">Tick every suggested shot and move the other {0} to _待刪除.</sys:String>
     <sys:String x:Key="Photo.Review.GroupHeader">{0} · {1} photos</sys:String>
+    <sys:String x:Key="Photo.Info.Taken">Taken</sys:String>
+    <sys:String x:Key="Photo.Info.Camera">Camera</sys:String>
+    <sys:String x:Key="Photo.Info.Lens">Lens</sys:String>
+    <sys:String x:Key="Photo.Info.Iso">ISO</sys:String>
+    <sys:String x:Key="Photo.Info.Shutter">Shutter</sys:String>
+    <sys:String x:Key="Photo.Info.Aperture">Aperture</sys:String>
+    <sys:String x:Key="Photo.Info.Focal">Focal length</sys:String>
+    <sys:String x:Key="Photo.Info.Compensation">Exposure bias</sys:String>
+    <sys:String x:Key="Photo.Info.Dimensions">Dimensions</sys:String>
+    <sys:String x:Key="Photo.Info.Size">File size</sys:String>
     <sys:String x:Key="Photo.Review.KeepShot">Keep (E)</sys:String>
     <sys:String x:Key="Photo.Review.Keys">Keys: E keeps or lets go, ← → change the photo</sys:String>
     <sys:String x:Key="Photo.Review.KeepGroup">Keep this burst</sys:String>

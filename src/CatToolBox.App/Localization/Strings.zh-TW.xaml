@@ -659,6 +659,16 @@
     <sys:String x:Key="Photo.Review.MoveSelected">移到待刪除</sys:String>
     <sys:String x:Key="Photo.Review.KeepSuggested">勾選所有建議保留的照片，其餘 {0} 張移到「待刪除」。</sys:String>
     <sys:String x:Key="Photo.Review.GroupHeader">{0}・{1} 張</sys:String>
+    <sys:String x:Key="Photo.Info.Taken">拍攝時間</sys:String>
+    <sys:String x:Key="Photo.Info.Camera">相機</sys:String>
+    <sys:String x:Key="Photo.Info.Lens">鏡頭</sys:String>
+    <sys:String x:Key="Photo.Info.Iso">ISO</sys:String>
+    <sys:String x:Key="Photo.Info.Shutter">快門</sys:String>
+    <sys:String x:Key="Photo.Info.Aperture">光圈</sys:String>
+    <sys:String x:Key="Photo.Info.Focal">焦距</sys:String>
+    <sys:String x:Key="Photo.Info.Compensation">曝光補償</sys:String>
+    <sys:String x:Key="Photo.Info.Dimensions">尺寸</sys:String>
+    <sys:String x:Key="Photo.Info.Size">檔案大小</sys:String>
     <sys:String x:Key="Photo.Review.KeepShot">保留 (E)</sys:String>
     <sys:String x:Key="Photo.Review.Keys">快捷鍵：E 保留／取消保留，← → 換照片</sys:String>
     <sys:String x:Key="Photo.Review.KeepGroup">整組保留</sys:String>

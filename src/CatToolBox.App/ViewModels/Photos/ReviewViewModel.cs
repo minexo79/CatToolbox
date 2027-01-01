@@ -9,6 +9,9 @@ using CatToolBox.Core.Photos;
 
 namespace CatToolBox.App.ViewModels.Photos;
 
+/// <summary>One labelled value under the large picture.</summary>
+public sealed record InfoField(string Label, string Value);
+
 /// <summary>One picture of a burst.</summary>
 public sealed partial class ReviewItem : ObservableObject
 {
@@ -96,13 +99,14 @@ public sealed partial class ReviewViewModel : ObservableObject
     private readonly PhotoRemovalService _removal;
     private readonly IPhotoRepository _repository;
     private readonly ILogger? _logger;
-    private readonly IExposureReader? _exposure;
+    private readonly IPhotoInfoReader? _reader;
+    private PhotoInfo? _shownInfo;
     private LocalizedText? _result;
 
     public ReviewViewModel(ISettingsService settings, PhotoAnalysisService analysis, PhotoRemovalService removal, IPhotoRepository repository,
-        ILogger<ReviewViewModel>? logger = null, IExposureReader? exposure = null)
+        ILogger<ReviewViewModel>? logger = null, IPhotoInfoReader? info = null)
     {
-        _exposure = exposure;
+        _reader = info;
         _logger = logger;
         _settings = settings;
         _analysis = analysis;
@@ -112,6 +116,7 @@ public sealed partial class ReviewViewModel : ObservableObject
         {
             foreach (var group in Groups)
                 group.Relabel();
+            ShowInfo(_shownInfo);
             RaiseTexts();
         };
     }
@@ -125,10 +130,11 @@ public sealed partial class ReviewViewModel : ObservableObject
     [ObservableProperty]
     private ReviewItem? _current;
 
+    /// <summary>What the file of <see cref="Current"/> says about itself.</summary>
     [ObservableProperty]
-    private string _captureText = "";
+    private IReadOnlyList<InfoField> _info = [];
 
-    /// <summary>The reading of the shooting values of <see cref="Current"/>, for whoever needs to wait for it.</summary>
+    /// <summary>The reading of the information of <see cref="Current"/>, for whoever needs to wait for it.</summary>
     public Task Capturing { get; private set; } = Task.CompletedTask;
 
     public ReviewGroup? CurrentGroup => Groups.FirstOrDefault(g => g.Items.Contains(Current!));
@@ -144,12 +150,25 @@ public sealed partial class ReviewViewModel : ObservableObject
 
     private async Task ShowCaptureAsync(ReviewItem? item)
     {
-        CaptureText = "";
-        if (_exposure is null || item is null || item.IsMissing)
+        ShowInfo(null);
+        if (_reader is null || item is null || item.IsMissing)
             return;
-        var text = await Task.Run(() => _exposure.Read(item.Path));
+        var info = await Task.Run(() => _reader.Read(item.Path));
         if (ReferenceEquals(item, Current))   // the user may have moved on while it was read
-            CaptureText = text;
+            ShowInfo(info);
+    }
+
+    // Every field is listed, with a dash for what the file does not say, so the panel does not jump from shot to shot.
+    private void ShowInfo(PhotoInfo? info)
+    {
+        _shownInfo = info;
+        InfoField Field(string key, string value) => new(Translator.Instance.Get($"Photo.Info.{key}"), value.Length > 0 ? value : "—");
+        Info = info is null ? [] :
+        [
+            Field("Taken", info.Taken), Field("Camera", info.Camera), Field("Lens", info.Lens), Field("Iso", info.Iso),
+            Field("Shutter", info.Shutter), Field("Aperture", info.Aperture), Field("Focal", info.FocalLength),
+            Field("Compensation", info.Compensation), Field("Dimensions", info.Dimensions), Field("Size", info.Size),
+        ];
     }
 
     private bool CanToggleCurrent => Free && !IsConfirming && Current is { IsMissing: false };

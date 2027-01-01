@@ -2,11 +2,11 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
                     xmlns:c="clr-namespace:CatToolBox.App.Controls">
-    <!-- The sidebar of the main window: a solid bar of the accent colour, the current page a deeper block of it. -->
+    <!-- The sidebar of the main window: the theme's own ground, only the current page filled with the accent colour. -->
 
     <!-- The buttons of the bar that are not pages: open / close, and light / dark. -->
     <Style x:Key="NavToggleStyle" TargetType="ButtonBase">
-        <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.NavText}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -18,10 +18,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Ui.Brush.NavHover}"/>
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Ui.Brush.SurfaceAlt}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Ui.Brush.NavHover}"/>
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Ui.Brush.SurfaceAlt}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -32,7 +32,7 @@
     <!-- Sidebar entry. The icon column is as wide as the closed sidebar, so closing it simply cuts off the labels. -->
     <Style x:Key="NavItemStyle" TargetType="c:NavItem">
         <Setter Property="DockPanel.Dock" Value="Top"/>
-        <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.NavText}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}"/>
@@ -54,13 +54,14 @@
                             <Setter TargetName="Row" Property="Height" Value="34"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.NavHover}"/>
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.SurfaceAlt}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.NavHover}"/>
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.SurfaceAlt}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.NavSelected}"/>
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.Accent}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.OnAccent}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

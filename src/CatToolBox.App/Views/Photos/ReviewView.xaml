@@ -90,8 +90,8 @@
                     </WrapPanel>
 
                     <!-- The strip: a gap starts each burst. Only what is on screen is built. -->
-                    <ListBox x:Name="Strip" DockPanel.Dock="Bottom" Height="136" ItemsSource="{Binding Strip}" SelectedItem="{Binding Current}"
-                             Background="Transparent" BorderThickness="0" Padding="0" SelectionChanged="OnStripSelection"
+                    <ListBox x:Name="Strip" DockPanel.Dock="Bottom" Height="144" ItemsSource="{Binding Strip}" SelectedItem="{Binding Current}"
+                             Background="{DynamicResource Ui.Brush.Filmstrip}" BorderThickness="0" Padding="6,4" SelectionChanged="OnStripSelection"
                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
                              ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
                         <ListBox.ItemsPanel>
@@ -163,15 +163,29 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <!-- The line under the big picture. -->
-                    <DockPanel DockPanel.Dock="Bottom" Margin="0,6" LastChildFill="True">
-                        <TextBlock DockPanel.Dock="Left" Text="{Binding CaptureText}" FontSize="12" Opacity="0.75" VerticalAlignment="Center" MinWidth="200"/>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding PositionText}" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource Ui.Brush.Accent}" VerticalAlignment="Center" Margin="16,0,0,0"/>
-                        <ToggleButton DockPanel.Dock="Right" Content="{l:Tr Photo.Review.KeepShot}" Focusable="False" ToolTip="{l:Tr Photo.Review.Keys}"
-                                      IsChecked="{Binding Current.IsChecked, Mode=OneWay, FallbackValue=False}" Command="{Binding ToggleCurrentCommand}"/>
-                        <TextBlock Text="{Binding Current.Name}" FontSize="13" TextAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                    </DockPanel>
+                    <!-- Under the big picture: its name and the keep button, then what the file says about itself. -->
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,6">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding PositionText}" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Ui.Brush.Accent}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                            <ToggleButton DockPanel.Dock="Right" Content="{l:Tr Photo.Review.KeepShot}" Focusable="False" ToolTip="{l:Tr Photo.Review.Keys}"
+                                          IsChecked="{Binding Current.IsChecked, Mode=OneWay, FallbackValue=False}" Command="{Binding ToggleCurrentCommand}"/>
+                            <TextBlock Text="{Binding Current.Name}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Info}" Margin="0,6,0,0" MinHeight="72" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Columns="5" VerticalAlignment="Top"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,12,6">
+                                        <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource Ui.Brush.TextMuted}"/>
+                                        <TextBlock Text="{Binding Value}" FontSize="13" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
 
                     <!-- A click opens it full size. -->
                     <Button Padding="0" Background="Transparent" BorderThickness="0" Focusable="False" Click="OnOpenPhoto"
