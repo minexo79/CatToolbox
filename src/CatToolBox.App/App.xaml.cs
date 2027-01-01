@@ -75,7 +75,7 @@ public partial class App : Application
         paths.EnsureCreated();
 
         AppFont.Apply(this);
-        ThemeManager.Apply(this, UiTheme.Dark, AccentPalette.DefaultKey);
+        ThemeManager.Apply(this, UiTheme.Light, AccentPalette.DefaultKey);
         var logFeed = AppHost.ConfigureLogging(paths);
         DispatcherUnhandledException += (_, args) =>
         {

@@ -12,7 +12,7 @@ public sealed class ThemeTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("nope")]
-    public void Unknown_accent_falls_back_to_blue(string? key) => Assert.Equal("blue", AccentPalette.Find(key).Key);
+    public void Unknown_accent_falls_back_to_the_icon_red(string? key) => Assert.Equal("red", AccentPalette.Find(key).Key);
 
     [Fact]
     public void Every_accent_is_readable_in_both_themes()
@@ -27,6 +27,9 @@ public sealed class ThemeTests
             Assert.True(ColorContrast.Ratio(C("OnAccent"), C("Accent")) >= 4.5, $"{theme} {accent.Key} text");
         }
     }
+
+    [Fact]
+    public void The_red_swatch_is_the_red_of_the_app_icon() => Assert.Equal("#E03832", AccentPalette.Find("red").Hex);
 
     [Fact]
     public void Terminal_stays_dark_in_both_themes()

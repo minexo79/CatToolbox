@@ -21,7 +21,7 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
 
 
     [ObservableProperty] private string _language = AppLanguages.Default;
-    [ObservableProperty] private AppTheme _theme = AppTheme.System;
+    [ObservableProperty] private AppTheme _theme = AppTheme.Light;
     [ObservableProperty] private string _accentColor = AccentColors.Default;
     [ObservableProperty] private TodoLayout _todoLayout = TodoLayout.Cards;
     [ObservableProperty] private CatBreed _catBreed = CatBreed.Orange;

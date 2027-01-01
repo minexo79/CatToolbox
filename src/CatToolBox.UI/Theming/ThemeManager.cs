@@ -12,7 +12,7 @@ public static class ThemeManager
 {
     private static ResourceDictionary? _palette;
 
-    public static UiTheme Current { get; private set; } = UiTheme.Dark;
+    public static UiTheme Current { get; private set; } = UiTheme.Light;
     public static string AccentKey { get; private set; } = AccentPalette.DefaultKey;
 
     public static event EventHandler? Changed;
