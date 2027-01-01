@@ -34,4 +34,32 @@ public sealed class ThemeTests
         Color Terminal(UiTheme theme) => ((SolidColorBrush)ThemeManager.BuildPalette(theme, "blue")["Ui.Brush.Terminal"]).Color;
         Assert.Equal(Terminal(UiTheme.Dark), Terminal(UiTheme.Light));
     }
+
+    private static Color Brush(UiTheme theme, string accent, string key) =>
+        ((SolidColorBrush)ThemeManager.BuildPalette(theme, accent)["Ui.Brush." + key]).Color;
+
+    [Theory]
+    [InlineData(UiTheme.Light)]
+    [InlineData(UiTheme.Dark)]
+    public void Sidebar_is_filled_with_the_accent_itself(UiTheme theme)
+    {
+        foreach (var accent in AccentPalette.All)
+        {
+            var nav = Brush(theme, accent.Key, "Nav");
+            Assert.Equal((Color)ColorConverter.ConvertFromString(accent.Hex), nav);
+            Assert.True(ColorContrast.Ratio(Brush(theme, accent.Key, "NavText"), nav) >= 2.0, $"{accent.Key} icons");
+            Assert.True(ColorContrast.Ratio(Brush(theme, accent.Key, "NavSelected"), nav) >= 1.2, $"{accent.Key} selected");
+            Assert.NotEqual(nav, Brush(theme, accent.Key, "NavHover"));
+        }
+    }
+
+    [Theory]
+    [InlineData("blue", true)]
+    [InlineData("yellow-green", true)]
+    [InlineData("orange", true)]
+    [InlineData("red", true)]
+    [InlineData("yellow", false)]
+    [InlineData("white", false)]
+    public void Sidebar_icons_are_white_unless_the_accent_is_pale(string accent, bool white) =>
+        Assert.Equal(white, Brush(UiTheme.Light, accent, "NavText") == System.Windows.Media.Colors.White);
 }

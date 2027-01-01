@@ -2,25 +2,49 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
                     xmlns:c="clr-namespace:CatToolBox.App.Controls">
-    <!-- The sidebar of the main window. -->
+    <!-- The sidebar of the main window: a solid bar of the accent colour, the current page a deeper block of it. -->
+
+    <!-- Open / close button at the top of the bar. -->
+    <Style x:Key="NavToggleStyle" TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.NavText}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Face" Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Ui.Brush.NavHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Ui.Brush.NavHover}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- Sidebar entry. The icon column is as wide as the closed sidebar, so closing it simply cuts off the labels. -->
     <Style x:Key="NavItemStyle" TargetType="c:NavItem">
         <Setter Property="DockPanel.Dock" Value="Top"/>
-        <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.NavText}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="c:NavItem">
-                    <Border x:Name="Row" Height="40" Background="{TemplateBinding Background}" BorderThickness="3,0,0,0" BorderBrush="Transparent">
+                    <Border x:Name="Row" Height="44" Background="{TemplateBinding Background}">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="42"/>
+                                <ColumnDefinition Width="48"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <fa:IconBlock Icon="{TemplateBinding Icon}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <fa:IconBlock Icon="{TemplateBinding Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             <ContentPresenter Grid.Column="1" Margin="6,0,8,0" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
@@ -29,14 +53,13 @@
                             <Setter TargetName="Row" Property="Height" Value="34"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.SurfaceAlt}"/>
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.NavHover}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.SurfaceAlt}"/>
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.NavHover}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.AccentSubtle}"/>
-                            <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Ui.Brush.Accent}"/>
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource Ui.Brush.NavSelected}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

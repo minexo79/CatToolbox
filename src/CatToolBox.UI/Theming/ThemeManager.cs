@@ -77,6 +77,16 @@ public static class ThemeManager
         Put("AccentHover", Mix(accent, dark ? Colors.White : Colors.Black, 0.15));
         Put("AccentSubtle", Mix(surface, accent, dark ? 0.25 : 0.12));
         Put("OnAccent", ColorContrast.TextOn(accent));
+
+        // The sidebar is a solid bar of the chosen colour itself, the same in both themes.
+        var nav = Parse(AccentPalette.Find(accentKey).Hex);
+        // Icons stay white unless the colour is too pale for them to be seen.
+        Put("Nav", nav);
+        Put("NavText", ColorContrast.Ratio(nav, Colors.White) >= 2.0 ? Colors.White : Parse("#212529"));
+        // A very dark colour cannot be told apart once darkened, so those are lightened instead.
+        var shade = ColorContrast.Ratio(nav, Colors.Black) < 2.5 ? Colors.White : Colors.Black;
+        Put("NavHover", Mix(nav, shade, 0.12));
+        Put("NavSelected", Mix(nav, shade, 0.25));
         return palette;
     }
 

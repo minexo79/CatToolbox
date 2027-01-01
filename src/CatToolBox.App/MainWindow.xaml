@@ -65,10 +65,10 @@
     </Border>
 
     <!-- Sidebar: the pages on top, Settings at the bottom. SelectedValue is the current page, in both directions. -->
-    <Border DockPanel.Dock="Left" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Ui.Brush.Border}" Background="{DynamicResource Ui.Brush.Sidebar}">
+    <Border DockPanel.Dock="Left" Background="{DynamicResource Ui.Brush.Nav}" TextElement.Foreground="{DynamicResource Ui.Brush.NavText}">
         <Border.Style>
             <Style TargetType="Border">
-                <Setter Property="Width" Value="46"/>
+                <Setter Property="Width" Value="48"/>
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsChecked, ElementName=PaneToggle}" Value="True">
                         <Setter Property="Width" Value="220"/>
@@ -77,9 +77,9 @@
             </Style>
         </Border.Style>
         <DockPanel>
-            <ToggleButton x:Name="PaneToggle" DockPanel.Dock="Top" Width="45" Height="40" HorizontalAlignment="Left"
-                          ToolTip="{l:Tr Nav.TogglePane}" Style="{StaticResource Ui.ToggleButton.Toolbar}">
-                <fa:IconBlock Icon="Bars" FontSize="16"/>
+            <ToggleButton x:Name="PaneToggle" DockPanel.Dock="Top" Width="48" Height="44" HorizontalAlignment="Left"
+                          ToolTip="{l:Tr Nav.TogglePane}" Style="{StaticResource NavToggleStyle}">
+                <fa:IconBlock Icon="Bars" FontSize="18"/>
             </ToggleButton>
             <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0" Padding="0" SelectedValuePath="Page" SelectedValue="{Binding CurrentPage, Mode=TwoWay}"
                      SelectionChanged="OnNavSelectionChanged" ItemContainerStyle="{StaticResource NavItemStyle}"
