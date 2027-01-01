@@ -134,6 +134,15 @@ public sealed partial class ReviewViewModel : ObservableObject
     [ObservableProperty]
     private IReadOnlyList<InfoField> _info = [];
 
+    /// <summary>When the shown shot was taken, for the card over the picture.</summary>
+    public string TakenText => _shownInfo?.Taken ?? "";
+
+    /// <summary>ISO, shutter, aperture and focal length on one line; what the file does not say is left out.</summary>
+    public string ShotLine => _shownInfo is not { } info ? "" : string.Join(" · ", new[]
+    {
+        info.Iso.Length > 0 ? $"ISO {info.Iso}" : "", info.Shutter, info.Aperture, info.FocalLength,
+    }.Where(part => part.Length > 0));
+
     /// <summary>The reading of the information of <see cref="Current"/>, for whoever needs to wait for it.</summary>
     public Task Capturing { get; private set; } = Task.CompletedTask;
 
@@ -162,6 +171,8 @@ public sealed partial class ReviewViewModel : ObservableObject
     private void ShowInfo(PhotoInfo? info)
     {
         _shownInfo = info;
+        OnPropertyChanged(nameof(TakenText));
+        OnPropertyChanged(nameof(ShotLine));
         InfoField Field(string key, string value) => new(Translator.Instance.Get($"Photo.Info.{key}"), value.Length > 0 ? value : "—");
         Info = info is null ? [] :
         [

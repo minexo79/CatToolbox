@@ -665,6 +665,7 @@
     <sys:String x:Key="Photo.Info.Shutter">快門</sys:String>
     <sys:String x:Key="Photo.Info.Aperture">光圈</sys:String>
     <sys:String x:Key="Photo.Info.Focal">焦距</sys:String>
+    <sys:String x:Key="Photo.Review.KeepSuggestedShort">只留建議</sys:String>
     <sys:String x:Key="Photo.Review.KeepShot">保留 (E)</sys:String>
     <sys:String x:Key="Photo.Review.Keys">快捷鍵：E 保留／取消保留，← → 換照片</sys:String>
     <sys:String x:Key="Photo.Review.KeepGroup">整組保留</sys:String>

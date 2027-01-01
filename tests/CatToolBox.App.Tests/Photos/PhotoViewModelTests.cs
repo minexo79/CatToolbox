@@ -210,6 +210,23 @@ public sealed class PhotoViewModelTests : IDisposable
         Assert.NotSame(first, review.Current);
     }
 
+    private sealed class FixedInfo : IPhotoInfoReader
+    {
+        public PhotoInfo Read(string path) => new() { Taken = "2026/12/25 10:00:00", Iso = "200", Shutter = "1/1600 s", FocalLength = "17.4 mm" };
+    }
+
+    [Fact]
+    public async Task The_info_card_lists_what_the_file_says_on_one_line()
+    {
+        await TwoBursts();
+        var review = new ReviewViewModel(_h.Settings, _h.Get<PhotoAnalysisService>(), _h.Get<PhotoRemovalService>(), _h.Repository, info: new FixedInfo());
+        await review.LoadAsync();
+        await review.Capturing;
+
+        Assert.Equal("2026/12/25 10:00:00", review.TakenText);
+        Assert.Equal("ISO 200 · 1/1600 s · 17.4 mm", review.ShotLine);
+    }
+
     [Fact]
     public async Task Arrows_walk_the_strip_and_stop_at_both_ends()
     {

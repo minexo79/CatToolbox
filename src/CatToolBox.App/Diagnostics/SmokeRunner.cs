@@ -391,8 +391,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         var list = FindAll<System.Windows.Controls.ListBox>(Find<Views.Photos.ReviewView>(window)!).First(x => x.ItemsSource == page.Review.Strip);
         var virtualized = Find<System.Windows.Controls.VirtualizingStackPanel>(list) is not null
             && Find<System.Windows.Controls.ScrollViewer>(list)?.CanContentScroll == true;
-        // The group heading is read like any other text on the dark background.
-        var heading = FindAll<System.Windows.Controls.TextBlock>(Find<Views.Photos.ReviewView>(window)!).First(x => x.Text == groups[0].Header);
+        // The name on the card over the picture is read like any other text on the dark background.
+        var heading = FindAll<System.Windows.Controls.TextBlock>(Find<Views.Photos.ReviewView>(window)!).First(x => x.Text == page.Review.Current!.Name);
         var ink = (heading.Foreground as SolidColorBrush)?.Color ?? System.Windows.Media.Colors.Black;
         var readable = ink.R > 160 && ink.G > 160 && ink.B > 160 && heading.Opacity == 1;
         await SavePngAsync(window, $"{resultFile}.photos-review.png");
