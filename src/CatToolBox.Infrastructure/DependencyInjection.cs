@@ -23,6 +23,18 @@ public static class DependencyInjection
         services.AddDbContextFactory<CatToolBoxDbContext>(o => o.UseSqlite($"Data Source={paths.DatabasePath}"));
         services.AddSingleton<DatabaseInitializer>();
 
+        // Photo organizer: its own database, so the todo database is never touched by it
+        services.AddDbContextFactory<Photos.PhotoDbContext>(o => o.UseSqlite($"Data Source={paths.PhotoDatabasePath}"));
+        services.AddSingleton<Photos.PhotoDatabaseInitializer>();
+        services.AddSingleton<CatToolBox.Core.Photos.IPhotoRepository, Photos.PhotoRepository>();
+        services.AddSingleton<CatToolBox.Core.Photos.IStagingScanner>(_ => new Photos.StagingScanner());
+        services.AddSingleton<CatToolBox.Core.Photos.IMediaDateReader, Photos.MediaDateReader>();
+        services.AddSingleton<CatToolBox.Core.Photos.IMediaArchiver, Photos.MediaArchiver>();
+        services.AddSingleton<CatToolBox.Core.Photos.ISharpnessScorer, Photos.SharpnessScorer>();
+        services.AddSingleton<CatToolBox.Core.Photos.PhotoArchiveService>();
+        services.AddSingleton<CatToolBox.Core.Photos.PhotoAnalysisService>();
+        services.AddSingleton<CatToolBox.Core.Photos.PhotoRemovalService>();
+
         services.AddSingleton<ITodoRepository, TodoRepository>();
         services.AddSingleton<ICategoryRepository, CategoryRepository>();
         services.AddSingleton<IMessageSourceRepository, MessageSourceRepository>();

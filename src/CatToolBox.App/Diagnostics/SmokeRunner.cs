@@ -72,6 +72,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             await CheckSettingsTabsAsync();
             await CheckUpNextAsync();
             await CheckMeetingAsync(resultFile);
+            await CheckPhotoOrganizerAsync(resultFile);
             await CheckTerminalWindowsAsync(resultFile);
             CheckSettingsFile();
             CheckColorWheel();
@@ -185,6 +186,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
                          (SettingsPageViewModel.GeneralTab, "general"), (SettingsPageViewModel.TerminalsTab, "terminals"),
                          (SettingsPageViewModel.PostAlertsTab, "postalerts"), (SettingsPageViewModel.RiserbotTab, "riserbot"),
                          (SettingsPageViewModel.MeetingTab, "meeting"),
+                         (SettingsPageViewModel.PhotosTab, "photos"),
                      })
             {
                 vm.SettingsPage.SelectedTab = index;
@@ -280,7 +282,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         store.Update(store.Current with { Host = host });
         vm.CurrentPage = AppPage.Home;
 
-        Record(tabs.Count == 5 && rows == 1 && focused && switched && saved == "smoke-host" && edges.Distinct().Count() == 1, "TC-SMOKE-18",
+        Record(tabs.Count == 6 && rows == 1 && focused && switched && saved == "smoke-host" && edges.Distinct().Count() == 1, "TC-SMOKE-18",
             $"tabs={tabs.Count}, header rows when narrow={rows}, focused={focused}, switched={switched}, host saved='{saved}', left edges={string.Join('/', edges)}");
     }
 
@@ -335,6 +337,135 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         Record(recording && page.Lines.Count == 1 && saved && !page.IsRecording, "TC-SMOKE-21",
             $"recording={recording}, lines={page.Lines.Count}, files={files.Length}, sentence saved={saved}, problem='{page.ProblemText}'");
         vm.CurrentPage = AppPage.Home;
+    }
+
+    // 22 ------------------------------------------------------------------------------------------
+    // The photo organizer end to end with generated pictures: archive by date, the burst review on screen, removal to
+    // _待刪除, then both undone.
+    private async Task CheckPhotoOrganizerAsync(string resultFile)
+    {
+        var window = services.GetRequiredService<MainWindow>();
+        var vm = services.GetRequiredService<MainViewModel>();
+        var settings = services.GetRequiredService<ISettingsService>();
+        var staging = Directory.CreateDirectory(Path.Combine(paths.Root, "photo-staging")).FullName;
+        var output = Directory.CreateDirectory(Path.Combine(paths.Root, "photo-output")).FullName;
+        settings.Update(settings.Current with { Photos = settings.Current.Photos with { StagingFolder = staging, OutputFolder = output } });
+
+        // Two real JPGs one second apart (one sharp, one flat) with a RAW beside the first.
+        var taken = new DateTime(2026, 12, 25, 10, 0, 0);
+        WriteJpeg(Path.Combine(staging, "A.jpg"), taken, sharp: true);
+        WriteJpeg(Path.Combine(staging, "B.jpg"), taken.AddSeconds(1), sharp: false);
+        File.WriteAllBytes(Path.Combine(staging, "A.cr2"), [1, 2, 3]);
+        // A second burst, so the review shows more than one row.
+        for (var i = 0; i < 3; i++)
+            WriteJpeg(Path.Combine(staging, $"C{i}.jpg"), taken.AddSeconds(60 + i), sharp: i == 0);
+
+        vm.CurrentPage = AppPage.Photos;
+        var page = vm.Photos;
+        for (var i = 0; i < 100 && page.IsBusy; i++)
+            await Task.Delay(100);
+        await page.StartCommand.ExecuteAsync(null);
+        var day = Path.Combine(output, "261225", "照片");
+        var archived = File.Exists(Path.Combine(day, "A.jpg")) && File.Exists(Path.Combine(day, "A.cr2"));
+
+        page.SelectedTab = ViewModels.Photos.PhotosViewModel.ReviewTab;
+        var groups = page.Review.Groups;
+        var graded = groups.Count == 2 && groups[0].Items[0].IsSuggested && groups[0].Items[1].IsBlurry;
+        for (var i = 0; i < 20; i++)   // the thumbnails load in the background
+            await Task.Delay(100);
+        await Idle();
+        window.UpdateLayout();
+        var pictures = FindAll<System.Windows.Controls.Image>(Find<Views.Photos.ReviewView>(window)!).Count(x => x.Source is not null);
+        // Scrolling by content is what lets the list build only the rows on screen.
+        var list = FindAll<System.Windows.Controls.ListBox>(Find<Views.Photos.ReviewView>(window)!).First(x => x.ItemsSource == groups);
+        var virtualized = Find<System.Windows.Controls.VirtualizingStackPanel>(list) is not null
+            && Find<System.Windows.Controls.ScrollViewer>(list)?.CanContentScroll == true;
+        // The group headings are read like any other text on the dark background.
+        var heading = FindAll<System.Windows.Controls.TextBlock>(list).First(x => x.Text == groups[0].Header);
+        var ink = (heading.Foreground as SolidColorBrush)?.Color ?? System.Windows.Media.Colors.Black;
+        var readable = ink.R > 160 && ink.G > 160 && ink.B > 160 && heading.Opacity == 1;
+        await SavePngAsync(window, $"{resultFile}.photos-review.png");
+
+        // The selected state, photographed in Chinese.
+        var language = Translator.Instance.Language;
+        Translator.Instance.SetLanguage(AppLanguages.TraditionalChinese);
+        if (groups.Count == 2)
+            await page.Review.ToggleKeepCommand.ExecuteAsync(groups[0].Items[0]);   // keep the sharp one
+        await Idle();
+        window.UpdateLayout();
+        await SavePngAsync(window, $"{resultFile}.photos-selected.png");
+        Translator.Instance.SetLanguage(language);
+
+        await page.Review.AskConfirmCommand.ExecuteAsync(null);
+        await page.Review.ConfirmCommand.ExecuteAsync(null);
+        var removed = File.Exists(Path.Combine(output, "_待刪除", "261225", "照片", "B.jpg")) && !File.Exists(Path.Combine(day, "B.jpg"));
+        await page.Review.UndoRemovalCommand.ExecuteAsync(null);
+        var restored = File.Exists(Path.Combine(day, "B.jpg"));
+        await page.UndoCommand.ExecuteAsync(null);
+        var undone = File.Exists(Path.Combine(staging, "A.cr2")) && page.Pending.Count == 6;
+
+        page.SelectedTab = ViewModels.Photos.PhotosViewModel.OrganizeTab;
+        await Idle();
+        window.UpdateLayout();
+        await SavePngAsync(window, $"{resultFile}.photos-organize.png");
+        var viewer = await CheckPhotoViewerAsync(window, resultFile);
+        vm.CurrentPage = AppPage.Home;
+
+        Record(viewer.Ok && archived && graded && pictures == 5 && virtualized && readable && removed && restored && undone, "TC-SMOKE-22",
+            $"archived={archived}, graded={graded}, thumbnails={pictures}, virtualized={virtualized}, heading={ink} at {heading.Opacity}, {viewer.Detail}, removed={removed}, restored={restored}, undone={undone}");
+    }
+
+    // A picture larger than the window that claims 72 dpi, as camera files often do: full size must still mean one
+    // picture pixel on one screen pixel, and the picture must move when dragged.
+    private async Task<(bool Ok, string Detail)> CheckPhotoViewerAsync(Window owner, string resultFile)
+    {
+        const int width = 3000, height = 2000;
+        var file = Path.Combine(paths.Root, "viewer.jpg");
+        var pixels = new byte[width * height];
+        for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+                pixels[y * width + x] = (byte)((x / 4 + y / 4) % 2 == 0 ? 40 : 220);
+        var encoder = new JpegBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(width, height, 72, 72, PixelFormats.Gray8, null, pixels, width)));
+        await using (var stream = File.Create(file))
+            encoder.Save(stream);
+
+        var viewer = new Views.Photos.PhotoViewerWindow(file) { Owner = owner };
+        viewer.Show();
+        await Idle();
+        var scale = VisualTreeHelper.GetDpi(viewer).DpiScaleX;
+        var fitted = viewer.Picture.ActualWidth * scale < width;
+        viewer.ToggleSize();
+        await Idle();
+        viewer.UpdateLayout();
+        var shown = viewer.Picture.ActualWidth * scale;
+        var (x0, y0) = (viewer.Scroller.HorizontalOffset, viewer.Scroller.VerticalOffset);
+        viewer.Pan(new Vector(-120, -80));
+        viewer.UpdateLayout();
+        var (dx, dy) = (viewer.Scroller.HorizontalOffset - x0, viewer.Scroller.VerticalOffset - y0);
+        await SavePngAsync(viewer, $"{resultFile}.photos-viewer.png");
+        viewer.ToggleSize();
+        await Idle();
+        var back = viewer.Picture.ActualWidth * scale < width;
+        viewer.Close();
+
+        return (fitted && Math.Abs(shown - width) < 1 && dx == 120 && dy == 80 && back,
+            $"viewer: fitted={fitted}, full size={shown:0} of {width} px, panned={dx:0}/{dy:0}, back={back}");
+    }
+
+    private static void WriteJpeg(string path, DateTime taken, bool sharp)
+    {
+        const int size = 400;
+        var pixels = new byte[size * size];
+        for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+                pixels[y * size + x] = sharp ? (byte)((x / 16 + y / 16) % 2 == 0 ? 40 : 220) : (byte)(x / 4);
+        var metadata = new BitmapMetadata("jpg");
+        metadata.SetQuery("/app1/ifd/exif/{ushort=36867}", taken.ToString("yyyy:MM:dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture));
+        var encoder = new JpegBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(size, size, 96, 96, PixelFormats.Gray8, null, pixels, size), null, metadata, null));
+        using var stream = File.Create(path);
+        encoder.Save(stream);
     }
 
     private static async Task SavePngAsync(FrameworkElement element, string file)
@@ -442,8 +573,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         var expectations = new Dictionary<string, (string[] Sidebar, string SettingsText)>
         {
-            [AppLanguages.English] = (["Home", "Todos", "Post alerts", "Serial monitor", "Text console", "Log", "Settings"], "Display language"),
-            [AppLanguages.TraditionalChinese] = (["首頁", "待辦", "貼文提醒", "序列埠監看", "終端機連線", "紀錄", "設定"], "顯示語言"),
+            [AppLanguages.English] = (["Home", "Todos", "Photo Organizer", "Post alerts", "Serial monitor", "Text console", "Log", "Settings"], "Display language"),
+            [AppLanguages.TraditionalChinese] = (["首頁", "待辦", "照片整理", "貼文提醒", "序列埠監看", "終端機連線", "紀錄", "設定"], "顯示語言"),
         };
 
         var problems = new List<string>();

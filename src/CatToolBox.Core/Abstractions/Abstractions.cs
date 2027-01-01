@@ -118,6 +118,8 @@ public sealed record AppSettings
 
     /// <summary>Meeting notes: which LLM summarises them. API keys are stored encrypted on their own.</summary>
     public MeetingSettings Meeting { get; init; } = new();
+    /// <summary>The photo organizer.</summary>
+    public CatToolBox.Core.Photos.PhotoSettings Photos { get; init; } = new();
 
     /// <summary>Returns a copy with every value forced into its allowed range.</summary>
     public AppSettings Normalize() => this with
@@ -132,6 +134,7 @@ public sealed record AppSettings
         Calendar = (Calendar ?? new()).Normalize(),
         Meeting = (Meeting ?? new()).Normalize(),
         FloatingButtonPosition = FloatingButtonPosition?.Normalize(),
+        Photos = (Photos ?? new()).Normalize(),
     };
 }
 

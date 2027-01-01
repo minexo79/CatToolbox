@@ -23,6 +23,7 @@ public sealed class LabPaths(AppPaths main) : IAppPaths
     public string ModelsDirectory => main.ModelsDirectory;
     public string RecordingsDirectory => Path.Combine(Root, "recordings");
     public string DatabasePath => _lab.DatabasePath;
+    public string PhotoDatabasePath => _lab.PhotoDatabasePath;
     public string SettingsPath => _lab.SettingsPath;
 
     public void EnsureCreated()

@@ -39,6 +39,7 @@ public sealed class AppPaths : IAppPaths
     public string ModelsDirectory => Path.Combine(Root, "models");
     public string DatabasePath => Path.Combine(DataDirectory, "cattoolbox.db");
     public string SettingsPath => Path.Combine(Root, "settings.json");
+    public string PhotoDatabasePath => Path.Combine(DataDirectory, "photos.db");
 
     public void EnsureCreated()
     {

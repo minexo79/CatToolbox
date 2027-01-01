@@ -134,9 +134,9 @@ The migrations and `CatToolBoxDbContextModelSnapshot` are authoritative.
 ## 7. Language and shell
 
 - Texts live in `Localization/Strings.zh-TW.xaml` and `Strings.en.xaml`; XAML uses `{l:Tr Key}`, code `Translator.Instance.Get`. Switching is live and never rebuilds lists.
-- Sidebar: Home, Todos (two tabs: the list, and Categories & sources), Post alerts, RiserBot, Serial monitor, Text console, Meeting notes; at the bottom About, Settings and Log.
+- Sidebar: Home, Todos (two tabs: the list, and Categories & sources), Photo organizer, Post alerts, RiserBot, Serial monitor, Text console, Meeting notes; at the bottom About, Settings and Log.
 - The settings page follows Windows Settings: section headings and cards; long editors (keywords, notification text) sit in expandable cards. A new page needs an `AppPage`, view model, view, `DataTemplate` and `NavItem`.
-- The settings page has five tabs (`PivotTabControl`): General (with notifications), Terminals, Post alerts, RiserBot, Meeting notes; a new setting goes into the matching tab, a new category gets its own. The selected tab is remembered while the app runs and is not saved. A tab strip that does not fit scrolls sideways instead of wrapping (all tabbed pages).
+- The settings page has six tabs (`PivotTabControl`): General (with notifications), Terminals, Post alerts, RiserBot, Meeting notes, Photo organizer; a new setting goes into the matching tab, a new category gets its own. The selected tab is remembered while the app runs and is not saved. A tab strip that does not fit scrolls sideways instead of wrapping (all tabbed pages).
 - The UI uses AdonisUI in its dark scheme. The small controls it lacks are in `Controls/`: `NavItem` (sidebar entry), `CommandButton` (tool bar button) and `NumberBox`; their looks are in `Controls/AppStyles.xaml`. The sidebar is a `ListBox` whose `SelectedValue` is bound to `MainViewModel.CurrentPage`.
 - Tray menu: Open, New serial monitor window, New text console window, Check posts now, Exit. The taskbar icon (jump list) uses the same definition (`AppMenu`) without Open and Exit. Closing the window hides it to the tray by default and the schedule keeps running.
 - Floating button (off by default): the tray menu, opened from a bookmark-shaped button on a screen edge (flat against the edge, round towards the screen) (`AppContextMenu` builds both). A move beyond the system drag distance is a drag and snaps to the nearest edge of the work area; anything less is a click. The place is kept as screen + edge + ratio (`Core/Desktop/FloatingPlacement`); it hides while a window covers that whole monitor (a maximized window with a title bar does not count).
@@ -237,3 +237,42 @@ stop: sources off → drain the queue → last summary (60 s at most) → rewrit
 | `MeetingPageViewModel`, `MeetingSettingsViewModel`, `MeetingCommands`, `AppExit` | App | Page, settings tab, menu, save before exit |
 
 Data: `meetings\*.md`, `models\`, `secrets\llm-*` (DPAPI) under `Documents\CatToolBox\`. sherpa-onnx cannot open a path containing Chinese, so the current directory is the model folder while it loads; a failed load is caught before first use, or the native library ends the process.
+
+## 12. Photo organizer
+
+Design (Chinese): [superpowers/specs/2026-12-29-photo-organizer-design.md](superpowers/specs/2026-12-29-photo-organizer-design.md).
+
+| Class | Project | Responsibility |
+|---|---|---|
+| `PhotoUnitBuilder`, `ArchivePlanner`, `BurstGrouper` | Core | Same-name files form a unit; destination and suffix; grouping by time and grading |
+| `PhotoArchiveService`, `PhotoAnalysisService`, `PhotoRemovalService` | Core | The flows: archive, analyse, move to `_待刪除` and undo |
+| `StagingScanner`, `MediaDateReader`, `MediaArchiver`, `SharpnessScorer`, `PhotoRepository` | Infrastructure | Scan and import, capture time, journaled moves, sharpness, `photos.db` |
+| `PhotosViewModel`, `ReviewViewModel`, `PhotoSettingsViewModel` | App | Organize page, burst review, settings tab |
+
+A move: journal it (Planned) → rename on the same drive; across drives copy to `.partial`, compare SHA-256, rename to the real name (Copied) → remove the source (Done). If one file of a unit fails, the moved ones go back. At start-up `ResumeAsync` finishes moves that were interrupted.
+
+Database `data\photos.db` (its own `PhotoDbContext`; schema changes: `dotnet tool run dotnet-ef migrations add <Name> -c PhotoDbContext -p src/CatToolBox.Infrastructure -s src/CatToolBox.Infrastructure -o Photos/Migrations`). The two tables are not related:
+
+```mermaid
+erDiagram
+    Moves {
+        INTEGER Id PK
+        TEXT BatchId "one run or removal"
+        INTEGER Kind "Archive Remove Undo"
+        TEXT Source
+        TEXT Destination
+        INTEGER State "Planned Copied Done Undone"
+    }
+    Photos {
+        TEXT Path PK
+        INTEGER Length
+        INTEGER ModifiedUtc
+        INTEGER CapturedLocal
+        INTEGER DateUncertain
+        TEXT Camera
+        REAL Sharpness
+        INTEGER Unanalyzable
+        INTEGER Mark "Keep Delete"
+        TEXT ReviewBatch "set once confirmed"
+    }
+```

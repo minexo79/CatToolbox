@@ -137,9 +137,9 @@ erDiagram
 ## 7. 語系與外殼
 
 - 字串在 `Localization/Strings.zh-TW.xaml`、`Strings.en.xaml`；XAML 用 `{l:Tr Key}`，程式用 `Translator.Instance.Get`。切換語言即時生效，不重建清單。
-- 側邊欄：首頁、待辦（內含「待辦清單」與「分類與訊息來源」兩個分頁）、貼文提醒、RiserBot、序列埠監看、終端機連線、會議紀錄；下方是關於、設定、紀錄。
+- 側邊欄：首頁、待辦（內含「待辦清單」與「分類與訊息來源」兩個分頁）、照片整理、貼文提醒、RiserBot、序列埠監看、終端機連線、會議紀錄；下方是關於、設定、紀錄。
 - 設定頁仿 Windows 設定：區段標題＋卡片；長內容（關鍵字、通知範本）收在可展開的卡片。新增一頁要加 `AppPage`、ViewModel、View、`DataTemplate`、`NavItem`。
-- 設定頁分四個分頁（`PivotTabControl`）：一般（含提醒）、終端機、貼文提醒、RiserBot、會議紀錄；新增設定要放進對應的分頁，新類別再加分頁。選取的分頁在程式執行期間記住，不寫入設定檔。分頁列放不下時橫向捲動，不換行（所有分頁頁面共用）。
+- 設定頁分六個分頁（`PivotTabControl`）：一般（含提醒）、終端機、貼文提醒、RiserBot、會議紀錄、照片整理；新增設定要放進對應的分頁，新類別再加分頁。選取的分頁在程式執行期間記住，不寫入設定檔。分頁列放不下時橫向捲動，不換行（所有分頁頁面共用）。
 - 介面用 AdonisUI 深色主題。它沒有的小控制項在 `Controls/`：`NavItem`（側邊欄項目）、`CommandButton`（工具列按鈕）、`NumberBox`，外觀在 `Controls/AppStyles.xaml`。側邊欄是 `ListBox`，`SelectedValue` 直接綁 `MainViewModel.CurrentPage`。
 - 系統匣選單：開啟、新增序列埠監看視窗、新增終端機連線視窗、立即檢查貼文、結束。工作列圖示（Jump List）是同一份定義（`AppMenu`）去掉「開啟」與「結束」。關閉視窗預設縮到系統匣，排程繼續。
 - 懸浮按鈕（預設關閉）：螢幕邊緣的書籤形按鈕（貼邊側平、朝畫面側圓），開啟和系統匣相同的選單（兩者都由 `AppContextMenu` 產生）。移動超過系統拖曳距離算拖曳，放開後貼到工作區最近的一邊，否則算點擊。位置存成螢幕＋邊＋比例（`Core/Desktop/FloatingPlacement`）；有視窗蓋滿該螢幕時隱藏（有標題列的最大化視窗不算）。
@@ -240,3 +240,42 @@ flowchart LR
 | `MeetingPageViewModel`、`MeetingSettingsViewModel`、`MeetingCommands`、`AppExit` | App | 頁面、設定分頁、選單、結束前存檔 |
 
 sherpa-onnx 開不了含中文的路徑，載入模型時暫時把目前目錄切到模型資料夾；載入失敗要在用到前擋下，否則原生程式庫會直接結束行程。
+
+## 12. 照片整理
+
+設計見 [superpowers/specs/2026-12-29-photo-organizer-design.md](superpowers/specs/2026-12-29-photo-organizer-design.md)。
+
+| 類別 | 專案 | 職責 |
+|---|---|---|
+| `PhotoUnitBuilder`、`ArchivePlanner`、`BurstGrouper` | Core | 同名檔組成單位、決定目的地與序號、依時間分組並評級 |
+| `PhotoArchiveService`、`PhotoAnalysisService`、`PhotoRemovalService` | Core | 歸檔、分析、移到 `_待刪除` 與復原的流程 |
+| `StagingScanner`、`MediaDateReader`、`MediaArchiver`、`SharpnessScorer`、`PhotoRepository` | Infrastructure | 掃描與匯入、拍攝時間、有紀錄的搬移、清晰度、`photos.db` |
+| `PhotosViewModel`、`ReviewViewModel`、`PhotoSettingsViewModel` | App | 整理頁、連拍審核、設定分頁 |
+
+搬移順序：先寫紀錄（Planned）→ 同磁碟直接改名；跨磁碟複製成 `.partial`、比對 SHA-256、改成正式檔名（Copied）→ 移除來源（Done）。一個單位任一檔失敗就把已搬的搬回。開啟程式時 `ResumeAsync` 收尾上次中斷的搬移。
+
+資料庫 `data\photos.db`（獨立的 `PhotoDbContext`；改結構用 `dotnet tool run dotnet-ef migrations add <Name> -c PhotoDbContext -p src/CatToolBox.Infrastructure -s src/CatToolBox.Infrastructure -o Photos/Migrations`）。兩張表沒有關聯：
+
+```mermaid
+erDiagram
+    Moves {
+        INTEGER Id PK
+        TEXT BatchId "一次整理／移除"
+        INTEGER Kind "Archive Remove Undo"
+        TEXT Source
+        TEXT Destination
+        INTEGER State "Planned Copied Done Undone"
+    }
+    Photos {
+        TEXT Path PK
+        INTEGER Length
+        INTEGER ModifiedUtc
+        INTEGER CapturedLocal
+        INTEGER DateUncertain
+        TEXT Camera
+        REAL Sharpness
+        INTEGER Unanalyzable
+        INTEGER Mark "Keep Delete"
+        TEXT ReviewBatch "確認過就有值"
+    }
+```

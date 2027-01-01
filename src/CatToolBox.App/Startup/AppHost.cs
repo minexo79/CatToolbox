@@ -13,6 +13,7 @@ using CatToolBox.App.Logging;
 using CatToolBox.App.Services;
 using CatToolBox.App.ViewModels;
 using CatToolBox.App.ViewModels.Apify;
+using CatToolBox.App.ViewModels.Photos;
 using CatToolBox.App.ViewModels.Riserbot;
 using CatToolBox.App.ViewModels.Terminals;
 using CatToolBox.App.Terminals;
@@ -174,6 +175,12 @@ public static class AppHost
             };
         });
 
+        // Photo organizer
+        s.AddSingleton<IFolderPicker, WpfFolderPicker>();
+        s.AddSingleton<PhotoSettingsViewModel>();
+        s.AddSingleton<ReviewViewModel>();
+        s.AddSingleton<PhotosViewModel>();
+
         s.AddSingleton<HomeViewModel>();
         s.AddSingleton<MainViewModel>();
 
@@ -222,6 +229,7 @@ public static class AppHost
         var language = sp.GetRequiredService<ISettingsService>().Current.Language;
         Translator.Instance.SetLanguage(language);   // before any window exists, so no text is ever shown untranslated
         await sp.GetRequiredService<DatabaseInitializer>().InitializeAsync(language);
+        await sp.GetRequiredService<CatToolBox.Infrastructure.Photos.PhotoDatabaseInitializer>().InitializeAsync();
         await sp.GetRequiredService<MainViewModel>().InitializeAsync();
         // Create (but do not show) the main window now. WPF ends the app when the LAST window closes; if a toast
         // were the only window, closing it would quit the app.

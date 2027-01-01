@@ -65,6 +65,7 @@ All data stays on your machine (`Documents\CatToolBox\`). The interface switches
 | Data | EF Core + SQLite; Apify settings and posts as JSON; token encrypted with DPAPI | Microsoft.EntityFrameworkCore.Sqlite 10.0.14, System.Security.Cryptography.ProtectedData 10.0.14 |
 | Serial / SSH | Serial, TCP, UDP and SSH links | System.IO.Ports 10.0.14, SSH.NET 2026.0.1 |
 | RiserBot | PC stats, volume and brightness control | LibreHardwareMonitorLib 0.9.6, NAudio.Wasapi 2.2.1 |
+| Photo organizer | Capture time, sharpness | MetadataExtractor 2.10.0, OpenCvSharp4 4.14.0.20261127 |
 | Log | Daily rolling, 30 days | Serilog.Extensions.Hosting 10.0.0, Serilog.Sinks.File 7.0.0 |
 
 ## Build and run
@@ -115,6 +116,15 @@ To release, push a tag `vX.Y.Z`. The version comes from the tag, and the GitHub 
 3. With "start checking automatically" on, later launches check on the configured interval. The tray menu also has "Check posts now".
 
 A notification disappears after a few seconds; missed posts stay in the list (up to 500).
+
+## Using the photo organizer
+
+1. In **Settings → Photo Organizer** choose a staging folder and an output folder (not the same, and neither inside the other).
+2. Put photos and videos in the staging folder, or drop them on the Photo Organizer page (they are copied to staging; the originals stay), then press **Start**. Files move by capture date to `yyMMdd\照片` (photos) and `yyMMdd\影片` (videos); JPG, RAW and XMP of one name travel together.
+3. Go through the bursts on the **Bursts** tab. All of them are listed, the suggested shot first in each row (click a thumbnail to see it large, click again for full size and drag to check the focus). **Tick the photos to keep**; the unticked ones of that row are then to be removed, and a row with no tick is left alone. **Tick every suggested shot** does this in one go. Press **Move to _待刪除**, check the list and confirm; only then do they move to `_待刪除` ("to delete") in the output folder. **Keep this burst** keeps a whole row. **The app never deletes a file permanently**; empty that folder yourself.
+4. Both steps can be undone (**Undo last run**, **Undo last removal**).
+
+Limits: bursts are grouped by capture time only (same camera, 2 seconds between neighbours), pictures are not compared; the 40% "possibly blurry" threshold has not been checked against real photos; a file without a capture time is dated by its creation time (copying with Explorer makes that the day of the copy).
 
 ## Using the RiserBot calendar and weather
 

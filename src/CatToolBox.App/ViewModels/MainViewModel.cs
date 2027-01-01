@@ -4,6 +4,7 @@ using CatToolBox.App.Messages;
 using CatToolBox.App.Services;
 using CatToolBox.App.ViewModels.Apify;
 using CatToolBox.App.ViewModels.Meetings;
+using CatToolBox.App.ViewModels.Photos;
 using CatToolBox.App.ViewModels.Riserbot;
 using CatToolBox.App.ViewModels.Terminals;
 
@@ -21,7 +22,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         SettingsViewModel settings,
         MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotPageViewModel riserbot,
         RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, MessageSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui, AboutViewModel about,
-        MeetingSettingsViewModel meetingSettings, MeetingPageViewModel meeting)
+        MeetingSettingsViewModel meetingSettings, MeetingPageViewModel meeting,
+        PhotosViewModel photos, PhotoSettingsViewModel photoSettings)
     {
         Home = home;
         Todos = todos;
@@ -30,7 +32,9 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         Classification = new ClassificationViewModel(categories, sources);
         TodoPage = new TodoPageViewModel(todos, Classification);
         Settings = settings;
-        SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings, meetingSettings);
+        Photos = photos;
+        PhotoSettings = photoSettings;
+        SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings, meetingSettings, photoSettings);
         Riserbot = riserbot;
         Meeting = meeting;
         Alerts = alerts;
@@ -54,6 +58,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public ClassificationViewModel Classification { get; }
     public TodoPageViewModel TodoPage { get; }
     public SettingsViewModel Settings { get; }
+    public PhotosViewModel Photos { get; }
+    public PhotoSettingsViewModel PhotoSettings { get; }
     public SettingsPageViewModel SettingsPage { get; }
     public MatchesViewModel Alerts { get; }
     public RiserbotPageViewModel Riserbot { get; }
@@ -68,6 +74,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     {
         if (value == AppPage.Home)
             Home.RefreshAlerts();   // the alert list can be cleared on its own page, which reports nothing
+        if (value == AppPage.Photos)
+            _ = Photos.RefreshAsync();   // files may have arrived, settings may have changed
         UpdateStatusBar();
     }
 
@@ -82,6 +90,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     {
         AppPage.Todos => TodoPage,
         AppPage.Meeting => Meeting,
+        AppPage.Photos => Photos,
         AppPage.Settings => SettingsPage,
         AppPage.Apify => Alerts,
         AppPage.Riserbot => Riserbot,
@@ -109,5 +118,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         await Todos.ReloadAsync();
         await Home.ReloadAsync();
         Settings.Load();
+        PhotoSettings.Load();
+        // Not awaited: finishing an interrupted move can take a while and must not hold the window back.
+        _ = Photos.InitializeAsync();
     }
 }

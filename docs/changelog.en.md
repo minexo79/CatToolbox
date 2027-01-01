@@ -24,6 +24,13 @@ Format: date, newest first. Add an entry for every milestone or significant deci
 - A bookmark-shaped button (flat against the edge, round towards the screen) that stays on an edge of the screen and opens the same menu as the tray icon (same definition, same code); dragged and let go, it snaps to the nearest edge of the screen it is on. Off by default, switched on in Settings → General
 - The place is stored in `settings.json` as screen, edge and ratio along the edge, so a changed resolution or taskbar keeps it visible; a screen that is gone means the primary one. It hides while a program is full screen on the same monitor
 
+## 2026-12-29 — Photo organizer
+
+- New "Photo Organizer" page and settings tab: photos and videos in the staging folder are archived by capture date to `yyMMdd\照片` / `影片`, RAW/JPG/XMP together, with undo
+- Bursts are grouped by capture time and marked "Suggested" / "Possibly blurry"; all bursts are listed, you tick the photos to keep, and after confirmation they move to `_待刪除`, with undo. The app never deletes a file permanently
+- Not in this version: AI models (no picture comparison), judging single photos as blurry, RAW decoding; the sharpness threshold has not been checked against real photos
+- New database `data\photos.db`; new packages MetadataExtractor and OpenCvSharp4
+
 ## 2026-12-29 — Open a todo from the home page
 
 - The lower part of the home page has two columns: Up next on the left, the 5 newest post alerts on the right (a click opens the post, or the Post alerts page when it has no address); a column with nothing in it shows a white cloud

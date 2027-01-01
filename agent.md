@@ -1,6 +1,6 @@
 # agent.md
 
-CatToolBox: a Windows tray app in C# / .NET 10 + WPF (MVVM) with two independent tools: todos and Apify post alerts. EF Core + SQLite, AdonisUI (dark), native Windows toasts, FontAwesome.
+CatToolBox: a Windows tray app in C# / .NET 10 + WPF (MVVM) with independent tools such as todos, Apify post alerts and a photo organizer. EF Core + SQLite, AdonisUI (dark), native Windows toasts, FontAwesome.
 These rules apply to every contributor, human or AI. (This file and [VERIFY.md](VERIFY.md) are English only; the other docs are bilingual.)
 
 ## Read first
@@ -17,7 +17,7 @@ These rules apply to every contributor, human or AI. (This file and [VERIFY.md](
 ## Where to change things
 
 - Business rule → `Core` with a test. Core references no WPF, EF or HTTP implementation.
-- Table or column → entity, mapping in `CatToolBoxDbContext`, `dotnet tool run dotnet-ef migrations add <Name> -p src/CatToolBox.Infrastructure -s src/CatToolBox.Infrastructure -o Persistence/Migrations`, an Infrastructure test, and the ER diagram.
+- Table or column → entity, mapping in `CatToolBoxDbContext`, `dotnet tool run dotnet-ef migrations add <Name> -c CatToolBoxDbContext -p src/CatToolBox.Infrastructure -s src/CatToolBox.Infrastructure -o Persistence/Migrations`, an Infrastructure test, and the ER diagram. `photos.db` has its own `PhotoDbContext` (`-c PhotoDbContext -o Photos/Migrations`).
 - Screen → view model, view, `DataTemplate` in `MainWindow.xaml`, `AppPage`, `NavItem`, dictionary key.
 - Transport → `ITransport` implementation (Infrastructure), `TransportFactory`, `Choices`, dictionary keys (`Terminal.*`, errors as `Terminal.Error.*`).
 - Setting → the settings object, its view model, a `SettingCard` or `SettingExpander` in `SettingsView.xaml`, a test. There is no Save button: a change applies at once.
