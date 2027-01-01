@@ -53,16 +53,5 @@ public sealed class ThemeSettingsTests
         Assert.Equal(24, sut.Accents.Count);
     }
 
-    [Fact]
-    public void Toggling_leaves_the_other_settings_alone_even_before_the_page_was_loaded()
-    {
-        var settings = new FakeSettings();
-        settings.Update(settings.Current with { ToastSeconds = 20 });
-        var sut = new SettingsViewModel(settings);
 
-        sut.ToggleThemeCommand.Execute(null);   // tests have no app, so the shown theme is the default light one
-
-        Assert.Equal(AppTheme.Dark, settings.Current.Theme);
-        Assert.Equal(20, settings.Current.ToastSeconds);
-    }
 }

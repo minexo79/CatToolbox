@@ -34,10 +34,6 @@ public sealed partial class SettingsViewModel(ISettingsService settings) : ViewM
 
     public IReadOnlyList<AccentSwatch> Accents { get; } = [.. AccentPalette.All.Select(a => new AccentSwatch(a))];
 
-    /// <summary>The sidebar button: the opposite of what is on screen now, whatever the setting says.</summary>
-    [RelayCommand]
-    private void ToggleTheme() => Store(s => s with { Theme = ThemeManager.Current == UiTheme.Light ? AppTheme.Dark : AppTheme.Light });
-
     [RelayCommand]
     private void SelectAccent(string key) => Store(s => s with { AccentColor = key });
 

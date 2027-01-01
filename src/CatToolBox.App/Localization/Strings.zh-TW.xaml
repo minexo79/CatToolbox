@@ -17,7 +17,6 @@
     <sys:String x:Key="Todos.Tab.List">待辦清單</sys:String>
     <sys:String x:Key="Todos.Tab.Classification">分類與訊息來源</sys:String>
     <sys:String x:Key="Nav.Settings">設定</sys:String>
-    <sys:String x:Key="Nav.TogglePane">展開／收合側邊欄</sys:String>
 
     <!-- Common buttons -->
     <sys:String x:Key="Common.Add">新增</sys:String>
@@ -83,7 +82,6 @@
     <sys:String x:Key="Theme.System">跟隨系統</sys:String>
     <sys:String x:Key="Theme.Light">亮色</sys:String>
     <sys:String x:Key="Theme.Dark">暗色</sys:String>
-    <sys:String x:Key="Nav.ToggleTheme">切換亮暗</sys:String>
     <sys:String x:Key="Accent.golden-brown">金茶</sys:String>
     <sys:String x:Key="Accent.dark-brown">焦茶</sys:String>
     <sys:String x:Key="Accent.black">黑</sys:String>

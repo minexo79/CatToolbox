@@ -4,31 +4,6 @@
                     xmlns:c="clr-namespace:CatToolBox.App.Controls">
     <!-- The sidebar of the main window: the theme's own ground, only the current page filled with the accent colour. -->
 
-    <!-- The buttons of the bar that are not pages: open / close, and light / dark. -->
-    <Style x:Key="NavToggleStyle" TargetType="ButtonBase">
-        <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ButtonBase">
-                    <Border x:Name="Face" Background="Transparent">
-                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Ui.Brush.SurfaceAlt}"/>
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Ui.Brush.SurfaceAlt}"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <!-- Sidebar entry. The icon column is as wide as the closed sidebar, so closing it simply cuts off the labels. -->
     <Style x:Key="NavItemStyle" TargetType="c:NavItem">
         <Setter Property="DockPanel.Dock" Value="Top"/>

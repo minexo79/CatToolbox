@@ -17,7 +17,6 @@ Details are in the log folder:
     <sys:String x:Key="Todos.Tab.List">Todo list</sys:String>
     <sys:String x:Key="Todos.Tab.Classification">Categories &amp; sources</sys:String>
     <sys:String x:Key="Nav.Settings">Settings</sys:String>
-    <sys:String x:Key="Nav.TogglePane">Open or close the sidebar</sys:String>
 
     <!-- Common buttons -->
     <sys:String x:Key="Common.Add">Add</sys:String>
@@ -83,7 +82,6 @@ Details are in the log folder:
     <sys:String x:Key="Theme.System">Follow Windows</sys:String>
     <sys:String x:Key="Theme.Light">Light</sys:String>
     <sys:String x:Key="Theme.Dark">Dark</sys:String>
-    <sys:String x:Key="Nav.ToggleTheme">Light / dark</sys:String>
     <sys:String x:Key="Accent.golden-brown">Golden brown</sys:String>
     <sys:String x:Key="Accent.dark-brown">Dark brown</sys:String>
     <sys:String x:Key="Accent.black">Black</sys:String>
