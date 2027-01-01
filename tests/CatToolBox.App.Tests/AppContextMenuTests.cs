@@ -9,15 +9,7 @@ namespace CatToolBox.App.Tests;
 [Collection("Translator")]
 public sealed class AppContextMenuTests
 {
-    private static void RunSta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() => { try { body(); } catch (Exception e) { error = e; } });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error is not null) throw new Xunit.Sdk.XunitException(error.ToString());
-    }
+    private static void RunSta(Action body) => Ui.Sta.Run(body);
 
     [Fact]
     public void A_dynamic_entry_changes_its_text_and_can_be_disabled() => RunSta(() =>

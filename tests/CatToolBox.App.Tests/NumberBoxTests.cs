@@ -5,15 +5,7 @@ namespace CatToolBox.App.Tests;
 
 public sealed class NumberBoxTests
 {
-    private static void RunSta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() => { try { body(); } catch (Exception e) { error = e; } });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error is not null) throw new Xunit.Sdk.XunitException(error.ToString());
-    }
+    private static void RunSta(Action body) => Ui.Sta.Run(body);
 
     [Theory]
     [InlineData("15", 15)]

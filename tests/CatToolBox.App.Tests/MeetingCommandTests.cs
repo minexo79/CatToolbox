@@ -145,15 +145,7 @@ public sealed class MeetingCommandTests : IDisposable
         Assert.Equal(1, shutdowns);
     }
 
-    private static void RunSta(Action body)
-    {
-        Exception? error = null;
-        var thread = new Thread(() => { try { body(); } catch (Exception e) { error = e; } });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-        if (error is not null) throw new Xunit.Sdk.XunitException(error.ToString());
-    }
+    private static void RunSta(Action body) => Ui.Sta.Run(body);
 
     [Fact]
     public void Floating_button_shows_the_dot_while_recording_and_stopping() => RunSta(() =>
