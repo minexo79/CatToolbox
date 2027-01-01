@@ -141,7 +141,7 @@ public static class AppHost
         {
             var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
             return new WeatherViewModel(new PiWeatherClient(sp.GetRequiredService<CatToolBox.Core.Riserbot.IRiserbotSettingsStore>(), http),
-                new GeocodingClient(http));
+                new GeocodingClient(http), sp.GetRequiredService<ISettingsService>());
         });
         // Firmware update: its own HttpClient, because an upload of a system image takes far longer than any timeout
         s.AddSingleton<ISwUpdateDialogs, WpfSwUpdateDialogs>();
@@ -245,6 +245,22 @@ public static class AppHost
         sp.GetRequiredService<CalendarScheduler>().Start();   // fetches only while an account is linked
         var riserbot = sp.GetRequiredService<RiserbotService>();
         riserbot.Start();   // connects only when the user enabled it
+        // The weather settings are the app's: what was changed while the Pi was away is sent when it is back.
+        var weather = sp.GetRequiredService<CatToolBox.App.ViewModels.Riserbot.WeatherViewModel>();
+        var wasOnline = false;
+        riserbot.Updated += (_, _) => System.Windows.Application.Current?.Dispatcher.InvokeAsync(async () =>
+        {
+            var online = riserbot.State == CatToolBox.Riserbot.AgentState.Online;
+            if (online && !wasOnline)
+            {
+                wasOnline = true;
+                await weather.LoadAsync();
+                await weather.FlushPendingAsync();
+            }
+            wasOnline = online;
+        });
+        if (withTray && riserbot.State != CatToolBox.Riserbot.AgentState.Online)
+            _ = weather.LoadAsync();   // not in smoke runs: they stay off the network
         // After sleep/hibernation the old link may be dead without anyone noticing; connect afresh on resume.
         // Static event, never unsubscribed: the service lives as long as the process.
         Microsoft.Win32.SystemEvents.PowerModeChanged += (_, e) =>

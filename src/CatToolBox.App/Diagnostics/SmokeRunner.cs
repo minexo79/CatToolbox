@@ -186,7 +186,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
                          (SettingsPageViewModel.GeneralTab, "general"), (SettingsPageViewModel.TerminalsTab, "terminals"),
                          (SettingsPageViewModel.PostAlertsTab, "postalerts"), (SettingsPageViewModel.RiserbotTab, "riserbot"),
                          (SettingsPageViewModel.MeetingTab, "meeting"),
-                         (SettingsPageViewModel.PhotosTab, "photos"),
+                         (SettingsPageViewModel.PhotosTab, "photos"), (SettingsPageViewModel.WeatherTab, "weather"),
                      })
             {
                 vm.SettingsPage.SelectedTab = index;
@@ -195,7 +195,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
                 foreach (var card in FindAll<CatToolBox.UI.Controls.SettingExpander>(window))
                     card.IsExpanded = true;
                 await SnapshotAsync($"settings-{name}", page);
-                var scroller = (System.Windows.Controls.ScrollViewer)((System.Windows.Controls.TabItem)settingsView.Tabs.Items[index]).Content;
+                var content = (System.Windows.FrameworkElement)((System.Windows.Controls.TabItem)settingsView.Tabs.Items[index]).Content;
+                var scroller = content as System.Windows.Controls.ScrollViewer ?? FindAll<System.Windows.Controls.ScrollViewer>(content).First();
                 var step = scroller.ViewportHeight * 0.9;
                 for (var part = 1; step > 0 && part * step < scroller.ExtentHeight; part++)
                 {
@@ -282,7 +283,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         store.Update(store.Current with { Host = host });
         vm.CurrentPage = AppPage.Home;
 
-        Record(tabs.Count == 6 && rows == 1 && focused && switched && saved == "smoke-host" && edges.Distinct().Count() == 1, "TC-SMOKE-18",
+        Record(tabs.Count == 7 && rows == 1 && focused && switched && saved == "smoke-host" && edges.Distinct().Count() == 1, "TC-SMOKE-18",
             $"tabs={tabs.Count}, header rows when narrow={rows}, focused={focused}, switched={switched}, host saved='{saved}', left edges={string.Join('/', edges)}");
     }
 

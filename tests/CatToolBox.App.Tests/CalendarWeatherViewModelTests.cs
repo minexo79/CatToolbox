@@ -12,6 +12,7 @@ using CatToolBox.Infrastructure;
 using CatToolBox.Infrastructure.Calendar;
 using CatToolBox.Infrastructure.Settings;
 using CatToolBox.Riserbot;
+using CatToolBox.Core.Weather;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 
@@ -217,21 +218,38 @@ public sealed class WeatherViewModelTests
 
     private sealed class Store : IRiserbotSettingsStore
     {
-        public RiserbotSettings Current { get; } = new();
+        public RiserbotSettings Current { get; set; } = new() { Enabled = true };
         public string Token => "token-12345";
         public event EventHandler? Changed { add { } remove { } }
         public void Update(RiserbotSettings settings) { }
         public bool SetToken(string token) => true;
     }
 
+    private sealed class Settings : ISettingsService
+    {
+        public AppSettings Current { get; private set; } = new();
+        public event EventHandler? Changed;
+        public void Update(AppSettings settings)
+        {
+            Current = settings.Normalize();
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     private readonly Handler _http = new();
+    private readonly Store _store = new();
+    private readonly Settings _settings = new();
     private readonly WeatherViewModel _sut;
 
-    public WeatherViewModelTests()
+    public WeatherViewModelTests() => _sut = Create();
+
+    private WeatherViewModel Create()
     {
         var client = new HttpClient(_http);
-        _sut = new WeatherViewModel(new PiWeatherClient(new Store(), client), new GeocodingClient(client));
+        return new WeatherViewModel(new PiWeatherClient(_store, client), new GeocodingClient(client), _settings);
     }
+
+    private WeatherSettings Saved => _settings.Current.Weather;
 
     private static string T(string key) => Translator.Instance.Get(key);
 
@@ -239,18 +257,71 @@ public sealed class WeatherViewModelTests
     public async Task Loading_shows_what_the_pi_has_and_sends_nothing()
     {
         await _sut.LoadAsync();
-        Assert.True(_sut.IsConnected);
         Assert.Equal(("Taipei", "25.033", "121.565", "imperial", 30), (_sut.City, _sut.LatText, _sut.LonText, _sut.Units, _sut.Interval));
         Assert.Empty(_http.Posted);
     }
 
     [Fact]
-    public async Task An_unreachable_pi_disables_the_fields()
+    public async Task Edit_without_pi_is_saved_locally_and_marked_pending()
     {
         _http.Offline = true;
+        _sut.City = "臺中市";
+        await _sut.Pending;
+        Assert.Equal("臺中市", Saved.City);
+        Assert.Contains("weather.city", Saved.PendingKeys);
+        Assert.Equal(T("Weather.State.NotSent"), _sut.StatusText);
+        Assert.Equal("臺中市", Create().City);
+    }
+
+    [Fact]
+    public async Task Flush_sends_only_pending_keys_and_clears_them()
+    {
+        _http.Offline = true;
+        _sut.City = "Taichung";
+        _sut.Units = "imperial";
+        await _sut.Pending;
+        _http.Offline = false;
+        await _sut.FlushPendingAsync();
+        Assert.Equal(["""{"values":{"weather.city":"Taichung","weather.units":"imperial"}}"""], _http.Posted);
+        Assert.Empty(Saved.PendingKeys);
+        await _sut.FlushPendingAsync();
+        Assert.Single(_http.Posted);
+    }
+
+    [Fact]
+    public async Task First_load_imports_from_pi_once()
+    {
         await _sut.LoadAsync();
-        Assert.False(_sut.IsConnected);
-        Assert.Equal(T("Weather.State.Unreachable"), _sut.StatusText);
+        Assert.True(Saved.Imported);
+        Assert.Equal(("Taipei", 25.033, "imperial", 30), (Saved.City, Saved.Lat, Saved.Units, Saved.IntervalMinutes));
+        _http.Get = HttpStatusCode.Unauthorized;
+        await _sut.LoadAsync();
+        Assert.Equal("Taipei", _sut.City);
+        Assert.NotEqual(T("Weather.State.Unauthorized"), _sut.StatusText);
+    }
+
+    [Fact]
+    public async Task Import_never_overwrites_a_place_the_user_entered()
+    {
+        _http.Offline = true;
+        _sut.City = "Tainan";
+        await _sut.Pending;
+        _http.Offline = false;
+        await _sut.LoadAsync();
+        Assert.Equal("Tainan", _sut.City);
+        Assert.Equal("Tainan", Saved.City);
+    }
+
+    [Fact]
+    public async Task No_riserbot_configured_shows_saved_not_warning()
+    {
+        _store.Current = new RiserbotSettings { Enabled = false };
+        _http.Offline = true;
+        await _sut.LoadAsync();
+        Assert.Equal("", _sut.StatusText);
+        _sut.City = "Tainan";
+        await _sut.Pending;
+        Assert.Equal(T("Weather.State.Saved"), _sut.StatusText);
     }
 
     [Fact]
@@ -258,7 +329,6 @@ public sealed class WeatherViewModelTests
     {
         _http.Get = HttpStatusCode.Unauthorized;
         await _sut.LoadAsync();
-        Assert.False(_sut.IsConnected);
         Assert.Equal(T("Weather.State.Unauthorized"), _sut.StatusText);
     }
 

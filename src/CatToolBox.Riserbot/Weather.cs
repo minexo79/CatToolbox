@@ -20,6 +20,9 @@ public sealed class PiWeatherClient(IRiserbotSettingsStore settings, HttpClient 
 {
     public const int MaxTextBytes = 63;
 
+    /// <summary>False when the user does not use a RiserBot: nothing to warn about if it does not answer.</summary>
+    public bool IsEnabled => settings.Current.Enabled;
+
     public async Task<(PiStatus Status, WeatherValues? Values)> GetAsync(CancellationToken ct = default)
     {
         var (status, body) = await SendAsync(HttpMethod.Get, null, ct);
@@ -40,6 +43,8 @@ public sealed class PiWeatherClient(IRiserbotSettingsStore settings, HttpClient 
 
     public Task<PiStatus> SetAsync(string key, JsonNode value, CancellationToken ct = default) =>
         PostAsync(new JsonObject { [key] = value }, ct);
+
+    public Task<PiStatus> SetManyAsync(JsonObject values, CancellationToken ct = default) => PostAsync(values, ct);
 
     public Task<PiStatus> SetPlaceAsync(string city, double lat, double lon, CancellationToken ct = default) =>
         PostAsync(new JsonObject { ["weather.city"] = TruncateCity(city), ["weather.lat"] = lat, ["weather.lon"] = lon }, ct);

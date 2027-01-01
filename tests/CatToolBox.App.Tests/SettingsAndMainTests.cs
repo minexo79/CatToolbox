@@ -116,7 +116,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
         _sut = new MainViewModel(_apify.CreateHome(_f.Todos, _f.Messenger), _f.List, _f.CategoriesVm, _f.SourcesVm, settings, _apify.CreateMatches(), _apify.CreateAlertSettings(), _apify.Riserbot.CreatePage(_f.Messenger), _apify.Riserbot.CreateSettings(), new Terminals.TerminalHarness().NewMonitor(), new Terminals.TerminalHarness().NewConsole(new Terminals.FakeLoginPrompt()), _apify.CreateLogPage(), _f.Catalog, _f.SourceCatalog, _f.Messenger, _f.Ui, new CatToolBox.App.ViewModels.AboutViewModel(new CatToolBox.Core.Updates.UpdateCheckService(new NoRelease(), "0.3.0"), new CatToolBox.App.Apify.UrlOpener(_ => { })),
             new CatToolBox.App.ViewModels.Meetings.MeetingSettingsViewModel(_meeting.Settings, _meeting.Secrets, _meeting.Llms, _meeting.Models, _meeting.Session, _f.Ui, NSubstitute.Substitute.For<CatToolBox.App.Apify.IFolderOpener>()),
             new CatToolBox.App.ViewModels.Meetings.MeetingPageViewModel(_meeting.Session, _meeting.Models, _f.Ui, NSubstitute.Substitute.For<CatToolBox.App.Apify.IFolderOpener>(), _meeting.Paths, _meeting.Settings, _meeting.Llms, NSubstitute.Substitute.For<CatToolBox.Core.Meetings.IAudioMonitor>()),
-            _photos.Page(), new CatToolBox.App.ViewModels.Photos.PhotoSettingsViewModel(_photos.Settings, NSubstitute.Substitute.For<CatToolBox.App.Services.IFolderPicker>()));
+            _photos.Page(), new CatToolBox.App.ViewModels.Photos.PhotoSettingsViewModel(_photos.Settings, NSubstitute.Substitute.For<CatToolBox.App.Services.IFolderPicker>()), _apify.Riserbot.CreateWeather());
     }
 
     public async Task DisposeAsync()

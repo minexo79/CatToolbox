@@ -439,7 +439,8 @@ Details are in the log folder:
     <sys:String x:Key="Riserbot.Tab.Status">Status</sys:String>
     <sys:String x:Key="Riserbot.Tab.Launcher">Quick launch</sys:String>
     <sys:String x:Key="Riserbot.Tab.Calendar">Calendar</sys:String>
-    <sys:String x:Key="Riserbot.Tab.Weather">Weather</sys:String>
+    <sys:String x:Key="Settings.Tab.Weather">Weather</sys:String>
+    <sys:String x:Key="Weather.State.NotSent">Saved; not sent to RiserBot yet (it will be when connected)</sys:String>
     <sys:String x:Key="Calendar.NoTitle">(No title)</sys:String>
     <sys:String x:Key="Calendar.State.NotLinked">Not connected</sys:String>
     <sys:String x:Key="Calendar.State.Linked">Connected: {0}</sys:String>
@@ -474,7 +475,6 @@ Details are in the log folder:
     <sys:String x:Key="Calendar.Error.MissingClient">Enter the client details first (the client ID; Google also needs the client secret).</sys:String>
     <sys:String x:Key="Calendar.Error.Connect">The sign-in did not complete. Check the client details and the network, then try again.</sys:String>
     <sys:String x:Key="Weather.GeoLanguage">en</sys:String>
-    <sys:String x:Key="Weather.Button.Reload">Reload</sys:String>
     <sys:String x:Key="Weather.Button.Search">Search</sys:String>
     <sys:String x:Key="Weather.Search">Find a city</sys:String>
     <sys:String x:Key="Weather.Search.Hint">Searched with Open-Meteo. Pick a result: the city name and its coordinates are sent to the Pi together.</sys:String>

@@ -439,7 +439,8 @@
     <sys:String x:Key="Riserbot.Tab.Status">狀態</sys:String>
     <sys:String x:Key="Riserbot.Tab.Launcher">快速啟動</sys:String>
     <sys:String x:Key="Riserbot.Tab.Calendar">日曆</sys:String>
-    <sys:String x:Key="Riserbot.Tab.Weather">天氣</sys:String>
+    <sys:String x:Key="Settings.Tab.Weather">天氣</sys:String>
+    <sys:String x:Key="Weather.State.NotSent">已儲存，尚未送到 RiserBot（連上後會自動補送）</sys:String>
     <sys:String x:Key="Calendar.NoTitle">（無標題）</sys:String>
     <sys:String x:Key="Calendar.State.NotLinked">未連結</sys:String>
     <sys:String x:Key="Calendar.State.Linked">已連結：{0}</sys:String>
@@ -474,7 +475,6 @@
     <sys:String x:Key="Calendar.Error.MissingClient">請先填入用戶端資料（Client ID；Google 還需要 Client Secret）。</sys:String>
     <sys:String x:Key="Calendar.Error.Connect">登入沒有完成。請檢查用戶端資料與網路後再試一次。</sys:String>
     <sys:String x:Key="Weather.GeoLanguage">zh</sys:String>
-    <sys:String x:Key="Weather.Button.Reload">重新讀取</sys:String>
     <sys:String x:Key="Weather.Button.Search">搜尋</sys:String>
     <sys:String x:Key="Weather.Search">搜尋城市</sys:String>
     <sys:String x:Key="Weather.Search.Hint">由 Open-Meteo 搜尋。選一筆結果，城市名稱與經緯度會一起送到 Pi。</sys:String>

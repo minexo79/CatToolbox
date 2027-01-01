@@ -439,7 +439,8 @@
     <sys:String x:Key="Riserbot.Tab.Status">状态</sys:String>
     <sys:String x:Key="Riserbot.Tab.Launcher">快速启动</sys:String>
     <sys:String x:Key="Riserbot.Tab.Calendar">日历</sys:String>
-    <sys:String x:Key="Riserbot.Tab.Weather">天气</sys:String>
+    <sys:String x:Key="Settings.Tab.Weather">天气</sys:String>
+    <sys:String x:Key="Weather.State.NotSent">已保存，尚未发送到 RiserBot（连上后会自动补发）</sys:String>
     <sys:String x:Key="Calendar.NoTitle">（无标题）</sys:String>
     <sys:String x:Key="Calendar.State.NotLinked">未链接</sys:String>
     <sys:String x:Key="Calendar.State.Linked">已链接：{0}</sys:String>
@@ -474,7 +475,6 @@
     <sys:String x:Key="Calendar.Error.MissingClient">请先填入用户端数据（Client ID；Google 还需要 Client Secret）。</sys:String>
     <sys:String x:Key="Calendar.Error.Connect">登录没有完成。请检查用户端数据与网络后再试一次。</sys:String>
     <sys:String x:Key="Weather.GeoLanguage">zh</sys:String>
-    <sys:String x:Key="Weather.Button.Reload">重新读取</sys:String>
     <sys:String x:Key="Weather.Button.Search">搜索</sys:String>
     <sys:String x:Key="Weather.Search">搜索城市</sys:String>
     <sys:String x:Key="Weather.Search.Hint">由 Open-Meteo 搜索。选一条结果，城市名称与经纬度会一起送到 Pi。</sys:String>

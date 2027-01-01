@@ -23,7 +23,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         MatchesViewModel alerts, ApifySettingsViewModel alertSettings, RiserbotPageViewModel riserbot,
         RiserbotSettingsViewModel riserbotSettings, SerialMonitorViewModel serialMonitor, TextConsoleViewModel textConsole, LogViewModel log, CategoryCatalog catalog, MessageSourceCatalog sourceCatalog, IMessenger messenger, IUiDispatcher ui, AboutViewModel about,
         MeetingSettingsViewModel meetingSettings, MeetingPageViewModel meeting,
-        PhotosViewModel photos, PhotoSettingsViewModel photoSettings)
+        PhotosViewModel photos, PhotoSettingsViewModel photoSettings, WeatherViewModel weather)
     {
         Home = home;
         Todos = todos;
@@ -34,7 +34,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         Settings = settings;
         Photos = photos;
         PhotoSettings = photoSettings;
-        SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings, meetingSettings, photoSettings);
+        SettingsPage = new SettingsPageViewModel(settings, alertSettings, riserbotSettings, meetingSettings, photoSettings, weather);
         Riserbot = riserbot;
         Meeting = meeting;
         Alerts = alerts;
