@@ -122,7 +122,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Grid HorizontalAlignment="Left" VerticalAlignment="Center"
-                                  Visibility="{Binding Category.Name, Converter={StaticResource NullToCollapsed}}">
+                                  Visibility="{Binding Category, Converter={StaticResource NullToCollapsed}}">
                                 <Border CornerRadius="0" Opacity="0.2" Background="{Binding Category.ColorHex, Converter={StaticResource HexBrush}}"/>
                                 <TextBlock Margin="8,2" FontSize="12" Text="{Binding Category.Name, StringFormat=#{0}}"
                                            Foreground="{Binding Category.ColorHex, Converter={StaticResource HexBrush}}"/>
@@ -253,7 +253,7 @@
                             </TextBlock>
                             <!-- Hashtag chips: category (its colour), priority (its colour), due date, note. -->
                             <WrapPanel Margin="0,6,0,0">
-                                <Grid Margin="0,0,6,4" Visibility="{Binding Category.Name, Converter={StaticResource NullToCollapsed}}">
+                                <Grid Margin="0,0,6,4" Visibility="{Binding Category, Converter={StaticResource NullToCollapsed}}">
                                     <Border CornerRadius="0" Opacity="0.2" Background="{Binding Category.ColorHex, Converter={StaticResource HexBrush}}"/>
                                     <TextBlock Margin="8,2" FontSize="12" Text="{Binding Category.Name, StringFormat=#{0}}"
                                                Foreground="{Binding Category.ColorHex, Converter={StaticResource HexBrush}}"/>

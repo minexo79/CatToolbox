@@ -69,7 +69,12 @@ public class UiWindow : Window
             CornerRadius = new CornerRadius(0),
             UseAeroCaptionButtons = false,
         });
-        SourceInitialized += (_, _) => SquareCorners();
+        SourceInitialized += (_, _) =>
+        {
+            SquareCorners();
+            // With a custom chrome, a window sized to its content keeps room for the system frame (an empty band): measure again.
+            if (SizeToContent != SizeToContent.Manual) InvalidateMeasure();
+        };
         CommandBindings.Add(new CommandBinding(SystemCommands.MinimizeWindowCommand, (_, _) => SystemCommands.MinimizeWindow(this)));
         CommandBindings.Add(new CommandBinding(SystemCommands.MaximizeWindowCommand, (_, _) => SystemCommands.MaximizeWindow(this)));
         CommandBindings.Add(new CommandBinding(SystemCommands.RestoreWindowCommand, (_, _) => SystemCommands.RestoreWindow(this)));

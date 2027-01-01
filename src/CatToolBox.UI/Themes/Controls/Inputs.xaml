@@ -19,8 +19,9 @@
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0" SnapsToDevicePixels="True">
-                        <Grid Margin="{TemplateBinding Padding}">
-                            <TextBlock x:Name="Hint" Text="{TemplateBinding ui:Watermark.Text}" Foreground="{DynamicResource Ui.Brush.TextMuted}" Margin="2,0"
+                        <!-- The content host applies Padding by itself; only the watermark needs it here. -->
+                        <Grid>
+                            <TextBlock x:Name="Hint" Text="{TemplateBinding ui:Watermark.Text}" Foreground="{DynamicResource Ui.Brush.TextMuted}" Padding="2,0" Margin="{TemplateBinding Padding}"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextTrimming="CharacterEllipsis"
                                        IsHitTestVisible="False" Visibility="Collapsed"/>
                             <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
@@ -55,8 +56,9 @@
                 <ControlTemplate TargetType="PasswordBox">
                     <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0" SnapsToDevicePixels="True">
-                        <Grid Margin="{TemplateBinding Padding}">
-                            <TextBlock x:Name="Hint" Text="{TemplateBinding ui:Watermark.Text}" Foreground="{DynamicResource Ui.Brush.TextMuted}" Margin="2,0"
+                        <!-- The content host applies Padding by itself; only the watermark needs it here. -->
+                        <Grid>
+                            <TextBlock x:Name="Hint" Text="{TemplateBinding ui:Watermark.Text}" Foreground="{DynamicResource Ui.Brush.TextMuted}" Padding="2,0" Margin="{TemplateBinding Padding}"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextTrimming="CharacterEllipsis"
                                        IsHitTestVisible="False" Visibility="Collapsed"/>
                             <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
@@ -82,7 +84,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                    <Border Background="{TemplateBinding Background}">
                         <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
                     </Border>
                 </ControlTemplate>
