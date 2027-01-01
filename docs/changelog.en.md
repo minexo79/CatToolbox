@@ -4,6 +4,16 @@
 
 Format: date, newest first. Add an entry for every milestone or significant decision (and update the Chinese version too).
 
+## 2027-01-02 — In-house UI, themes, dashboard home
+
+- `CatToolBox.UI` replaces AdonisUI; light/dark themes (light by default) and 24 accent colours (the icon's red by default); no title bar
+- Home is a dashboard: weather, todos, alerts and RiserBot cards, two lists, four entry buttons, the cat in the corner
+- Weather settings moved to Settings → Weather; what the RiserBot receives is unchanged
+- Simplified Chinese added
+- Photo organizer: large preview with filmstrip and shooting values, E to keep or un-keep
+- RiserBot quick-launch cards can be dragged to reorder
+- MeetingLab removed
+
 ## 2027-01-01 — Photo organizer: review rule and fixes
 
 - **Behaviour change**: on confirmation, a burst with no tick now moves to `_待刪除` as a whole (it used to be left alone); photos outside a burst and videos still stay

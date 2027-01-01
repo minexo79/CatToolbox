@@ -136,8 +136,8 @@ The migrations and `CatToolBoxDbContextModelSnapshot` are authoritative.
 - Texts live in `Localization/Strings.zh-TW.xaml` and `Strings.en.xaml`; XAML uses `{l:Tr Key}`, code `Translator.Instance.Get`. Switching is live and never rebuilds lists.
 - Sidebar: Home, Todos (two tabs: the list, and Categories & sources), Photo organizer, Post alerts, RiserBot, Serial monitor, Text console, Meeting notes; at the bottom About, Settings and Log.
 - The settings page follows Windows Settings: section headings and cards; long editors (keywords, notification text) sit in expandable cards. A new page needs an `AppPage`, view model, view, `DataTemplate` and `NavItem`.
-- The settings page has six tabs (`PivotTabControl`): General (with notifications), Terminals, Post alerts, RiserBot, Meeting notes, Photo organizer; a new setting goes into the matching tab, a new category gets its own. The selected tab is remembered while the app runs and is not saved. A tab strip that does not fit scrolls sideways instead of wrapping (all tabbed pages).
-- The UI uses AdonisUI in its dark scheme. The small controls it lacks are in `Controls/`: `NavItem` (sidebar entry), `CommandButton` (tool bar button) and `NumberBox`; their looks are in `Controls/AppStyles.xaml`. The sidebar is a `ListBox` whose `SelectedValue` is bound to `MainViewModel.CurrentPage`.
+- The settings page has seven tabs (`PivotTabControl`): General (with notifications), Terminals, Post alerts, RiserBot, Meeting notes, Photo organizer, Weather; a new setting goes into the matching tab, a new category gets its own. The selected tab is remembered while the app runs and is not saved. A tab strip that does not fit scrolls sideways instead of wrapping (all tabbed pages).
+- The UI uses the in-house `src/CatToolBox.UI`: colours are `Ui.Brush.*` (always `DynamicResource`), `ThemeManager` switches theme and accent, `UiWindow` replaces the window frame. App-specific controls are in `Controls/`: `NavItem` (sidebar entry), `CommandButton` (tool bar button) and `NumberBox`; their looks are in `Controls/AppStyles.xaml`. The sidebar is a `ListBox` whose `SelectedValue` is bound to `MainViewModel.CurrentPage`.
 - Tray menu: Open, New serial monitor window, New text console window, Check posts now, Exit. The taskbar icon (jump list) uses the same definition (`AppMenu`) without Open and Exit. Closing the window hides it to the tray by default and the schedule keeps running.
 - Floating button (off by default): the tray menu, opened from a bookmark-shaped button on a screen edge (flat against the edge, round towards the screen) (`AppContextMenu` builds both). A move beyond the system drag distance is a drag and snaps to the nearest edge of the work area; anything less is a click. The place is kept as screen + edge + ratio (`Core/Desktop/FloatingPlacement`); it hides while a window covers that whole monitor (a maximized window with a title bar does not count).
 
@@ -146,6 +146,8 @@ The migrations and `CatToolBoxDbContextModelSnapshot` are authoritative.
 `CatToolBox.Riserbot` (no WPF) holds `AgentClient` (WebSocket, handshake, backoff 0.5/1/2/5 s), `AgentController` (Pi commands, levels, launcher catalog), `RiserbotService` (lifecycle; settings change → close, then reopen), `TrafficFeed` (messages for the Log page) and the Windows implementation (`WinSystemSampler`, `WinPcControl`, `WinAppLauncher`). The App only has view models, views and wiring. Protocol: [`external/contracts/agent.schema.json`](../external/contracts/agent.schema.json) v1 (git submodule).
 
 ### Calendar and weather
+
+The app owns the weather place (`AppSettings.Weather`): a change is saved locally, then sent to the Pi; what cannot be sent stays in `PendingKeys` until it connects; the first load takes over what the Pi already had. The home page asks `ForecastClient` (Open-Meteo) with the same settings.
 
 ```mermaid
 flowchart LR

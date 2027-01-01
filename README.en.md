@@ -6,7 +6,7 @@ A small toolbox that sits in the Windows tray, with all sorts of random features
 It started out as just a way to organise my current todos. Then, on a whim, I figured I might as well
 put everything I wanted to build in one place and turn it into something cool (?)
 
-All data stays on your machine (`Documents\CatToolBox\`). The interface switches live between Traditional Chinese and English.
+All data stays on your machine (`Documents\CatToolBox\`). The interface switches live between Traditional Chinese, Simplified Chinese or English, with light and dark themes and 24 accent colours.
 
 ## Key Features
 
@@ -60,7 +60,7 @@ All data stays on your machine (`Documents\CatToolBox\`). The interface switches
 | Item | Technology | NuGet packages |
 |---|---|---|
 | Platform | .NET 10, WPF, MVVM | CommunityToolkit.Mvvm 8.4.2, Microsoft.Extensions.Hosting 10.0.14 |
-| UI | Dark theme, icons, Microsoft JhengHei | AdonisUI 1.17.1, AdonisUI.ClassicTheme 1.17.1, FontAwesome.Sharp 6.6.0 |
+| UI | Light/dark themes, accent colours, Microsoft JhengHei (YaHei for Simplified Chinese) | the in-house `CatToolBox.UI` WPF styles, FontAwesome.Sharp 6.6.0 |
 | Notifications / tray | Native Windows toast (WinRT) | Hardcodet.NotifyIcon.Wpf 2.0.1 |
 | Data | EF Core + SQLite; Apify settings and posts as JSON; token encrypted with DPAPI | Microsoft.EntityFrameworkCore.Sqlite 10.0.14, System.Security.Cryptography.ProtectedData 10.0.14 |
 | Serial / SSH | Serial, TCP, UDP and SSH links | System.IO.Ports 10.0.14, SSH.NET 2026.0.1 |

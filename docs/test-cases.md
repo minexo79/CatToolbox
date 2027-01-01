@@ -192,7 +192,7 @@
 - `Log_marks_errors_and_names_the_exception`
 - `Log_page_shows_earlier_and_new_lines_of_the_whole_app_newest_first`
 
-## AdonisUI 控制項
+## UI Library 控制項
 
 - `TC_APP_NUMBER_BOX_01_Commit_takes_clamps_or_restores_the_typed_text`
 - `TC_APP_NUMBER_BOX_02_Arrows_start_from_the_typed_text_and_stop_at_the_limits`
@@ -295,19 +295,19 @@
 | TC-SMOKE-03 | 填入測試 Token／ID／關鍵字後檢查：清單 1 筆、通知 1 則 |
 | TC-SMOKE-04 | 再檢查一次：沒有新符合、沒有新通知 |
 | TC-SMOKE-05 | Token 檔存在且 `apify\*.json` 不含 Token 原文 |
-| TC-SMOKE-06 | 每一頁（設定頁逐分頁分段、卡片展開）輸出 PNG |
+| TC-SMOKE-06 | 每一頁（設定頁逐分頁分段、卡片展開）暗色與亮色各輸出 PNG |
 | TC-SMOKE-07 | log 不含 Token 與貼文內容 |
 | TC-SMOKE-08 | 字型皆為微軟正黑體，圖示字元用圖示字型 |
-| TC-SMOKE-09 | 中英切換，沒有未翻譯的 key |
+| TC-SMOKE-09 | 繁中、簡中、英文切換，沒有未翻譯的 key |
 | TC-SMOKE-10 | 標題列與側邊欄沒有圖示 |
-| TC-SMOKE-11 | 側邊欄 11 項與頁面雙向同步，取消選取會自動選回目前頁面；主頁兩張快速前往卡片能開啟對應頁面 |
+| TC-SMOKE-11 | 側邊欄 11 項與頁面雙向同步，取消選取會自動選回目前頁面；首頁四個入口按鈕能開啟對應頁面 |
 | TC-SMOKE-12 | 設定變更立即寫入 `settings.json` |
 | TC-SMOKE-13 | 色輪算繪與取色 |
 | TC-SMOKE-14 | 整個過程沒有任何錯誤紀錄 |
 | TC-SMOKE-15 | 主視窗收在系統匣或最小化時，通知仍在畫面上；App 隨主視窗結束 |
 | TC-SMOKE-16 | 全螢幕程式（whiptail 樣式的方框）畫滿符合視窗的格線，方框正確 |
 | TC-SMOKE-17 | 序列埠監看／終端機連線獨立視窗：可開啟、連線設定互不影響且不儲存、文字大小會儲存、文字放大會減少欄數、關主視窗不會帶走它們 |
-| TC-SMOKE-18 | 設定頁分頁：共六個、視窗窄時維持一行、輸入後點另一個分頁會儲存 |
+| TC-SMOKE-18 | 設定頁分頁：共七個、視窗窄時維持一行、輸入後點另一個分頁會儲存 |
 | TC-SMOKE-19 | 首頁 Up Next 的項目點下去，待辦頁開啟該筆的詳細資訊 |
 | TC-SMOKE-20 | 首頁右半邊列出抓到的貼文 |
 | TC-SMOKE-21 | 假麥克風的會議：開始、一句話、停止，檔案含該句；懸浮按鈕紅點輸出 PNG |
@@ -319,7 +319,7 @@
 - [ ] 關閉視窗縮到系統匣；系統匣「開啟／立即檢查貼文／結束」可用
 - [ ] 切換語言：側邊欄、各頁、系統匣選單立即換語言
 - [ ] 多螢幕與 125/150/200% 縮放
-- [ ] AdonisUI 視窗：拖曳標題列、雙擊最大化、貼齊邊緣、最大化時不蓋住工作列
+- [ ] 主視窗與對話框：拖曳上緣、雙擊最大化、貼齊邊緣、最大化時不蓋住工作列
 - [ ] 分類新增／修改視窗：Enter 儲存、Esc 取消、名稱重複時視窗不關並顯示錯誤
 - [ ] 數字框：輸入超出範圍、非數字、上下箭頭
 - [ ] 真實 Apify「立即檢查」

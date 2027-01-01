@@ -5,7 +5,7 @@
 常駐在 Windows 系統匣的小工具箱。會放很多有的沒的功能在裡面。<br>
 當初只是為了整理當前的待辦事項，後來一時興起，乾脆把想做的東西整合再一起，變成一個酷東西吧(?)
 
-資料都存在自己的電腦（`Documents\CatToolBox\`），不上雲。介面可即時切換繁體中文／英文。
+資料都存在自己的電腦（`Documents\CatToolBox\`），不上雲。介面可即時切換繁體中文／簡體中文／英文，亮色與暗色主題、24 種強調色。
 
 ## 主要特點
 
@@ -13,7 +13,7 @@
   <tr>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/home.png" alt="首頁"><br>
-      <strong>首頁總覽</strong><br>未完成待辦、抓到的貼文與接下來要做的事，還有隻貓貓替你表達喜怒哀樂。
+      <strong>首頁總覽</strong><br>現在天氣、未完成待辦、抓到的貼文與 RiserBot 狀態，接下來要做的事與功能入口，右下角還有隻貓貓替你表達喜怒哀樂。
     </td>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/todos.png" alt="待辦事項"><br>
@@ -47,7 +47,7 @@
     </td>
     <td width="50%" valign="top" align="center">
       <img src="docs/images/weather.png" alt="RiserBot 天氣"><br>
-      <strong>RiserBot 天氣</strong><br>搜尋城市、選溫度單位與更新間隔，設定要在 RiserBot 顯示的天氣資訊。
+      <strong>天氣</strong><br>在「設定 → 天氣」搜尋城市、選溫度單位與更新間隔；首頁顯示，RiserBot 也用同一份設定。
     </td>
   </tr>
 </table>
@@ -59,7 +59,7 @@
 | 項目 | 技術 | NuGet 套件 |
 |---|---|---|
 | 平台 | .NET 10、WPF、MVVM | CommunityToolkit.Mvvm 8.4.2、Microsoft.Extensions.Hosting 10.0.14 |
-| 介面 | 深色主題、圖示、微軟正黑體 | AdonisUI 1.17.1、AdonisUI.ClassicTheme 1.17.1、FontAwesome.Sharp 6.6.0 |
+| 介面 | 亮／暗主題、換色、微軟正黑體（簡中用微軟雅黑） | 自製的 `CatToolBox.UI`（WPF 控制項樣式）、FontAwesome.Sharp 6.6.0 |
 | 通知／系統匣 | Windows 原生通知（WinRT） | Hardcodet.NotifyIcon.Wpf 2.0.1 |
 | 資料 | EF Core + SQLite；Apify 設定與紀錄為 JSON；Token 以 DPAPI 加密 | Microsoft.EntityFrameworkCore.Sqlite 10.0.14、System.Security.Cryptography.ProtectedData 10.0.14 |
 | 序列埠／SSH | 序列埠、TCP、UDP、SSH 連線 | System.IO.Ports 10.0.14、SSH.NET 2026.0.1 |
@@ -128,7 +128,7 @@ dotnet run --project src/CatToolBox.App
 
 ## 使用 RiserBot 的日曆與天氣
 
-先在**設定**頁啟用 RiserBot 連線並填入主機與 Token，再到 **RiserBot** 頁的「日曆」或「天氣」分頁。
+先在**設定**頁啟用 RiserBot 連線並填入主機與 Token，再到 **RiserBot** 頁的「日曆」分頁，天氣則在**設定 → 天氣**。
 
 **Google 日曆**
 
@@ -146,7 +146,7 @@ dotnet run --project src/CatToolBox.App
 
 **天氣**
 
-在天氣分頁搜尋城市並選一筆結果即可。城市搜尋使用 [Open-Meteo](https://open-meteo.com/)，不需要帳號或 API key（免費方案限非商業用途）。天氣資料由 Pi 上的 riserbotd 抓取，riserbotd 也要改用 Open-Meteo
+在「設定 → 天氣」搜尋城市並選一筆結果即可，不啟用 RiserBot 也能用（首頁會顯示現在天氣）。設定由這台電腦保存，RiserBot 不在線上時改的內容會在連上後補送。城市搜尋使用 [Open-Meteo](https://open-meteo.com/)，不需要帳號或 API key（免費方案限非商業用途）。天氣資料由 Pi 上的 riserbotd 抓取，riserbotd 也要改用 Open-Meteo
 
 ## 使用 RiserBot 的韌體更新
 

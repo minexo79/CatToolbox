@@ -192,7 +192,7 @@ Each test name describes its case:
 - `Log_marks_errors_and_names_the_exception`
 - `Log_page_shows_earlier_and_new_lines_of_the_whole_app_newest_first`
 
-## AdonisUI controls
+## UI Library controls
 
 - `TC_APP_NUMBER_BOX_01_Commit_takes_clamps_or_restores_the_typed_text`
 - `TC_APP_NUMBER_BOX_02_Arrows_start_from_the_typed_text_and_stop_at_the_limits`
@@ -295,19 +295,19 @@ Automated tests are in `tests/**/Photos/`; end to end is TC-SMOKE-22.
 | TC-SMOKE-03 | Fill test token/ID/keyword and check: 1 match, 1 notification |
 | TC-SMOKE-04 | Check again: no new match, no new notification |
 | TC-SMOKE-05 | Token file exists and `apify\*.json` does not hold the token |
-| TC-SMOKE-06 | PNG of every page (settings tab by tab in parts, cards expanded) |
+| TC-SMOKE-06 | PNG of every page (settings tab by tab in parts, cards expanded), in dark and light |
 | TC-SMOKE-07 | Log holds no token and no post text |
 | TC-SMOKE-08 | All text in Microsoft JhengHei, icon glyphs in an icon font |
-| TC-SMOKE-09 | zh/en switch, no raw keys |
+| TC-SMOKE-09 | zh-TW/zh-CN/en switch, no raw keys |
 | TC-SMOKE-10 | No icon in title bar or sidebar |
-| TC-SMOKE-11 | 11 sidebar items stay in sync with the page; deselecting selects the current page again; the two Home quick-launch cards open their pages |
+| TC-SMOKE-11 | 11 sidebar items stay in sync with the page; deselecting selects the current page again; the four Home entry buttons open their pages |
 | TC-SMOKE-12 | A settings change is in `settings.json` at once |
 | TC-SMOKE-13 | Colour wheel renders and picks |
 | TC-SMOKE-14 | Nothing is logged as an error |
 | TC-SMOKE-15 | A notification is on screen while the main window is hidden or minimised; the app ends with the main window |
 | TC-SMOKE-16 | A full-screen program (a whiptail-style box) fills a grid that fits the window, with the box drawn |
 | TC-SMOKE-17 | Extra serial monitor / text console windows: they open, keep their own connection settings unsaved, the text size is saved, a larger text size gives fewer columns, and closing the main window leaves them open |
-| TC-SMOKE-18 | Settings tabs: six of them, one line when narrow, a typed value is saved when another tab is clicked |
+| TC-SMOKE-18 | Settings tabs: seven of them, one line when narrow, a typed value is saved when another tab is clicked |
 | TC-SMOKE-19 | Clicking an Up next row on the home page opens that todo's details on the todo page |
 | TC-SMOKE-20 | The home page lists the caught post beside the todos |
 | TC-SMOKE-21 | A meeting with a fake microphone: start, one sentence, stop, the file has it; the floating button's red dot is written to a PNG |
@@ -320,7 +320,7 @@ Automated tests are in `tests/**/Photos/`; end to end is TC-SMOKE-22.
 - [ ] Language switch relabels sidebar, pages and tray menu at once
 - [ ] Multiple monitors and 125/150/200 % scaling
 - [ ] "Check now" against the real Apify
-- [ ] AdonisUI window: drag the title bar, double-click to maximise, snap to edges, maximised window does not cover the task bar
+- [ ] Main window and dialogs: drag the title bar, double-click to maximise, snap to edges, maximised window does not cover the task bar
 - [ ] Add / edit popup on the category page: Enter saves, Esc cancels, a duplicate name keeps it open with an error
 - [ ] Number boxes: out-of-range input, text that is not a number, the arrows
 
