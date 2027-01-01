@@ -4,6 +4,19 @@ namespace CatToolBox.App.Tests.Ui;
 
 public sealed class DialogTests
 {
+    [Fact]
+    public void Without_a_title_bar_only_a_thin_strip_drags_the_window() => Sta.Run(() =>
+    {
+        var window = new UiWindow();
+        var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(window);
+        Assert.Equal(32, chrome.CaptionHeight);
+
+        window.ShowTitleBar = false;
+
+        Assert.Equal(20, System.Windows.Shell.WindowChrome.GetWindowChrome(window).CaptionHeight);
+        window.Close();
+    });
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

@@ -57,23 +57,35 @@
             <Setter.Value>
                 <ControlTemplate TargetType="w:UiWindow">
                     <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1">
-                        <DockPanel>
-                            <DockPanel DockPanel.Dock="Top" Height="32" Background="{DynamicResource Ui.Brush.Sidebar}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <AdornerDecorator x:Name="Content" Grid.Row="1">
+                                <ContentPresenter/>
+                            </AdornerDecorator>
+                            <DockPanel x:Name="Bar" Height="32" VerticalAlignment="Top" Background="{DynamicResource Ui.Brush.Sidebar}">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                     <Button x:Name="Minimize" Style="{StaticResource Ui.Caption}" Command="{x:Static SystemCommands.MinimizeWindowCommand}" Content="&#xE921;"/>
                                     <Button x:Name="Maximize" Style="{StaticResource Ui.Caption}" Command="{x:Static SystemCommands.MaximizeWindowCommand}" Content="&#xE922;"/>
                                     <Button x:Name="Restore" Style="{StaticResource Ui.Caption}" Command="{x:Static SystemCommands.RestoreWindowCommand}" Content="&#xE923;" Visibility="Collapsed"/>
                                     <Button x:Name="Close" Style="{StaticResource Ui.CloseCaption}" Command="{x:Static SystemCommands.CloseWindowCommand}" Content="&#xE8BB;"/>
                                 </StackPanel>
-                                <TextBlock Text="{TemplateBinding Title}" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12"
+                                <TextBlock x:Name="Caption" Text="{TemplateBinding Title}" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12"
                                            TextTrimming="CharacterEllipsis"/>
                             </DockPanel>
-                            <AdornerDecorator>
-                                <ContentPresenter/>
-                            </AdornerDecorator>
-                        </DockPanel>
+                        </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <!-- No title bar: the content starts at the top and the buttons float over its right corner. -->
+                        <Trigger Property="ShowTitleBar" Value="False">
+                            <Setter TargetName="Content" Property="Grid.Row" Value="0"/>
+                            <Setter TargetName="Content" Property="Grid.RowSpan" Value="2"/>
+                            <Setter TargetName="Bar" Property="HorizontalAlignment" Value="Right"/>
+                            <Setter TargetName="Bar" Property="Background" Value="Transparent"/>
+                            <Setter TargetName="Caption" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
                         <!-- A maximized window hangs over the screen edges by the resize border: pull the content back in. -->
                         <Trigger Property="WindowState" Value="Maximized">
                             <Setter TargetName="Frame" Property="Padding" Value="{x:Static w:UiWindow.MaximizedPadding}"/>

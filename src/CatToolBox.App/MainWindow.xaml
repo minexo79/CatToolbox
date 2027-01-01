@@ -18,7 +18,7 @@
         xmlns:terminalViews="clr-namespace:CatToolBox.App.Views.Terminals"
         xmlns:meetingVm="clr-namespace:CatToolBox.App.ViewModels.Meetings"
         xmlns:meetingViews="clr-namespace:CatToolBox.App.Views.Meetings"
-        FontFamily="{DynamicResource AppFontFamily}"
+        FontFamily="{DynamicResource AppFontFamily}" ShowTitleBar="False"
         Title="{l:Tr App.Title}" Height="680" Width="1120" MinHeight="480" MinWidth="820"
         WindowStartupLocation="CenterScreen">
     <win:UiWindow.Resources>
@@ -77,7 +77,7 @@
             </Style>
         </Border.Style>
         <DockPanel>
-            <ToggleButton x:Name="PaneToggle" DockPanel.Dock="Top" Width="48" Height="44" HorizontalAlignment="Left"
+            <ToggleButton x:Name="PaneToggle" DockPanel.Dock="Top" WindowChrome.IsHitTestVisibleInChrome="True" Width="48" Height="44" HorizontalAlignment="Left"
                           ToolTip="{l:Tr Nav.TogglePane}" Style="{StaticResource NavToggleStyle}">
                 <fa:IconBlock Icon="Bars" FontSize="18"/>
             </ToggleButton>

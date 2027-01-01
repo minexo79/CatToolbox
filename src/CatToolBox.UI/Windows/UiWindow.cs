@@ -7,10 +7,31 @@ namespace CatToolBox.UI.Windows;
 /// <summary>
 /// A window that draws its own title bar, so it follows the theme. Look: Themes/Controls/Window.xaml.
 /// The bar holds the title and the minimize / maximize / close buttons; dragging it and snapping work as usual.
+/// With <see cref="ShowTitleBar"/> off, the buttons float over the top right of the content instead.
 /// </summary>
 public class UiWindow : Window
 {
     public const double CaptionHeight = 32;
+
+    /// <summary>The strip that still drags a window without a title bar: no more than the empty margin above a page.</summary>
+    public const double SlimCaptionHeight = 20;
+
+    public static readonly DependencyProperty ShowTitleBarProperty = DependencyProperty.Register(
+        nameof(ShowTitleBar), typeof(bool), typeof(UiWindow), new PropertyMetadata(true, OnShowTitleBarChanged));
+
+    public bool ShowTitleBar
+    {
+        get => (bool)GetValue(ShowTitleBarProperty);
+        set => SetValue(ShowTitleBarProperty, value);
+    }
+
+    private static void OnShowTitleBarChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        // A WindowChrome is frozen once in use, so a changed copy replaces it.
+        var chrome = (WindowChrome)WindowChrome.GetWindowChrome((Window)d).Clone();
+        chrome.CaptionHeight = (bool)e.NewValue ? CaptionHeight : SlimCaptionHeight;
+        WindowChrome.SetWindowChrome((Window)d, chrome);
+    }
 
     /// <summary>How far a maximized window reaches past the screen.</summary>
     public static Thickness MaximizedPadding
