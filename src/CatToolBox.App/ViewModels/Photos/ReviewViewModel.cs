@@ -165,9 +165,8 @@ public sealed partial class ReviewViewModel : ObservableObject
         InfoField Field(string key, string value) => new(Translator.Instance.Get($"Photo.Info.{key}"), value.Length > 0 ? value : "—");
         Info = info is null ? [] :
         [
-            Field("Taken", info.Taken), Field("Camera", info.Camera), Field("Lens", info.Lens), Field("Iso", info.Iso),
-            Field("Shutter", info.Shutter), Field("Aperture", info.Aperture), Field("Focal", info.FocalLength),
-            Field("Compensation", info.Compensation), Field("Dimensions", info.Dimensions), Field("Size", info.Size),
+            Field("Taken", info.Taken), Field("Iso", info.Iso), Field("Shutter", info.Shutter),
+            Field("Aperture", info.Aperture), Field("Focal", info.FocalLength),
         ];
     }
 

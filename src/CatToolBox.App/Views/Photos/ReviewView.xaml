@@ -36,7 +36,8 @@
             </Style.Triggers>
         </Style>
     </UserControl.Resources>
-    <DockPanel>
+    <!-- A little air under the tab strip: this page starts with a filled bar. -->
+    <DockPanel Margin="0,8,0,0">
         <!-- The selection bar: what confirming would do right now. -->
         <Border DockPanel.Dock="Top" Background="#2F5FB8" CornerRadius="4" Padding="8,6" Margin="0,0,0,8"
                 Visibility="{Binding HasGroups, Converter={StaticResource BoolToVisibility}}">
@@ -90,7 +91,7 @@
                     </WrapPanel>
 
                     <!-- The strip: a gap starts each burst. Only what is on screen is built. -->
-                    <ListBox x:Name="Strip" DockPanel.Dock="Bottom" Height="144" ItemsSource="{Binding Strip}" SelectedItem="{Binding Current}"
+                    <ListBox x:Name="Strip" DockPanel.Dock="Bottom" Height="128" ItemsSource="{Binding Strip}" SelectedItem="{Binding Current}"
                              Background="{DynamicResource Ui.Brush.Filmstrip}" BorderThickness="0" Padding="6,4" SelectionChanged="OnStripSelection"
                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
                              ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
@@ -129,7 +130,7 @@
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Width="130">
+                                <StackPanel Width="130" ToolTip="{Binding Name}">
                                     <Grid Height="84">
                                         <Image Stretch="Uniform" Source="{Binding Path, Converter={StaticResource PhotoImage}, ConverterParameter=260, IsAsync=True}">
                                             <Image.Style>
@@ -157,7 +158,6 @@
                                     <CheckBox Style="{StaticResource TileCheck}" Margin="0,4,0,0" HorizontalAlignment="Left"
                                               IsChecked="{Binding IsChecked, Mode=OneWay}" CommandParameter="{Binding}" Focusable="False"
                                               Command="{Binding DataContext.ToggleKeepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                    <TextBlock Text="{Binding Name}" FontSize="11" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -172,7 +172,7 @@
                                           IsChecked="{Binding Current.IsChecked, Mode=OneWay, FallbackValue=False}" Command="{Binding ToggleCurrentCommand}"/>
                             <TextBlock Text="{Binding Current.Name}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
-                        <ItemsControl ItemsSource="{Binding Info}" Margin="0,6,0,0" MinHeight="72" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Info}" Margin="0,6,0,0" MinHeight="36" Focusable="False">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><UniformGrid Columns="5" VerticalAlignment="Top"/></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
