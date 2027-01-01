@@ -272,6 +272,7 @@ public static class AppHost
         };
         if (withTray)
         {
+            sp.GetRequiredService<WeatherCardViewModel>().Start();   // not in smoke runs: they stay off the network
             sp.GetRequiredService<TrayService>();
             sp.GetRequiredService<FloatingButtonService>().Start();
         }

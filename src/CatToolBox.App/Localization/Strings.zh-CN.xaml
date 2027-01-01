@@ -708,4 +708,11 @@
     <sys:String x:Key="Weather.Condition.Storm">雷雨</sys:String>
     <sys:String x:Key="Weather.Condition.Snow">雪</sys:String>
     <sys:String x:Key="Weather.Condition.Fog">雾</sys:String>
+
+    <!-- Home: dashboard -->
+    <sys:String x:Key="Home.Weather">当前天气</sys:String>
+    <sys:String x:Key="Home.Go.Meeting">会议总结</sys:String>
+    <sys:String x:Key="Home.Go.MeetingHint">开始或查看会议记录</sys:String>
+    <sys:String x:Key="Home.Go.Photos">照片整理</sys:String>
+    <sys:String x:Key="Home.Go.PhotosHint">整理照片与挑选连拍</sys:String>
 </ResourceDictionary>

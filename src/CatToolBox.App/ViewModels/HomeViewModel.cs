@@ -33,8 +33,10 @@ public sealed partial class HomeViewModel : ObservableObject, IRecipient<TodoCha
     private Task _pending = Task.CompletedTask;
 
     public HomeViewModel(
-        TodoService todos, IPostStore posts, ApifyCoordinator coordinator, IUrlOpener urls, ISettingsService settings, RiserbotViewModel riserbot, IMessenger messenger, IUiDispatcher ui)
+        TodoService todos, IPostStore posts, ApifyCoordinator coordinator, IUrlOpener urls, ISettingsService settings, RiserbotViewModel riserbot, IMessenger messenger, IUiDispatcher ui,
+        WeatherCardViewModel weather)
     {
+        Weather = weather;
         Riserbot = riserbot;
         _todos = todos;
         _posts = posts;
@@ -53,7 +55,9 @@ public sealed partial class HomeViewModel : ObservableObject, IRecipient<TodoCha
         };
     }
 
-    /// <summary>The connection state shown on the third card.</summary>
+    public WeatherCardViewModel Weather { get; }
+
+    /// <summary>The connection state shown on the last card.</summary>
     public RiserbotViewModel Riserbot { get; }
 
     public ObservableCollection<TodoItem> Preview { get; } = [];

@@ -673,9 +673,9 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         if (vm.CurrentPage != AppPage.Todos || !ReferenceEquals(nav.SelectedItem, ItemFor(AppPage.Todos)))
             problems.Add($"deselecting left CurrentPage={vm.CurrentPage} and no matching entry");
 
-        // The two quick-launch cards on the home page: pressing one opens its page and the sidebar follows.
+        // The entry cards on the home page: pressing one opens its page and the sidebar follows.
         var home = services.GetRequiredService<HomeViewModel>();
-        foreach (var page in new[] { AppPage.SerialMonitor, AppPage.TextConsole })
+        foreach (var page in new[] { AppPage.Meeting, AppPage.Photos, AppPage.SerialMonitor, AppPage.TextConsole })
         {
             vm.CurrentPage = AppPage.Home;
             home.OpenPageCommand.Execute(page);
@@ -978,7 +978,9 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         var leaks = text.Contains(Token) || text.Contains("SMOKECAPTION");
         Record(text.Length > 0 && !leaks, "TC-SMOKE-07", $"log {text.Length} bytes, holds token or post text={leaks}");
-        var errors = text.Split('\n').Where(l => l.Contains("[ERR]")).Select(l => l.Trim()).ToList();
+        var lines = text.Split('\n');
+        // The line after an error names the exception.
+        var errors = lines.Select((l, i) => l.Contains("[ERR]") ? $"{l.Trim()} {(i + 1 < lines.Length ? lines[i + 1].Trim() : "")}" : null).OfType<string>().ToList();
         Record(errors.Count == 0, "TC-SMOKE-14", errors.Count == 0 ? "no errors logged" : string.Join("; ", errors));
     }
 

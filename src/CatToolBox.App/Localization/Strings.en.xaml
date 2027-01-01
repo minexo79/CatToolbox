@@ -708,4 +708,11 @@ Details are in the log folder:
     <sys:String x:Key="Weather.Condition.Storm">Thunderstorm</sys:String>
     <sys:String x:Key="Weather.Condition.Snow">Snow</sys:String>
     <sys:String x:Key="Weather.Condition.Fog">Fog</sys:String>
+
+    <!-- Home: dashboard -->
+    <sys:String x:Key="Home.Weather">Weather now</sys:String>
+    <sys:String x:Key="Home.Go.Meeting">Meeting notes</sys:String>
+    <sys:String x:Key="Home.Go.MeetingHint">Start or read meeting notes</sys:String>
+    <sys:String x:Key="Home.Go.Photos">Photo organizer</sys:String>
+    <sys:String x:Key="Home.Go.PhotosHint">Sort photos and pick from bursts</sys:String>
 </ResourceDictionary>

@@ -156,6 +156,22 @@ public sealed class HomeViewModelTests : IAsyncLifetime
     }
 
     [Fact]
+    public void OpenPage_navigates_to_meeting_and_photos()
+    {
+        var pages = new List<CatToolBox.App.Messages.AppPage>();
+        var recipient = new object();
+        CommunityToolkit.Mvvm.Messaging.IMessengerExtensions.Register<CatToolBox.App.Messages.NavigateRequest>(_f.Messenger, recipient, (_, m) => pages.Add(m.Page));
+        _sut.OpenPageCommand.Execute(CatToolBox.App.Messages.AppPage.Meeting);
+        _sut.OpenPageCommand.Execute(CatToolBox.App.Messages.AppPage.Photos);
+        Assert.Equal([CatToolBox.App.Messages.AppPage.Meeting, CatToolBox.App.Messages.AppPage.Photos], pages);
+        GC.KeepAlive(recipient);
+    }
+
+    [Fact]
+    public void Weather_is_exposed_for_the_card() =>
+        Assert.Equal(CatToolBox.App.ViewModels.WeatherCardState.NoPlace, _sut.Weather.State);
+
+    [Fact]
     public async Task Alert_count_is_the_number_of_caught_matches()
     {
         _apify.Store.AddMatch(new ApifyPost { Id = "a", Owner = "o", Caption = "c" });
