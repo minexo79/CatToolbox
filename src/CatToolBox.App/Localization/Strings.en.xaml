@@ -691,4 +691,21 @@ Details are in the log folder:
     <sys:String x:Key="Photo.Error.StagingIsDrive">The staging folder cannot be a whole drive; choose a folder on it.</sys:String>
     <sys:String x:Key="Photo.Status.ResumePending">Items left unfinished because their drive is not there: {0}. Plug it in and restart the app.</sys:String>
     <sys:String x:Key="Photo.Review.RemovedWithMissing">Items moved: {0}. Files not found and left as they are: {1}.</sys:String>
+
+    <!-- Home: weather card -->
+    <sys:String x:Key="Weather.Card.NoPlace">No place set</sys:String>
+    <sys:String x:Key="Weather.Card.Loading">Looking up…</sys:String>
+    <sys:String x:Key="Weather.Card.Unavailable">Weather is unavailable</sys:String>
+    <sys:String x:Key="Weather.Card.Feels">Feels like {0}</sys:String>
+    <sys:String x:Key="Weather.Card.Humidity">Humidity {0}%</sys:String>
+    <sys:String x:Key="Weather.Card.Updated">Updated {0}</sys:String>
+    <sys:String x:Key="Weather.Card.Stale">Out of date ({0})</sys:String>
+    <sys:String x:Key="Weather.Card.SetPlace">Set a place</sys:String>
+    <sys:String x:Key="Weather.Condition.Clear">Clear</sys:String>
+    <sys:String x:Key="Weather.Condition.Partly">Partly cloudy</sys:String>
+    <sys:String x:Key="Weather.Condition.Cloudy">Cloudy</sys:String>
+    <sys:String x:Key="Weather.Condition.Rain">Rain</sys:String>
+    <sys:String x:Key="Weather.Condition.Storm">Thunderstorm</sys:String>
+    <sys:String x:Key="Weather.Condition.Snow">Snow</sys:String>
+    <sys:String x:Key="Weather.Condition.Fog">Fog</sys:String>
 </ResourceDictionary>

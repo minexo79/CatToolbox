@@ -183,6 +183,8 @@ public static class AppHost
         s.AddSingleton<ReviewViewModel>();
         s.AddSingleton<PhotosViewModel>();
 
+        s.AddSingleton(sp => new WeatherCardViewModel(new ForecastClient(new HttpClient { Timeout = TimeSpan.FromSeconds(10) }),
+            sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<IUiDispatcher>(), sp.GetRequiredService<IMessenger>()));
         s.AddSingleton<HomeViewModel>();
         s.AddSingleton<MainViewModel>();
 

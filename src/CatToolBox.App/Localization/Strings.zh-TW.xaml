@@ -691,4 +691,21 @@
     <sys:String x:Key="Photo.Error.StagingIsDrive">暫存資料夾不能是整個磁碟，請選一個子資料夾。</sys:String>
     <sys:String x:Key="Photo.Status.ResumePending">有 {0} 個項目上次沒搬完，它的磁碟目前不在；接上後重新啟動程式即可繼續。</sys:String>
     <sys:String x:Key="Photo.Review.RemovedWithMissing">已移動 {0} 個項目；有 {1} 個檔案找不到，未處理。</sys:String>
+
+    <!-- Home: weather card -->
+    <sys:String x:Key="Weather.Card.NoPlace">尚未設定地點</sys:String>
+    <sys:String x:Key="Weather.Card.Loading">查詢中…</sys:String>
+    <sys:String x:Key="Weather.Card.Unavailable">目前無法取得天氣</sys:String>
+    <sys:String x:Key="Weather.Card.Feels">體感 {0}</sys:String>
+    <sys:String x:Key="Weather.Card.Humidity">濕度 {0}%</sys:String>
+    <sys:String x:Key="Weather.Card.Updated">更新於 {0}</sys:String>
+    <sys:String x:Key="Weather.Card.Stale">資料已過時（{0}）</sys:String>
+    <sys:String x:Key="Weather.Card.SetPlace">設定地點</sys:String>
+    <sys:String x:Key="Weather.Condition.Clear">晴</sys:String>
+    <sys:String x:Key="Weather.Condition.Partly">多雲時晴</sys:String>
+    <sys:String x:Key="Weather.Condition.Cloudy">陰</sys:String>
+    <sys:String x:Key="Weather.Condition.Rain">雨</sys:String>
+    <sys:String x:Key="Weather.Condition.Storm">雷雨</sys:String>
+    <sys:String x:Key="Weather.Condition.Snow">雪</sys:String>
+    <sys:String x:Key="Weather.Condition.Fog">霧</sys:String>
 </ResourceDictionary>

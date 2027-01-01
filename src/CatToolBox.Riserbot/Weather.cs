@@ -153,3 +153,46 @@ public sealed class GeocodingClient(HttpClient http)
         }
     }
 }
+
+public enum WeatherCondition { Clear, Partly, Cloudy, Rain, Storm, Snow, Fog }
+
+public sealed record CurrentWeather(double Temp, double Feels, int Humidity, WeatherCondition Condition);
+
+/// <summary>The weather right now from Open-Meteo's forecast API (no key).</summary>
+public sealed class ForecastClient(HttpClient http)
+{
+    /// <returns>Null when there is no usable answer, whatever the reason.</returns>
+    public async Task<CurrentWeather?> GetCurrentAsync(double lat, double lon, string units, CancellationToken ct = default)
+    {
+        var url = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code")
+            + (units == "imperial" ? "&temperature_unit=fahrenheit" : "");
+        try
+        {
+            using var response = await http.GetAsync(url, ct);
+            if (!response.IsSuccessStatusCode)
+                return null;
+            var now = JsonNode.Parse(await response.Content.ReadAsStringAsync(ct))?["current"];
+            return (double?)now?["temperature_2m"] is { } temp && (double?)now["apparent_temperature"] is { } feels
+                && (double?)now["relative_humidity_2m"] is { } humidity && (double?)now["weather_code"] is { } code
+                    ? new CurrentWeather(temp, feels, (int)Math.Round(humidity), FromWmo((int)code))
+                    : null;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException or InvalidOperationException or FormatException
+            || (ex is OperationCanceledException && !ct.IsCancellationRequested))
+        {
+            return null;
+        }
+    }
+
+    public static WeatherCondition FromWmo(int code) => code switch
+    {
+        0 => WeatherCondition.Clear,
+        1 or 2 => WeatherCondition.Partly,
+        45 or 48 => WeatherCondition.Fog,
+        (>= 51 and <= 67) or (>= 80 and <= 82) => WeatherCondition.Rain,
+        (>= 71 and <= 77) or 85 or 86 => WeatherCondition.Snow,
+        >= 95 and <= 99 => WeatherCondition.Storm,
+        _ => WeatherCondition.Cloudy,
+    };
+}

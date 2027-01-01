@@ -25,7 +25,7 @@ public enum AppPage
 public sealed record TodoChanged;
 
 /// <summary>Asks the main window to show a page (e.g. clicking the toast opens a page). With a <paramref name="TodoId"/>, the todo page also opens that todo.</summary>
-public sealed record NavigateRequest(AppPage Page, Guid? TodoId = null);
+public sealed record NavigateRequest(AppPage Page, Guid? TodoId = null, int? SettingsTab = null);
 
 /// <summary>
 /// One entry of a ComboBox: a value plus the key of its label. <see cref="Name"/> is looked up in the current language

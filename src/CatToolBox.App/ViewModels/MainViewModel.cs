@@ -105,6 +105,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     {
         if (message.Page == AppPage.Todos)
             TodoPage.SelectedTab = TodoPageViewModel.ListTab;
+        if (message.SettingsTab is { } tab)
+            SettingsPage.SelectedTab = tab;
         CurrentPage = message.Page;
         if (message.TodoId is { } id)
             Todos.Open(id);
