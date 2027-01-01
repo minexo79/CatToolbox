@@ -10,5 +10,6 @@
         <ResourceDictionary Source="pack://application:,,,/CatToolBox.UI;component/Themes/Controls/Menus.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/CatToolBox.UI;component/Themes/Controls/Date.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/CatToolBox.UI;component/Themes/Controls/SettingCards.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/CatToolBox.UI;component/Themes/Controls/Window.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

@@ -1,0 +1,42 @@
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Shell;
+
+namespace CatToolBox.UI.Windows;
+
+/// <summary>
+/// A window that draws its own title bar, so it follows the theme. Look: Themes/Controls/Window.xaml.
+/// The bar holds the title and the minimize / maximize / close buttons; dragging it and snapping work as usual.
+/// </summary>
+public class UiWindow : Window
+{
+    public const double CaptionHeight = 32;
+
+    /// <summary>How far a maximized window reaches past the screen.</summary>
+    public static Thickness MaximizedPadding
+    {
+        get
+        {
+            var border = SystemParameters.WindowResizeBorderThickness;
+            var extra = SystemParameters.FixedFrameVerticalBorderWidth;
+            return new Thickness(border.Left + extra, border.Top + extra, border.Right + extra, border.Bottom + extra);
+        }
+    }
+
+    public UiWindow()
+    {
+        SetResourceReference(StyleProperty, typeof(UiWindow));
+        WindowChrome.SetWindowChrome(this, new WindowChrome
+        {
+            CaptionHeight = CaptionHeight,
+            ResizeBorderThickness = SystemParameters.WindowResizeBorderThickness,
+            GlassFrameThickness = new Thickness(0, 0, 0, 1),
+            CornerRadius = new CornerRadius(0),
+            UseAeroCaptionButtons = false,
+        });
+        CommandBindings.Add(new CommandBinding(SystemCommands.MinimizeWindowCommand, (_, _) => SystemCommands.MinimizeWindow(this)));
+        CommandBindings.Add(new CommandBinding(SystemCommands.MaximizeWindowCommand, (_, _) => SystemCommands.MaximizeWindow(this)));
+        CommandBindings.Add(new CommandBinding(SystemCommands.RestoreWindowCommand, (_, _) => SystemCommands.RestoreWindow(this)));
+        CommandBindings.Add(new CommandBinding(SystemCommands.CloseWindowCommand, (_, _) => Close()));
+    }
+}

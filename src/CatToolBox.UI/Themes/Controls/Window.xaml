@@ -1,0 +1,94 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:w="clr-namespace:CatToolBox.UI.Windows">
+    <Style x:Key="Ui.Caption" TargetType="Button">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}"/>
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Box" Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Ui.Brush.SurfaceAlt}"/>
+                            
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Ui.CloseCaption" TargetType="Button">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}"/>
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Box" Background="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="#C42B1C"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="w:UiWindow">
+        <Setter Property="Background" Value="{DynamicResource Ui.Brush.Background}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Ui.Brush.Text}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="w:UiWindow">
+                    <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Height="32" Background="{DynamicResource Ui.Brush.Sidebar}">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="Minimize" Style="{StaticResource Ui.Caption}" Command="{x:Static SystemCommands.MinimizeWindowCommand}" Content="&#xE921;"/>
+                                    <Button x:Name="Maximize" Style="{StaticResource Ui.Caption}" Command="{x:Static SystemCommands.MaximizeWindowCommand}" Content="&#xE922;"/>
+                                    <Button x:Name="Restore" Style="{StaticResource Ui.Caption}" Command="{x:Static SystemCommands.RestoreWindowCommand}" Content="&#xE923;" Visibility="Collapsed"/>
+                                    <Button x:Name="Close" Style="{StaticResource Ui.CloseCaption}" Command="{x:Static SystemCommands.CloseWindowCommand}" Content="&#xE8BB;"/>
+                                </StackPanel>
+                                <TextBlock Text="{TemplateBinding Title}" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                            <AdornerDecorator>
+                                <ContentPresenter/>
+                            </AdornerDecorator>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <!-- A maximized window hangs over the screen edges by the resize border: pull the content back in. -->
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <Setter TargetName="Frame" Property="Padding" Value="{x:Static w:UiWindow.MaximizedPadding}"/>
+                            <Setter TargetName="Frame" Property="BorderThickness" Value="0"/>
+                            <Setter TargetName="Maximize" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="Restore" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="NoResize">
+                            <Setter TargetName="Minimize" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="Maximize" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="CanMinimize">
+                            <Setter TargetName="Maximize" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
