@@ -29,6 +29,9 @@ public sealed partial class ReviewItem : ObservableObject
     /// <summary>Moved away by something else since the analysis; it cannot be ticked.</summary>
     public bool IsMissing { get; }
 
+    /// <summary>The first shot of its burst: the strip leaves a gap before it.</summary>
+    public bool IsGroupStart { get; init; }
+
     /// <summary>Ticked: this one stays.</summary>
     [ObservableProperty]
     private bool _isChecked;
@@ -42,7 +45,7 @@ public sealed partial class ReviewItem : ObservableObject
     private bool _isDimmed;
 }
 
-/// <summary>One burst, a row of the list. The suggested shot comes first.</summary>
+/// <summary>One burst. The suggested shot comes first.</summary>
 public sealed class ReviewGroup : ObservableObject
 {
     private readonly DateTime? _taken;
@@ -82,7 +85,7 @@ public sealed class ReviewGroup : ObservableObject
 }
 
 /// <summary>
-/// The review of the bursts, all of them in one list. The user ticks what to keep; confirming moves every unticked shot
+/// The review of the bursts: one shot large, every shot of every burst in a strip under it. The user ticks what to keep; confirming moves every unticked shot
 /// of every listed burst to _待刪除, so a burst without a tick goes as a whole. Photos outside a burst and videos are
 /// never listed. Ticks are saved at once, so closing the app loses nothing.
 /// </summary>
@@ -93,11 +96,13 @@ public sealed partial class ReviewViewModel : ObservableObject
     private readonly PhotoRemovalService _removal;
     private readonly IPhotoRepository _repository;
     private readonly ILogger? _logger;
+    private readonly IExposureReader? _exposure;
     private LocalizedText? _result;
 
     public ReviewViewModel(ISettingsService settings, PhotoAnalysisService analysis, PhotoRemovalService removal, IPhotoRepository repository,
-        ILogger<ReviewViewModel>? logger = null)
+        ILogger<ReviewViewModel>? logger = null, IExposureReader? exposure = null)
     {
+        _exposure = exposure;
         _logger = logger;
         _settings = settings;
         _analysis = analysis;
@@ -113,11 +118,78 @@ public sealed partial class ReviewViewModel : ObservableObject
 
     public ObservableCollection<ReviewGroup> Groups { get; } = [];
 
+    /// <summary>The shots of all bursts in a row, as the strip shows them.</summary>
+    public ObservableCollection<ReviewItem> Strip { get; } = [];
+
+    /// <summary>The shot shown large; E keeps it.</summary>
+    [ObservableProperty]
+    private ReviewItem? _current;
+
+    [ObservableProperty]
+    private string _captureText = "";
+
+    /// <summary>The reading of the shooting values of <see cref="Current"/>, for whoever needs to wait for it.</summary>
+    public Task Capturing { get; private set; } = Task.CompletedTask;
+
+    public ReviewGroup? CurrentGroup => Groups.FirstOrDefault(g => g.Items.Contains(Current!));
+    public string PositionText => Current is { } shown ? $"{Strip.IndexOf(shown) + 1} / {Strip.Count}" : "";
+
+    partial void OnCurrentChanged(ReviewItem? value)
+    {
+        OnPropertyChanged(nameof(CurrentGroup));
+        OnPropertyChanged(nameof(PositionText));
+        ToggleCurrentCommand.NotifyCanExecuteChanged();
+        Capturing = ShowCaptureAsync(value);
+    }
+
+    private async Task ShowCaptureAsync(ReviewItem? item)
+    {
+        CaptureText = "";
+        if (_exposure is null || item is null || item.IsMissing)
+            return;
+        var text = await Task.Run(() => _exposure.Read(item.Path));
+        if (ReferenceEquals(item, Current))   // the user may have moved on while it was read
+            CaptureText = text;
+    }
+
+    private bool CanToggleCurrent => Free && !IsConfirming && Current is { IsMissing: false };
+
+    [RelayCommand(CanExecute = nameof(CanToggleCurrent))]
+    private Task ToggleCurrent() => TickAsync([Current!], !Current!.IsChecked);
+
+    [RelayCommand]
+    private void Next() => Step(1);
+
+    [RelayCommand]
+    private void Previous() => Step(-1);
+
+    private void Step(int by)
+    {
+        if (Strip.Count == 0)
+            return;
+        var at = Current is { } shown ? Strip.IndexOf(shown) : -1;
+        Current = Strip[Math.Clamp(at + by, 0, Strip.Count - 1)];
+    }
+
+    // The strip follows the bursts; the shown shot stays if it is still there, else the one now in its place.
+    private void FillStrip()
+    {
+        var path = Current?.Path;
+        var at = Current is { } shown ? Strip.IndexOf(shown) : 0;
+        Strip.Clear();
+        foreach (var item in AllItems)
+            Strip.Add(item);
+        Current = Strip.FirstOrDefault(i => i.Path == path) ?? (Strip.Count > 0 ? Strip[Math.Clamp(at, 0, Strip.Count - 1)] : null);
+        OnPropertyChanged(nameof(PositionText));
+    }
+
     /// <summary>File names listed in the confirmation.</summary>
     public ObservableCollection<string> MarkedNames { get; } = [];
 
     [ObservableProperty]
     private bool _isConfirming;
+
+    partial void OnIsConfirmingChanged(bool value) => ToggleCurrentCommand.NotifyCanExecuteChanged();
 
     /// <summary>Set by the page while it archives, undoes or imports: files are moving, so nothing is marked or removed.</summary>
     [ObservableProperty]
@@ -159,13 +231,14 @@ public sealed partial class ReviewViewModel : ObservableObject
         var rows = await Task.Run(async () => (await _analysis.GroupsAsync(settings))
             .Select(group => new ReviewGroup(group.Paths
                 .OrderByDescending(p => p == group.Suggested)   // stable: the rest stay in time order
-                .Select(p => new ReviewItem(p, p == group.Suggested, group.Blurry.Contains(p), group.Chosen.Contains(p)))
+                .Select((p, n) => new ReviewItem(p, p == group.Suggested, group.Blurry.Contains(p), group.Chosen.Contains(p)) { IsGroupStart = n == 0 })
                 .ToList(), group.Taken))
             .ToList());
         IsConfirming = false;
         Groups.Clear();
         foreach (var row in rows)
             Groups.Add(row);
+        FillStrip();
         RaiseTexts();
     }
 
@@ -182,7 +255,7 @@ public sealed partial class ReviewViewModel : ObservableObject
         foreach (var command in new IRelayCommand[]
                  {
                      ToggleKeepCommand, ClearSelectionCommand, KeepSuggestedCommand, KeepGroupCommand, AskConfirmCommand,
-                     ConfirmCommand, UndoRemovalCommand,
+                     ConfirmCommand, UndoRemovalCommand, ToggleCurrentCommand,
                  })
             command.NotifyCanExecuteChanged();
     }
@@ -223,7 +296,10 @@ public sealed partial class ReviewViewModel : ObservableObject
         var summary = await Task.Run(() => _removal.ConfirmAsync(paths, [], settings));
         _result = summary.ErrorKey is { } error ? new(error) : null;
         if (summary.ErrorKey is null)
+        {
             Groups.Remove(group);
+            FillStrip();
+        }
         RaiseTexts();
     });
 

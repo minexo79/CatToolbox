@@ -167,6 +167,70 @@ public sealed class PhotoViewModelTests : IDisposable
         return page.Review;
     }
 
+    [Fact]
+    public async Task The_strip_lists_every_burst_shot_with_the_first_one_shown()
+    {
+        var review = await TwoBursts();
+
+        Assert.Equal(Items(review), review.Strip);
+        Assert.Same(review.Strip[0], review.Current);
+        Assert.Equal("1 / 4", review.PositionText);
+        Assert.Equal([true, false, true, false], review.Strip.Select(i => i.IsGroupStart));
+        Assert.Same(review.Groups[0], review.CurrentGroup);
+    }
+
+    [Fact]
+    public async Task E_keeps_the_shown_shot_and_pressing_again_lets_it_go()
+    {
+        var review = await TwoBursts();
+        var shown = review.Current!;
+
+        await review.ToggleCurrentCommand.ExecuteAsync(null);
+        Assert.True(shown.IsChecked);
+        await review.ToggleCurrentCommand.ExecuteAsync(null);
+
+        Assert.False(shown.IsChecked);
+        Assert.Same(shown, review.Current);
+    }
+
+    [Fact]
+    public async Task Arrows_walk_the_strip_and_stop_at_both_ends()
+    {
+        var review = await TwoBursts();
+
+        review.PreviousCommand.Execute(null);
+        Assert.Same(review.Strip[0], review.Current);
+        for (var i = 0; i < 6; i++)
+            review.NextCommand.Execute(null);
+
+        Assert.Same(review.Strip[3], review.Current);
+        Assert.Equal("4 / 4", review.PositionText);
+        Assert.Same(review.Groups[1], review.CurrentGroup);
+    }
+
+    [Fact]
+    public async Task Keeping_a_whole_burst_moves_on_to_the_next_one()
+    {
+        var review = await TwoBursts();
+
+        await review.KeepGroupCommand.ExecuteAsync(review.Groups[0]);
+
+        Assert.Equal(2, review.Strip.Count);
+        Assert.Same(review.Groups[0].Items[0], review.Current);
+    }
+
+    [Fact]
+    public async Task The_shown_shot_stays_shown_after_a_reload()
+    {
+        var review = await TwoBursts();
+        review.NextCommand.Execute(null);
+        var path = review.Current!.Path;
+
+        await review.LoadAsync();
+
+        Assert.Equal(path, review.Current!.Path);
+    }
+
     // The test files hold no picture, so the sharpness is written by hand.
     private async Task Sharpen(ReviewViewModel review, string name)
     {

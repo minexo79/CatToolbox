@@ -659,6 +659,8 @@ Details are in the log folder:
     <sys:String x:Key="Photo.Review.MoveSelected">Move to _待刪除</sys:String>
     <sys:String x:Key="Photo.Review.KeepSuggested">Tick every suggested shot and move the other {0} to _待刪除.</sys:String>
     <sys:String x:Key="Photo.Review.GroupHeader">{0} · {1} photos</sys:String>
+    <sys:String x:Key="Photo.Review.KeepShot">Keep (E)</sys:String>
+    <sys:String x:Key="Photo.Review.Keys">Keys: E keeps or lets go, ← → change the photo</sys:String>
     <sys:String x:Key="Photo.Review.KeepGroup">Keep this burst</sys:String>
     <sys:String x:Key="Photo.Viewer.Hint">click for full size, drag to move, Esc to close</sys:String>
     <sys:String x:Key="Photo.Review.ConfirmMove">Confirm</sys:String>

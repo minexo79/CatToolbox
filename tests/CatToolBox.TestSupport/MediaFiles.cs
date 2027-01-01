@@ -6,8 +6,10 @@ namespace CatToolBox.TestSupport;
 /// <summary>Builds the smallest media files that carry a capture time, so tests need no binary samples.</summary>
 public static class MediaFiles
 {
+    public sealed record Exposure(ushort Iso, uint ShutterNumerator, uint ShutterDenominator, double FNumber, double FocalLength);
+
     /// <summary>A JPEG with only an EXIF block (no picture): make, model, DateTimeOriginal and optionally sub-seconds.</summary>
-    public static byte[] ExifJpeg(string dateTimeOriginal, string? subSeconds = null, string make = "Cat", string model = "Cam")
+    public static byte[] ExifJpeg(string dateTimeOriginal, string? subSeconds = null, string make = "Cat", string model = "Cam", Exposure? exposure = null)
     {
         var ifd0 = new List<(ushort Tag, string Text)> { (0x010F, make), (0x0110, model) };
         var exif = new List<(ushort Tag, string Text)> { (0x9003, dateTimeOriginal) };
@@ -15,7 +17,7 @@ public static class MediaFiles
             exif.Add((0x9291, subSeconds));
 
         var ifd0Size = 2 + (ifd0.Count + 1) * 12 + 4;
-        var exifSize = 2 + exif.Count * 12 + 4;
+        var exifSize = 2 + (exif.Count + (exposure is null ? 0 : 4)) * 12 + 4;
         var exifOffset = 8 + ifd0Size;
         var dataOffset = exifOffset + exifSize;
         var data = new MemoryStream();
@@ -53,9 +55,31 @@ public static class MediaFiles
         w.Write(1u);
         w.Write((uint)exifOffset);
         w.Write(0u);
-        w.Write((ushort)exif.Count);
+        w.Write((ushort)(exif.Count + (exposure is null ? 0 : 4)));
         foreach (var e in exif)
             Entry(e);
+
+        void Rational(ushort tag, uint numerator, uint denominator)
+        {
+            w.Write(tag);
+            w.Write((ushort)5);
+            w.Write(1u);
+            w.Write((uint)(dataOffset + data.Length));
+            data.Write(BitConverter.GetBytes(numerator));
+            data.Write(BitConverter.GetBytes(denominator));
+        }
+
+        if (exposure is not null)
+        {
+            w.Write((ushort)0x8827);   // ISO, a SHORT kept in the entry itself
+            w.Write((ushort)3);
+            w.Write(1u);
+            w.Write((uint)exposure.Iso);
+            Rational(0x829A, exposure.ShutterNumerator, exposure.ShutterDenominator);
+            Rational(0x829D, (uint)Math.Round(exposure.FNumber * 10), 10);
+            Rational(0x920A, (uint)Math.Round(exposure.FocalLength * 10), 10);
+        }
+
         w.Write(0u);
         w.Write(data.ToArray());
 

@@ -659,6 +659,8 @@
     <sys:String x:Key="Photo.Review.MoveSelected">移到待刪除</sys:String>
     <sys:String x:Key="Photo.Review.KeepSuggested">勾選所有建議保留的照片，其餘 {0} 張移到「待刪除」。</sys:String>
     <sys:String x:Key="Photo.Review.GroupHeader">{0}・{1} 張</sys:String>
+    <sys:String x:Key="Photo.Review.KeepShot">保留 (E)</sys:String>
+    <sys:String x:Key="Photo.Review.Keys">快捷鍵：E 保留／取消保留，← → 換照片</sys:String>
     <sys:String x:Key="Photo.Review.KeepGroup">整組保留</sys:String>
     <sys:String x:Key="Photo.Viewer.Hint">按一下看原尺寸，按住拖曳移動，Esc 關閉</sys:String>
     <sys:String x:Key="Photo.Review.ConfirmMove">確認</sys:String>

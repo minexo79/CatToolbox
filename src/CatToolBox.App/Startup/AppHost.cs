@@ -179,6 +179,7 @@ public static class AppHost
         // Photo organizer
         s.AddSingleton<IFolderPicker, WpfFolderPicker>();
         s.AddSingleton<PhotoSettingsViewModel>();
+        s.AddSingleton<CatToolBox.Core.Photos.IExposureReader, CatToolBox.Infrastructure.Photos.ExposureReader>();
         s.AddSingleton<ReviewViewModel>();
         s.AddSingleton<PhotosViewModel>();
 
