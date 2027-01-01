@@ -194,7 +194,7 @@
             <TabItem Header="{l:Tr Meeting.Tab.Recognition}">
                 <StackPanel MaxWidth="640">
                     <TextBlock Text="{l:Tr Meeting.Settings.Model}" FontWeight="SemiBold"/>
-                    <TextBlock Text="{l:Tr Meeting.Settings.ModelDesc}" Opacity="0.65" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                    <TextBlock Text="{l:Tr Meeting.Settings.ModelDesc}" Opacity="0.65" TextWrapping="Wrap" Margin="0,0,0,8"/>
                     <TextBlock Text="{Binding ModelText}" TextWrapping="Wrap"/>
                     <Button Content="{l:Tr Meeting.Button.Download}" Command="{Binding DownloadCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="{Binding NeedsModel, Converter={StaticResource Visible}}"/>
                 </StackPanel>

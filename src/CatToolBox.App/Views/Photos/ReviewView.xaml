@@ -36,8 +36,7 @@
             </Style.Triggers>
         </Style>
     </UserControl.Resources>
-    <!-- A little air under the tab strip: this page starts with a filled bar. -->
-    <DockPanel Margin="0,8,0,0">
+    <DockPanel>
         <!-- The selection bar: what confirming would do right now. -->
         <Border DockPanel.Dock="Top" Background="#2F5FB8" CornerRadius="4" Padding="8,6" Margin="0,0,0,8"
                 Visibility="{Binding HasGroups, Converter={StaticResource BoolToVisibility}}">

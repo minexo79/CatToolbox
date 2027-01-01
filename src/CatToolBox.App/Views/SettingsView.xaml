@@ -64,7 +64,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
                     <StackPanel Margin="0,0,0,32">
                     <!-- General -->
-                    <TextBlock Text="{l:Tr Settings.SectionGeneral}" Style="{StaticResource Section}"/>
+                    <TextBlock Text="{l:Tr Settings.SectionGeneral}" Style="{StaticResource Section}" Margin="0,0,0,6"/>
                     <uic:SettingCard Icon="Language" Title="{l:Tr Settings.LanguageTitle}" Description="{l:Tr Settings.LanguageDesc}">
                         <ComboBox Width="200" ItemsSource="{x:Static msg:Choices.Languages}" DisplayMemberPath="Name"
                                   SelectedValuePath="Value" SelectedValue="{Binding General.Language}"/>
@@ -146,7 +146,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
                     <StackPanel Margin="0,0,0,32">
                     <!-- Post alerts: where the posts come from -->
-                    <TextBlock Text="{l:Tr Apify.Settings.SectionSource}" Style="{StaticResource Section}"/>
+                    <TextBlock Text="{l:Tr Apify.Settings.SectionSource}" Style="{StaticResource Section}" Margin="0,0,0,6"/>
                     <uic:SettingCard Icon="Key" Title="{l:Tr Apify.Field.Token}" Description="{l:Tr Apify.Settings.TokenHint}">
                         <StackPanel Width="260">
                             <PasswordBox x:Name="TokenBox" LostFocus="OnTokenLostFocus"/>
@@ -222,7 +222,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
                     <StackPanel Margin="0,0,0,32" DataContext="{Binding Meeting}">
                     <!-- Meeting notes: the speech model -->
-                    <TextBlock Text="{l:Tr Meeting.Settings.SectionModel}" Style="{StaticResource Section}"/>
+                    <TextBlock Text="{l:Tr Meeting.Settings.SectionModel}" Style="{StaticResource Section}" Margin="0,0,0,6"/>
                     <uic:SettingCard Icon="Microphone" Title="{l:Tr Meeting.Settings.Model}" Description="{l:Tr Meeting.Settings.ModelDesc}">
                         <StackPanel Width="260">
                             <TextBlock Text="{Binding ModelStateText}" TextWrapping="Wrap"/>
