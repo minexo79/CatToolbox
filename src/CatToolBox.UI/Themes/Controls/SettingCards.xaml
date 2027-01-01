@@ -27,8 +27,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="c:SettingCard">
-                    <Border Background="{DynamicResource Ui.Brush.Surface}" BorderBrush="{DynamicResource Ui.Brush.Border}"
-                            BorderThickness="1" CornerRadius="8" Padding="16,12" MinHeight="68">
+                    <!-- Square and without an outline: the fill alone sets a card apart. -->
+                    <Border Background="{DynamicResource Ui.Brush.Surface}" Padding="16,10" MinHeight="60">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="36"/>
@@ -57,14 +57,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="c:SettingExpander">
-                    <Border BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="1" CornerRadius="8"
-                            Background="{DynamicResource Ui.Brush.Surface}">
+                    <Border Background="{DynamicResource Ui.Brush.Surface}">
                         <StackPanel>
                             <ToggleButton x:Name="Toggle" Cursor="Hand" HorizontalAlignment="Stretch"
                                           IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
-                                        <Border x:Name="Header" Background="Transparent" CornerRadius="8" Padding="16,12" MinHeight="66">
+                                        <Border x:Name="Header" Background="Transparent" Padding="16,10" MinHeight="60">
                                             <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
                                         </Border>
                                         <ControlTemplate.Triggers>
@@ -102,8 +101,7 @@
                                     </fa:IconBlock>
                                 </Grid>
                             </ToggleButton>
-                            <Border x:Name="Body" Visibility="Collapsed" Padding="52,12,16,16"
-                                    BorderBrush="{DynamicResource Ui.Brush.Border}" BorderThickness="0,1,0,0">
+                            <Border x:Name="Body" Visibility="Collapsed" Padding="52,4,16,12">
                                 <ContentPresenter/>
                             </Border>
                         </StackPanel>
