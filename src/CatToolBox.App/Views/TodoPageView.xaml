@@ -4,7 +4,7 @@
              xmlns:views="clr-namespace:CatToolBox.App.Views"
              xmlns:l="clr-namespace:CatToolBox.App.Localization">
     <DockPanel Margin="32,20,32,24">
-        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Todos}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
+        <TextBlock Style="{StaticResource PageTitle}" DockPanel.Dock="Top" Text="{l:Tr Nav.Todos}"/>
         <TabControl Style="{StaticResource Ui.PivotTabControl}" SelectedIndex="{Binding SelectedTab}">
             <TabItem Header="{l:Tr Todos.Tab.List}">
                 <views:TodoListView DataContext="{Binding Todos}"/>

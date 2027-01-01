@@ -18,8 +18,8 @@
         </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="960" HorizontalAlignment="Stretch">
-            <TextBlock Text="Google" Style="{StaticResource Section}" Margin="0,0,0,8"/>
+        <StackPanel>
+            <TextBlock Text="Google" Style="{StaticResource Section}" Margin="0,0,0,6"/>
             <StackPanel DataContext="{Binding Google}">
                 <uic:SettingCard Icon="CalendarDays" Title="{Binding StatusText}" Description="{l:Tr Calendar.Google.Desc}">
                     <StackPanel Orientation="Horizontal">

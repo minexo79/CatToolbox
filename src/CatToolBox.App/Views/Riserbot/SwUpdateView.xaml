@@ -14,7 +14,7 @@
         </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="960" HorizontalAlignment="Stretch">
+        <StackPanel>
             <TextBlock Text="{l:Tr SwUpdate.Warning}" Style="{StaticResource Note}"/>
 
             <uic:SettingCard Icon="FileArrowUp" Title="{l:Tr SwUpdate.File}">

@@ -13,13 +13,13 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <Border x:Name="Box" Width="18" Height="18" CornerRadius="3" BorderThickness="2" BorderBrush="#E6FFFFFF" Background="#99000000">
-                            <Path x:Name="Tick" Data="M 3,7 L 6,10 L 12,4" Stroke="White" StrokeThickness="2.5" Visibility="Collapsed"/>
+                        <Border x:Name="Box" Width="18" Height="18" HorizontalAlignment="Left" CornerRadius="3" BorderThickness="2" BorderBrush="#E6FFFFFF" Background="#99000000">
+                            <Path x:Name="Tick" Data="M 3,7 L 6,10 L 12,4" Stroke="{DynamicResource Ui.Brush.OnAccent}" StrokeThickness="2.5" Visibility="Collapsed"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="#3B82F6"/>
-                                <Setter TargetName="Box" Property="BorderBrush" Value="#3B82F6"/>
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Ui.Brush.Accent}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Ui.Brush.Accent}"/>
                                 <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
@@ -37,14 +37,15 @@
         </Style>
     </UserControl.Resources>
     <DockPanel>
-        <!-- The selection bar: what confirming would do right now. -->
-        <Border DockPanel.Dock="Top" Background="#2F5FB8" CornerRadius="4" Padding="8,6" Margin="0,0,0,8"
+        <!-- The selection card: what confirming would do right now. -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource PageCard}" Padding="8" BorderThickness="4,0,0,0"
+                BorderBrush="{DynamicResource Ui.Brush.Accent}" Background="{DynamicResource Ui.Brush.AccentSubtle}"
                 Visibility="{Binding HasGroups, Converter={StaticResource BoolToVisibility}}">
             <DockPanel>
                 <Button DockPanel.Dock="Left" Content="✕" Width="32" Height="28" Padding="0" ToolTip="{l:Tr Photo.Review.ClearSelection}"
                         Command="{Binding ClearSelectionCommand}"/>
-                <Button DockPanel.Dock="Right" Content="{l:Tr Photo.Review.MoveSelected}" Command="{Binding AskConfirmCommand}"/>
-                <TextBlock Text="{Binding SelectedText}" FontSize="15" FontWeight="SemiBold" Foreground="White"
+                <Button DockPanel.Dock="Right" Style="{StaticResource Ui.Button.Primary}" Content="{l:Tr Photo.Review.MoveSelected}" Command="{Binding AskConfirmCommand}"/>
+                <TextBlock Text="{Binding SelectedText}" FontSize="15" FontWeight="SemiBold"
                            VerticalAlignment="Center" Margin="12,0"/>
             </DockPanel>
         </Border>
@@ -54,9 +55,7 @@
             <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
         </DockPanel>
 
-        <!-- A dark ground for the pictures, the same as the lists on the Organize tab. -->
-        <Border Background="{DynamicResource Ui.Brush.DataSurface}" CornerRadius="4" Padding="12">
-            <Grid>
+        <Grid>
                 <TextBlock Text="{l:Tr Photo.Review.Empty}" Opacity="0.65" TextWrapping="Wrap">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
@@ -72,13 +71,15 @@
 
                 <!-- One shot large, its shooting values under it, and every shot of every burst in a strip at the bottom. -->
                 <DockPanel Visibility="{Binding HasGroups, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock DockPanel.Dock="Top" Margin="0,0,0,6"
+                    <Border DockPanel.Dock="Top" Style="{StaticResource PageCard}">
+                    <StackPanel>
+                    <TextBlock Margin="0,0,0,6"
                                Visibility="{Binding HasExtras, Converter={StaticResource BoolToVisibility}}">
                         <Hyperlink Command="{Binding KeepSuggestedCommand}" Foreground="{DynamicResource Ui.Brush.Accent}"><Run Text="{Binding ExtrasText, Mode=OneWay}"/></Hyperlink>
                     </TextBlock>
 
                     <!-- The burst of the shown shot. -->
-                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <WrapPanel>
                         <TextBlock x:Name="GroupHeader" Text="{Binding CurrentGroup.Header}" FontSize="12" Margin="0,0,16,0"/>
                         <TextBlock FontSize="12" Margin="0,0,16,0">
                             <Hyperlink Foreground="{DynamicResource Ui.Brush.Accent}" Command="{Binding KeepGroupCommand}" CommandParameter="{Binding CurrentGroup}">
@@ -88,9 +89,12 @@
                         <TextBlock Text="{l:Tr Photo.Review.RemovesAll}" Foreground="{DynamicResource Ui.Brush.Warning}" FontSize="12"
                                    Visibility="{Binding CurrentGroup.RemovesAll, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}"/>
                     </WrapPanel>
+                    </StackPanel>
+                    </Border>
 
                     <!-- The strip: a gap starts each burst. Only what is on screen is built. -->
-                    <ListBox x:Name="Strip" DockPanel.Dock="Bottom" Height="128" ItemsSource="{Binding Strip}" SelectedItem="{Binding Current}"
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Ui.Brush.Filmstrip}">
+                    <ListBox x:Name="Strip" Height="128" ItemsSource="{Binding Strip}" SelectedItem="{Binding Current}"
                              Background="{DynamicResource Ui.Brush.Filmstrip}" BorderThickness="0" Padding="6,4" SelectionChanged="OnStripSelection"
                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
                              ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
@@ -131,7 +135,7 @@
                             <DataTemplate>
                                 <StackPanel Width="130" ToolTip="{Binding Name}">
                                     <Grid Height="84">
-                                        <Image Stretch="Uniform" Source="{Binding Path, Converter={StaticResource PhotoImage}, ConverterParameter=260, IsAsync=True}">
+                                        <Image x:Name="Shot" Stretch="Uniform" Source="{Binding Path, Converter={StaticResource PhotoImage}, ConverterParameter=260, IsAsync=True}">
                                             <Image.Style>
                                                 <Style TargetType="Image">
                                                     <Style.Triggers>
@@ -142,28 +146,33 @@
                                                 </Style>
                                             </Image.Style>
                                         </Image>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom">
-                                            <Border Background="#CC141418" Padding="4,0" Visibility="{Binding IsSuggested, Converter={StaticResource BoolToVisibility}}">
-                                                <TextBlock Text="{l:Tr Photo.Review.Suggested}" Foreground="#7FA8FF" FontSize="11"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                                    MinWidth="{Binding ActualWidth, ElementName=Shot}">
+                                            <Border Background="{DynamicResource Ui.Brush.Accent}" Padding="4,0" Visibility="{Binding IsSuggested, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="{l:Tr Photo.Review.Suggested}" Foreground="{DynamicResource Ui.Brush.OnAccent}" FontSize="11"/>
                                             </Border>
                                             <Border Background="#CC141418" Padding="4,0" Visibility="{Binding IsBlurry, Converter={StaticResource BoolToVisibility}}">
-                                                <TextBlock Text="{l:Tr Photo.Review.Blurry}" Foreground="#F0A030" FontSize="11"/>
+                                                <TextBlock Text="{l:Tr Photo.Review.Blurry}" Foreground="{DynamicResource Ui.Brush.Warning}" FontSize="11"/>
                                             </Border>
                                             <Border Background="#CC141418" Padding="4,0" Visibility="{Binding IsMissing, Converter={StaticResource BoolToVisibility}}">
                                                 <TextBlock Text="{l:Tr Photo.Review.Missing}" Foreground="White" FontSize="11"/>
                                             </Border>
                                         </StackPanel>
                                     </Grid>
-                                    <CheckBox Style="{StaticResource TileCheck}" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                    <!-- As wide as the picture above it, so the box starts at the picture's left edge. -->
+                                    <CheckBox Style="{StaticResource TileCheck}" Margin="0,4,0,0" HorizontalAlignment="Center"
+                                              Width="{Binding ActualWidth, ElementName=Shot}" MinWidth="18"
                                               IsChecked="{Binding IsChecked, Mode=OneWay}" CommandParameter="{Binding}" Focusable="False"
                                               Command="{Binding DataContext.ToggleKeepCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+                    </Border>
 
                     <!-- Under the big picture: its name and the keep button, then what the file says about itself. -->
-                    <StackPanel DockPanel.Dock="Bottom" Margin="0,6">
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource PageCard}" Margin="0,8">
+                    <StackPanel>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="{Binding PositionText}" FontSize="12" FontWeight="SemiBold"
                                        Foreground="{DynamicResource Ui.Brush.Accent}" VerticalAlignment="Center" Margin="16,0,0,0"/>
@@ -185,18 +194,21 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
+                    </Border>
 
                     <!-- A click opens it full size. -->
+                    <Border Background="{DynamicResource Ui.Brush.DataSurface}" Padding="8">
                     <Button Padding="0" Background="Transparent" BorderThickness="0" Focusable="False" Click="OnOpenPhoto"
                             DataContext="{Binding Current}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                         <Image x:Name="Preview" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
                                Source="{Binding Path, Converter={StaticResource PhotoImage}, ConverterParameter=1600, IsAsync=True}"/>
                     </Button>
+                    </Border>
                 </DockPanel>
 
                 <!-- The list to check before anything moves. -->
                 <Border Visibility="{Binding IsConfirming, Converter={StaticResource BoolToVisibility}}" Padding="16"
-                        Background="{DynamicResource Ui.Brush.Sidebar}">
+                        Background="{DynamicResource Ui.Brush.Surface}">
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Top" Text="{l:Tr Photo.Review.ConfirmTitle}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                         <TextBlock DockPanel.Dock="Top" Text="{Binding WholeGroupsText}" Foreground="{DynamicResource Ui.Brush.Warning}" FontWeight="SemiBold"
@@ -209,7 +221,6 @@
                         <ListBox Background="{DynamicResource Ui.Brush.DataSurface}" ItemsSource="{Binding MarkedNames}"/>
                     </DockPanel>
                 </Border>
-            </Grid>
-        </Border>
+        </Grid>
     </DockPanel>
 </UserControl>

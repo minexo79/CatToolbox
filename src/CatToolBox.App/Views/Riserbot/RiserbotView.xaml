@@ -15,7 +15,7 @@
         </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="960">
+        <StackPanel>
             <Border Style="{StaticResource Card}">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{l:Tr Riserbot.Button.Settings}" Command="{Binding OpenSettingsCommand}"/>

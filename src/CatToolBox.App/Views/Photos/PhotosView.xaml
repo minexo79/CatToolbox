@@ -5,35 +5,40 @@
              xmlns:l="clr-namespace:CatToolBox.App.Localization"
              AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver" Background="Transparent">
     <DockPanel Margin="32,20,32,24">
-        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Photos}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
+        <TextBlock Style="{StaticResource PageTitle}" DockPanel.Dock="Top" Text="{l:Tr Nav.Photos}"/>
         <TabControl x:Name="Tabs" Style="{StaticResource Ui.PivotTabControl}" SelectedIndex="{Binding SelectedTab}">
             <TabItem Header="{l:Tr Photo.Tab.Organize}">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Top">
+                    <Border DockPanel.Dock="Top" Style="{StaticResource PageCard}">
+                    <StackPanel>
                         <WrapPanel>
                             <Button Margin="0,0,8,8" Content="{l:Tr Photo.Button.Start}" Command="{Binding StartCommand}"/>
                             <Button Margin="0,0,8,8" Content="{l:Tr Common.Cancel}" Command="{Binding CancelCommand}"/>
                             <Button Margin="0,0,8,8" Content="{l:Tr Photo.Button.Undo}" Command="{Binding UndoCommand}"/>
                         </WrapPanel>
                         <TextBlock Text="{l:Tr Photo.Hint.Drop}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"/>
-                        <TextBlock Text="{l:Tr Photo.Hint.Settings}" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,8"/>
-                        <ProgressBar Height="6" Maximum="{Binding ProgressMax}" Value="{Binding ProgressValue, Mode=OneWay}"
+                        <TextBlock Text="{l:Tr Photo.Hint.Settings}" Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <ProgressBar Margin="0,8,0,0" Height="6" Maximum="{Binding ProgressMax}" Value="{Binding ProgressValue, Mode=OneWay}"
                                      Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
-                        <TextBlock Text="{Binding StatusText}" Margin="0,8,0,8" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding StatusText}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
+                    </Border>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition/>
                             <ColumnDefinition Width="12"/>
                             <ColumnDefinition/>
                         </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource PageCard}" Margin="0">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Top" Text="{l:Tr Photo.Pending}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <ListBox Background="{DynamicResource Ui.Brush.DataSurface}" ItemsSource="{Binding Pending}"/>
+                            <ListBox BorderThickness="0" Background="{DynamicResource Ui.Brush.DataSurface}" ItemsSource="{Binding Pending}"/>
                         </DockPanel>
-                        <DockPanel Grid.Column="2">
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource PageCard}" Margin="0">
+                        <DockPanel>
                             <TextBlock DockPanel.Dock="Top" Text="{l:Tr Photo.Issues}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <ListBox Background="{DynamicResource Ui.Brush.DataSurface}" ItemsSource="{Binding Issues}"
+                            <ListBox BorderThickness="0" Background="{DynamicResource Ui.Brush.DataSurface}" ItemsSource="{Binding Issues}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
@@ -45,6 +50,7 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                         </DockPanel>
+                        </Border>
                     </Grid>
                 </DockPanel>
             </TabItem>

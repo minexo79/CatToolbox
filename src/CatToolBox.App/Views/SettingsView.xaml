@@ -58,8 +58,8 @@
 
     <!-- Laid out like Windows Settings: page title, tabs, section headings, one card per setting. Each tab scrolls on its own.
          There is no Save button: every change is applied and saved at once; text boxes save when they lose focus. -->
-    <DockPanel Margin="32,20,32,0" MaxWidth="1024">
-        <TextBlock DockPanel.Dock="Top" Text="{l:Tr Nav.Settings}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,4"/>
+    <DockPanel Margin="32,20,32,0">
+        <TextBlock Style="{StaticResource PageTitle}" DockPanel.Dock="Top" Text="{l:Tr Nav.Settings}"/>
         <TabControl x:Name="Tabs" Style="{StaticResource Ui.PivotTabControl}" SelectedIndex="{Binding SelectedTab}">
             <TabItem Header="{l:Tr Settings.Tab.General}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">

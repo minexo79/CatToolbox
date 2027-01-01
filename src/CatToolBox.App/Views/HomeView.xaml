@@ -40,9 +40,9 @@
 
         <!-- The RiserBot card: green while connected to the Pi, red otherwise. -->
         <Style x:Key="ConnectionCard" TargetType="Border" BasedOn="{StaticResource StatCard}">
-            <Setter Property="Background" Value="#B3261E"/>
+            <Setter Property="Background" Value="{DynamicResource Ui.Brush.Danger}"/>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding IsOnline}" Value="True"><Setter Property="Background" Value="#2E7D32"/></DataTrigger>
+                <DataTrigger Binding="{Binding IsOnline}" Value="True"><Setter Property="Background" Value="{DynamicResource Ui.Brush.Success}"/></DataTrigger>
             </Style.Triggers>
         </Style>
 
@@ -83,7 +83,7 @@
                 <RowDefinition Height="*" MinHeight="220"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="{l:Tr Home.Title}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,12"/>
+            <TextBlock Style="{StaticResource PageTitle}" Text="{l:Tr Home.Title}"/>
 
             <UniformGrid x:Name="Stats" Grid.Row="1" Columns="4" Margin="-4,0">
                 <!-- The weather sits straight on the page, without a card behind it. -->

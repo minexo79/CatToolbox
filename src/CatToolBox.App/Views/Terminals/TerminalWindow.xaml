@@ -20,7 +20,7 @@
                     <Setter Property="Background" Value="{DynamicResource Ui.Brush.Sidebar}"/>
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding HasError}" Value="True">
-                            <Setter Property="Background" Value="#C62828"/>
+                            <Setter Property="Background" Value="{DynamicResource Ui.Brush.Danger}"/>
                             <Setter Property="TextElement.Foreground" Value="White"/>
                         </DataTrigger>
                     </Style.Triggers>

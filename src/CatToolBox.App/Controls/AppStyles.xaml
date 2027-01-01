@@ -68,4 +68,18 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- Every page starts the same way: its name at the same spot, the same gap under it. -->
+    <Style x:Key="PageTitle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+
+    <!-- A block of a page: square and borderless, like the setting cards. -->
+    <Style x:Key="PageCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Ui.Brush.Surface}"/>
+        <Setter Property="Padding" Value="12"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
 </ResourceDictionary>

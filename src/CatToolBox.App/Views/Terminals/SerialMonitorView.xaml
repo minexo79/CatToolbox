@@ -28,10 +28,10 @@
         </Grid.ColumnDefinitions>
 
         <!-- Page title, same as the other pages. -->
-        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" x:Name="PageTitle" Text="{l:Tr Nav.SerialMonitor}" FontSize="20" FontWeight="SemiBold"/>
+        <TextBlock Style="{StaticResource PageTitle}" Grid.Row="0" Grid.ColumnSpan="2" x:Name="PageTitle" Text="{l:Tr Nav.SerialMonitor}"/>
 
         <!-- Tool bar 1: the transport and its settings on the left, connect / disconnect on the right (laid out like the Todos tool bar). -->
-        <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,4">
+        <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,4">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,4">
                 <uic:CommandButton Label="{l:Tr Terminal.Button.NewWindow}" Icon="Plus" Command="{Binding NewWindowCommand}"/>
                 <uic:CommandButton Label="{l:Tr Terminal.Button.Connect}" Icon="Plug" Command="{Binding ConnectCommand}"/>
