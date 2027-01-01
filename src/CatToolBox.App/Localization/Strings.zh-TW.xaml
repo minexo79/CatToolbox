@@ -298,7 +298,7 @@
     <sys:String x:Key="Riserbot.Settings.Warning">連線沒有加密。Pi 一次只接受一個桌面端，同時開著舊的 Qt 版會互相踢掉。</sys:String>
     <sys:String x:Key="Riserbot.Error.Token">Token 必須是 8–63 個可見的 ASCII 字元，不含空白。</sys:String>
     <sys:String x:Key="Riserbot.Error.Host">主機名稱不正確。</sys:String>
-    <sys:String x:Key="Riserbot.Launcher.Hint">Pi 上的按鈕只會送出代號，真正的路徑只留在這台電腦。最多 24 項。</sys:String>
+    <sys:String x:Key="Riserbot.Launcher.Hint">Pi 上的按鈕只會送出代號，真正的路徑只留在這台電腦。最多 24 項。拖曳卡片可調整順序。</sys:String>
     <sys:String x:Key="Riserbot.Launcher.New">新增</sys:String>
     <sys:String x:Key="Riserbot.Launcher.Import">匯入舊版</sys:String>
     <sys:String x:Key="Riserbot.Launcher.Name">名稱（最多 24 字）</sys:String>

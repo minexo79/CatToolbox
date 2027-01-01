@@ -124,6 +124,28 @@ public sealed class RiserbotViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Dragging_a_card_onto_another_takes_its_place_and_is_saved()
+    {
+        var vm = R.CreateLauncher();
+        foreach (var id in new[] { "a", "b", "c", "d" })
+        {
+            vm.NewCommand.Execute(null);
+            vm.Id = id; vm.Name = id; vm.Path = id + ".exe";
+            vm.SaveCommand.Execute(null);
+        }
+
+        vm.MoveTo(vm.Items[0], vm.Items[2]);
+        Assert.Equal(["b", "c", "a", "d"], R.Launcher.Apps.Select(a => a.Id));
+        Assert.Equal("a", vm.Selected?.Id);
+
+        vm.MoveTo(vm.Items[3], vm.Items[0]);
+        Assert.Equal(["d", "b", "c", "a"], R.Launcher.Apps.Select(a => a.Id));
+
+        vm.MoveTo(vm.Items[1], vm.Items[1]);
+        Assert.Equal(["d", "b", "c", "a"], vm.Items.Select(a => a.Id));
+    }
+
+    [Fact]
     public void Test_reports_a_missing_program_without_throwing()
     {
         var vm = R.CreateLauncher();

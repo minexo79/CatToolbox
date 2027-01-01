@@ -113,6 +113,19 @@ public sealed partial class LauncherViewModel : ObservableObject
         Message = Translator.Instance.Get("Riserbot.Launcher.Imported", _store.ImportFrom(_importPath));
     }
 
+    /// <summary>A card dragged onto another: it takes that place and the ones between shift over.</summary>
+    public void MoveTo(LauncherApp moved, LauncherApp target)
+    {
+        var list = Items.ToList();
+        var from = list.IndexOf(moved);
+        var to = list.IndexOf(target);
+        if (from < 0 || to < 0 || from == to)
+            return;
+        list.RemoveAt(from);
+        list.Insert(to, moved);
+        Commit(list, moved);
+    }
+
     private void Move(int by)
     {
         if (Selected is null)
