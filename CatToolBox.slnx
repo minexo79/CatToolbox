@@ -3,7 +3,6 @@
     <Project Path="src/CatToolBox.App/CatToolBox.App.csproj" />
     <Project Path="src/CatToolBox.Core/CatToolBox.Core.csproj" />
     <Project Path="src/CatToolBox.Infrastructure/CatToolBox.Infrastructure.csproj" />
-    <Project Path="src/CatToolBox.MeetingLab/CatToolBox.MeetingLab.csproj" />
     <Project Path="src/CatToolBox.Riserbot/CatToolBox.Riserbot.csproj" />
     <Project Path="src/CatToolBox.UI/CatToolBox.UI.csproj" />
   </Folder>
@@ -12,7 +11,6 @@
     <Project Path="tests/CatToolBox.Core.Tests/CatToolBox.Core.Tests.csproj" />
     <Project Path="tests/CatToolBox.Infrastructure.Tests/CatToolBox.Infrastructure.Tests.csproj" />
     <Project Path="tests/CatToolBox.Riserbot.Tests/CatToolBox.Riserbot.Tests.csproj" />
-    <Project Path="tests/CatToolBox.MeetingLab.Tests/CatToolBox.MeetingLab.Tests.csproj" />
     <Project Path="tests/CatToolBox.TestSupport/CatToolBox.TestSupport.csproj" />
   </Folder>
 </Solution>

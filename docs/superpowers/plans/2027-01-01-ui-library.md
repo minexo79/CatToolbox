@@ -4,7 +4,7 @@
 
 **Goal:** 用自己的 `CatToolBox.UI` 取代 AdonisUI，加入亮暗主題、24 色換色、Dashboard 首頁（含現在天氣）與簡體中文。
 
-**Architecture:** 新的 WPF 類別庫提供主題權杖、控制項樣式、視窗與對話框，主程式與 MeetingLab 參考它。顏色全部以 `DynamicResource` 取用，換主題就是換一份色票字典。天氣設定存進 `AppSettings`，由電腦保管並照舊上傳 RiserBot；首頁向 Open-Meteo 查現況。
+**Architecture:** 新的 WPF 類別庫提供主題權杖、控制項樣式、視窗與對話框，主程式參考它。顏色全部以 `DynamicResource` 取用，換主題就是換一份色票字典。天氣設定存進 `AppSettings`，由電腦保管並照舊上傳 RiserBot；首頁向 Open-Meteo 查現況。
 
 **Tech Stack:** .NET 10、WPF、CommunityToolkit.Mvvm 8.4.2、FontAwesome.Sharp 6.6.0、xunit 2.9.3
 
@@ -154,12 +154,10 @@ public static class UiMessageBox {
 
 ---
 
-### Task 4: 主程式與 MeetingLab 換掉 AdonisUI
-
-兩者一起做：MeetingLab 連結了 App 的樣式檔。
+### Task 4: 主程式換掉 AdonisUI
 
 **Files:**
-- Modify: 兩個專案的 `.csproj`（移除 `AdonisUI`、`AdonisUI.ClassicTheme`；MeetingLab 加 `CatToolBox.UI` 參考並移除已搬走的連結檔）、`App.xaml`、`MeetingLab/Theme.xaml`、`MeetingLab/MainWindow.xaml(.cs)`
+- Modify: App 的 `.csproj`（移除 `AdonisUI`、`AdonisUI.ClassicTheme`）、`App.xaml`
 - Modify: `grep -rln -i adonis src` 列出的每個 `.xaml`、`.cs`
 - Modify: `Services/WpfSwUpdateDialogs.cs`、`Terminals/MessageBoxHostKeyPrompt.cs`（改用 `UiMessageBox.Confirm`；按鈕文字用新鍵 `Common.Yes`、`Common.No`；預設鈕維持現有行為）
 - Modify: `ViewModels/AboutViewModel.cs`（移除 AdonisUI 一列）、`Diagnostics/SmokeRunner.cs`
@@ -172,7 +170,7 @@ public static class UiMessageBox {
 - [ ] **Step 2:** 執行，預期失敗。
 - [ ] **Step 3:** 替換。視窗改繼承 `UiWindow`；`adonisUi:Brushes.*` 依語意對到 `Ui.Brush.*`；watermark 改 `ui:Watermark.Text`。
 - [ ] **Step 4: 清掉寫死的顏色**：`grep -rnE '#[0-9A-Fa-f]{6,8}|"White"' src/CatToolBox.App --include=*.xaml`。隨主題變的改用權杖；終端機畫面用 `Ui.Brush.Terminal`/`TerminalText`；彩色底上的白字、分類顏色、貓咪圖保留。
-- [ ] **Step 5:** 建置、測試通過；`grep -rni adonis src` 無結果；Smoke 通過；啟動 MeetingLab 確認可開。
+- [ ] **Step 5:** 建置、測試通過；`grep -rni adonis src` 無結果；Smoke 通過。
 - [ ] **Step 6:** 提交 `refactor: replace AdonisUI with CatToolBox.UI`。
 
 ---
@@ -238,7 +236,7 @@ public void Default_language_follows_culture(string culture, string expected)
 另外：`Three_dictionaries_have_the_same_keys`（含 `{0}` 佔位符數量一致）；`Simplified_seed_names` — `DefaultCategoryNames("zh-CN")` 等於 `["客户需求","客诉/问题","报价/合约","内部事务","其他"]`，來源為 `["LINE","电话","Email","其他"]`；`Summary_language_for_zh_CN` 回 `"简体中文"`；`Meeting_saved_in_zh_TW_opens_under_zh_CN`（及反向）。
 
 - [ ] **Step 2:** 執行，預期失敗。
-- [ ] **Step 3:** 實作。語系檔用中國大陸用語（設定→设置、紀錄→日志、資料夾→文件夹、序列埠→串口、終端機→终端）。`Lang.ZhCn` 三份皆為「简体中文」，`Weather.GeoLanguage` 為 `zh`。字型：`zh-CN` 用 `Microsoft YaHei UI, Microsoft YaHei`，其他不變，切語言時重新 `Apply`。語音辨識維持只有 `zh-TW` 轉繁體。MeetingLab 不改。
+- [ ] **Step 3:** 實作。語系檔用中國大陸用語（設定→设置、紀錄→日志、資料夾→文件夹、序列埠→串口、終端機→终端）。`Lang.ZhCn` 三份皆為「简体中文」，`Weather.GeoLanguage` 為 `zh`。字型：`zh-CN` 用 `Microsoft YaHei UI, Microsoft YaHei`，其他不變，切語言時重新 `Apply`。語音辨識維持只有 `zh-TW` 轉繁體。
 - [ ] **Step 4:** 測試、建置、Smoke 通過（TC-SMOKE-09 加上 zh-CN 一輪）。
 - [ ] **Step 5:** 提交 `feat: Simplified Chinese UI`。
 
