@@ -59,6 +59,23 @@ public sealed class ErrorKeyAndLanguageTests
         Assert.Equal(AppLanguages.Default, new AppSettings { Language = language }.Normalize().Language);
     }
 
+    [Theory]
+    [InlineData("zh-CN", "zh-CN")]
+    [InlineData("zh-SG", "zh-CN")]
+    [InlineData("zh-Hans-HK", "zh-CN")]
+    [InlineData("zh-TW", "zh-TW")]
+    [InlineData("zh-HK", "zh-TW")]
+    [InlineData("ja-JP", "en")]
+    public void Default_language_follows_the_culture(string culture, string expected) =>
+        Assert.Equal(expected, AppLanguages.ForCulture(System.Globalization.CultureInfo.GetCultureInfo(culture)));
+
+    [Fact]
+    public void Simplified_Chinese_post_placeholders_are_filled()
+    {
+        var post = new CatToolBox.Core.Apify.ApifyPost { Caption = "正文", MatchedKeyword = "词" };
+        Assert.Equal("@a｜词｜正文", CatToolBox.Core.Apify.NotificationTemplate.Render("{账号}｜{关键词}｜{内容}", "", "@a", post));
+    }
+
     [Fact]
     public void TC_CORE_SET_01_Default_language_is_one_of_the_supported_ones()
     {

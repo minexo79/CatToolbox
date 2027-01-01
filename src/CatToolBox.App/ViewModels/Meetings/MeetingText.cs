@@ -47,5 +47,10 @@ public static class MeetingText
 
     /// <summary>The language the summary is asked for, as the model is told.</summary>
     public static string SummaryLanguage(AppSettings settings) =>
-        settings.Language == AppLanguages.TraditionalChinese ? "繁體中文（台灣用語）" : "English";
+        settings.Language switch
+        {
+            AppLanguages.TraditionalChinese => "繁體中文（台灣用語）",
+            AppLanguages.SimplifiedChinese => "简体中文",
+            _ => "English",
+        };
 }

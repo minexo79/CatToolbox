@@ -55,6 +55,7 @@ public sealed class DatabaseInitializer(
     private const string SquashedInitialCreate = "20261215153853_InitialCreate";
 
     private static readonly string[] ChineseCategoryNames = ["客戶需求", "客訴/問題", "報價/合約", "內部事務", "其他"];
+    private static readonly string[] SimplifiedCategoryNames = ["客户需求", "客诉/问题", "报价/合约", "内部事务", "其他"];
     private static readonly string[] EnglishCategoryNames = ["Customer request", "Complaint / issue", "Quote / contract", "Internal", "Other"];
     private static readonly string[] DefaultColors = ["#5B8DEF", "#E5534B", "#F0A030", "#7D8590", "#57AB5A"];
 
@@ -123,15 +124,26 @@ public sealed class DatabaseInitializer(
     private static readonly Guid[] DefaultSourceIds =
         [DefaultMessageSources.LineId, DefaultMessageSources.PhoneId, DefaultMessageSources.EmailId, DefaultMessageSources.OtherId];
     private static readonly string[] ChineseSourceNames = ["LINE", "電話", "Email", "其他"];
+    private static readonly string[] SimplifiedSourceNames = ["LINE", "电话", "Email", "其他"];
     private static readonly string[] EnglishSourceNames = ["LINE", "Phone", "Email", "Other"];
 
     /// <summary>The default message source names in the given language (anything but English → Traditional Chinese).</summary>
     public static IReadOnlyList<string> DefaultSourceNames(string language) =>
-        language == AppLanguages.English ? EnglishSourceNames : ChineseSourceNames;
+        language switch
+        {
+            AppLanguages.English => EnglishSourceNames,
+            AppLanguages.SimplifiedChinese => SimplifiedSourceNames,
+            _ => ChineseSourceNames,
+        };
 
     /// <summary>The default category names in the given language (anything but English → Traditional Chinese).</summary>
     public static IReadOnlyList<string> DefaultCategoryNames(string language) =>
-        language == AppLanguages.English ? EnglishCategoryNames : ChineseCategoryNames;
+        language switch
+        {
+            AppLanguages.English => EnglishCategoryNames,
+            AppLanguages.SimplifiedChinese => SimplifiedCategoryNames,
+            _ => ChineseCategoryNames,
+        };
 
     /// <summary>Inserts the default categories (named in <paramref name="language"/>), only into an empty table.</summary>
     public async Task SeedDefaultsAsync(string? language = null, CancellationToken ct = default)

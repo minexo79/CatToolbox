@@ -66,13 +66,23 @@ public static class AccentColors
 public static class AppLanguages
 {
     public const string TraditionalChinese = "zh-TW";
+    public const string SimplifiedChinese = "zh-CN";
     public const string English = "en";
 
-    public static IReadOnlyList<string> Supported { get; } = [TraditionalChinese, English];
+    public static IReadOnlyList<string> Supported { get; } = [TraditionalChinese, SimplifiedChinese, English];
 
-    /// <summary>First run: Chinese Windows → Traditional Chinese, anything else → English.</summary>
-    public static string Default =>
-        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? TraditionalChinese : English;
+    /// <summary>First run follows Windows.</summary>
+    public static string Default => ForCulture(System.Globalization.CultureInfo.CurrentUICulture);
+
+    /// <summary>Chinese in simplified characters (China, Singapore, zh-Hans) → zh-CN, other Chinese → zh-TW, the rest → English.</summary>
+    public static string ForCulture(System.Globalization.CultureInfo culture)
+    {
+        if (culture.TwoLetterISOLanguageName != "zh")
+            return English;
+        var name = culture.Name;
+        return name.Contains("Hans", StringComparison.OrdinalIgnoreCase) || name is "zh-CN" or "zh-SG" or "zh-CHS"
+            ? SimplifiedChinese : TraditionalChinese;
+    }
 }
 
 /// <summary>Which cat the home page shows. Each breed has a happy, blank and sad picture (Assets/Cat/{breed}-{mood}.png).</summary>

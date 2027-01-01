@@ -74,7 +74,8 @@ public partial class App : Application
         IAppPaths paths = smokeFile is null ? AppPaths.CreateDefault() : (_smokePaths = SmokeRunner.CreateIsolatedPaths());
         paths.EnsureCreated();
 
-        AppFont.Apply(this);
+        AppFont.Apply(this, CatToolBox.Core.Abstractions.AppLanguages.Default);
+        Translator.Instance.LanguageChanged += (_, _) => AppFont.Apply(this, Translator.Instance.Language);
         ThemeManager.Apply(this, UiTheme.Light, AccentPalette.DefaultKey);
         var logFeed = AppHost.ConfigureLogging(paths);
         DispatcherUnhandledException += (_, args) =>

@@ -85,6 +85,7 @@ public static class Choices
     public static IReadOnlyList<Option<string>> Languages { get; } =
     [
         new(AppLanguages.TraditionalChinese, "Lang.ZhTw"),
+        new(AppLanguages.SimplifiedChinese, "Lang.ZhCn"),
         new(AppLanguages.English, "Lang.En"),
     ];
 

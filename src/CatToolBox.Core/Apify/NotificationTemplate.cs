@@ -7,7 +7,7 @@ public static partial class NotificationTemplate
 {
     private const int BodyPreviewLength = 200;
 
-    [GeneratedRegex(@"\{(帳號|關鍵字|內文|account|keyword|content)\}")]
+    [GeneratedRegex(@"\{(帳號|關鍵字|內文|账号|关键词|内容|account|keyword|content)\}")]
     private static partial Regex Placeholder();
 
     /// <param name="fallback">Used when the template is blank.</param>
@@ -16,8 +16,8 @@ public static partial class NotificationTemplate
         // One pass: a "{帳號}" that happens to be inside the post text is not replaced again.
         return Placeholder().Replace(string.IsNullOrWhiteSpace(template) ? fallback : template, m => m.Groups[1].Value switch
         {
-            "帳號" or "account" => ownerDisplay,
-            "關鍵字" or "keyword" => post.MatchedKeyword ?? "",
+            "帳號" or "账号" or "account" => ownerDisplay,
+            "關鍵字" or "关键词" or "keyword" => post.MatchedKeyword ?? "",
             _ => Preview(post.Caption, BodyPreviewLength),
         });
     }

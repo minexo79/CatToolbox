@@ -31,6 +31,8 @@ public sealed record ApifySettings
 {
     public const string DefaultNotificationTitle = "{帳號}｜{關鍵字}";
     public const string DefaultNotificationBody = "{內文}";
+    public const string DefaultNotificationTitleCn = "{账号}｜{关键词}";
+    public const string DefaultNotificationBodyCn = "{内容}";
     public const string DefaultNotificationTitleEn = "{account} | {keyword}";
     public const string DefaultNotificationBodyEn = "{content}";
 

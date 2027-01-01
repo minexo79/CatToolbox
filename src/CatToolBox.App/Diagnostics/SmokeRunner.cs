@@ -552,7 +552,8 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
             (family.Source.Contains("MDL2", StringComparison.OrdinalIgnoreCase) ||
              family.Source.Contains("Fluent", StringComparison.OrdinalIgnoreCase) ||
              family.Source.Contains("Awesome", StringComparison.OrdinalIgnoreCase));
-        if (family is not null && !isIconFont && !family.Source.Contains("JhengHei", StringComparison.OrdinalIgnoreCase))
+        if (family is not null && !isIconFont && !family.Source.Contains("JhengHei", StringComparison.OrdinalIgnoreCase)
+            && !family.Source.Contains("YaHei", StringComparison.OrdinalIgnoreCase))
             offenders.Add($"{page}:{node.GetType().Name}[{(node as System.Windows.Controls.TextBlock)?.Text}]={family.Source}");
 
         // The reverse mistake: an icon glyph (private-use character) drawn with a text font shows as an empty box.
@@ -579,6 +580,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
         {
             [AppLanguages.English] = (["Home", "Todos", "Photo Organizer", "Post alerts", "Serial monitor", "Text console", "Log", "Settings"], "Display language"),
             [AppLanguages.TraditionalChinese] = (["首頁", "待辦", "照片整理", "貼文提醒", "序列埠監看", "終端機連線", "紀錄", "設定"], "顯示語言"),
+            [AppLanguages.SimplifiedChinese] = (["首页", "待办", "照片整理", "帖子提醒", "串口监看", "终端连接", "记录", "设置"], "显示语言"),
         };
 
         var problems = new List<string>();
@@ -601,7 +603,7 @@ public sealed class SmokeRunner(IServiceProvider services, IAppPaths paths)
 
         vm.CurrentPage = AppPage.Home;
         translator.SetLanguage(original);
-        Record(problems.Count == 0, "TC-SMOKE-09", problems.Count == 0 ? "sidebar and settings follow en <-> zh-TW, no raw keys" : string.Join("; ", problems));
+        Record(problems.Count == 0, "TC-SMOKE-09", problems.Count == 0 ? "sidebar and settings follow en, zh-TW and zh-CN, no raw keys" : string.Join("; ", problems));
         // 10: no icon in the title bar, no app mark in the sidebar.
         var appMark = HasIcon(window, FontAwesome.Sharp.IconChar.ClipboardCheck);
         // The library's title bar draws no icon; a window icon would still show on the taskbar as its own.

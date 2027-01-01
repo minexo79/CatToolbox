@@ -72,6 +72,11 @@ public sealed class LocalizationTests : IDisposable
         AssertNone(zh.Keys.Except(en.Keys), "keys missing in English");
         AssertNone(en.Keys.Except(zh.Keys), "keys missing in Chinese");
         Assert.DoesNotContain(zh.Values.Concat(en.Values), string.IsNullOrWhiteSpace);
+
+        var cn = Repo.ReadDictionary("Strings.zh-CN.xaml");
+        AssertNone(en.Keys.Except(cn.Keys), "keys missing in Simplified Chinese");
+        AssertNone(cn.Keys.Except(en.Keys), "keys only in Simplified Chinese");
+        Assert.DoesNotContain(cn.Values, string.IsNullOrWhiteSpace);
     }
 
     [Fact]
@@ -85,6 +90,10 @@ public sealed class LocalizationTests : IDisposable
 
         foreach (var key in zh.Keys)
             Assert.True(Placeholders(zh[key]) == Placeholders(en[key]), $"placeholders of '{key}' differ between languages");
+
+        var cn = Repo.ReadDictionary("Strings.zh-CN.xaml");
+        foreach (var key in en.Keys)
+            Assert.True(Placeholders(cn[key]) == Placeholders(en[key]), $"placeholders of '{key}' differ in Simplified Chinese");
     }
 
     [Fact]
@@ -138,8 +147,20 @@ public sealed class LocalizationTests : IDisposable
     [Fact]
     public void A_saved_meeting_knows_what_me_is_called_in_every_language()
     {
-        foreach (var dictionary in new[] { "Strings.en.xaml", "Strings.zh-TW.xaml" })
+        foreach (var dictionary in new[] { "Strings.en.xaml", "Strings.zh-TW.xaml", "Strings.zh-CN.xaml" })
             Assert.Contains(Repo.ReadDictionary(dictionary)["Meeting.Doc.Me"], CatToolBox.Core.Meetings.SavedMeeting.MyLabels);
+    }
+
+    [Fact]
+    public void Simplified_Chinese_uses_its_own_names_font_and_summary_language()
+    {
+        Assert.Equal(["客户需求", "客诉/问题", "报价/合约", "内部事务", "其他"],
+            CatToolBox.Infrastructure.Persistence.DatabaseInitializer.DefaultCategoryNames("zh-CN"));
+        Assert.Equal(["LINE", "电话", "Email", "其他"],
+            CatToolBox.Infrastructure.Persistence.DatabaseInitializer.DefaultSourceNames("zh-CN"));
+        Assert.Equal("简体中文", CatToolBox.App.ViewModels.Meetings.MeetingText.SummaryLanguage(new AppSettings { Language = "zh-CN" }));
+        Assert.StartsWith("Microsoft YaHei", CatToolBox.App.Startup.AppFont.FamilyFor("zh-CN"));
+        Assert.StartsWith("Microsoft JhengHei", CatToolBox.App.Startup.AppFont.FamilyFor("zh-TW"));
     }
 
     [Fact]
